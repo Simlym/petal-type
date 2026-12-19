@@ -6,7 +6,8 @@ const SchoolLife = (() => {
     ['校园词语','每轮认识五个校园词','📚'],
     ['日常对话','读一读，接一句','💬'],
     ['校园故事','完成三章故事，收集星星','🌱'],
-    ['错音复习','再练练容易按错的拼音','🎯']
+    ['错音复习','再练练容易按错的拼音','🎯'],
+    ...Outings.list.map(a=>[a.title,a.caption,a.icon])
   ]
   const stickers = [
     ['🍓','草莓甜心',25],['🐳','蓝鲸邮局',40],['🌻','太阳花',50],
@@ -31,7 +32,7 @@ const SchoolLife = (() => {
   ]
   const clean = s=>s.replace(/[，。！？、]/g,'')
   const phrase = name=>({name,py:pinyinPro.pinyin(clean(name))})
-  const catalog = [...new Set([...words,...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
+  const catalog = [...new Set([...words,...Outings.list.flatMap(a=>a.words),...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
   const item = name=>catalog.find(q=>q.name===name)
   const num = x=>Number.isSafeInteger(x)&&x>=0?x:0
   const day = (ago=0)=>{
@@ -55,7 +56,7 @@ const SchoolLife = (() => {
     log.coins=num(log.coins)
     log.stickers=Array.isArray(log.stickers)?stickers.map((_,i)=>log.stickers[i]===true):[]
     const badge=()=>log.stickers[log.badge] && Number.isInteger(log.badge)?stickers[log.badge][0]:''
-    let chapter=0, mode, queue, lines, actor, mistakes, round, startAt, reward, parcel
+    let chapter=0, mode, queue, lines, actor, mistakes, round, startAt, reward, parcel, outing
     const nameOf=n=>activities[n-6][0]
     const choose=list=>list[Math.floor(Math.random()*list.length)]
     function today() {
@@ -152,7 +153,7 @@ const SchoolLife = (() => {
     function hub() {
       leave()
       stop()
-      root.innerHTML=header('校园生活')+`<div class="lifeHub">
+      root.innerHTML=header('校园生活')+`<div class="lifeHub activityGrid">
         <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span></div>
         <div class="lifeCards">${activities.map(([title,caption,icon],i)=>`<button data-life="${i+6}">
           <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}</div></div>`
@@ -197,7 +198,11 @@ const SchoolLife = (() => {
       reward=''
       actor=choose(students)||choose(people)||{face:0}
       round={keys:0,errors:0,earned:0}
-      if(n===6) {
+      outing=null
+      if(n>=12) {
+        outing=Outings.list[n-12].start({log,num,choose,shuffle,students,item,esc})
+        queue=outing.queue
+      } else if(n===6) {
         const team=shuffle(students.slice())
         queue=team.length?Array.from({length:4},(_,i)=>team[i%team.length]):[]
       } else if(n===7) {
@@ -237,7 +242,7 @@ const SchoolLife = (() => {
       if(!q) {
         const empty=!queue.length
         const message=empty?(mode===11?'没有待复习的内容啦！':'请先在班级名单中添加同学。'):
-          ['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
+          outing?outing.result():['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
         scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
           <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div></div>`
         panel.innerHTML=`<button id="goLife">返回校园生活</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
@@ -247,7 +252,9 @@ const SchoolLife = (() => {
         if($('#openRoster')) $('#openRoster').onclick=campus.manage
         return
       }
-      if(mode===6) {
+      if(outing) {
+        scene.innerHTML=outing.draw(i)
+      } else if(mode===6) {
         scene.classList.toggle('returnLeg',i%2===1)
         const next=queue[i+1]
         scene.innerHTML=`<div class="relayTeam">${queue.map((runner,j)=>`<span class="${j===i?'activeLeg':''}">${j<i?'✓':j+1+'棒'}　${esc(runner.name)}</span>`).join('')}</div>
@@ -294,10 +301,11 @@ const SchoolLife = (() => {
           reward='首次通关 +1 ★'
         }
       }
+      const feedback=outing?.success(i)
       if(mode===6 && last) record('races')
       $('#wallet').textContent='🪙 '+log.coins+' · 收藏册'
       $('.lifeScene').classList.add('lifeDone')
-      $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):reward||'拼对啦！'
+      $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
     return {hub,report,prepare,draw,press,complete,move,success,stop}

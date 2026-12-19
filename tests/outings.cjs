@@ -51,6 +51,17 @@ async function check(browser) {
   }
   await click('#lifeHome')
   await fits()
+  await mode(12)
+  await fits()
+  await page.keyboard.type('xq')
+  await page.keyboard.press('Escape')
+  for(let i=0;i<6;i++) {
+    assert.equal(await page.locator('.packed').count(),i%2)
+    await solve()
+  }
+  assert.equal((await read()).sales,3)
+  assert.match(await txt('.lifeResult'),/升级/)
+  await click('#goLife')
   assert.deepEqual(errors,[])
   console.log('Passed campus rewards, sticker purchases and persistence.')
 }
