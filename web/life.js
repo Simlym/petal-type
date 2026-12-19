@@ -8,6 +8,10 @@ const SchoolLife = (() => {
     ['校园故事','完成三章故事，收集星星','🌱'],
     ['错音复习','再练练容易按错的拼音','🎯']
   ]
+  const stickers = [
+    ['🍓','草莓甜心',25],['🐳','蓝鲸邮局',40],['🌻','太阳花',50],
+    ['🎈','气球派对',60],['🦄','独角兽',80],['🏰','云端城堡',100]
+  ]
   const locations = ['教室','操场','图书馆','办公室','音乐教室','美术教室','体育馆','校门口','医务室','食堂']
   const objects = ['铅笔盒','作业本','橡皮','课本','水杯','跳绳','足球','画笔','书包','红领巾']
   const words = [...locations,...objects,'值日生','升旗','早读','课间','放学','同桌','讲台','黑板','窗户','拼音','朗读','练习','排队','铃声','校服','运动会','接力棒','终点','绿叶','花盆']
@@ -48,6 +52,9 @@ const SchoolLife = (() => {
     log.level=Math.min(3,num(log.level))
     log.step=num(log.step)%3
     if(log.level===3) log.step=0
+    log.coins=num(log.coins)
+    log.stickers=Array.isArray(log.stickers)?stickers.map((_,i)=>log.stickers[i]===true):[]
+    const badge=()=>log.stickers[log.badge] && Number.isInteger(log.badge)?stickers[log.badge][0]:''
     let chapter=0, mode, queue, lines, actor, mistakes, round, startAt, reward, parcel
     const nameOf=n=>activities[n-6][0]
     const choose=list=>list[Math.floor(Math.random()*list.length)]
@@ -88,28 +95,65 @@ const SchoolLife = (() => {
       mistakes.add(q)
       save()
     }
-    function complete(q) {
+    function earn(amount) {
+      log.coins+=amount
+      if(round) round.earned+=amount
+      record('earned',amount)
+    }
+    function complete(q,last=false,daily=false) {
       record('finished')
       const r=practice(q)
       if(!mistakes.has(q)) r.weight=Math.max(0,num(r.weight)-1)
       reset()
+      const firstTask=daily && !today().taskBonus
+      if(firstTask) today().taskBonus=true
+      const amount=(people.includes(q)?2:mode===9 || [...clean(q.name)].length>=4?5:3)
+        +(last?20:0)+(firstTask?50:0)
+      earn(amount)
+      return '校园币 +'+amount
     }
     function stop() { round=null;reset() }
     function header(title) {
       return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 校园地图</button>
-        <strong>${title}</strong><button id="lifeHome">校园生活</button><button id="lifeReport">家长报告</button></div>`
+        <strong>${title}</strong><button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">校园生活</button><button id="lifeReport">家长报告</button></div>`
     }
     function bind() {
       $('#campusHome').onclick=campus.map
+      $('#wallet').onclick=album
       $('#lifeHome').onclick=hub
       $('#lifeReport').onclick=report
       root.querySelectorAll('[data-life]').forEach(b=>b.onclick=()=>begin(+b.dataset.life))
+    }
+    function album() {
+      leave()
+      root.innerHTML=header('贴纸收藏册')+`<div class="lifeHub album">
+        <div class="lifeWelcome"><strong>选一张贴纸装饰校园生活</strong><span>已收藏 ${log.stickers.filter(Boolean).length} / ${stickers.length}</span></div>
+        <div class="lifeCards">${stickers.map(([icon,name,cost],i)=>{
+          const owned=log.stickers[i], active=owned && log.badge===i
+          return `<button data-sticker="${i}" aria-pressed="${!!active}" ${!owned && log.coins<cost?'disabled':''}>
+            <span>${icon}</span><strong>${name}</strong><small>${active?'✓ 已贴上 · 点此取下':owned?'贴上':'兑换 · '+cost+' 币'}</small></button>`
+        }).join('')}</div>
+        <small>拼姓名 +2，词语 +3，短句 +5，完成一轮 +20。每天首个星星任务 +50，故事每章首次完成 +100。</small>
+        </div>`
+      bind()
+      root.querySelectorAll('[data-sticker]').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.sticker
+        if(!log.stickers[i]) {
+          const cost=stickers[i][2]
+          if(log.coins<cost) return
+          log.coins-=cost
+          log.stickers[i]=true
+        }
+        log.badge=log.badge===i?null:i
+        save()
+        album()
+      })
     }
     function hub() {
       leave()
       stop()
       root.innerHTML=header('校园生活')+`<div class="lifeHub">
-        <div class="lifeWelcome"><strong>${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span></div>
+        <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span></div>
         <div class="lifeCards">${activities.map(([title,caption,icon],i)=>`<button data-life="${i+6}">
           <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}</div></div>`
       bind()
@@ -152,7 +196,7 @@ const SchoolLife = (() => {
       lines=[]
       reward=''
       actor=choose(students)||choose(people)||{face:0}
-      round={keys:0,errors:0}
+      round={keys:0,errors:0,earned:0}
       if(n===6) {
         const team=shuffle(students.slice())
         queue=team.length?Array.from({length:4},(_,i)=>team[i%team.length]):[]
@@ -195,7 +239,7 @@ const SchoolLife = (() => {
         const message=empty?(mode===11?'没有待复习的内容啦！':'请先在班级名单中添加同学。'):
           ['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
         scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
-          <div>${empty?'':reward+'　按键准确率 '+rate(round)}</div></div>`
+          <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div></div>`
         panel.innerHTML=`<button id="goLife">返回校园生活</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
           `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':'再来一轮'}</button>`}`
         bind()
@@ -246,10 +290,12 @@ const SchoolLife = (() => {
           log.level++
           log.step=0
           data.stars=num(data.stars)+1
-          reward='首次通关，获得一颗星！'
+          earn(100)
+          reward='首次通关 +1 ★'
         }
       }
       if(mode===6 && last) record('races')
+      $('#wallet').textContent='🪙 '+log.coins+' · 收藏册'
       $('.lifeScene').classList.add('lifeDone')
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):reward||'拼对啦！'
       save()

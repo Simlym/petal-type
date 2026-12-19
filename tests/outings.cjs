@@ -1,0 +1,60 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+
+async function check(browser) {
+  const page=await browser.newPage({viewport:{width:900,height:610}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(4000)
+  const click=s=>page.click(s)
+  const txt=s=>page.textContent(s)
+  const mode=n=>click(`[data-life="${n}"]`)
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petalType.classroom.v1')).life)
+  const solve=async()=>{
+    const word=await txt('.spelling div')
+    assert.match(word,/^[a-z]+$/)
+    await page.keyboard.type(word)
+    await page.clock.runFor(1120)
+  }
+  const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+    document.querySelector('#classroom').getBoundingClientRect().bottom<=innerHeight))
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now()+60000))
+  await click('nav [data-page=classroom]')
+  await click('.gate')
+  for(let i=0;i<5;i++) await solve()
+  assert.equal((await read()).coins,80)
+  await click('#anotherTrip')
+  for(let i=0;i<5;i++) await solve()
+  assert.equal((await read()).coins,110)
+  await click('#backMap')
+  await click('#openLife')
+  await click('#wallet')
+  await fits()
+  await click('[data-sticker="5"]')
+  assert.ok(await page.isDisabled('[data-sticker="0"]'))
+  await click('[data-sticker="5"]')
+  await click('[data-sticker="5"]')
+  await page.reload()
+  await click('#openLife')
+  assert.equal((await read()).coins,10)
+  assert.match(await txt('.lifeWelcome'),/🏰/)
+  await mode(10)
+  for(const expected of [139,168]) {
+    await click('[data-chapter="0"]')
+    for(let i=0;i<3;i++) await solve()
+    assert.equal((await read()).coins,expected)
+    await mode(10)
+  }
+  await click('#lifeHome')
+  await fits()
+  assert.deepEqual(errors,[])
+  console.log('Passed campus rewards, sticker purchases and persistence.')
+}
+;(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  try {await check(browser)} finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

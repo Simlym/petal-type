@@ -253,8 +253,8 @@ const Classroom = (() => {
     if (responding) return
     responding = true
     chosen = p
-    life.complete(p)
     if(mode>=6) {
+      life.complete(p,done===queue.length-1)
       if(people.includes(p)) p.lit=true
       prompt()
       life.success(done)
@@ -266,6 +266,7 @@ const Classroom = (() => {
     start = pageOf(p)
     p.lit = true
     const prize=Campus.record(data,p,mode)
+    const coins=life.complete(p,!free() && done===queue.length-1,!!prize)
     saveClass(data)
     if(mode>=4) prompt()
     else draw()
@@ -280,7 +281,7 @@ const Classroom = (() => {
       const a = book.getBoundingClientRect(), b = seat.getBoundingClientRect()
       if (state.animate) book.animate([{},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.bottom-a.bottom}px) rotate(-12deg) scale(.72)`}],{duration:640,fill:'forwards',easing:'ease-in-out'})
     }
-    panel.querySelector('.spelling small').textContent = prize || '★ '+p.name+' 已点亮'
+    panel.querySelector('.spelling small').textContent = (prize || '★ '+p.name+' 已点亮')+'　'+coins
     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
     audio.win()
     timer = setTimeout(advance,1100)
