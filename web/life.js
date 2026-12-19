@@ -38,7 +38,13 @@ const SchoolLife = (() => {
       ['花朵是什么颜色的？','粉红色'],['给花盆画一张小卡片吧。','画笔'],['把开花的好消息告诉大家！','我们的花开了']]]
   ]
   const clean = s=>s.replace(/[，。！？、]/g,'')
-  const phrase = name=>({name,py:pinyinPro.pinyin(clean(name))})
+  // Common neutral tones that the bundled dictionary reads in isolation.
+  const readings=new Map([
+    ['饺子','jiǎo zi'],['橙子','chéng zi'],['葡萄','pú tao'],['毯子','tǎn zi'],
+    ['谢谢您','xiè xie nín'],['星星','xīng xing']
+  ])
+  const phrases=new Set([...exchanges.map(pair=>pair[1]),'谢谢您','一起看吧','我们的花开了'])
+  const phrase = name=>({name,py:readings.get(name) || pinyinPro.pinyin(clean(name))})
   const catalog = [...new Set([...words,...Cottage.words,...Outings.list.flatMap(a=>a.words),...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
   const item = name=>catalog.find(q=>q.name===name)
   const num = x=>Number.isSafeInteger(x)&&x>=0?x:0
@@ -123,7 +129,7 @@ const SchoolLife = (() => {
       }
       const firstTask=daily && !today().taskBonus
       if(firstTask) today().taskBonus=true
-      const amount=(people.includes(q)?2:mode===9 || [...clean(q.name)].length>=4?5:3)
+      const amount=(people.includes(q)?2:phrases.has(q.name)?5:3)
         +(last?20:0)+(firstTask?50:0)
       earn(amount)
       return '校园币 +'+amount
