@@ -97,6 +97,25 @@ async function check(browser) {
     await mode(15)
   }
   await click('#lifeHome')
+  await mode(16)
+  for(let j=0;j<3;j++) {
+    await click(`[data-option="${j}"]`)
+    for(let i=0;i<4;i++) {
+      if(j===2) {
+        const hint=await txt('.mystery strong')
+        const answer=({千:'雨',有:'课桌',白:'星星',身:'铅笔',两:'眼镜',小:'书本'})[hint[0]]
+        await page.getByRole('button',{name:answer,exact:true}).click()
+      } else {
+        await page.keyboard.type((await txt('.spelling div'))[0])
+        assert.ok(await page.locator('.fairTarget').evaluate(el=>+el.style.getPropertyValue('--progress')>0))
+        await page.keyboard.press('Backspace')
+      }
+      await solve()
+    }
+    await mode(16)
+  }
+  assert.deepEqual((await read()).stamps,[1,1,1])
+  await click('#lifeHome')
   assert.deepEqual(errors,[])
   console.log('Passed campus rewards, sticker purchases and persistence.')
 }

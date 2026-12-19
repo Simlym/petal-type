@@ -176,6 +176,47 @@ const Outings = (() => {
       result:()=>ending
     }
   }
+  const stalls=[
+    ['放飞气球','🎈','拼出祝福，送上蓝天',['快乐','平安','勇敢','健康','友爱','幸福','进步','自信']],
+    ['池塘捞鱼','🐠','拼出水边的词，拉近小鱼',['荷花','小溪','水草','浪花','涟漪','池塘','河流','清澈']],
+    ['趣味灯谜','🏮','读谜面，猜一猜',[
+      ['千条线，万条线，落进水里看不见。','雨','云','太阳'],
+      ['有面没有口，有脚没有手，上面摆着书和笔。','课桌','椅子','书包'],
+      ['白天看不见，夜晚眨眼睛，满天亮晶晶。','星星','太阳','灯笼'],
+      ['身体细又长，穿着木衣裳，越写个子越矮。','铅笔','毛笔','钢笔'],
+      ['两片小耳朵，两条细长腿，架在鼻子上，看书更清楚。','眼镜','耳机','帽子'],
+      ['小小屋子没门窗，打开都是知识宝藏，翻开一页又一页。','书本','书桌','文具盒']
+    ]]
+  ]
+  function fair({choice,log,num,item,shuffle}) {
+    const [title,icon,,pool]=stalls[choice]
+    const turns=shuffle(pool.slice()).slice(0,4)
+    const riddles=choice===2
+    const queue=turns.map(t=>item(riddles?t[1]:t))
+    log.stamps=stalls.map((_,i)=>num(log.stamps?.[i]))
+    return {
+      queue,
+      draw(i) {
+        if(riddles) return `<div class="mystery"><div class="cluePicture">🏮</div>
+          <div><small>第 ${i+1} 个灯谜</small><div class="lifeTrail">猜一猜，这是什么？</div>
+          <strong>${turns[i][0]}</strong></div></div>`
+        return `<div class="fairGround stall${choice}">
+          <div class="fairSign">${title}　${icon.repeat(i)}${i} / 4</div>
+          ${choice===1?'<div class="fishNet">🪣</div>':''}
+          <div class="fairTarget"><span>${icon}</span><b>${queue[i].name}</b></div>
+        </div>`
+      },
+      puzzle:riddles?(i,panel,prompt)=>puzzle(turns[i].slice(1),shuffle,panel,prompt):null,
+      move(i,fraction) {
+        if(!riddles) $('.fairTarget').style.setProperty('--progress',fraction)
+      },
+      success(i) {
+        if(i===queue.length-1) log.stamps[choice]++
+        return ['祝福送上天啦！','小鱼入桶啦！','答对啦！'][choice]
+      },
+      result:()=>title+'盖章成功！集齐 '+log.stamps.filter(Boolean).length+' / 3 枚章'
+    }
+  }
   const list=[
     {title:'校园小店',caption:'为同学打包文具和点心',icon:'🛍️',words:names(goods),start:shop},
     {title:'快乐食堂',caption:'配好午餐，记得说谢谢',icon:'🍱',words:[...names(menu.flat()),'谢谢您'],start:lunch},
@@ -188,7 +229,13 @@ const Outings = (() => {
       })},
     {title:'校园小侦探',caption:'读线索，解开三个谜题',icon:'🔎',start:detective,
       words:cases.flatMap(c=>c[3].map(q=>q[1])),prompt:'翻开一本侦探手记',tip:'每个谜题有三条线索',
-      options:log=>cases.map(([title,icon,caption],i)=>({title,icon,caption,progress:log.cases?.[i]===true?'✓ 已解开':'去调查'}))}
+      options:log=>cases.map(([title,icon,caption],i)=>({title,icon,caption,progress:log.cases?.[i]===true?'✓ 已解开':'去调查'}))},
+    {title:'校园游园会',caption:'逛摊位，集齐三枚印章',icon:'🎪',start:fair,
+      words:stalls.flatMap(s=>s[3].map(t=>Array.isArray(t)?t[1]:t)),prompt:'选一个摊位玩吧！',tip:'每玩完一轮，盖一次章',
+      options:(log,num)=>stalls.map(([title,icon,caption],i)=>{
+        const n=num(log.stamps?.[i])
+        return {title,icon,caption,progress:n?'✓ 已盖章 × '+n:'去挑战'}
+      })}
   ]
   return {list}
 })()

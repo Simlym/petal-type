@@ -288,6 +288,7 @@ const SchoolLife = (() => {
       prompt()
     }
     function move(i,pos) {
+      if(outing?.move) return outing.move(i,pos/letters(queue[i].py).length)
       if(mode!==6 || !$('.runner')) return
       const m=Math.floor(100*pos/letters(queue[i].py).length)
       const runner=$('.runner')

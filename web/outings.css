@@ -59,3 +59,19 @@
 .lifeDone .cluePicture span{animation:popIn .45s}
 .lifePrompt .guess{width:18%;font-size:1.12em;border:2px solid #b67d4c;box-shadow:0 3px #ac6c40}
 .lifePrompt .guess:disabled{opacity:.45;cursor:default}
+.scene16{background:url(art/field.png) center/cover}
+.fairGround{position:absolute;inset:0;background:linear-gradient(#9be6ff55,transparent)}
+.stall1{background:linear-gradient(transparent 25%,#89dcc9 33%,#49aabe 80%,#277cac)}
+.stall1:before{content:'';position:absolute;inset:34% 0 0;background:radial-gradient(ellipse at center,#9cfaff6b 12%,transparent 14%) 0 0/12% 25%}
+.fairSign,.fairTarget b{position:absolute;top:8%;background:#fff9df;border:3px solid #9b6236;box-shadow:0 4px #bb7f40;font-size:1.2em;color:#754222;border-radius:2em;padding:.45em 1.1em;font-weight:bold;white-space:nowrap}
+.fairSign{left:5%}
+.fairTarget{position:absolute;left:55%;bottom:calc(5% + var(--progress)*49%);translate:-50% 0;transition:bottom .22s,left .22s;text-align:center}
+.fairTarget span,.fishNet{font-size:min(13vh,10cqw);filter:drop-shadow(0 4px 2px #643b2140)}
+.fairTarget b{top:44%;left:92%;font-size:1.15em;padding:.25em .8em}
+.stall1 .fairTarget{bottom:24%;left:calc(78% - var(--progress)*56%)}
+.stall1 .fairTarget b{left:50%;top:84%;translate:-50% 0}
+.fishNet{position:absolute;bottom:22%;left:5%}
+.lifeDone .stall0 .fairTarget{animation:releaseWish .65s .2s ease-in forwards}
+.lifeDone .stall1 .fairTarget{animation:catchFish .62s .2s ease-in-out forwards}
+@keyframes releaseWish{to{transform:translateY(-220%) rotate(15deg)}}
+@keyframes catchFish{60%{transform:translate(-5cqw,-8vh)}100%{transform:translate(-10cqw,0) scale(.35);opacity:0}}
