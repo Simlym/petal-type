@@ -7,7 +7,9 @@
 .gradeTitle small,.gradeDesk aside strong{overflow-wrap:anywhere}
 .gradeTitle small{font-size:.7em;max-width:55%}
 .gradeRow{display:grid;grid-template-columns:23% 40% 37%;padding:0 2%;font-size:1.14em}
-.gradeRow.checking{background:#ffedab;border-radius:.5em;box-shadow:inset 4px 0 #ec9a35}
+.gradeRow.checking{position:relative;isolation:isolate}
+.gradeRow.checking::before{content:"";position:absolute;z-index:-1;inset:14% 0;border-radius:.25em;background:linear-gradient(95deg,#ffe89a,#fff0b9 55%,transparent)}
+.gradeRow.checking::after{content:"";position:absolute;left:-6%;top:50%;transform:translateY(-50%);width:.6em;height:.8em;background:#267866;clip-path:polygon(0 0,100% 50%,0 100%)}
 .gradeRow span,.gradeRow em,.gradeTools strong{font:600 1em Consolas,monospace;color:#26507c}
 .gradeRow em{color:#cd3743;font-size:.91em;font-style:italic;animation:gradeWrite .32s}
 .gradeRow em:empty{animation:none}
