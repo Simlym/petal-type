@@ -55,7 +55,7 @@ main {width:max(var(--width),min(760px,94vw));margin:auto;padding-bottom:3vh}
 .line {gap:1em;line-height:1.25}
 h1,h2,p {margin:0}
 h1 {font-size:clamp(22px,3.1vh,31px);font-weight:900}
-.pick,#demo,#memory,.primary,.choices button {
+.pick,#demo,#memory,.primary,.choices button,:where(.progressActions) button {
   padding:.54em .86em;border-radius:12px;background:#ffdf86;border:2px solid #986333;
   box-shadow:0 3px #d99142;font-size:clamp(15px,2.05vh,20px);color:#674125;line-height:1.2
 }
@@ -128,7 +128,7 @@ p {line-height:1.8;color:#74624d}
 .options label {display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;padding:14px 0;border-bottom:1px solid #ecdfc7}
 input {width:23px;height:23px;accent-color:var(--leaf);cursor:pointer}
 select {padding:5px 10px;background:#f3ead8;font-size:16px}
-#ok {margin-top:22px}
+
 .list {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 [data-page=song] .list {grid-template-columns:1fr}
 .list button {padding:12px 10px;background:#fbf4e1;border:2px solid #e9dcc2;justify-content:start;gap:7px}
@@ -137,7 +137,7 @@ select {padding:5px 10px;background:#f3ead8;font-size:16px}
 .list small {font:700 12px Arial;color:#776350;margin-left:auto}
 .list svg {color:var(--leaf)}
 .choices {justify-content:center;gap:18px;margin-top:28px}
-.choices button,.primary {padding:.72em 1.28em}
+.choices button,.primary,.progressActions button {padding:.72em 1.28em}
 .primary,.choices .primary {background:#bdeb8b;color:#39592e;border-color:#548242;box-shadow:0 3px #639545}
 .primary:hover,.choices .primary:hover {background:#d5f7a8}
 .reward .plant {width:110px;height:134px;animation:grow .48s ease-out}
@@ -242,8 +242,12 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 #yarn:after {content:"";position:absolute;inset:6% 22%;border-radius:50%;rotate:37deg;background:repeating-linear-gradient(90deg,#ffb2b6 0 3px,#e35a75 3px 5px)}
 .friend.crossing #speech {visibility:hidden}
 .still #huahua {cursor:pointer}
-.progressActions{display:flex;align-items:center;justify-content:center;gap:1.7em}
-#resetProgress,#confirmReset{padding:.65em 1em;color:#99432d;background:#ffe9db}
+.progressActions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:20px}
+.progressActions button{min-width:7.2em}
+#resetProgress{background:#fff6e5;color:#785537;border-color:#c5a37a;box-shadow:0 3px #d7b992}
+#resetProgress:hover{background:#ffebc9}
+#confirmReset{color:#923e2b;background:#ffe9db;border-color:#c78164;box-shadow:0 3px #cf9072}
+#confirmReset:hover{background:#ffd7c2}
 .resetChoices{display:grid;gap:1em;text-align:left}
 .resetChoices button{display:block;text-align:left;background:#f8edd7;padding:1em 1.25em;font-size:1.1em}
 .resetChoices button:hover{background:#ffdfc5}

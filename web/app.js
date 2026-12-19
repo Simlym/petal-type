@@ -424,7 +424,7 @@ function settings() {
     '<label>' + title + '<input type="checkbox" name="' + key + '"' + (state[key]?' checked':'') + '></label>').join('') +
     '<label>乐曲示范速度<select name="step"><option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option></select></label>' +
     '</div><p>乐曲的琴声单独播放。点右上角喇叭可全部静音。</p><p>用实体键盘，切到英文输入法，不用按 Shift。</p><p>累计按对 ' + state.correct + ' 次　准确率 ' +
-    (state.attempts ? Math.round(state.correct * 100 / state.attempts) + '%' : '—') + '</p><div class="progressActions"><button id="resetProgress">重置进度…</button><button class="primary" id="ok">完成</button></div>')
+    (state.attempts ? Math.round(state.correct * 100 / state.attempts) + '%' : '—') + '</p><div class="progressActions"><button id="resetProgress">重置进度</button><button class="primary" id="ok">完成</button></div>')
   $('.options select[name="step"]').value = state.step
   $('.options select[name="theme"]').value = state.music ? state.theme : 'off'
   $('.options').onchange = event => {
