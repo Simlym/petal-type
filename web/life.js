@@ -203,7 +203,10 @@ const SchoolLife = (() => {
           <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}
           <button id="openCottage"><span>🏡</span><strong>我的小屋</strong><small>换家具，看看小伙伴</small></button></div></div>`
       bind()
-      $('#openCottage').onclick=()=>Cottage.open({log,root,header,bind,leave,save,badge})
+      $('#openCottage').onclick=cottage
+    }
+    function cottage() {
+      Cottage.open({log,root,header,bind,leave,save,badge})
     }
     function report() {
       leave()
@@ -368,7 +371,7 @@ const SchoolLife = (() => {
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {hub,report,schedule,itinerary,prepare,draw,press,complete,move,success,stop}
+    return {hub,report,schedule,itinerary,album,cottage,nameOf,prepare,draw,press,complete,move,success,stop}
   }
   return {open}
 })()

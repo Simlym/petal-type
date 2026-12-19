@@ -2,8 +2,6 @@
 #openReport,#lifeReport{background:#e4effb;color:#315b86}
 .campusBar:has(#openLife){gap:.48em}
 .campusBar:has(#openLife) button{padding-inline:.78em}
-.gamesDay{left:81%;top:72%;--pin:#aa4b29}
-.post{left:16%;top:26%;--pin:#775491}
 .lifeBar #wallet{margin-left:auto;background:#ffebae;color:#814b1a}
 .album .lifeCards button{min-height:18vh}
 .album button[aria-pressed=true]{outline:4px solid #208777;outline-offset:-5px}
@@ -87,7 +85,6 @@
 @keyframes passBaton{50%{transform:translateY(-230%) rotate(35deg)}}
 #dayPlan{padding:.35em 1em;background:#ffea9f;color:#804720;box-shadow:0 3px #ae6e35;white-space:nowrap}
 #dayPlan:hover{background:#ffda71}
-.campusMap #dayPlan{position:absolute;bottom:5%;left:3%;border:2px solid #955531}
 .activityGrid .lifeWelcome{padding:.38em 1em;gap:.8em}
 .activityGrid .lifeWelcome strong{min-width:0;flex:1}
 .activityGrid .lifeWelcome span{white-space:nowrap}

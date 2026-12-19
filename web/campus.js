@@ -6,6 +6,24 @@ const Campus = (() => {
   const today = () => new Date().toDateString()
   const number = n => Number.isSafeInteger(n) && n>=0 ? n : 0
   const index = (n,list) => number(n)<list.length ? number(n) : 0
+  // Anchor each door on the path beneath its building in school-map.png.
+  // Each row gives the path height and the left-to-right centers (percent).
+  const paths=[
+    [29, [[7,11.6,'post'],[8,29.2],[0,50.4,'school'],[15,71.2],[6,90,'gamesDay']]],
+    [58, [[14,9.2],[12,24.8],[10,41.1],[9,57.8],[11,74.3],[5,90.6,'sports']]],
+    [92, [['closet',10.6,'house'],[13,29.5],[4,50,'gate'],['cottage',71],[16,88.8]]]
+  ]
+  const areas=[
+    ['教学楼','#1b735d',[0]],
+    ['图书馆','#315e9d',[8,10,11]],
+    ['操场','#146d8a',[5,6]],
+    ['生活街','#a34522',[12,13]],
+    ['兴趣社团','#71428d',[15,16]],
+    ['伙伴广场','#9a4d1e',[4,9,7]],
+    ['温馨小屋','#a13b66',['closet','cottage',14]]
+  ]
+  const areaOf=id=>areas.find(([, ,ids])=>ids.includes(id))
+  const labels={0:'我的班级',4:'早安打招呼',5:'操场找朋友',closet:'换装小屋',cottage:'我的小屋'}
   const tasks = [
     {mode:4,title:'早安问好',goal:5},
     {mode:5,title:'邀请伙伴',goal:3},
@@ -40,6 +58,23 @@ const Campus = (() => {
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     const people=data.people
     const save=()=>saveClass(data)
+    const titleOf=id=>labels[id] || life().nameOf(id)
+    function visit(id) {
+      if(id==='closet') {
+        if(people.length) leave()
+        return wardrobe(0)
+      }
+      if(id==='cottage') return life().cottage()
+      begin(Number(id))
+    }
+    function landmarks() {
+      return paths.map(([y,doors],row)=>doors.map(([id,x,kind=''])=>{
+        const [area,color]=areaOf(id)
+        return `<button class="landmark ${kind}" data-trip="${id}" ${id==='closet'?'id="closet"':''}
+          style="--x:${x}%;--y:${y}%;--area:${color};--width:${row===1?14.9:17.5}%"
+          title="${area} · ${titleOf(id)}"><span>${titleOf(id)}</span></button>`
+      }).join('')).join('')
+    }
     function bar(title) {
       return `<div class="classTabs campusBar"><button id="campusHome">‹ 校园地图</button><strong>${title}</strong><button id="manage">管理名单</button></div>`
     }
@@ -51,28 +86,23 @@ const Campus = (() => {
       leave()
       const stats=daily(data)
       const trip=life().itinerary()
-      root.innerHTML=`<div class="classTabs campusBar"><strong>快乐校园</strong>
+      root.innerHTML=`<div class="classTabs campusBar mapBar"><strong>快乐校园</strong>
         <span>${esc(data.school)} · ${esc(data.group)}</span>
         <button id="openLife">校园生活</button>
-        <button id="openReport">家长报告</button>
+        <button id="mapAlbum">🪙 ${number(data.life.coins)} · 收藏册</button>
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
+        <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
         <div class="campusMap daylight${trip.count}">
           ${Cottage.weather(data.life)}
-          <button id="dayPlan">${trip.label} ›</button>
-          <button class="pin gate" data-trip="4">早安打招呼</button>
-          <button class="pin school" data-trip="0">我的班级</button>
-          <button class="pin sports" data-trip="5">操场找朋友</button>
-          <button class="pin house" id="closet">换装小屋</button>
-          <button class="pin gamesDay" data-trip="6">校园运动会</button>
-          <button class="pin post" data-trip="7">校园小信使</button>
+          ${landmarks()}
         </div>
-        <div class="daily"><strong>今日任务<small>每项奖励一颗星</small></strong>
+        <div class="daily"><button id="dayPlan">${trip.label} ›</button><strong>今日任务<small>每项奖励一颗星</small></strong>
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}</div>`
-      root.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>begin(+b.dataset.trip))
-      $('#closet').onclick=()=>wardrobe(0)
+      root.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>visit(b.dataset.trip))
+      $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
       $('#openLife').onclick=()=>life().hub()
       $('#openReport').onclick=()=>life().report()
