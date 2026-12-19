@@ -21,7 +21,8 @@ async function check(browser){
   })))
   await click('nav [data-page=classroom]')
   assert.equal(await count(),200)
-  await click('#closet')
+  await click('summary:has-text("生活小屋")')
+  await click('.placeMenu [data-trip="closet"]')
   await select('tab',4)
   const current=()=>page.inputValue('#wearer')
   await select('part',3)
@@ -69,7 +70,8 @@ async function check(browser){
   const first=(await people())[0]
   assert.deepEqual([first.cut,first.bottom,first.trim,first.sole,first.shoes,first.neck,first.bag],[11,9,6,3,8,4,5])
   await page.reload()
-  await click('#closet')
+  await click('summary:has-text("生活小屋")')
+  await click('.placeMenu [data-trip="closet"]')
   assert.deepEqual((await people())[0],first)
   await select('tab',0)
   for(const i of [1,2]){

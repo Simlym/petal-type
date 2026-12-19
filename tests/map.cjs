@@ -11,57 +11,77 @@ async function check(browser) {
   const click=s=>page.click(s)
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   await click('nav [data-page=classroom]')
-  for(const [width,height] of [[900,610],[900,850],[1200,800],[1920,1009],[2560,1080]]) {
-    await page.setViewportSize({width,height})
-    const issues=await page.evaluate(()=>{
-      const bad=[]
-      const map=document.querySelector('.campusMap')
-      const rect=map.getBoundingClientRect()
-      if(rect.width<innerWidth*.97 || rect.height<innerHeight*.64) bad.push('map too small')
-      if(document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight+1) bad.push('overflow')
-      for(const b of map.querySelectorAll('button')) {
-        const target=b.getBoundingClientRect()
-        const label=b.firstChild.getBoundingClientRect()
-        if(label.left<target.left || label.right>target.right || label.bottom>rect.bottom) bad.push(b.textContent)
-        for(const r of [label,target]) {
-          const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
-          if(hit?.closest('button')!==b) bad.push('unreachable '+b.textContent)
-        }
-      }
-      return bad
-    })
-    assert.deepEqual(issues,[],width+' x '+height+': '+issues)
-  }
-  await page.setViewportSize({width:900,height:610})
+  const groups={'教学楼':[0],'图书馆':[8,10,15,11],'操场':[5,6,16],'校门口':[4,9,7],
+    '生活小屋':['closet','cottage',14],'食堂':[13,12]}
+  const openPlace=name=>page.locator('summary').filter({hasText:name}).click()
   const places={0:'.seats',4:'.morning',5:'.playtime',6:'.runner',7:'.parcel',8:'.scene8',9:'.scene9',
     10:'[data-chapter]',11:'.scene11',12:'.shopSlip',13:'.tray',14:'.outingChoices .petPal',15:'.outingChoices',
     16:'.outingChoices',cottage:'.myRoom',closet:'#wearer'}
-  assert.equal(await page.locator('.landmark').count(),Object.keys(places).length)
-  for(const [id,scene] of Object.entries(places)) {
-    await click(`.landmark[data-trip="${id}"]`)
-    await page.waitForSelector(scene)
-    if(id!=='0') {
-      assert.equal(await page.getAttribute('.sceneTabs [aria-pressed=true]','data-scene'),id)
-      assert.ok(await page.locator('.campusBar').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  const ids=async selector=>page.locator(selector).evaluateAll(buttons=>buttons.map(b=>b.dataset.trip))
+  const expected=Object.keys(places).sort()
+  assert.equal(await page.locator('.landmark').count(),6)
+  assert.deepEqual((await ids('.campusMap [data-trip]')).sort(),expected)
+  for(const [width,height] of [[900,610],[900,850],[1200,800],[1920,1009],[2560,1080]]) {
+    await page.setViewportSize({width,height})
+    for(const name of Object.keys(groups)) {
+      if(name!=='教学楼') await openPlace(name)
+      const issues=await page.evaluate(()=>{
+        const bad=[]
+        const map=document.querySelector('.campusMap')
+        const rect=map.getBoundingClientRect()
+        if(rect.width<innerWidth*.97 || rect.height<innerHeight*.64) bad.push('map too small')
+        if(document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight+1) bad.push('overflow')
+        for(const b of map.querySelectorAll('.landmark span,details[open] button')) {
+          const r=b.getBoundingClientRect()
+          const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+          if(!b.contains(hit) || r.left<rect.left || r.right>rect.right || r.top<rect.top || r.bottom>rect.bottom) bad.push(b.textContent)
+        }
+        return bad
+      })
+      assert.deepEqual(issues,[],width+' x '+height+' '+name+': '+issues)
+      if(name!=='教学楼') {
+        assert.deepEqual(await ids('details[open] button'),groups[name].map(String))
+        await page.keyboard.press('Escape')
+        assert.equal(await page.locator('details[open]').count(),0)
+      }
     }
-    await click('#campusHome')
   }
-  const tab=id=>click(`[data-scene="${id}"]`)
-  const groups=[[4,7,9],[5,6],[8,10,11],[12,13],[14,'cottage','closet'],[15,16]]
-  for(const group of groups) {
-    await click(`.landmark[data-trip="${group[0]}"]`)
-    for(const id of [...group.slice(1),group[0]]) {
-      await tab(id)
+  await page.setViewportSize({width:900,height:610})
+  await openPlace('图书馆')
+  await openPlace('操场')
+  assert.equal(await page.locator('details[open]').count(),1)
+  await page.locator('.campusMap').click({position:{x:15,y:15}})
+  assert.equal(await page.locator('details[open]').count(),0)
+  await click('#openLife')
+  assert.deepEqual((await ids('.directory [data-trip]')).sort(),expected)
+  for(const [name,group] of Object.entries(groups)){
+    const row=page.locator('.directoryRow').filter({hasText:name})
+    assert.deepEqual(await row.locator('button').evaluateAll(bs=>bs.map(b=>b.dataset.trip)),group.map(String))
+  }
+  await click('#campusHome')
+  for(const [name,group] of Object.entries(groups)) {
+    for(const id of group) {
+      if(name!=='教学楼') await openPlace(name)
+      await click('.campusMap [data-trip="'+id+'"]')
       await page.waitForSelector(places[id])
-      assert.equal(await page.getAttribute('.sceneTabs [aria-pressed=true]','data-scene'),String(id))
+      if(id!==0){
+        const tabs=page.locator('.sceneTabs')
+        assert.equal(await tabs.getAttribute('aria-label'),name)
+        assert.deepEqual(await tabs.locator('button').evaluateAll(bs=>bs.map(b=>b.dataset.scene)),group.map(String))
+        assert.equal(await page.getAttribute('.sceneTabs [aria-pressed=true]','data-scene'),String(id))
+        assert.ok(await page.locator('.campusBar').evaluate(el=>el.scrollWidth<=el.clientWidth),name)
+        const next=group[(group.indexOf(id)+1)%group.length]
+        await click('[data-scene="'+next+'"]')
+        await page.waitForSelector(places[next])
+      }
+      await click('#campusHome')
     }
-    await click('#campusHome')
   }
-  // Changing buildings must also cancel any pending answer animation.
   await page.clock.install()
-  await click('.landmark[data-trip="12"] span')
+  await openPlace('食堂')
+  await click('.placeMenu [data-trip="12"]')
   await page.keyboard.type(await page.textContent('.spelling div'))
-  await tab(13)
+  await click('[data-scene="13"]')
   await page.clock.runFor(1200)
   await page.waitForSelector('.tray')
   assert.equal(await page.textContent('.sceneTabs b'),'1 / 5')
@@ -70,7 +90,7 @@ async function check(browser) {
   await page.waitForSelector('.album')
   await click('#campusHome')
   assert.deepEqual(errors,[])
-  console.log('Passed full-window map, 16 building and label targets, direct navigation and return.')
+  console.log('Passed full-window map, six locations, unique activity assignments, directory and navigation.')
 }
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})

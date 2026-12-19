@@ -10,7 +10,7 @@ async function check(browser) {
   page.setDefaultTimeout(4000)
   const click=s=>page.click(s)
   const txt=s=>page.textContent(s)
-  const mode=n=>click(`[data-life="${n}"]`)
+  const mode=n=>click(`[data-life="${n}"],.directory [data-trip="${n}"]`)
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petalType.classroom.v1')).life)
   const solve=async()=>{
     const word=await txt('.spelling div')
@@ -24,7 +24,8 @@ async function check(browser) {
   await page.clock.install({time:new Date(2026,4,6,9)})
   await page.clock.pauseAt(new Date(2026,4,6,9,1))
   await click('nav [data-page=classroom]')
-  await click('.gate')
+  await click('summary:has-text("校门口")')
+  await click('.placeMenu [data-trip="4"]')
   for(let i=0;i<5;i++) await solve()
   assert.equal((await read()).coins,80)
   await click('#anotherTrip')
@@ -118,7 +119,7 @@ async function check(browser) {
   }
   assert.deepEqual((await read()).stamps,[1,1,1])
   await click('#lifeHome')
-  await click('#openCottage')
+  await click('.directory [data-trip="cottage"]')
   await fits()
   assert.equal((await read()).companion,2)
   assert.match(await txt('.wallSticker'),/🏰/)
@@ -126,7 +127,7 @@ async function check(browser) {
   for(const n of [1,0,1]) await click(`[data-place="0-${n}"]`)
   await page.reload()
   await click('#openLife')
-  await click('#openCottage')
+  await click('.directory [data-trip="cottage"]')
   assert.equal((await read()).coins,coins-30)
   assert.equal(await page.getAttribute('[data-place="0-1"]','aria-pressed'),'true')
   for(let i=-1;i<4;i++) {

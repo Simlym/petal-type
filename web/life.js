@@ -137,7 +137,7 @@ const SchoolLife = (() => {
     function stop() { round=null;reset() }
     function header(title,id) {
       return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 校园地图</button>
-        ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">校园生活</button><button id="lifeReport">家长报告</button></div>`
+        ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">活动目录</button><button id="lifeReport">家长报告</button></div>`
     }
     function bind() {
       campus.bindTabs()
@@ -199,12 +199,10 @@ const SchoolLife = (() => {
       leave()
       stop()
       root.innerHTML=header('校园生活')+`<div class="lifeHub activityGrid">
-        <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span><button id="dayPlan">${itinerary().label} ›</button></div>
-        <div class="lifeCards">${activities.map(([title,caption,icon],i)=>`<button data-life="${i+6}">
-          <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}
-          <button id="openCottage"><span>🏡</span><strong>我的小屋</strong><small>换家具，看看小伙伴</small></button></div></div>`
+        <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>故事 ${log.level} / 3　待复习 ${pending().length} 项</span><button id="dayPlan">${itinerary().label} ›</button></div>
+        <div class="directory">${campus.directory()}</div></div>`
       bind()
-      $('#openCottage').onclick=cottage
+      campus.bindTrips()
     }
     function cottage() {
       Cottage.open({log,root,header,bind,leave,save,badge})
@@ -306,7 +304,7 @@ const SchoolLife = (() => {
           outing?outing.result():['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
         scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
           <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div></div>`
-        panel.innerHTML=`<button id="goLife">返回校园生活</button><button id="dayPlan">${itinerary().label}</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
+        panel.innerHTML=`<button id="goLife">活动目录</button><button id="dayPlan">${itinerary().label}</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
           `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':Outings.list[mode-12]?.options?'再选一次':'再来一轮'}</button>`}`
         bind()
         $('#goLife').onclick=hub
@@ -372,7 +370,7 @@ const SchoolLife = (() => {
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {hub,report,schedule,itinerary,album,cottage,nameOf,prepare,draw,press,complete,move,success,stop}
+    return {hub,report,schedule,itinerary,album,cottage,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop}
   }
   return {open}
 })()

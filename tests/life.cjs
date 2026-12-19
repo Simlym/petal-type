@@ -10,7 +10,7 @@ async function check(browser) {
   page.setDefaultTimeout(4000)
   const click=s=>page.click(s)
   const txt=s=>page.textContent(s)
-  const mode=n=>click(`[data-life="${n}"]`)
+  const mode=n=>click(`[data-life="${n}"],.directory [data-trip="${n}"]`)
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petalType.classroom.v1')))
   const solve=async()=>{
     const word=await txt('.spelling div')
@@ -93,7 +93,8 @@ async function check(browser) {
   await click('#emptyClass')
   await click('#saveClass')
   await click('#campusHome')
-  await click('.gamesDay')
+  await click('summary:has-text("操场")')
+  await click('.placeMenu [data-trip="6"]')
   await click('#openRoster')
   await click('#cancelClass')
   await click('#lifeHome')

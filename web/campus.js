@@ -6,24 +6,20 @@ const Campus = (() => {
   const today = () => new Date().toDateString()
   const number = n => Number.isSafeInteger(n) && n>=0 ? n : 0
   const index = (n,list) => number(n)<list.length ? number(n) : 0
-  // Anchor each door on the path beneath its building in school-map.png.
-  // Each row gives the path height and the left-to-right centers (percent).
-  const paths=[
-    [29, [[7,11.6,'post'],[8,29.2],[0,50.4,'school'],[15,71.2],[6,90,'gamesDay']]],
-    [58, [[14,9.2],[12,24.8],[10,41.1],[9,57.8],[11,74.3],[5,90.6,'sports']]],
-    [92, [['closet',10.6,'house'],[13,29.5],[4,50,'gate'],['cottage',71],[16,88.8]]]
-  ]
+  // One home for each activity. Coordinates mark the paths in campus-garden.png.
   const areas=[
-    ['教学楼','#1b735d',[0]],
-    ['图书馆','#315e9d',[8,10,11]],
-    ['操场','#146d8a',[5,6]],
-    ['生活街','#b53927',[12,13]],
-    ['兴趣社团','#71428d',[15,16]],
-    ['伙伴广场','#86600c',[4,9,7]],
-    ['温馨小屋','#a13b66',['closet','cottage',14]]
+    {name:'教学楼',color:'#19705d',ids:[0],x:50,y:46},
+    {name:'图书馆',color:'#704888',ids:[8,10,15,11],x:21.5,y:38},
+    {name:'操场',color:'#24629d',ids:[5,6,16],x:82,y:52},
+    {name:'校门口',color:'#a34b26',ids:[4,9,7],x:16,y:87},
+    {name:'生活小屋',color:'#a13b66',ids:['closet','cottage',14],x:48,y:88},
+    {name:'食堂',color:'#99591e',ids:[13,12],x:81,y:86}
   ]
-  const areaOf=id=>areas.find(([, ,ids])=>ids.includes(id))
-  const labels={0:'我的班级',4:'早安打招呼',5:'操场找朋友',closet:'换装小屋',cottage:'我的小屋'}
+  const specials={
+    0:['我的班级','点名、发作业、合影','🏫'],4:['早安打招呼','向老师和同学问好','👋'],
+    5:['操场找朋友','邀请同学来跳绳','🤝'],closet:['换装小屋','挑头像、换衣服','🎀'],
+    cottage:['我的小屋','选家具、换季节','🏡']
+  }
   const tasks = [
     {mode:4,title:'早安问好',goal:5},
     {mode:5,title:'邀请伙伴',goal:3},
@@ -58,7 +54,7 @@ const Campus = (() => {
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     const people=data.people
     const save=()=>saveClass(data)
-    const titleOf=id=>labels[id] || life().nameOf(id)
+    const activity=id=>specials[id] || life().activity(id)
     function visit(id) {
       if(id==='closet') {
         if(people.length) leave()
@@ -67,18 +63,34 @@ const Campus = (() => {
       if(id==='cottage') return life().cottage()
       begin(Number(id))
     }
+    function choices(ids) {
+      return ids.map(id=>{
+        const [title,hint,icon]=activity(id)
+        return `<button data-trip="${id}" title="${hint}"><i aria-hidden="true">${icon}</i>${title}</button>`
+      }).join('')
+    }
     function landmarks() {
-      return paths.map(([y,doors],row)=>doors.map(([id,x,kind=''])=>{
-        const [area,color]=areaOf(id)
-        return `<button class="landmark ${kind}" data-trip="${id}" ${id==='closet'?'id="closet"':''}
-          style="--x:${x}%;--y:${y}%;--area:${color};--width:${row===1?14.9:17.5}%"
-          title="${area} · ${titleOf(id)}"><span>${titleOf(id)}</span></button>`
-      }).join('')).join('')
+      return areas.map(({name,color,ids,x,y})=>{
+        const style=`--x:${x}%;--y:${y}%;--area:${color}`
+        if(ids.length===1) return `<button class="landmark school" data-trip="${ids[0]}" style="${style}">
+          <span>${name} · ${activity(ids[0])[0]}</span></button>`
+        return `<details class="landmark" style="${style}">
+          <summary><span>${name}</span></summary>
+          <div class="placeMenu ${y>50?'above':''}">${choices(ids)}</div>
+        </details>`
+      }).join('')
+    }
+    function directory() {
+      return areas.map(({name,color,ids})=>`<div class="directoryRow" style="--area:${color}">
+        <strong>${name}</strong>${choices(ids)}</div>`).join('')
+    }
+    function bindTrips() {
+      root.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>visit(b.dataset.trip))
     }
     function sceneTabs(id,progress='') {
-      const [name,color,ids]=areaOf(id)
+      const {name,color,ids}=areas.find(area=>area.ids.includes(id))
       return `<div class="sceneTabs" role="group" aria-label="${name}" style="--area:${color}">
-        <strong>${name}</strong>${ids.map(n=>`<button data-scene="${n}" aria-pressed="${id===n}">${titleOf(n)}</button>`).join('')}
+        <strong>${name}</strong>${ids.map(n=>`<button data-scene="${n}" aria-pressed="${id===n}">${activity(n)[0]}</button>`).join('')}
         ${progress?`<b>${progress}</b>`:''}</div>`
     }
     function bindTabs() {
@@ -105,7 +117,7 @@ const Campus = (() => {
       const trip=life().itinerary()
       root.innerHTML=`<div class="classTabs campusBar mapBar"><strong>快乐校园</strong>
         <span>${esc(data.school)} · ${esc(data.group)}</span>
-        <button id="openLife">校园生活</button>
+        <button id="openLife">活动目录</button>
         <button id="mapAlbum">🪙 ${number(data.life.coins)} · 收藏册</button>
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="openReport">家长报告</button>
@@ -118,7 +130,20 @@ const Campus = (() => {
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}</div>`
-      root.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>visit(b.dataset.trip))
+      bindTrips()
+      const atlas=root.querySelector('.campusMap')
+      atlas.onclick=e=>{
+        const opened=atlas.querySelector('details[open]')
+        if(opened && !opened.contains(e.target)) opened.open=false
+      }
+      atlas.onkeydown=e=>{
+        if(e.key!=='Escape') return
+        const opened=atlas.querySelector('details[open]')
+        if(opened) {
+          opened.open=false
+          opened.querySelector('summary').focus()
+        }
+      }
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
       $('#openLife').onclick=()=>life().hub()
@@ -250,7 +275,7 @@ const Campus = (() => {
         arrange(start,first)
       })
     }
-    return {map,arrange,bar,bind,sceneTabs,bindTabs,manage:()=>edit(data)}
+    return {map,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }
   return {open,record,decor}
 })()
