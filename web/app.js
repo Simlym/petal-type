@@ -511,7 +511,8 @@ document.addEventListener('click', event => {
   if (event.target.closest('button') && !document.querySelector('dialog[open]')) document.activeElement.blur()
 })
 document.addEventListener('keydown', event => {
-  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+  if (event.ctrlKey || event.altKey || event.metaKey) return
+  if (event.repeat && !(page==='classroom' && ['ArrowLeft','ArrowRight'].includes(event.key) && $('#wearer'))) return
   audio.unlock()
   if (['garden','library'].includes(page) || dialog.open) return
   if (page === 'classroom') return Classroom.key(event)

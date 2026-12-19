@@ -296,7 +296,18 @@ const Classroom = (() => {
     draw()
   }
   function key(e) {
-    if (editor.open || !root.querySelector('.spelling')) return
+    if (editor.open) return
+    const wearer=root.querySelector('#wearer')
+    if (wearer) {
+      if (e.isComposing || e.keyCode===229 || e.shiftKey || document.activeElement.matches('input,textarea,select,[contenteditable]') || root.querySelector('.dedup')) return
+      const step={ArrowLeft:-1,ArrowRight:1}[e.key]
+      if (!step) return
+      e.preventDefault()
+      wearer.selectedIndex=(wearer.selectedIndex+step+wearer.length)%wearer.length
+      wearer.dispatchEvent(new Event('change'))
+      return
+    }
+    if (!root.querySelector('.spelling')) return
     if (e.isComposing || e.keyCode===229) {
       $('.spelling small').textContent='请切换到英文输入法'
       return

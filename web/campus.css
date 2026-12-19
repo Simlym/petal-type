@@ -80,7 +80,8 @@
 @keyframes schoolShadow{50%{transform:scaleX(.65);opacity:.6}}
 .fittings{width:59%;height:93%;padding:1em 1.15em;background:#fffdf4;border-radius:24px;box-shadow:0 6px #cb835a;display:flex;flex-direction:column;gap:1.2vh;font-size:.94em}
 .wearRow,.wearTabs{display:flex;align-items:center;gap:.5em}
-.wearRow label{flex:1;min-width:0}
+.wearRow select{flex:1;min-width:0}
+.wearRow small{text-align:center;white-space:nowrap;font-size:.76em;color:#825635}
 .wearTabs{justify-content:space-between;padding:.26em;background:#f6ead6;border-radius:16px}
 .fittings button,.fittings select{padding:.42em .76em;background:#f7ebd9;border-radius:12px}
 .fittings select{max-width:67%;text-overflow:ellipsis}

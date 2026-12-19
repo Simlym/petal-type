@@ -113,8 +113,11 @@ const Campus = (() => {
       }
       root.innerHTML=bar('换装小屋')+`<div class="dressing">
         <div class="mirror">${portrait(p,true)}<strong>${esc(p.name)}</strong></div>
-        <div class="fittings"><div class="wearRow"><label>给谁换装？
-        <select id="wearer">${people.map((q,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1} · ${esc(q.name)}（${q.role}）</option>`).join('')}</select></label>
+        <div class="fittings"><div class="wearRow">
+        <button id="prevWearer" aria-label="上一位" aria-keyshortcuts="ArrowLeft" title="上一位（←）">←</button>
+        <select id="wearer" aria-label="给谁换装？">${people.map((q,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1} · ${esc(q.name)}（${q.role}）</option>`).join('')}</select>
+        <button id="nextWearer" aria-label="下一位" aria-keyshortcuts="ArrowRight" title="下一位（→）">→</button>
+        <small>${i+1} / ${people.length}</small>
         <button id="rollLook">随机搭配</button></div>
         <div class="wearTabs">${[4,0,1,2,3].map(n=>`<button data-tab="${n}" aria-pressed="${tab===n}">${tabs[n]}</button>`).join('')}</div>
         ${sections.length?`<div class="wearParts">${sections.map((t,n)=>`<button data-part="${n}" aria-pressed="${part===n}">${t}</button>`).join('')}</div>`:''}
@@ -124,7 +127,15 @@ const Campus = (() => {
         ${tab===4?'<button id="newFace">换个脸</button><button id="distinct">全班去重</button>':''}
         <button id="wearDone">穿好啦，回教室</button></div></div></div>`
       bind()
-      $('#wearer').onchange=e=>wardrobe(+e.target.value,tab,null,part)
+      function switchTo(next) {
+        if(next===i) return
+        const scroll=root.querySelector('.wearOptions').scrollTop
+        wardrobe(next,tab,null,part)
+        root.querySelector('.wearOptions').scrollTop=scroll
+      }
+      $('#wearer').onchange=e=>switchTo(+e.target.value)
+      $('#prevWearer').onclick=()=>switchTo((i+people.length-1)%people.length)
+      $('#nextWearer').onclick=()=>switchTo((i+1)%people.length)
       function apply(changes) {
         const updated={...p,...changes}
         const copy=people.slice()
