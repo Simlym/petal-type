@@ -24,9 +24,8 @@ body[data-page=classroom] main{width:min(96vw,150vh,1440px);padding:1.6vh 0}
 .seat i{position:absolute;right:8%;top:22%;color:#ffb50a;font-style:normal;text-shadow:0 1px 2px #a9510a;-webkit-text-stroke:1px white;font-size:1.45em}
 .focusSeat span,.seat:hover span{background:#d3fff0;border-color:#278067;box-shadow:0 4px #278067,0 0 12px white}
 .answer{z-index:2}
-.answer .portrait{transform:translateY(-16%);animation:salute .48s ease-in-out 2}
+.answer .portrait{transform:translateY(-12%)}
 .answer b{position:absolute;top:-24%;left:62%;padding:.22em .7em;border-radius:20px 20px 20px 0;background:white;color:#227461;box-shadow:0 3px #278067;white-space:nowrap;animation:popIn .25s}
-@keyframes salute{50%{transform:translateY(-24%) rotate(7deg)}}
 @keyframes popIn{from{transform:scale(0)}}
 .classPrompt{position:relative;justify-content:space-around;min-height:14vh;text-align:center;font-weight:bold}
 .classPrompt small{display:block;font-size:.8em;color:#84644b;font-weight:500}

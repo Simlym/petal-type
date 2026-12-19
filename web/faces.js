@@ -86,14 +86,14 @@ const Faces = (()=>{
     const expression=[eye,closed,eye,almond,'<ellipse cx="36" cy="51" rx="3" ry="4" fill="#45222a"/><circle cx="35" cy="49" r="1" fill="white" stroke="none"/>',
       '<path d="M28 49Q36 56 43 49M29 50L27 50" fill="none" stroke-width="2.2"/>',
       '<g transform="rotate(10 36 51)">'+almond+'<path d="M28 49L25 47" stroke-width="1.6"/></g>',eye][eyes]
-    const mouth=[
+    const mouths=[
       '<path d="M44 62Q50 63 56 62C55 71 45 71 44 62Z" fill="#ae4850"/><path d="M46 66Q50 64 54 66Q50 71 46 66" fill="#ff9993" stroke="none"/>',
       '<path d="M45 63Q50 68 55 63" fill="none" stroke-width="1.45"/>',
       '<ellipse cx="50" cy="65" rx="2.8" ry="3.4" fill="#dd7375"/>',
       '<path d="M47 64V66A3 3 0 0 0 53 66V64" fill="#ff8991"/><path d="M44 62Q50 66 56 62" fill="none"/>',
       '<path d="M44 62H56Q51 75 44 62Z" fill="#d65a64"/><path d="M46 62L49 65L51 62" fill="white" stroke-width=".5"/>',
       '<path d="M45 64Q48 66 50 64Q52 66 55 64" stroke-width="1.4" fill="none"/>'
-    ][smile]
+    ]
     const frame=['','#392b32','#bd4859','#315489','#ae7230','#74519d','#523b3b'][specs]
     const lens=specs===3?'<rect x="25" y="42" width="22" height="17" rx="4"/>':specs===6?'<path d="M25 46Q27 63 40 58Q47 56 47 46"/>':`<ellipse cx="36" cy="50" rx="11" ry="${specs===5?8:10.5}"/>`
     return `<g stroke="${ink}" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">
@@ -106,9 +106,13 @@ const Faces = (()=>{
       <path fill="url(#${id}s)" d="${jaw}Q71 18 50 17Q28 18 18 41Z"/>
       ${cheek===4?'':pair(`<ellipse cx="27" cy="59" rx="8" ry="4.7" fill="url(#${id}b)" stroke="none"/>`+['','<path d="M24 58h.4m3 2h.4m2 -2h.4" stroke="#a65d47"/>','<path fill="#ea5c79" stroke="none" d="M27 58Q21 54 27 63Q33 54 27 58"/>','<path fill="#ffdc54" stroke="none" d="M27 55L28 58H31L29 60L30 63L27 61L24 63L25 60L23 58H26Z"/>'][cheek])}
       ${pair('<path d="M30 40Q35 37 41 39" fill="none" stroke="#8b5044" stroke-width="1.2"/>')}
-      ${eyes===2?eye+'<g transform="translate(100 0) scale(-1 1)">'+closed+'</g>':pair(expression)}
+      <g class="${eyes===1||eyes===5?'':'schoolEyes'}">${eyes===2?eye:pair(expression)}</g>
+      ${eyes===1||eyes===5?'':`<g class="schoolLids" opacity="0">${eyes===2?closed:pair(closed)}</g>`}
+      ${eyes===2?'<g transform="translate(100 0) scale(-1 1)">'+closed+'</g>':''}
       <path d="M49 58Q50 59 51 58" stroke="#e89c80" fill="none"/>
-      ${mouth}
+      <g class="schoolMouth">${mouths[smile]}
+        ${smile===1||smile===5?`<g class="schoolSpeech" opacity="0">${mouths[0]}</g>`:''}
+      </g>
       <g fill="${lock}"><path d="${fringe}" stroke="none"/>${crown}
       <path d="M21 26Q31 11 47 13L42 15L49 15Q33 18 21 26M58 14Q71 15 77 25L68 20L69 22Z" fill="white" stroke="none" opacity=".19"/>
       ${pair('<path d="M16 39Q16 51 23 56L22 42L26 32Z" stroke="none"/>')}

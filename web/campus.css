@@ -82,12 +82,20 @@ body[data-page=classroom] main:has(.campusMap){width:100%;padding:1.1vh 1vw 1.6v
 .friends .buddy:enabled:focus-visible{outline-offset:6px}
 
 .mirror .figure{position:absolute;left:50%;translate:-50% 0;stroke:none;filter:drop-shadow(0 3px 3px #53382733)}
-.schoolGreeting,.buddy.invited .schoolArm{display:none}
-.buddy.invited .schoolGreeting{display:inline}
-.buddy.invited .schoolWrist{transform-origin:19px 95px;animation:schoolWave .4s ease-in-out alternate infinite}
+.schoolGreeting,:is(.buddy.invited,.lifeDone .lifePerson) .schoolArm{display:none}
+:is(.buddy.invited,.lifeDone .lifePerson) .schoolGreeting{display:inline}
 @keyframes schoolWave{from{transform:rotate(-18deg)}to{transform:rotate(12deg)}}
-.buddy.answer .schoolHead{transform-origin:50px 76px;animation:schoolNod .48s ease-in-out 2}
-@keyframes schoolNod{50%{transform:rotate(6deg) translateY(2px)}}
+@media(prefers-reduced-motion:no-preference){
+  :is(.buddy.invited,.lifeDone .lifePerson) .schoolWrist{transform-origin:19px 95px;animation:schoolWave .4s ease-in-out alternate infinite}
+  :is(.friends,.lifeScene,.room:not(.photo),.mirror) .schoolEyes{transform-origin:50px 51px;animation:schoolBlink 4.2s var(--blink-delay) ease-in-out infinite}
+  :is(.friends,.lifeScene,.room:not(.photo),.mirror) .schoolLids{animation:schoolClose 4.2s var(--blink-delay) infinite}
+  :is(.answer,.lifeDone .lifePerson,.scene9 .lifePerson) .schoolSpeech{animation:schoolSpeak .72s}
+  :is(.answer,.lifeDone .lifePerson,.scene9 .lifePerson) .schoolMouth{transform-box:fill-box;transform-origin:center;animation:schoolTalk .72s ease-in-out}
+  @keyframes schoolBlink{0%,94%,100%{transform:scaleY(1);opacity:1}96%,97%{transform:scaleY(.1);opacity:0}}
+  @keyframes schoolClose{0%,94%,99%,100%{opacity:0}95%,98%{opacity:1}}
+  @keyframes schoolSpeak{0%,100%{opacity:0}8%,92%{opacity:1}}
+  @keyframes schoolTalk{0%,100%{transform:scaleY(1)}20%,66%{transform:scaleY(.22)}43%,85%{transform:scaleY(1.18)}}
+}
 .jumping .buddy{z-index:1}
 .jumping .schoolBody{transform-origin:50px 147px;animation:schoolJump .9s ease-in-out infinite}
 .jumping .shoeShadow{transform-origin:50px 147px;animation:schoolShadow .9s ease-in-out infinite}

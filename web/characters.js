@@ -12,6 +12,45 @@ const Characters = (() => {
     [169,912,622,10,316,0],[477,909,631,323,621,0],[787,908,622,628,937,0],[1098,911,618,955,1236,0],
     [172,1228,935,0,313,0],[481,1222,928,314,641,0],[789,1228,927,643,924,0],[1103,1228,928,951,1245,0]
   ]
+  // Sprite coordinates: left/right eye centres, eye radius, mouth top centre and half-width.
+  // A missing eye is already smiling shut in the drawing.
+  const features = [
+    [149,186,228,183,23,191,211,15],[446,185,529,182,23,490,210,15],
+    [738,189,821,186,23,781,214,15],[1047,179,1126,178,22,1087,206,15],
+    [139,491,224,486,23,185,516,15],[441,491,521,487,23,485,516,15],
+    [744,496,829,496,23,789,523,15],[1052,494,1131,494,22,1092,521,15],
+    [142,793,225,793,22,185,822,16],[442,793,523,793,22,483,822,16],
+    [739,792,825,792,22,783,821,17],[1047,795,1133,793,22,1091,822,17],
+    [137,1097,222,1094,22,181,1124,16],[437,1095,519,1094,22,478,1123,17],
+    [738,1095,820,1095,21,780,1126,16],[0,0,0,0,0,1091,1117,21],
+    [119,219,214,219,27,167,256,18],[426,222,518,221,26,473,256,17],
+    [717,226,809,226,27,764,262,17],[1052,218,1142,216,27,1099,254,17],
+    [125,518,221,518,27,174,556,18],[437,517,534,514,28,487,556,19],
+    [735,515,836,514,27,787,555,22],[1049,513,1146,512,27,1099,553,21],
+    [119,822,219,822,27,168,863,21],[425,819,529,819,27,478,858,20],
+    [733,817,0,0,27,787,854,22],[1049,818,1147,818,26,1098,860,22],
+    [120,1120,223,1120,27,173,1170,25],[431,1114,529,1114,27,482,1162,24],
+    [734,1106,838,1105,27,789,1161,29],[1050,1104,1153,1104,28,1103,1162,33]
+  ]
+  function expression(face) {
+    const [lx,ly,rx,ry,r,x,y,w]=features[face]
+    const lid=(cx,cy)=>cx?`<g transform="translate(${cx} ${cy}) scale(${r/23})">
+      <path d="M-26 -5Q-23 -9 -19 -13C-9 -26 13 -26 21 -12L26 -5Q22 22 0 20Q-22 22 -26 -5"/>
+      <path d="M-17 5Q0 -12 17 5" fill="none" stroke="#492626" stroke-width="5" stroke-linecap="round"/>
+    </g>`:''
+    const h=heads[face][1]-y-(face>=28?22:face>=16?18:14)
+    const skin=face<14?'#fbd6c0':face===15||face>=30?'#fcc4a1':'#facdb3'
+    return `<g fill="${skin}" stroke="none">
+      <g class="schoolLids" opacity="0">${lid(lx,ly)}${lid(rx,ry)}</g>
+      <g class="schoolSpeech" opacity="0" transform="translate(${x} ${y}) scale(${w/16} ${h/24})">
+        <path d="M-18 1Q-18 -4 0 -3Q18 -4 18 1Q18 27 0 27Q-18 27 -18 1"/>
+        <g class="schoolMouth">
+          <path d="M-15 2Q0 4 15 2Q13 23 0 23Q-13 23 -15 2Z" fill="#ab3e41" stroke="#712b25" stroke-width="2"/>
+          <path d="M-11 14Q0 7 11 14Q0 30 -11 14" fill="#ff948d"/>
+        </g>
+      </g>
+    </g>`
+  }
   const palettes = [
     ['#595678','#32314e','#25223f'],['#83dfc9','#39ad98','#21756b'],
     ['#ffa9bc','#ed6c90','#b44168'],['#91ceff','#589ce5','#3965af'],
@@ -20,7 +59,7 @@ const Characters = (() => {
     ['#cbeb95','#80bc5b','#487a39'],['#f38889','#db414b','#9e2b3d']
   ]
   let serial=0
-  function head(p) {
+  function head(p,live=false) {
     const face=Number.isInteger(p.avatar) && heads[p.avatar] ? p.avatar : p.face
     const [x,y,top,left,right,depth]=heads[face]
     const extra=face>=16
@@ -41,9 +80,10 @@ const Characters = (() => {
       '<path fill="#ffe8d3" d="M-7 1C-19 -20 -5 -22 -2 -3H2C4 -22 18 -20 7 1Q12 12 0 12Q-12 12 -7 1Z"/><path d="M-4 4h1m6 0h1" stroke-width="2"/>',
       '<path fill="#7dd3ff" d="M-11 -8Q-6 -11 0 -1Q7 -12 11 -8Q14 0 8 2Q12 12 0 6Q-12 12 -8 2Q-14 0 -11 -8Z"/><path d="M0 -4V6" stroke-width="2"/>'
     ][Number.isInteger(p.clip)?p.clip:0]
-    return `<g class="schoolHead">
+    return `<g class="schoolHead" style="--blink-delay:-${(face*719+serial*397)%3600}ms">
       ${p.design?Faces.draw(p.design):`<g transform="translate(50 76) scale(${scale}) translate(${-x} ${-y})">
         <image href="art/${extra?'faces':'pupils'}.png" width="1254" height="1254" style="clip-path:${mask}"/>
+        ${live?expression(face):''}
       </g>`}
       ${accessory?`<g transform="translate(${face===0?'33 35':'28 31'}) rotate(-25) scale(.61)" stroke="#813c52" stroke-width=".9">${accessory}</g>`:''}
     </g>`
@@ -131,7 +171,7 @@ const Characters = (() => {
         <path stroke="${mid}" d="M58 97H64"/>`}
         ${!crop||detail==='bag'?bag(p):''}
         ${!crop||detail==='neck'?neckwear(p):''}
-        ${crop?'':head(p)}
+        ${crop?'':head(p,true)}
         ${full?waving:''}
       </g>
     </svg>`
