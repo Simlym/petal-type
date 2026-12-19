@@ -42,9 +42,9 @@ const Characters = (() => {
       '<path fill="#7dd3ff" d="M-11 -8Q-6 -11 0 -1Q7 -12 11 -8Q14 0 8 2Q12 12 0 6Q-12 12 -8 2Q-14 0 -11 -8Z"/><path d="M0 -4V6" stroke-width="2"/>'
     ][Number.isInteger(p.clip)?p.clip:0]
     return `<g class="schoolHead">
-      <g transform="translate(50 76) scale(${scale}) translate(${-x} ${-y})">
+      ${p.design?Faces.draw(p.design):`<g transform="translate(50 76) scale(${scale}) translate(${-x} ${-y})">
         <image href="art/${extra?'faces':'pupils'}.png" width="1254" height="1254" style="clip-path:${mask}"/>
-      </g>
+      </g>`}
       ${accessory?`<g transform="translate(${face===0?'33 35':'28 31'}) rotate(-25) scale(.61)" stroke="#813c52" stroke-width=".9">${accessory}</g>`:''}
     </g>`
   }
@@ -52,6 +52,11 @@ const Characters = (() => {
   function shirt(style,dark,light) {
     const neck='<path fill="#fff7eb" stroke="#ae6860" d="M42 79Q50 91 58 79L62 81Q50 98 38 81Z"/>'
     switch(style) {
+      case 7:return neck+'<path fill="#fff6e2" d="M38 80L50 97L62 80L56 78L50 85L43 78Z"/><path fill="#ffe9ba" d="M34 98L42 91L50 98L58 91L66 98L58 105L50 98L42 105Z"/>'
+      case 8:return neck+'<path fill="#fff6d6" d="M32 83Q50 100 68 83L69 89Q50 106 31 89Z"/><path d="M50 88L52 94H59L54 98L56 105L50 101L44 105L46 98L41 94H48Z" fill="#ffcc39"/>'
+      case 9:return neck+'<path d="M50 86V112M35 96H44V103H35ZM56 96H65V103H56Z" stroke="#fff" fill="none" stroke-width="1.5"/><path fill="#faf5df" d="M33 82L40 80L48 93L37 89ZM67 82L60 80L52 93L63 89Z"/>'
+      case 10:return neck+'<path fill="#fff4cb" d="M42 79L50 86L58 79L61 83L50 92L39 83Z"/><path d="M45 100L59 95V101L45 106Z" fill="#fff5cc"/><circle cx="42" cy="102" r="4" fill="#fff"/><circle cx="60" cy="97" r="4" fill="#fff"/>'
+      case 11:return neck+'<path fill="white" d="M44 95Q38 81 47 87L50 94L54 86Q62 82 56 95Q66 108 50 108Q34 108 44 95Z"/><path d="M46 100h1m6 0h1" stroke-width="2"/>'
       case 1: return neck+`<path stroke="${dark}" fill="#fff8e8" d="M42 78L50 85L58 78L69 84L64 92L50 97L36 92L31 84Z"/><path fill="none" stroke="${dark}" stroke-width="1.5" d="M34 85L38 90L50 94L62 90L66 85"/><path fill="#eb4c60" d="M47 94L50 92L53 94L57 105L50 102L43 105Z"/>`
       case 2: return neck+`<path stroke="${dark}" fill="${light}" d="M41 79Q22 73 30 89Q34 94 50 89Q66 94 70 89Q78 73 59 79Q50 94 41 79Z"/><path stroke="white" stroke-width="1.6" d="M44 89V96M56 89V96"/><path stroke="${dark}" fill="${light}" d="M42 99H58L64 106Q50 110 36 106Z"/>`
       case 3: return neck+'<path fill="#fffdf0" stroke="none" d="M32 92H68V96H32ZM31 100H69V104H31Z"/><path fill="#f45864" d="M50 105Q33 94 44 92Q48 91 50 95Q54 89 58 93Q64 97 50 105Z"/>'
@@ -69,8 +74,17 @@ const Characters = (() => {
     const bow=p.face<8 || p.face===14 || (p.face>=16 && p.face<=21) || p.face===28 || p.face===29
     const adult=p.face===14 || p.face===15 || p.face>=28
     const top=shirt(p.cut,dark,light)
-    const bottom=[1,2,3,4,5].includes(p.bottom)?p.bottom:adult?3:bow?1:2
-    const shoe=['#69424a','#fffaf0','#ee7589','#527abd','#479480','#ffb447'][Number.isInteger(p.shoes)?p.shoes:0] || '#69424a'
+    const bottom=[1,2,3,4,5,6,7,8,9].includes(p.bottom)?p.bottom:adult?3:bow?1:2
+    const trim=Number.isInteger(p.trim)?palettes[p.trim-1]?.[1]:null
+    const lower=trim||'#3b3858'
+    const shoe=['#69424a','#fffaf0','#ee7589','#527abd','#479480','#ffb447','#aa7ade','#ca3747','#25293c','#83cde9'][Number.isInteger(p.shoes)?p.shoes:0] || '#69424a'
+    const extra=Number.isInteger(p.sole)?[
+      '', '<path d="M29 145H47M35 140L40 141M33 142L38 143" stroke="white" stroke-width="1.5"/>',
+      `<path fill="${shoe}" d="M34 130H47V141H34Z"/><path stroke="#ffefcc" stroke-width="3" d="M34 130H47"/>`,
+      `<path d="M34 137Q39 135 46 140" stroke="${shoe}" stroke-width="3"/><circle cx="35" cy="138" r="2" fill="#ffca39"/>`,
+      '<path d="M38 142Q29 133 38 134Q45 130 45 135L43 142Z" fill="#fff4ed"/><path d="M38 138h1m3 0h1"/>',
+      `<path fill="${shoe}" d="M34 135H47V143H34Z"/><path stroke="white" d="M29 145H47M34 137H41M34 140H41"/>`
+    ][p.sole]:''
     const waving=`<g class="schoolGreeting" stroke="${dark}">
       <path d="M33 84Q29 83 18 90L19 101Q28 101 34 94" fill="${fabric}"/>
       <g class="schoolWrist">
@@ -87,8 +101,8 @@ const Characters = (() => {
     const leg=`<path fill="#ffcead" d="M36 115H48L46 141H36Z"/>
       <path fill="#fffaf0" d="M35 127Q41 129 47 127L46 141H35Z"/>
       <path fill="${shoe}" d="M35 138Q40 141 46 138Q49 142 47 146Q37 149 29 146Q27 140 35 138Z"/>
-      <path d="M31 144Q36 146 45 144" stroke="#e8b299" fill="none"/>`
-    const crop={cut:'9 76 82 40',bottom:'20 110 60 30',shoes:'22 132 56 18'}[detail]
+      <path d="M31 144Q36 146 45 144" stroke="#e8b299" fill="none"/>${extra||''}`
+    const crop={cut:'9 76 82 40',bottom:'20 110 60 30',shoes:'22 128 56 22',sole:'22 128 56 22',bag:'16 78 68 50',neck:'21 73 58 34'}[detail]
     return `<svg class="${crop?'sample':full?'figure':'portrait'}" viewBox="${crop || (full?'-8 -3 116 156':'-5 -3 110 112')}" stroke-linejoin="round">
       <defs><linearGradient id="${id}" x1="0" x2="0.28" y1="0" y2="1">
         <stop stop-color="${light}"/><stop offset=".64" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>
@@ -96,11 +110,16 @@ const Characters = (() => {
       ${full?`<ellipse class="shoeShadow" cx="50" cy="147" rx="26" ry="3.4" fill="#60412e42"/>`:''}
       <g class="schoolBody" stroke="#573341" stroke-width=".85">
         ${full?`<g class="schoolLegs"><g class="stride">${leg}</g><g transform="translate(100 0) scale(-1 1)"><g class="stride">${leg}</g></g>
-          ${bottom===3?'<path fill="#393751" d="M32 106H68L67 139H52L50 116L48 139H33Z"/>':
-          bottom===4?`<path fill="${fabric}" d="M33 107H67L76 127Q50 133 24 127Z"/><path fill="none" stroke="#fff5db" stroke-width="2" d="M27 124Q50 129 73 124"/>`:
-          bottom===5?'<path fill="#486c99" d="M32 106H68L68 136H52L50 117L48 136H32Z"/><path stroke="#95c8fa" stroke-width="4" d="M33 134H47M53 134H67"/>':
-          bottom===1?'<path fill="#3b3858" d="M33 106H67L73 124Q50 130 27 124Z"/><path stroke="#79759a" d="M39 111L36 124M50 112V125M61 111L64 124"/>':
-          '<path fill="#383556" d="M32 107H68L69 124Q62 127 53 125L50 117L47 125Q38 127 31 124Z"/>'}</g>`:''}
+          <g fill="${lower}">
+          ${bottom===6?'<path d="M31 106H69L69 137H53L50 117L47 137H31Z"/><path d="M34 113V136M66 113V136" stroke="white" stroke-width="2"/>':
+          bottom===7?'<path d="M32 106H68L73 128H52L50 117L48 128H27Z"/><path fill="#ead9b9" d="M31 116H41V123H31ZM59 116H69V123H59Z"/>':
+          bottom===8?'<path d="M32 106H68L79 127Q73 133 66 129Q58 134 50 130Q42 134 34 129Q27 133 21 127Z"/><path stroke="#ffedde" stroke-width="2" fill="none" d="M27 121Q50 127 73 121"/>':
+          bottom===9?'<path d="M33 107H67L74 127Q50 132 26 127Z"/><path fill="none" stroke="#fff5df" opacity=".7" stroke-width="1.6" d="M30 117H70M28 123H72M40 112L37 127M50 112V128M60 112L63 127"/>':
+          bottom===3?'<path d="M32 106H68L67 139H52L50 116L48 139H33Z"/>':
+          bottom===4?`<path fill="${trim||fabric}" d="M33 107H67L76 127Q50 133 24 127Z"/><path fill="none" stroke="#fff5db" stroke-width="2" d="M27 124Q50 129 73 124"/>`:
+          bottom===5?`<path fill="${trim||'#486c99'}" d="M32 106H68L68 136H52L50 117L48 136H32Z"/><path stroke="#95c8fa" stroke-width="4" d="M33 134H47M53 134H67"/>`:
+          bottom===1?'<path d="M33 106H67L73 124Q50 130 27 124Z"/><path stroke="#79759a" d="M39 111L36 124M50 112V125M61 111L64 124"/>':
+          '<path d="M32 107H68L69 124Q62 127 53 125L50 117L47 125Q38 127 31 124Z"/>'}</g></g>`:''}
         <g class="schoolArm">${arm}</g><g transform="translate(100 0) scale(-1 1)">${arm}</g>
         <path d="M43 70H57V86L50 91L43 86Z" fill="#ffc59f"/>
         <path fill="${fabric}" stroke="${dark}" d="M43 79Q33 80 29 86L32 95L29 111Q48 116 71 111L68 95L71 86Q67 81 57 79L50 85Z"/>
@@ -110,13 +129,30 @@ const Characters = (() => {
         '<path fill="#e7474b" stroke="#9c2c40" d="M46 86L50 84L54 86L52 90L54 99L50 103L46 99L48 90Z"/>'}
         <path fill="#fff6dc" stroke="${dark}" d="M57 95H65V101L61 103L57 101Z"/>
         <path stroke="${mid}" d="M58 97H64"/>`}
+        ${!crop||detail==='bag'?bag(p):''}
+        ${!crop||detail==='neck'?neckwear(p):''}
         ${crop?'':head(p)}
         ${full?waving:''}
       </g>
     </svg>`
   }
-  function thumbnail(avatar,clip=0) {
-    return `<svg viewBox="-6 -4 112 99" stroke="none">${head({avatar,clip})}</svg>`
+  function bag(p) {
+    const c=Number.isInteger(p.bag)&&['','#f68ea5','#ffbf49','#69b6ec','#7ed6b7','#ae95eb'][p.bag]
+    if(!c)return ''
+    return `<path d="M34 84L65 111" stroke="#5e3848" stroke-width="4"/><path d="M34 84L65 111" stroke="${c}" stroke-width="2.6"/>
+      <rect x="54" y="102" width="22" height="18" rx="${p.bag%2?8:3}" fill="${c}"/>
+      <path fill="#fff9e2" d="M55 106Q65 116 75 106Q73 103 65 103Q57 103 55 106Z"/><circle cx="65" cy="111" r="2" fill="#ffd759"/>`
+  }
+  function neckwear(p) {
+    return Number.isInteger(p.neck)&&[
+      '', '<path fill="#dc4457" d="M37 79L50 86L63 79L58 89L54 91L61 103L50 96L42 101L47 91L40 89Z"/>',
+      '<path fill="#fbb952" d="M33 81Q50 87 67 81L65 91L60 92L64 106L56 107L52 92L34 90Z"/><path stroke="white" stroke-width="2" fill="none" d="M34 86Q50 90 66 86M56 101L62 100"/>',
+      '<path fill="#9968db" d="M50 85Q27 69 36 94L50 90Q72 101 64 81Z"/><circle fill="#ffe486" cx="50" cy="87" r="4"/>',
+      '<path stroke="#ffc458" stroke-width="2" fill="none" d="M38 81L50 99L62 81"/><circle fill="#ffce55" cx="50" cy="100" r="5"/><path d="M50 97V103" stroke="white" stroke-width="2"/>'
+    ][p.neck]||''
+  }
+  function thumbnail(avatar,clip=0,design=null) {
+    return `<svg viewBox="-6 -4 112 99" stroke="none">${head({avatar,clip,design})}</svg>`
   }
   return {draw,thumbnail,colors:palettes.map(row=>row[1])}
 })()

@@ -62,14 +62,14 @@ func writeResources(licenses []byte) {
 
 	var rs winres.ResourceSet
 	check(rs.SetIcon(winres.ID(3), icon)) // Wails' window icon resource ID
-	num := [4]uint16{0, 7, 1, 0}
+	num := [4]uint16{0, 8, 1, 0}
 	info := version.Info{FileVersion: num, ProductVersion: num}
 	for _, lang := range []uint16{0x0804, 0x0409} {
 		check(info.Set(lang, version.ProductName, "花瓣打字"))
 		check(info.Set(lang, version.FileDescription, "花瓣打字 · Petal Type"))
 		check(info.Set(lang, version.OriginalFilename, filepath.Base(target)))
-		check(info.Set(lang, version.FileVersion, "0.7.1.0"))
-		check(info.Set(lang, version.ProductVersion, "0.7.1"))
+		check(info.Set(lang, version.FileVersion, "0.8.1.0"))
+		check(info.Set(lang, version.ProductVersion, "0.8.1"))
 	}
 	rs.SetVersionInfo(info)
 	rs.SetManifest(winres.AppManifest{

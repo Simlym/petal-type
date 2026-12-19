@@ -74,3 +74,7 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .confetti i{position:absolute;top:-15px;width:8px;height:14px;border-radius:3px;animation:paperFall 2.8s ease-in}
 @keyframes paperFall{to{top:110%;transform:translateX(-2em) rotate(640deg)}}
+.spelling .syllable{display:inline-block;position:relative;max-width:100%;padding:.05em .17em;border-radius:.3em}
+.spelling .syllable.now:has(mark){background:#fff0ca}
+.spelling .syllable+.syllable{margin-left:.48em}
+.spelling .syllable+.syllable:before{content:"";position:absolute;left:-.32em;top:48%;width:.16em;height:.16em;border-radius:50%;background:#ad8966}

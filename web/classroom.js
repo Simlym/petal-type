@@ -12,6 +12,38 @@ const Classroom = (() => {
     .replace(/[\u0300-\u036f\s']/g,'')
   const student = p => p.role === '同学'
   const keys = p => letters(p.py)
+  // Keep manual readings authoritative. Recover missing spaces only if all
+  // letters can be matched to the characters in order.
+  function syllables(p) {
+    const parts=p.py.split(/[\s']+/).map(letters).filter(Boolean)
+    const chars=[...p.name].filter(c=>/\p{Script=Han}/u.test(c))
+    if(chars.length<=parts.length) return parts
+    const raw=parts.join('')
+    const standard=reading(chars.join('')).split(' ').map(letters)
+    if(standard.join('')===raw) return standard
+    const sounds=chars.map(c=>pinyinPro.pinyin(c,{multiple:true,type:'array'}).map(letters))
+    function match(i,pos) {
+      if(i===chars.length) return pos===raw.length?[]:null
+      for(const s of new Set(sounds[i])) {
+        if(!raw.startsWith(s,pos)) continue
+        const rest=match(i+1,pos+s.length)
+        if(rest) return [s,...rest]
+      }
+    }
+    return match(0,0)||parts
+  }
+  function segmented(p,show) {
+    let offset=0
+    return syllables(p).map(s=>{
+      const pos=typed.length-offset
+      offset+=s.length
+      if(!show && pos<=0) return ''
+      const done=s.slice(0,Math.max(0,pos))
+      const rest=show?s.slice(Math.max(0,pos)):''
+      const active=pos>=0 && pos<s.length
+      return `<span class="syllable${active?' now':''}">${done?'<em>'+done+'</em>':''}${active&&show?'<mark>'+rest[0]+'</mark>'+rest.slice(1):rest}</span>`
+    }).join('')
+  }
   const label = p => p.name + (student(p) ? '' : ' · ' + p.role)
   const demo = {school:'花瓣小学', group:'三年级（2）班', demo:true,
     people:'陈思涵 张宇轩 林可欣 赵晨阳 周雨桐 刘浩然 王佳怡 孙梓轩 李小雨 徐子豪 王芳 周建国'.split(' ').map((name,i) => ({
@@ -49,8 +81,9 @@ const Classroom = (() => {
       if (!choices.includes(p.face)) p.face = choices.reduce((a,b)=>counts[a]<=counts[b]?a:b)
       counts[p.face]++
     }
+    if(Faces.separate(people)) saveClass(data)
     campus=Campus.open({root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
-    life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,leave,saveClass})
+    life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
     if(home) campus.map()
     else begin(0)
   }
@@ -201,10 +234,9 @@ const Classroom = (() => {
     const exact = free() && !chosen && typed ? matches().filter(p=>keys(p)===typed) : []
     const p = target() || (typed && matches()[0])
     const show = !recall || peek
-    const rest = p && show ? keys(p).slice(typed.length) : ''
     $('.classPrompt').innerHTML = `<div class="assignment">${mode===2?'<b class="copybook">作业本</b>':''}
       <div>${p?esc(p.name):'自由点名'}<small>${p && show?esc(p.py):mode>=6?'打出拼音':'打出姓名拼音'}</small></div></div>
-      <div class="spelling"><div>${typed || rest ? `<em>${typed}</em><mark>${rest[0]||''}</mark>${rest.slice(1)}`:p?'试着拼出这个名字':'直接打字，或点选一位伙伴'}</div>
+      <div class="spelling"><div>${p && (typed || show) ? segmented(p,show):p?(mode>=6?'试着拼出拼音':'试着拼出这个名字'):'直接打字，或点选一位伙伴'}</div>
       <small role="status">${message || (exact.length>1?'有同音的名字，点选一位吧':exact.length?'按回车确认，或继续输入':free()&&!chosen&&typed?'继续输入，随时可以换一位伙伴':'用英文键盘，不打空格和声调，ü 按 V')}</small></div>
       <div class="classActions"><button id="recall">${recall?'默写':'跟打'} ⇄</button>
       ${recall?'<button id="peek">看一眼</button>':''}
@@ -423,5 +455,18 @@ const Classroom = (() => {
     editor.onclose=()=>editor.replaceChildren()
     editor.showModal()
   }
-  return {mount,leave,key}
+  function resetProgress() {
+    const raw=localStorage.getItem(storage)
+    if(!raw) return
+    const profile=JSON.parse(raw)
+    if(!valid(profile)) throw Error('Invalid classroom archive')
+    for(const k of ['stars','decor','life','rewards']) delete profile[k]
+    for(const p of profile.people) {
+      p.lit=false
+      delete p.visits
+      delete p.practice
+    }
+    localStorage.setItem(storage,JSON.stringify(profile))
+  }
+  return {mount,leave,key,resetProgress}
 })()

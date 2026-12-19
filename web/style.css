@@ -242,3 +242,10 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 #yarn:after {content:"";position:absolute;inset:6% 22%;border-radius:50%;rotate:37deg;background:repeating-linear-gradient(90deg,#ffb2b6 0 3px,#e35a75 3px 5px)}
 .friend.crossing #speech {visibility:hidden}
 .still #huahua {cursor:pointer}
+.progressActions{display:flex;align-items:center;justify-content:center;gap:1.7em}
+#resetProgress,#confirmReset{padding:.65em 1em;color:#99432d;background:#ffe9db}
+.resetChoices{display:grid;gap:1em;text-align:left}
+.resetChoices button{display:block;text-align:left;background:#f8edd7;padding:1em 1.25em;font-size:1.1em}
+.resetChoices button:hover{background:#ffdfc5}
+.resetChoices small{display:block;font-weight:400;margin-top:.35em;line-height:1.6}
+#resetError{color:#9b392f}

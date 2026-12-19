@@ -36,7 +36,7 @@ const SchoolLife = (() => {
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
   }
   const rate = r=>num(r?.keys)?Math.round(100*(1-num(r.errors)/r.keys))+'%':'—'
-  function open({data,root,campus,begin,esc,shuffle,letters,leave,saveClass}) {
+  function open({data,root,campus,begin,esc,shuffle,letters,syllables,leave,saveClass}) {
     const people=data.people
     const students=people.filter(p=>p.role==='同学')
     const staff=people.filter(p=>p.role!=='同学')
@@ -80,9 +80,8 @@ const SchoolLife = (() => {
       record('errors')
       if(round) round.errors++
       if(!q) return save()
-      const syllables=q.py.split(/[\s']+/).map(letters)
       let end=0
-      const sound=syllables.find(s=>(end+=s.length)>pos)
+      const sound=syllables(q).find(s=>(end+=s.length)>pos)
       const r=practice(q)
       r.sound=sound || letters(q.py)
       if(!mistakes.has(q)) r.weight=Math.min(6,num(r.weight)+2)

@@ -424,7 +424,7 @@ function settings() {
     '<label>' + title + '<input type="checkbox" name="' + key + '"' + (state[key]?' checked':'') + '></label>').join('') +
     '<label>乐曲示范速度<select name="step"><option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option></select></label>' +
     '</div><p>乐曲的琴声单独播放。点右上角喇叭可全部静音。</p><p>用实体键盘，切到英文输入法，不用按 Shift。</p><p>累计按对 ' + state.correct + ' 次　准确率 ' +
-    (state.attempts ? Math.round(state.correct * 100 / state.attempts) + '%' : '—') + '</p><button class="primary" id="ok">完成</button>')
+    (state.attempts ? Math.round(state.correct * 100 / state.attempts) + '%' : '—') + '</p><div class="progressActions"><button id="resetProgress">重置进度…</button><button class="primary" id="ok">完成</button></div>')
   $('.options select[name="step"]').value = state.step
   $('.options select[name="theme"]').value = state.music ? state.theme : 'off'
   $('.options').onchange = event => {
@@ -439,6 +439,52 @@ function settings() {
     save()
   }
   $('#ok').onclick = () => dialog.close()
+  $('#resetProgress').onclick = resetPanel
+}
+function resetPanel(){
+  $('article').innerHTML=`<h2>重置哪些进度？</h2>
+    <div class="resetChoices">
+      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、教室装饰解锁、故事、错音和校园报告。</small></button>
+      <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、乐曲练习、花园、游戏成绩、奖章和累计统计。</small></button>
+    </div>
+    <p>两种方式都保留班级名单、座位、人物搭配、自创乐曲和设置。</p>
+    <button id="cancelReset" class="primary">取消</button>`
+  $('#cancelReset').onclick=()=>dialog.close()
+  $('#resetCampus').onclick=()=>confirmReset(false)
+  $('#resetAll').onclick=()=>confirmReset(true)
+}
+function confirmReset(all){
+  const scope=all?'全部学习进度':'校园进度'
+  $('article').innerHTML=`<h2>确定重置${scope}？</h2>
+    <p>重置后无法撤销。${all?'所有练习将从头开始。':'其他练习进度不会改变。'}</p>
+    <p>保留班级名单、座位、人物搭配、自创乐曲和设置。</p>
+    <div class="progressActions"><button class="primary" id="cancelReset">取消</button>
+    <button id="confirmReset">确认重置${scope}</button></div><p id="resetError" role="alert"></p>`
+  $('#cancelReset').onclick=()=>dialog.close()
+  $('#cancelReset').focus()
+  $('#confirmReset').onclick=()=>{
+    const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
+      waterings:0,records:{},wordRounds:{},page:'learn'}
+    try {
+      const previous=localStorage.getItem(storageKey)
+      if(all) localStorage.setItem(storageKey,JSON.stringify(next))
+      try { Classroom.resetProgress() }
+      catch(error) {
+        if(all) {
+          if(previous===null) localStorage.removeItem(storageKey)
+          else localStorage.setItem(storageKey,previous)
+        }
+        throw error
+      }
+    } catch {
+      $('#resetError').textContent='重置失败，请检查班级存档和本机存储空间。'
+      return
+    }
+    if(all) state=next
+    showPage(all?'learn':'classroom')
+    popup(`<h2>${scope}已重置</h2><p>名单和人物搭配已保留。</p><button class="primary" id="resetDone">开始练习</button>`)
+    $('#resetDone').onclick=()=>dialog.close()
+  }
 }
 $('#dismiss').onclick = () => {
   if ($('#again')) $('#again').click()

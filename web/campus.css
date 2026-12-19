@@ -110,3 +110,19 @@
 @media(max-height:700px){.wearChoices.outfit button{padding-inline:.15em!important}.wearOptions h3{font-size:.92em}.wearChoices svg{height:4vh}}
 
 .wearChoices.bottom .schoolBody>g:not(.schoolLegs){display:none}
+.wearParts{display:flex;gap:.32em}
+.wearParts button,.wearTabs button{flex:1;font-size:.94em;padding:.4em .26em}
+.mixGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.35em}
+.mixGrid button{flex-direction:column;min-width:0;margin:0;padding:.28em;font-size:.86em}
+.mixGrid svg{height:7vh;width:100%;stroke:none}
+.wearChoices.cut,.wearChoices.trim,.wearChoices.shoes,.wearChoices.bottom{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wearChoices.cut,.wearChoices.trim{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wearChoices.neck{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wearChoices.bag svg,.wearChoices.neck svg{height:8vh}
+.wearChoices.shoes button{flex-direction:column}
+.fittings .wearRow button{font-size:.93em;padding:.45em .6em}
+.dedup{text-align:center;padding:2em 1em}
+.dedup button{display:block;margin:1em auto}
+#confirmFaces{background:#237e68;color:white}
+#distinct{color:#924c31}
+@media(max-height:750px){.fittings{gap:.82vh}.wearChoices button:has(svg){padding:.22em .08em}.mixGrid svg{height:6.2vh}}
