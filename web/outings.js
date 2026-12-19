@@ -72,9 +72,70 @@ const Outings = (() => {
       result:()=>'午餐配好啦！累计送出 '+log.meals+' 份'
     }
   }
+  const pets=[
+    ['小猫咪咪','小鱼','🐟','毛线球','🧶'],
+    ['小狗豆豆','狗粮','🥣','飞盘','🥏'],
+    ['小兔团团','青草','🌿','皮球','⚽']
+  ]
+  function petArt(n,bond) {
+    const fur=['#ffbc6f','#d8945a','#fffbee'][n]
+    const ear=[
+      '<path d="M19 59Q11 5 28 22L50 40" fill="#ffbf7b"/><path d="M25 50L24 32L37 44" fill="#ff9086" stroke="none"/>',
+      '<path d="M44 37Q21 19 13 52T29 83Z" fill="#975837"/>',
+      '<ellipse cx="40" cy="33" rx="13" ry="31"/><ellipse cx="40" cy="33" rx="6" ry="22" fill="#ffa9ac" stroke="none"/>'
+    ][n]
+    const pair=s=>s+'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>'
+    return `<svg class="petPal" viewBox="0 0 120 139" aria-hidden="true">
+      <ellipse cx="60" cy="131" rx="50" ry="6" fill="#64342042" stroke="none"/>
+      <g fill="${fur}" stroke="#673e31">
+        <rect x="29" y="78" width="62" height="52" rx="24"/>
+        <ellipse cx="60" cy="110" rx="19" ry="18" fill="#fff8e7" stroke="none"/>
+        ${pair('<ellipse cx="32" cy="123" rx="14" ry="9"/><path d="M33 101q0 19 14 13l2-10"/>')}
+        ${pair(ear)}
+        <path d="M17 70Q17 37 60 37T103 70Q106 99 60 99T17 70Z"/>
+        ${n===0?'<path d="M49 43l3 8m8-9v10m11-9-3 8" stroke="#df8149" stroke-width="5"/>':''}
+        ${pair('<ellipse cx="33" cy="80" rx="8" ry="4" stroke="none" fill="#ff9c90"/><g class="palEye"><ellipse cx="42" cy="69" rx="5" ry="7" fill="#553128"/><circle cx="41" cy="66" r="2" fill="white" stroke="none"/></g>')}
+        <path d="M56 75q4-3 8 0l-4 4Z" fill="#a75745"/><path d="M51 81q5 6 9-2q4 8 9 2" fill="none"/>
+        ${bond>=4?'<path d="M33 95Q60 103 87 95L84 103Q60 112 36 103Z" fill="#52c9b0"/><circle cx="60" cy="107" r="5" fill="#ffcd51"/>':''}
+        ${bond>=12?'<path d="M47 39L43 23L53 29L60 18L67 29L77 23L73 39Z" fill="#ffd357"/>':''}
+      </g></svg>`
+  }
+  const bondLevel=n=>n<4?'初次相识':n<12?'好朋友':'最佳拍档'
+  function petCare({choice,log,num,item,choose}) {
+    const [name,food,foodIcon,toy,toyIcon]=pets[choice]
+    const bed=choose([['小窝','🧺'],['毯子','🧣'],['枕头','🛏️']])
+    const steps=[['肚子咕咕叫，喂我吃点东西吧！',food,foodIcon],['吃饱了，想喝点水。','清水','💧'],
+      ['陪我玩一会儿吧！',toy,toyIcon],['困了，帮我准备睡觉吧！',...bed]]
+    log.bonds=pets.map((_,i)=>num(log.bonds?.[i]))
+    const bond=()=>log.bonds[choice]
+    return {
+      queue:steps.map(s=>item(s[1])),
+      draw(i) {
+        return `<div class="petStage">${petArt(choice,bond())}<b>♥</b></div>
+          <div class="lifeCard"><small>${name}　·　${bondLevel(bond())}　♥ ${bond()}</small>
+          <strong>${steps[i][0]}</strong>
+          <div class="careTool">${steps[i][2]} ${steps[i][1]}</div>
+          <div class="lifeTrail">${['喂食','喝水','玩耍','休息'].map((s,j)=>`<b class="${j<=i?'reached':''}">${j<i?'✓':s}</b>`).join('')}</div></div>`
+      },
+      success(i) {
+        log.bonds[choice]++
+        $('.petStage').innerHTML=petArt(choice,bond())+'<b>♥ +1</b>'
+        $('.lifeCard strong').textContent=['真香！','好清凉！','再来一次！','晚安，好梦！'][i]
+        return '亲密度 +1'
+      },
+      result:()=>name+(bond()===4?'戴上了铃铛！':bond()===12?'戴上了小皇冠！':'做了一个甜甜的梦！')
+    }
+  }
   const list=[
     {title:'校园小店',caption:'为同学打包文具和点心',icon:'🛍️',words:names(goods),start:shop},
-    {title:'快乐食堂',caption:'配好午餐，记得说谢谢',icon:'🍱',words:[...names(menu.flat()),'谢谢您'],start:lunch}
+    {title:'快乐食堂',caption:'配好午餐，记得说谢谢',icon:'🍱',words:[...names(menu.flat()),'谢谢您'],start:lunch},
+    {title:'校园萌宠',caption:'喂食、玩耍，陪伴小伙伴',icon:'🐾',start:petCare,
+      words:[...pets.flatMap(p=>[p[1],p[3]]),'清水','小窝','毯子','枕头'],
+      prompt:'今天想陪谁玩？',tip:'4 颗心戴铃铛，12 颗心戴皇冠',
+      options:(log,num)=>pets.map(([title,,food,,toy],i)=>{
+        const hearts=num(log.bonds?.[i])
+        return {title,icon:petArt(i,hearts),caption:'喜欢 '+food+' 和 '+toy,progress:bondLevel(hearts)+' ♥ '+hearts}
+      })}
   ]
   return {list}
 })()

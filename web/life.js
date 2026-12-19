@@ -189,9 +189,20 @@ const SchoolLife = (() => {
       bind()
       root.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>begin(10,+b.dataset.chapter))
     }
+    function options(n,activity) {
+      const cards=activity.options(log,num)
+      root.innerHTML=header(activity.title)+`<div class="lifeHub storyHub outingChoices">
+        <div class="lifeWelcome"><strong>${activity.prompt}</strong><span>${activity.tip}</span></div>
+        <div class="lifeCards">${cards.map(({icon,title,caption,progress},i)=>`<button data-option="${i}">
+          <span>${icon}</span><strong>${title}</strong><small>${caption}</small><b>${progress}</b></button>`).join('')}</div></div>`
+      bind()
+      root.querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>begin(n,+b.dataset.option))
+    }
     function prepare(n,c) {
       mode=n
       if(n===10 && c==null) {story();return null}
+      const activity=Outings.list[n-12]
+      if(activity?.options && c==null) {options(n,activity);return null}
       chapter=c
       startAt=0
       lines=[]
@@ -199,8 +210,8 @@ const SchoolLife = (() => {
       actor=choose(students)||choose(people)||{face:0}
       round={keys:0,errors:0,earned:0}
       outing=null
-      if(n>=12) {
-        outing=Outings.list[n-12].start({log,num,choose,shuffle,students,item,esc})
+      if(activity) {
+        outing=activity.start({log,num,choose,shuffle,students,item,esc,choice:c})
         queue=outing.queue
       } else if(n===6) {
         const team=shuffle(students.slice())
@@ -246,7 +257,7 @@ const SchoolLife = (() => {
         scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
           <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div></div>`
         panel.innerHTML=`<button id="goLife">返回校园生活</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
-          `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':'再来一轮'}</button>`}`
+          `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':Outings.list[mode-12]?.options?'再选一次':'再来一轮'}</button>`}`
         bind()
         $('#goLife').onclick=hub
         if($('#openRoster')) $('#openRoster').onclick=campus.manage
