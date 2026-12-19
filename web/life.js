@@ -1,0 +1,261 @@
+'use strict'
+const SchoolLife = (() => {
+  const activities = [
+    ['校园运动会','四棒往返，合作冲线','🏃'],
+    ['校园小信使','帮老师送出一份包裹','✉️'],
+    ['校园词语','每轮认识五个校园词','📚'],
+    ['日常对话','读一读，接一句','💬'],
+    ['校园故事','完成三章故事，收集星星','🌱'],
+    ['错音复习','再练练容易按错的拼音','🎯']
+  ]
+  const locations = ['教室','操场','图书馆','办公室','音乐教室','美术教室','体育馆','校门口','医务室','食堂']
+  const objects = ['铅笔盒','作业本','橡皮','课本','水杯','跳绳','足球','画笔','书包','红领巾']
+  const words = [...locations,...objects,'值日生','升旗','早读','课间','放学','同桌','讲台','黑板','窗户','拼音','朗读','练习','排队','铃声','校服','运动会','接力棒','终点','绿叶','花盆']
+  const exchanges = [
+    ['早上好！','早上好'],['今天谁值日？','我来值日'],['一起去操场吗？','好呀，一起去'],['你想玩什么？','我们跳绳吧'],
+    ['我能借支笔吗？','给你'],['谢谢你！','不客气'],['我来擦黑板。','我来扫地'],['放学啦！','明天见'],
+    ['一起看书吗？','去图书馆吧'],['你准备好了吗？','准备好了'],['快到终点啦！','加油'],['我的水杯呢？','在讲台上'],
+    ['下课了！','休息一下吧'],['今天读什么？','读一首诗吧'],['老师来了。','老师好'],['今天星期几？','今天星期三']
+  ]
+  const chapters = [
+    ['窗边的小种子','教室窗台上有一个空花盆。我们种点什么呢？',[
+      ['先找一个能晒到太阳的地方。','窗台'],['把小小的种子放进土里。','种子'],['土有些干，给它喝点水吧！','浇水']]],
+    ['第一片绿叶','几天后，泥土里冒出了一个绿色的小尖尖。',[
+      ['快来看！泥土里有什么？','小芽'],['小芽长出了第一片……','绿叶'],['同桌也想看看，快邀请她。','一起看吧']]],
+    ['花开的早晨','今天，值日生发现了一朵小花。',[
+      ['花朵是什么颜色的？','粉红色'],['给花盆画一张小卡片吧。','画笔'],['把开花的好消息告诉大家！','我们的花开了']]]
+  ]
+  const clean = s=>s.replace(/[，。！？、]/g,'')
+  const phrase = name=>({name,py:pinyinPro.pinyin(clean(name))})
+  const catalog = [...new Set([...words,...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
+  const item = name=>catalog.find(q=>q.name===name)
+  const num = x=>Number.isSafeInteger(x)&&x>=0?x:0
+  const day = (ago=0)=>{
+    const d=new Date()
+    d.setDate(d.getDate()-ago)
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+  }
+  const rate = r=>num(r?.keys)?Math.round(100*(1-num(r.errors)/r.keys))+'%':'—'
+  function open({data,root,campus,begin,esc,shuffle,letters,leave,saveClass}) {
+    const people=data.people
+    const students=people.filter(p=>p.role==='同学')
+    const staff=people.filter(p=>p.role!=='同学')
+    const save=()=>saveClass(data)
+    const obj=x=>x && typeof x==='object' && !Array.isArray(x)?x:{}
+    const log=data.life=obj(data.life)
+    log.days=obj(log.days)
+    log.practice=obj(log.practice)
+    log.level=Math.min(3,num(log.level))
+    log.step=num(log.step)%3
+    if(log.level===3) log.step=0
+    let chapter=0, mode, queue, lines, actor, mistakes, round, startAt, reward, parcel
+    const nameOf=n=>activities[n-6][0]
+    const choose=list=>list[Math.floor(Math.random()*list.length)]
+    function today() {
+      const key=day()
+      if(!log.days[key]) {
+        for(const d of Object.keys(log.days)) if(d<day(29)) delete log.days[d]
+      }
+      return log.days[key]=obj(log.days[key])
+    }
+    function record(key,amount=1) {
+      const r=today()
+      r[key]=num(r[key])+amount
+    }
+    function practice(q) {
+      // Name data follows the person when seats change and is removed with the roster entry.
+      if(people.includes(q)) return q.practice=obj(q.practice)
+      return log.practice[q.name]=obj(log.practice[q.name])
+    }
+    function pending() {
+      return [...people,...catalog].filter(q=>num((people.includes(q)?q.practice:log.practice[q.name])?.weight))
+        .sort((a,b)=>practice(b).weight-practice(a).weight)
+    }
+    function reset() { mistakes=new Set() }
+    reset()
+    function press(q,pos,correct) {
+      record('keys')
+      if(round) round.keys++
+      if(correct) return save()
+      record('errors')
+      if(round) round.errors++
+      if(!q) return save()
+      const syllables=q.py.split(/[\s']+/).map(letters)
+      let end=0
+      const sound=syllables.find(s=>(end+=s.length)>pos)
+      const r=practice(q)
+      r.sound=sound || letters(q.py)
+      if(!mistakes.has(q)) r.weight=Math.min(6,num(r.weight)+2)
+      mistakes.add(q)
+      save()
+    }
+    function complete(q) {
+      record('finished')
+      const r=practice(q)
+      if(!mistakes.has(q)) r.weight=Math.max(0,num(r.weight)-1)
+      reset()
+    }
+    function stop() { round=null;reset() }
+    function header(title) {
+      return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 校园地图</button>
+        <strong>${title}</strong><button id="lifeHome">校园生活</button><button id="lifeReport">家长报告</button></div>`
+    }
+    function bind() {
+      $('#campusHome').onclick=campus.map
+      $('#lifeHome').onclick=hub
+      $('#lifeReport').onclick=report
+      root.querySelectorAll('[data-life]').forEach(b=>b.onclick=()=>begin(+b.dataset.life))
+    }
+    function hub() {
+      leave()
+      stop()
+      root.innerHTML=header('校园生活')+`<div class="lifeHub">
+        <div class="lifeWelcome"><strong>${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span></div>
+        <div class="lifeCards">${activities.map(([title,caption,icon],i)=>`<button data-life="${i+6}">
+          <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}</div></div>`
+      bind()
+    }
+    function report() {
+      leave()
+      stop()
+      const days=Array.from({length:7},(_,i)=>day(6-i))
+      const total=k=>days.reduce((sum,d)=>sum+num(log.days[d]?.[k]),0)
+      const max=Math.max(1,...days.map(d=>num(log.days[d]?.keys)))
+      const weak=pending()
+      root.innerHTML=header('家长报告 · 近七天')+`<div class="lifeReport">
+        <div class="lifeNumbers">${[['按键次数',total('keys')],['按键准确率',rate({keys:total('keys'),errors:total('errors')})],['完成练习项',total('finished')],['接力完赛',total('races')]].map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>
+        <div class="lifeColumns"><div><strong>每天按键次数</strong>
+          <div class="lifeChart">${days.map(d=>{
+            const n=num(log.days[d]?.keys)
+            return `<div><b>${n}</b><i style="height:${n/max*66}%"></i>${d===day()?'今天':d.slice(5)}</div>`
+          }).join('')}</div></div><div><strong>待复习 · ${weak.length} 项</strong>
+          <div class="weakList">${weak.slice(0,5).map(q=>`<div>${esc(q.name)} <b>${esc(String(practice(q).sound||''))}</b></div>`).join('')||'暂时没有待复习的内容。'}</div>
+          <button data-life="11">去复习</button></div></div>
+        <small>仅统计升级后的校园练习。准确率按正确字母键占比计算，重复练习也计入。待复习列出容易按错的目标音节，不能据此判断发音。数据保存在本机。</small></div>`
+      bind()
+    }
+    function story() {
+      leave()
+      stop()
+      root.innerHTML=header('校园故事 · 我们的小花园')+`<div class="lifeHub storyHub">
+        <div class="lifeWelcome"><strong>一颗种子，三段故事</strong><span>每章首次完成 +1 ★</span></div>
+        <div class="lifeCards">${chapters.map(([title,intro],i)=>`<button data-chapter="${i}" ${i>log.level?'disabled':''}>
+          <span>${['🪴','🌱','🌸'][i]}</span><strong>第${i+1}章 · ${title}</strong><small>${intro}</small>
+          <b>${i<log.level?'已完成 · 重温':i===log.level?'继续故事 '+log.step+' / 3':'完成上一章解锁'}</b></button>`).join('')}</div></div>`
+      bind()
+      root.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>begin(10,+b.dataset.chapter))
+    }
+    function prepare(n,c) {
+      mode=n
+      if(n===10 && c==null) {story();return null}
+      chapter=c
+      startAt=0
+      lines=[]
+      reward=''
+      actor=choose(students)||choose(people)||{face:0}
+      round={keys:0,errors:0}
+      if(n===6) {
+        const team=shuffle(students.slice())
+        queue=team.length?Array.from({length:4},(_,i)=>team[i%team.length]):[]
+      } else if(n===7) {
+        const route=choose([['课本','图书馆'],['足球','操场'],['画笔','美术教室'],['作业本','办公室'],['跳绳','体育馆']])
+        parcel=route[0]
+        actor=choose(staff)||actor
+        queue=[item(parcel),item(route[1]),actor]
+        lines=['帮我找到要送的物品。','包裹收好了！送到哪里呢？','到了！打出收件人的姓名。']
+        if(!people.length) queue=[]
+      } else if(n===8) {
+        queue=shuffle(words.slice()).slice(0,5).map(item)
+      } else if(n===9) {
+        const chats=shuffle(exchanges.slice()).slice(0,4)
+        queue=chats.map(x=>item(x[1]))
+        lines=chats.map(x=>x[0])
+      } else if(n===10) {
+        startAt=chapter===log.level?log.step:0
+        const scenes=chapters[chapter][2].slice(startAt)
+        queue=scenes.map(x=>item(x[1]))
+        lines=scenes.map(x=>x[0])
+      } else {
+        queue=pending().slice(0,5)
+        // Reinforce the same sound in another word, without marking it as a mistake.
+        const sounds=new Set(queue.map(q=>practice(q).sound))
+        const related=shuffle(catalog.filter(q=>!queue.includes(q) && q.py.split(' ').some(s=>sounds.has(letters(s)))))
+        if(queue.length && queue.length<5 && related.length) queue.push(related[0])
+      }
+      return queue
+    }
+    function draw(i) {
+      const q=queue[i]
+      const title=mode===10?chapters[chapter][0]:nameOf(mode)
+      root.innerHTML=header(title+(q?'　'+(startAt+i+1)+' / '+(startAt+queue.length):''))+
+        '<div class="lifeScene scene'+mode+'"></div><div class="classPrompt lifePrompt"></div>'
+      bind()
+      const scene=$('.lifeScene'), panel=$('.lifePrompt')
+      if(!q) {
+        const empty=!queue.length
+        const message=empty?(mode===11?'没有待复习的内容啦！':'请先在班级名单中添加同学。'):
+          ['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
+        scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
+          <div>${empty?'':reward+'　按键准确率 '+rate(round)}</div></div>`
+        panel.innerHTML=`<button id="goLife">返回校园生活</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
+          `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':'再来一轮'}</button>`}`
+        bind()
+        $('#goLife').onclick=hub
+        if($('#openRoster')) $('#openRoster').onclick=campus.manage
+        return
+      }
+      if(mode===6) {
+        scene.classList.toggle('returnLeg',i%2===1)
+        const next=queue[i+1]
+        scene.innerHTML=`<div class="relayTeam">${queue.map((runner,j)=>`<span class="${j===i?'activeLeg':''}">${j<i?'✓':j+1+'棒'}　${esc(runner.name)}</span>`).join('')}</div>
+          <div class="finishLine"></div>
+          ${next?`<div class="nextRunner">${Characters.draw(next,true)}<small>下一棒</small></div>`:''}
+          <div class="runner">${Characters.draw(q,true)}<i></i></div>
+          <strong class="meters"></strong>`
+      } else {
+        const person=people.includes(q)?q:actor
+        const sound=mode===11 && num(practice(q).weight)?esc(String(practice(q).sound||'')):''
+        const text=mode===8?'读一读，再打出词语的拼音。':mode===11?(sound?'这次留意「'+sound+'」的拼法。':'换个词，再练一次相同的音节。'):lines[i]
+        scene.innerHTML=`<div class="lifePerson">${Characters.draw(person,true)}</div>
+          <div class="lifeCard"><small>${mode===7?'寄送单 · '+parcel:mode===9?esc(actor.name||'同学')+' 说':title}</small>
+          <strong>${text}</strong><div>${mode===9?'我说　':''}${esc(q.name)}</div>
+          <div class="lifeTrail">${(mode===7?['取件','送达','签收']:queue.map((_,j)=>j+1+startAt)).map((label,j)=>`<b class="${j<=i?'reached':''}">${j<i?'✓':label}</b>`).join('')}</div></div>
+          ${mode===7?'<div class="parcel">📦</div>':''}
+          ${mode===10?`<div class="storyPlant">${['🪴','🌱','🌸'][chapter]}</div>`:''}`
+      }
+    }
+    function move(i,pos) {
+      if(mode!==6 || !$('.runner')) return
+      const m=Math.floor(100*pos/letters(queue[i].py).length)
+      const runner=$('.runner')
+      runner.style.left=(i%2?90-m*.81:9+m*.81)+'%'
+      $('.meters').textContent=(i*100+m)+' / 400 米'
+      if(pos && state.animate && runner.dataset.step!==String(pos)) {
+        runner.dataset.step=pos
+        runner.querySelector('.schoolBody').animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:210})
+        const stride=pos%2===0?1:-1
+        runner.querySelectorAll('.stride').forEach((leg,j)=>{
+          leg.animate([{transform:'rotate(0)'},{transform:'rotate('+(j?-1:1)*stride*24+'deg)'},{transform:'rotate(0)'}],{duration:230})
+        })
+      }
+    }
+    function success(i) {
+      const last=i===queue.length-1
+      if(mode===10 && chapter===log.level) {
+        log.step++
+        if(last) {
+          log.level++
+          log.step=0
+          data.stars=num(data.stars)+1
+          reward='首次通关，获得一颗星！'
+        }
+      }
+      if(mode===6 && last) record('races')
+      $('.lifeScene').classList.add('lifeDone')
+      $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):reward||'拼对啦！'
+      save()
+    }
+    return {hub,report,prepare,draw,press,complete,move,success,stop}
+  }
+  return {open}
+})()

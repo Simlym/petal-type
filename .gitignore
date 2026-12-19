@@ -1,3 +1,4 @@
 /dist/
 /petal_windows_amd64.syso
 /node_modules/
+/.tmp/

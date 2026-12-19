@@ -1,0 +1,122 @@
+'use strict'
+// A common chin anchor keeps the neck, shoulders and uniform aligned at every size.
+const Characters = (() => {
+  // Chin centre in pupils.png, top of cell, left/right hair bounds, long hair depth.
+  const heads = [
+    [191,248,18,18,338,64],[490,248,30,342,627,13],[782,250,0,650,900,0],[1087,245,30,960,1212,89],
+    [185,555,343,15,318,78],[488,557,345,324,630,84],[787,562,342,635,935,12],[1093,559,344,945,1235,10],
+    [184,860,642,42,314,0],[484,860,648,360,601,0],[787,858,642,645,925,0],[1092,860,650,963,1212,0],
+    [181,1163,942,40,312,0],[479,1163,941,349,606,0],[780,1165,936,660,898,0],[1090,1156,940,966,1210,0],
+    [167,303,23,13,309,0],[473,303,27,315,630,0],[764,307,17,631,935,23],[1098,299,30,936,1254,0],
+    [174,605,345,14,321,0],[487,605,328,323,633,0],[787,605,337,650,911,0],[1099,605,320,941,1246,0],
+    [169,912,622,10,316,0],[477,909,631,323,621,0],[787,908,622,628,937,0],[1098,911,618,955,1236,0],
+    [172,1228,935,0,313,0],[481,1222,928,314,641,0],[789,1228,927,643,924,0],[1103,1228,928,951,1245,0]
+  ]
+  const palettes = [
+    ['#595678','#32314e','#25223f'],['#83dfc9','#39ad98','#21756b'],
+    ['#ffa9bc','#ed6c90','#b44168'],['#91ceff','#589ce5','#3965af'],
+    ['#ffe68c','#ffbf44','#d18729'],['#dcd0ff','#9b83e1','#614baf'],
+    ['#ffd1ac','#ff905e','#c4503a'],['#fffef8','#fff1d6','#caa57f'],
+    ['#cbeb95','#80bc5b','#487a39'],['#f38889','#db414b','#9e2b3d']
+  ]
+  let serial=0
+  function head(p) {
+    const face=Number.isInteger(p.avatar) && heads[p.avatar] ? p.avatar : p.face
+    const [x,y,top,left,right,depth]=heads[face]
+    const extra=face>=16
+    const scale=extra?Math.min(.27,75/(y-top)):.31
+    // Keep braids beside the shoulders, remove the baked-in shirt below the jaw.
+    const side=depth>20?94:64
+    const mask=`polygon(${left}px ${top}px,${right}px ${top}px,${right}px ${y+depth}px,
+      ${x+side}px ${y+depth}px,${x+side}px ${y+depth*.45}px,${x+24}px ${y}px,
+      ${x-24}px ${y}px,${x-side}px ${y+depth*.45}px,${x-side}px ${y+depth}px,${left}px ${y+depth}px)`
+    const accessory=[
+      '',
+      '<path fill="#ff8da0" d="M0 -5C-7 -14 -12 -3 -6 0C-13 7 -2 11 0 5C4 12 13 5 6 0C13 -5 5 -13 0 -5Z"/><circle r="3" fill="#ffec87"/>',
+      '<path fill="#ffdb66" d="M0 -10L3 -3L10 -3L5 2L6 9L0 6L-6 9L-5 2L-10 -3L-3 -3Z"/>',
+      '<path fill="#f46a86" d="M0 -2Q-12 -12 -11 -3L-10 4Q-10 9 0 3Q11 9 11 4L11 -4Q11 -11 0 -2Z"/><path d="M-7 -2L0 1L7 -2" fill="none"/><circle r="3" fill="#ffbbaf"/>',
+      '<path fill="#ffca43" d="M-10 5L-12 -7L-5 -2L0 -10L5 -2L12 -7L10 5Z"/><circle r="2.6" fill="#ff578c"/>',
+      '<path fill="#ff7792" d="M0 9C-22 -3 -7 -15 0 -6C7 -15 22 -3 0 9Z"/>',
+      '<path fill="#8cdd80" d="M0 7Q-18 4 -12 -8Q1 -7 0 7Q-2 -6 12 -9Q16 6 0 7Z"/>',
+      '<path fill="#ffe8d3" d="M-7 1C-19 -20 -5 -22 -2 -3H2C4 -22 18 -20 7 1Q12 12 0 12Q-12 12 -7 1Z"/><path d="M-4 4h1m6 0h1" stroke-width="2"/>',
+      '<path fill="#7dd3ff" d="M-11 -8Q-6 -11 0 -1Q7 -12 11 -8Q14 0 8 2Q12 12 0 6Q-12 12 -8 2Q-14 0 -11 -8Z"/><path d="M0 -4V6" stroke-width="2"/>'
+    ][Number.isInteger(p.clip)?p.clip:0]
+    return `<g class="schoolHead">
+      <g transform="translate(50 76) scale(${scale}) translate(${-x} ${-y})">
+        <image href="art/${extra?'faces':'pupils'}.png" width="1254" height="1254" style="clip-path:${mask}"/>
+      </g>
+      ${accessory?`<g transform="translate(${face===0?'33 35':'28 31'}) rotate(-25) scale(.61)" stroke="#813c52" stroke-width=".9">${accessory}</g>`:''}
+    </g>`
+  }
+
+  function shirt(style,dark,light) {
+    const neck='<path fill="#fff7eb" stroke="#ae6860" d="M42 79Q50 91 58 79L62 81Q50 98 38 81Z"/>'
+    switch(style) {
+      case 1: return neck+`<path stroke="${dark}" fill="#fff8e8" d="M42 78L50 85L58 78L69 84L64 92L50 97L36 92L31 84Z"/><path fill="none" stroke="${dark}" stroke-width="1.5" d="M34 85L38 90L50 94L62 90L66 85"/><path fill="#eb4c60" d="M47 94L50 92L53 94L57 105L50 102L43 105Z"/>`
+      case 2: return neck+`<path stroke="${dark}" fill="${light}" d="M41 79Q22 73 30 89Q34 94 50 89Q66 94 70 89Q78 73 59 79Q50 94 41 79Z"/><path stroke="white" stroke-width="1.6" d="M44 89V96M56 89V96"/><path stroke="${dark}" fill="${light}" d="M42 99H58L64 106Q50 110 36 106Z"/>`
+      case 3: return neck+'<path fill="#fffdf0" stroke="none" d="M32 92H68V96H32ZM31 100H69V104H31Z"/><path fill="#f45864" d="M50 105Q33 94 44 92Q48 91 50 95Q54 89 58 93Q64 97 50 105Z"/>'
+      case 4: return neck+`<path fill="#466797" stroke="#213864" d="M34 83L39 81L43 93H57L61 81L66 83L63 94L69 112Q50 116 31 112L37 94Z"/><g fill="#ffe07b"><circle cx="41" cy="95" r="1.6"/><circle cx="59" cy="95" r="1.6"/></g><path fill="#6997c2" stroke="#29486d" d="M43 98H57V105L50 108L43 105Z"/>`
+      case 5: return neck+`<path fill="white" stroke="none" d="M31 88L50 97L69 88V93L50 102L31 93Z"/><path stroke="${dark}" stroke-width="1.5" d="M50 85V113"/><circle fill="#ffe799" cx="50" cy="90" r="2"/>`
+      case 6: return neck+`<path fill="#fff5df" stroke="${dark}" d="M42 78Q50 87 58 78Q69 82 59 89Q52 92 50 86Q48 92 41 89Q31 82 42 78Z"/><g fill="#ffe4bc"><circle cx="41" cy="95" r="3"/><circle cx="59" cy="95" r="3"/><ellipse cx="50" cy="101" rx="11" ry="8"/></g><path d="M45 100h1m8 0h1" stroke-width="2"/><ellipse fill="#7c3e36" cx="50" cy="103" rx="1.5" ry="1"/>`
+      default: return ''
+    }
+  }
+  function draw(p,full=false,detail='') {
+    const id='fabric'+serial++
+    const outfit=Number.isInteger(p.outfit) && palettes[p.outfit] ? p.outfit : 0
+    const [light,mid,dark]=palettes[outfit]
+    const fabric=`url(#${id})`
+    const bow=p.face<8 || p.face===14 || (p.face>=16 && p.face<=21) || p.face===28 || p.face===29
+    const adult=p.face===14 || p.face===15 || p.face>=28
+    const top=shirt(p.cut,dark,light)
+    const bottom=[1,2,3,4,5].includes(p.bottom)?p.bottom:adult?3:bow?1:2
+    const shoe=['#69424a','#fffaf0','#ee7589','#527abd','#479480','#ffb447'][Number.isInteger(p.shoes)?p.shoes:0] || '#69424a'
+    const waving=`<g class="schoolGreeting" stroke="${dark}">
+      <path d="M33 84Q29 83 18 90L19 101Q28 101 34 94" fill="${fabric}"/>
+      <g class="schoolWrist">
+        <path fill="#ffd4ae" stroke="#914e38" d="M11 81C7 77 6 67 10 67Q15 64 18 74Q22 70 22 74Q22 79 19 81Z"/>
+        <path fill="${fabric}" d="M10 81L20 78L25 94Q26 101 19 101Q13 101 13 96Z"/>
+        <path d="M11 84L21 81" stroke="#fff5de" stroke-width="2"/>
+      </g>
+    </g>`
+    const arm=`<g stroke="#733e36" stroke-width=".8">
+      <path fill="#ffd4ae" d="M18 103Q11 108 13 113Q17 119 22 114Q25 111 23 108L23 105Z"/>
+      <path fill="${fabric}" stroke="${dark}" d="M36 85Q31 80 25 87Q19 94 15 104Q16 108 24 110L36 94Z"/>
+      <path stroke="#fff6da" stroke-width="2" fill="none" d="M17 101Q19 104 26 106"/>
+    </g>`
+    const leg=`<path fill="#ffcead" d="M36 115H48L46 141H36Z"/>
+      <path fill="#fffaf0" d="M35 127Q41 129 47 127L46 141H35Z"/>
+      <path fill="${shoe}" d="M35 138Q40 141 46 138Q49 142 47 146Q37 149 29 146Q27 140 35 138Z"/>
+      <path d="M31 144Q36 146 45 144" stroke="#e8b299" fill="none"/>`
+    const crop={cut:'9 76 82 40',bottom:'20 110 60 30',shoes:'22 132 56 18'}[detail]
+    return `<svg class="${crop?'sample':full?'figure':'portrait'}" viewBox="${crop || (full?'-8 -3 116 156':'-5 -3 110 112')}" stroke-linejoin="round">
+      <defs><linearGradient id="${id}" x1="0" x2="0.28" y1="0" y2="1">
+        <stop stop-color="${light}"/><stop offset=".64" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/>
+      </linearGradient></defs>
+      ${full?`<ellipse class="shoeShadow" cx="50" cy="147" rx="26" ry="3.4" fill="#60412e42"/>`:''}
+      <g class="schoolBody" stroke="#573341" stroke-width=".85">
+        ${full?`<g class="schoolLegs"><g class="stride">${leg}</g><g transform="translate(100 0) scale(-1 1)"><g class="stride">${leg}</g></g>
+          ${bottom===3?'<path fill="#393751" d="M32 106H68L67 139H52L50 116L48 139H33Z"/>':
+          bottom===4?`<path fill="${fabric}" d="M33 107H67L76 127Q50 133 24 127Z"/><path fill="none" stroke="#fff5db" stroke-width="2" d="M27 124Q50 129 73 124"/>`:
+          bottom===5?'<path fill="#486c99" d="M32 106H68L68 136H52L50 117L48 136H32Z"/><path stroke="#95c8fa" stroke-width="4" d="M33 134H47M53 134H67"/>':
+          bottom===1?'<path fill="#3b3858" d="M33 106H67L73 124Q50 130 27 124Z"/><path stroke="#79759a" d="M39 111L36 124M50 112V125M61 111L64 124"/>':
+          '<path fill="#383556" d="M32 107H68L69 124Q62 127 53 125L50 117L47 125Q38 127 31 124Z"/>'}</g>`:''}
+        <g class="schoolArm">${arm}</g><g transform="translate(100 0) scale(-1 1)">${arm}</g>
+        <path d="M43 70H57V86L50 91L43 86Z" fill="#ffc59f"/>
+        <path fill="${fabric}" stroke="${dark}" d="M43 79Q33 80 29 86L32 95L29 111Q48 116 71 111L68 95L71 86Q67 81 57 79L50 85Z"/>
+        <path d="M31 108Q50 112 69 108" stroke="${light}" stroke-width="1.3" fill="none"/>
+        ${top || `<path fill="#fffcf1" stroke="#996269" stroke-width=".6" d="M43 78L50 85L57 78L64 81Q62 88 55 90L50 86L45 90Q38 88 36 81Z"/>
+        ${bow?'<path fill="#e7434a" stroke="#932b38" d="M50 86Q38 79 40 87L41 92Q43 94 50 89Q59 95 59 90L60 85Q60 80 50 86Z"/><circle fill="#ff7962" cx="50" cy="87" r="2.4"/>':
+        '<path fill="#e7474b" stroke="#9c2c40" d="M46 86L50 84L54 86L52 90L54 99L50 103L46 99L48 90Z"/>'}
+        <path fill="#fff6dc" stroke="${dark}" d="M57 95H65V101L61 103L57 101Z"/>
+        <path stroke="${mid}" d="M58 97H64"/>`}
+        ${crop?'':head(p)}
+        ${full?waving:''}
+      </g>
+    </svg>`
+  }
+  function thumbnail(avatar,clip=0) {
+    return `<svg viewBox="-6 -4 112 99" stroke="none">${head({avatar,clip})}</svg>`
+  }
+  return {draw,thumbnail,colors:palettes.map(row=>row[1])}
+})()

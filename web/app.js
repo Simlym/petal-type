@@ -23,7 +23,7 @@ try {
   }
 } catch { $('#saveError').hidden = false }
 const instruments = {bell: '八音盒', piano: '钢琴', harp: '竖琴', flute: '长笛'}
-const themes = {off:'关闭', auto:'跟随场景', meadow:'花园午后', sky:'晚安星星', pond:'荷叶舞曲', road:'晨光小路', rally:'海风冲刺', orchard:'花园巡逻'}
+const themes = {off:'关闭', auto:'跟随场景', meadow:'花园午后', sky:'晚安星星', pond:'荷叶舞曲', road:'晨光小路', rally:'海风冲刺', orchard:'花园巡逻', campus:'早安校园'}
 if (!Object.hasOwn(themes, state.theme) || state.theme === 'off') state.theme = 'auto'
 if (!Object.hasOwn(instruments, state.instrument)) state.instrument = 'bell'
 if (![0,1,2].includes(state.difficulty)) state.difficulty = 0
@@ -60,7 +60,7 @@ for (const row of ['QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./', ' ']) {
 }
 
 function audioSettings() {
-  const scene = page === 'arcade' ? Arcade.theme() : 'meadow'
+  const scene = page === 'arcade' ? Arcade.theme() : page === 'classroom' ? 'campus' : 'meadow'
   audio.settings(state.music && !['song','library','studio'].includes(page) && scene !== 'paused',
     state.effects, state.theme === 'auto' ? (scene === 'paused' ? 'meadow' : scene) : state.theme)
   audio.pause(state.mute || document.hidden || !document.hasFocus())
@@ -82,6 +82,7 @@ function waterSequence() {
 }
 function showPage(name, index) {
   stopDemo()
+  if (page === 'classroom') Classroom.leave()
   if (page === 'arcade') Arcade.leave()
   if (page === 'studio') Studio.stop()
   if (dialog.open) dialog.close()
@@ -104,6 +105,7 @@ function showPage(name, index) {
   if (!exercise) {
     save()
     if (page === 'library') return library()
+    if (page === 'classroom') return Classroom.mount()
     if (page === 'vocab') return Vocab.mount()
     if (page === 'studio') return Studio.mount()
     if (page === 'arcade') return Arcade.mount()
@@ -460,12 +462,13 @@ document.querySelectorAll('nav button').forEach(btn => {
 })
 document.addEventListener('pointerdown', () => audio.unlock())
 document.addEventListener('click', event => {
-  if (event.target.closest('button') && !dialog.open) document.activeElement.blur()
+  if (event.target.closest('button') && !document.querySelector('dialog[open]')) document.activeElement.blur()
 })
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
   audio.unlock()
   if (['garden','library'].includes(page) || dialog.open) return
+  if (page === 'classroom') return Classroom.key(event)
   if (event.key === 'Escape') {
     if (page === 'arcade') return Arcade.togglePause()
     if (page === 'studio') return Studio.stop()
@@ -498,5 +501,5 @@ function focusChanged() {
 window.addEventListener('blur', focusChanged)
 window.addEventListener('focus', focusChanged)
 document.addEventListener('visibilitychange', focusChanged)
-const home = ['song','water','studio','library','arcade','vocab'].includes(state.page) ? state.page : 'learn'
+const home = ['song','water','studio','library','arcade','vocab','classroom'].includes(state.page) ? state.page : 'learn'
 showPage(home, state[home])

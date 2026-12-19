@@ -5,6 +5,7 @@ window.PetalAudio = (() => {
   const hits = [0, 4, 7, 9, 7, 4, 2, 12]
   const themes = {
     meadow: { bpm: 76, steps: 8, play: meadow },
+    campus: { bpm: 96, steps: 8, play: campus },
     sky: { bpm: 62, steps: 6, play: sky },
     pond: { bpm: 114, steps: 6, play: pond },
     road: { bpm: 88, steps: 8, play: road },
@@ -120,6 +121,19 @@ window.PetalAudio = (() => {
   function playNote(group, pitch, time, interval = 0.48) {
     const duration = { bell: 1.75, piano: 2.25, harp: 2.9, flute: Math.max(0.4, interval + 0.17) }
     play(group, scale[pitch], time, duration[instrument], 0.12)
+  }
+
+  // A two-note school bell call, answered by a skipping melody.
+  const campusBars = [
+    [-24,16,12,7,9],[-19,14,11,7,2],[-15,12,9,4,7],[-19,9,12,14,9],
+    [-24,16,12,7,16],[-15,19,16,12,9],[-17,14,11,7,9],[-24,12,7,4,0]
+  ]
+  function campus(bar, step, time) {
+    const [bass,a,b,c,d]=campusBars[bar]
+    if (step===0 || step===4) play('music',bass+(step?7:0),time,2.35,.041,-.14)
+    if (step===2 || step===6) play('music',bass+12,time,1.1,.018,.2)
+    const note=[a,null,b,null,c,d,null,bar%2===0?b:null][step]
+    if (note!==null) play('music',note,time,step<3?1.85:1.1,.025,.09)
   }
 
   function meadow(bar, step, time) {

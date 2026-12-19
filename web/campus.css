@@ -1,0 +1,112 @@
+#classroom .classTabs:not(.campusBar) button{padding-inline:.64em;white-space:nowrap}
+.campusBar{gap:1em}
+.campusBar strong{color:#206c60;font-size:1.15em;padding:0 .5em}
+.campusBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#805735}
+.campusBar button{flex:none}
+#decorate{margin-left:auto;background:#ffe8ad;color:#945316}
+#decorate+#manage{margin-left:0}
+#campusHome,#arrange{background:#e1f1da;color:#286d54}
+.campusMap,.field,.dressing{position:relative;height:min(60vh,47cqw);margin:1.8vh auto 1.5vh;border:3px solid #916442;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden;background:url(art/campus.png) center/100% 100%}
+.pin{position:absolute;translate:-50% -50%;padding:.45em 1.15em;color:white;border-radius:2em;background:var(--pin);border:3px solid ivory;font-size:1.1em;box-shadow:0 3px 0 #874d32,0 6px 12px #59321260;text-shadow:0 1px #3c2b2166}
+.pin:after{content:'';position:absolute;bottom:-.64em;left:calc(50% - .5em);border:.54em solid transparent;border-top-color:var(--pin);border-bottom:0;filter:drop-shadow(0 3px white)}
+.pin:hover,.pin:focus-visible{background:var(--pin);transform:translateY(-5px) scale(1.06)}
+.gate{left:16%;top:62%;--pin:#c35535}
+.school{left:50%;top:28%;--pin:#207868}
+.sports{left:82%;top:40%;--pin:#296eb1}
+.house{left:53%;top:71%;--pin:#af4877}
+.daily{display:grid;grid-template-columns:18% repeat(3,1fr);align-items:center;gap:1em;background:#fffcf0;border:2px solid #966b4b;border-radius:22px;box-shadow:0 4px #b47749;padding:.65em 1em;text-align:center}
+.daily strong{color:#8d512e;font-size:1.08em}
+.daily small{display:block;font-size:.7em;color:#986b4d;font-weight:500}
+.daily button{display:block;padding:.42em .9em;background:#f6efd9}
+.daily button:hover{background:#ffe3ac}
+.daily span{display:block;background:#dfd4ba;border-radius:1em;height:.44em;margin-top:.3em;overflow:hidden}
+.daily i{display:block;height:100%;background:#f1a43b;border-radius:inherit}
+.daily .achieved{color:#21634d;background:#daf3d7}
+.achieved i{background:#47a475}
+.field{background-image:url(art/field.png)}
+.morning{background-size:148% 122%;background-position:left center}
+.talk{position:absolute;left:50%;top:10%;translate:-50% 0;background:#fffdf1;border:3px solid #915931;border-radius:2em;box-shadow:0 4px #c9864b;padding:.55em 1.6em;text-align:center;font-size:1.32em;color:#72472c}
+.talk:after{content:'';position:absolute;bottom:-.48em;left:47%;border:.5em solid transparent;border-bottom:none;border-top-color:#fffdf1}
+.friends{position:absolute;inset:28% 5% 6%;display:flex;justify-content:center;align-items:end;gap:6%}
+.buddy{position:relative;width:20%;height:91%;text-align:center;filter:drop-shadow(0 5px 4px #7544234d)}
+.buddy .figure{position:absolute;width:100%;height:86%;left:0;bottom:15%;stroke:none}
+.portrait{stroke:none}
+.buddy span{position:absolute;bottom:0;left:50%;translate:-50% 0;white-space:nowrap;padding:.25em 1em;background:#fff7de;border-radius:2em;border:2px solid #9b663e;font-weight:bold}
+.morning .buddy.invited{height:100%}
+.invited span{background:#217e6d;color:white;border:3px solid white}
+.buddy.joined span{background:#ccffdb}
+.buddy.joined span:before{content:'✓ '}
+.morning .invited{width:28%;animation:arrive .6s ease-out}
+
+
+
+.rope{position:absolute;left:10%;bottom:16%;width:80%;height:31%;border:4px solid #e86848;border-top:none;border-radius:0 0 55% 55%;transform-origin:center top;animation:skipRope .9s ease-in-out infinite;pointer-events:none}
+@keyframes arrive{from{transform:translateX(-80%);opacity:.2}}
+
+@keyframes skipRope{0%,100%{transform:scaleY(-1.15);z-index:0}25%{transform:scaleY(0);z-index:0}50%{transform:scaleY(1);z-index:0}51%{z-index:2}75%{transform:scaleY(0);z-index:2}99%{z-index:2}}
+.dressing{display:flex;align-items:center;justify-content:space-evenly;background:radial-gradient(#fffcefaa 18%,transparent 19%) 0 0/24px 24px,linear-gradient(120deg,#ffdaa9,#ffc9c9);height:75vh}
+.mirror{position:relative;width:31%;height:78%;border-radius:50% 50% 35% 35%;box-shadow:0 5px #bb7954,0 14px 28px #75462040,inset 0 0 0 6px #ffd083;border:10px solid ivory;background:linear-gradient(115deg,#bce9e7 36%,#ebffff 36% 42%,#ccefed 42%)}
+.mirror .figure{height:82%;bottom:8%;width:90%}
+.mirror strong{position:absolute;bottom:0;left:50%;translate:-50% 25%;background:ivory;white-space:nowrap;padding:.45em 1.2em;border-radius:2em}
+.fittings button[aria-pressed=true],.styles button[aria-pressed=true],#wearDone,#seatDone{background:#227c69;color:white}
+.styles button{padding:.5em .75em}
+.styles button:disabled{opacity:.6;cursor:default}
+.classDecor{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:19px;box-shadow:inset 0 0 0 .45em var(--edge)}
+.classDecor span{position:absolute;left:27%;top:6%;font-size:2.6em;rotate:-12deg;filter:drop-shadow(0 3px 1px #62321870)}
+.classDecor span+span{left:77%;rotate:12deg}
+.theme1{--edge:#ffafc5;--desk:#ffe0ea}
+.theme2{--edge:#7acde6;--desk:#cff6fc}
+.theme3{--edge:#aaa5f6;--desk:#e6dfff}
+.theme4{--edge:#ffcf65;--desk:linear-gradient(105deg,#ffd1df,#fff2ae,#bcf7ea,#c9deff)}
+.room .classDecor~.seats .seat:not(.focusSeat) span{background:var(--desk)}
+@media(max-width:1000px){.classTabs{gap:.25em}.campusBar{gap:.6em}.styles{gap:0}.daily{gap:.5em}}
+
+.friends .buddy{background:none;display:block}
+.friends .buddy:disabled{cursor:default}
+.friends .buddy:enabled:hover span{box-shadow:0 0 0 4px white}
+.friends .buddy:enabled:focus-visible{outline-offset:6px}
+
+.mirror .figure{position:absolute;left:50%;translate:-50% 0;stroke:none;filter:drop-shadow(0 3px 3px #53382733)}
+.schoolGreeting,.buddy.invited .schoolArm{display:none}
+.buddy.invited .schoolGreeting{display:inline}
+.buddy.invited .schoolWrist{transform-origin:19px 95px;animation:schoolWave .4s ease-in-out alternate infinite}
+@keyframes schoolWave{from{transform:rotate(-18deg)}to{transform:rotate(12deg)}}
+.buddy.answer .schoolHead{transform-origin:50px 76px;animation:schoolNod .48s ease-in-out 2}
+@keyframes schoolNod{50%{transform:rotate(6deg) translateY(2px)}}
+.jumping .buddy{z-index:1}
+.jumping .schoolBody{transform-origin:50px 147px;animation:schoolJump .9s ease-in-out infinite}
+.jumping .shoeShadow{transform-origin:50px 147px;animation:schoolShadow .9s ease-in-out infinite}
+@keyframes schoolJump{0%,100%{transform:translateY(0)}16%,84%{transform:scaleY(.965)}50%{transform:translateY(-19px)}}
+@keyframes schoolShadow{50%{transform:scaleX(.65);opacity:.6}}
+.fittings{width:59%;height:93%;padding:1em 1.15em;background:#fffdf4;border-radius:24px;box-shadow:0 6px #cb835a;display:flex;flex-direction:column;gap:1.2vh;font-size:.94em}
+.wearRow,.wearTabs{display:flex;align-items:center;gap:.5em}
+.wearRow label{flex:1;min-width:0}
+.wearTabs{justify-content:space-between;padding:.26em;background:#f6ead6;border-radius:16px}
+.fittings button,.fittings select{padding:.42em .76em;background:#f7ebd9;border-radius:12px}
+.fittings select{max-width:67%;text-overflow:ellipsis}
+.wearTabs button{flex:1;background:none;white-space:nowrap}
+.wearOptions{flex:1;min-height:0;overflow:auto}
+.wearOptions h3{font-size:1em;margin:.3em 0;color:#945832}
+.wearOptions button{margin:.15em;gap:.36em}
+.wearOptions button:hover,.wearRow button:hover{box-shadow:inset 0 0 0 2px #57b59f}
+.wearOptions i{width:1.05em;height:1.05em;border:1px solid #ffffff99;border-radius:50%;box-shadow:0 0 0 1px #63492733}
+.faceGrid,.clipGrid{height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:.35em}
+.clipGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+.faceGrid button,.clipGrid button{margin:0;min-width:0;min-height:0;padding:.08em;background:#f8f0e4}
+.faceGrid svg,.clipGrid svg{width:100%;height:100%;stroke:none}
+.clipGrid svg{width:43%}
+.fittings .wearOptions button[aria-pressed=true]:has(svg){background:#c6f3e4;box-shadow:inset 0 0 0 3px #238974;color:#216553}
+#wearDone{margin-left:auto}
+#rollLook{color:#974757;background:#ffe1df}
+@media(max-height:700px){.fittings{padding:.7em 1em}.wearOptions button:not(:has(svg)){padding:.34em .58em}}
+
+.wearChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:.35em}
+.wearChoices.cut{grid-template-columns:repeat(7,1fr)}
+.wearChoices.outfit{grid-template-columns:repeat(5,1fr)}
+.wearChoices button{padding:.5em .1em;margin:0;font-size:.94em;white-space:nowrap;min-width:0}
+.wearChoices button:has(svg){flex-direction:column;font-size:.86em}
+.wearChoices svg{width:96%;height:5vh;stroke:none;overflow:hidden}
+.wearChoices.shoes svg{height:3.5vh}
+@media(max-height:700px){.wearChoices.outfit button{padding-inline:.15em!important}.wearOptions h3{font-size:.92em}.wearChoices svg{height:4vh}}
+
+.wearChoices.bottom .schoolBody>g:not(.schoolLegs){display:none}

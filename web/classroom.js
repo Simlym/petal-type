@@ -1,0 +1,427 @@
+'use strict'
+const Classroom = (() => {
+  const root = document.getElementById('classroom')
+  const editor = document.getElementById('roster')
+  const storage = 'petalType.classroom.v1'
+  const modes = ['自由点名','课堂点名','分发作业','班级合影']
+  const roles = ['同学','老师','校长']
+  const genders = ['未设置','女','男']
+  const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+  const reading = name => pinyinPro.pinyin(name, {surname:'head'})
+  const letters = py => py.toLowerCase().normalize('NFD').replaceAll('u\u0308','v')
+    .replace(/[\u0300-\u036f\s']/g,'')
+  const student = p => p.role === '同学'
+  const keys = p => letters(p.py)
+  const label = p => p.name + (student(p) ? '' : ' · ' + p.role)
+  const demo = {school:'花瓣小学', group:'三年级（2）班', demo:true,
+    people:'陈思涵 张宇轩 林可欣 赵晨阳 周雨桐 刘浩然 王佳怡 孙梓轩 李小雨 徐子豪 王芳 周建国'.split(' ').map((name,i) => ({
+      name, gender:i%2 ? '男':'女', role:roles[Math.max(0,i-9)], py:reading(name), lit:false
+    }))}
+  function valid(d) {
+    const short = s => typeof s === 'string' && s.trim() && s.length <= 30
+    return d && short(d.school) && short(d.group) && Array.isArray(d.people) &&
+      d.people.length <= 200 && d.people.every(p => p && short(p.name) && p.name.length <= 10 &&
+        roles.includes(p.role) && genders.includes(p.gender) && typeof p.lit === 'boolean' &&
+        typeof p.py === 'string' && p.py.length <= 60 && /^[a-z]{1,40}$/.test(keys(p)))
+  }
+  let data, people, mode, start, queue, done, typed, chosen, peek, timer, responding, recall = false
+  function saveClass(d) {
+    try { localStorage.setItem(storage, JSON.stringify(d)); return true }
+    catch { $('#saveError').hidden = false; return false }
+  }
+  let campus, fieldOrder, life
+  function mount(home=true) {
+    try {
+      data = JSON.parse(localStorage.getItem(storage)) ?? demo
+      if (!valid(data)) throw Error()
+    } catch {
+      root.innerHTML = '班级档案无法读取，原存档已保留。<button>从备份恢复</button>'
+      root.querySelector('button').onclick = () => edit({...demo,people:[]})
+      return
+    }
+    people = data.people
+    const counts = Array(32).fill(0)
+    for (const [i,p] of people.entries()) {
+      const boy = p.gender === '男' || (p.gender === '未设置' && i%2 === 1)
+      const choices = student(p)
+        ? boy ? [8,9,10,11,12,13,22,23,24,25,26,27] : [0,1,2,3,4,5,6,7,16,17,18,19,20,21]
+        : boy ? [15,30,31] : [14,28,29]
+      if (!choices.includes(p.face)) p.face = choices.reduce((a,b)=>counts[a]<=counts[b]?a:b)
+      counts[p.face]++
+    }
+    campus=Campus.open({root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
+    life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,leave,saveClass})
+    if(home) campus.map()
+    else begin(0)
+  }
+  function leave() {
+    clearTimeout(timer)
+    responding=false
+    life?.stop()
+  }
+  function shuffle(list) {
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1))
+      ;[list[i],list[j]]=[list[j],list[i]]
+    }
+    return list
+  }
+  function begin(n,chapter) {
+    leave()
+    mode = n
+    start = done = 0
+    typed = ''
+    chosen = null
+    peek = false
+    if(n>=6) {
+      queue=life.prepare(n,chapter)
+      if(queue) draw()
+      return
+    }
+    queue = people.filter(p => ![2,5].includes(mode) || student(p))
+    if ([2,4,5].includes(mode)) {
+      shuffle(queue)
+      if (mode>=4) {
+        const day=new Date().toDateString()
+        const seen=p=>Number(p.visits?.[mode]===day)
+        queue.sort((a,b)=>seen(a)-seen(b))
+        queue=queue.slice(0,mode===4?5:3)
+        fieldOrder=shuffle(queue.slice())
+      }
+    }
+    if (target()) start = pageOf(target())
+    draw()
+  }
+
+  const portrait = Characters.draw
+  const free = () => mode === 0
+  const photo = () => mode === 3
+  const target = () => free() ? chosen : queue[done]
+  const matches = () => people.filter(p => keys(p).startsWith(typed))
+  const pageOf = p => Math.floor(people.indexOf(p)/12)*12
+  function outdoors() {
+    const gate=mode===4
+    const p=target()
+    const group=gate && p ? [p] : fieldOrder
+    const badge=q=>esc(label(q))+(group.some(other=>other!==q && q.name===other.name)?' · '+(people.indexOf(q)+1)+'号':'')
+    const task=!p ? (gate?'大家都到校啦！':'伙伴到齐，一起跳绳吧！') :
+      gate ? (student(p)?'早上好，一起进校吧！':'早上好，今天也要加油哦！') :
+      '邀请'+badge(p)+'来跳绳吧！'
+    root.innerHTML=campus.bar((gate?'早安打招呼':'操场找朋友')+'　'+done+' / '+queue.length)+`
+      <div class="field ${gate?'morning':'playtime'}">
+        <strong class="talk">${queue.length?task:'先在名单里添加同学吧'}</strong>
+        <div class="friends ${!p && !gate ? 'jumping' : ''}">${group.map(q=>`<button class="buddy ${gate && q===p?'invited':queue.indexOf(q)<done?'joined':''}" data-index="${people.indexOf(q)}" ${gate||!p?'disabled':''}>
+          ${portrait(q,true)}<span>${badge(q)}</span></button>`).join('')}</div>
+        ${!gate && !p && queue.length?'<div class="rope"></div>':''}
+      </div><div class="classPrompt"></div>`
+    campus.bind()
+    if (p) {
+      if(gate) return prompt()
+      root.querySelectorAll('.buddy').forEach(b=>b.onclick=()=>{
+        if(responding) return
+        if(people[+b.dataset.index]!==p) return prompt('再找找，看看名字牌！')
+        b.classList.add('invited')
+        prompt('找到了！打完拼音就能一起跳绳啦')
+      })
+      return prompt('点一点要找的同学，也可以直接打拼音')
+    }
+    $('.classPrompt').innerHTML=queue.length?
+      '<button id="anotherTrip">再来一轮</button><button id="backMap">看看今日任务</button>':
+      '<button id="addPeople">管理名单</button>'
+    if (!queue.length) $('#addPeople').onclick=()=>edit(data)
+    else {
+      $('#anotherTrip').onclick=()=>begin(mode)
+      $('#backMap').onclick=campus.map
+    }
+  }
+  function draw() {
+    if(mode>=6) {
+      life.draw(done)
+      if(target()) prompt()
+      return
+    }
+    if(mode>=4) return outdoors()
+    const lit = people.filter(p => p.lit).length
+    const full = people.length && lit === people.length
+    const title = esc(data.school+' · '+data.group)
+    const list = photo() ? people : people.slice(start,start+12)
+    const pages = Math.ceil(people.length/12)
+    const cols = photo() ? Math.min(10,Math.max(4,Math.ceil(Math.sqrt(list.length*2)))) : Math.min(6,Math.ceil(list.length/2)||1)
+    const rows = Math.max(1, Math.ceil(list.length/cols))
+    const board = photo() ? full ? '全员到齐，笑一笑！' : `点亮了 ${lit} / ${people.length} 位伙伴` :
+      free() ? '今天想叫谁呀？' : `${modes[mode]}　${done} / ${queue.length}`
+    root.innerHTML = `<div class="classTabs">
+      <button id="campusHome">‹ 地图</button>
+      ${modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${mode===i}">${m}${i===3?'　'+lit+'/'+people.length:''}</button>`).join('')}
+      <button id="arrange">调座位</button>
+      <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
+      <div class="room ${photo()?'photo':''}">
+        ${Campus.decor(data)}
+        <div class="chalk"><small>${title}</small><strong>${board}</strong></div>
+        ${!photo() && pages>1 ? `<div class="turn"><button id="prev">‹</button>${1+start/12} / ${pages}<button id="next">›</button></div>`:''}
+        <div class="seats" style="--cols:${cols};--rows:${rows}">
+        ${list.map(p=>`<button class="seat ${photo()&&!p.lit?'dim':''}" data-index="${people.indexOf(p)}" title="${esc(label(p))}" ${photo()&&p.lit?'disabled':''}>
+          ${portrait(p)}<span>${esc(label(p))}</span>${p.lit&&!photo()?'<i>★</i>':''}
+          ${mode===2 && queue.slice(0,done).includes(p)?'<b class="delivered">✓</b>':''}</button>`).join('')}
+        </div>
+        ${photo() && full ? '<div class="confetti" aria-hidden="true">'+Array.from({length:42},(_,i)=>
+          `<i style="left:${i*37%100}%;background:hsl(${i*85%360} 90% 70%);animation-delay:${i%9/10}s"></i>`).join('')+'</div>':''}
+      </div>
+      <div class="classPrompt"></div>`
+    campus.bind()
+    $('#arrange').onclick=()=>campus.arrange(start)
+    root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode))
+    if ($('#prev')) {
+      $('#prev').onclick = () => { start = (start+12*(pages-1))%(12*pages); draw() }
+      $('#next').onclick = () => { start = (start+12)%(12*pages); draw() }
+    }
+    root.querySelectorAll('.seat').forEach(b=> b.onclick = () => {
+      if ((!free() && !photo()) || responding) return
+      const p = people[+b.dataset.index]
+      if (photo()) begin(0)
+      chosen = p
+      start = pageOf(p)
+      typed = ''
+      peek = false
+      draw()
+    })
+    const panel = $('.classPrompt')
+    if (!queue.length) {
+      panel.innerHTML = '<button>请先添加'+(mode===2?'同学':'班级成员')+'，点这里管理名单</button>'
+      panel.firstChild.onclick = () => edit(data)
+    } else if (photo()) {
+      panel.innerHTML = full ? '🌸 全班合影完成！每一颗星星都是你亲手点亮的。' : '点一点还没点亮的伙伴，打出姓名拼音，邀请大家来合影！'
+    } else if (!target() && !free()) {
+      panel.innerHTML = `🎉 ${mode===2?'作业都送到啦':'点名完成'}！<button id="againClass">再来一轮</button><button id="seeClass">看看合影</button>`
+      $('#againClass').onclick = () => begin(mode)
+      $('#seeClass').onclick = () => begin(3)
+    } else prompt()
+  }
+  function prompt(message='') {
+    const exact = free() && !chosen && typed ? matches().filter(p=>keys(p)===typed) : []
+    const p = target() || (typed && matches()[0])
+    const show = !recall || peek
+    const rest = p && show ? keys(p).slice(typed.length) : ''
+    $('.classPrompt').innerHTML = `<div class="assignment">${mode===2?'<b class="copybook">作业本</b>':''}
+      <div>${p?esc(p.name):'自由点名'}<small>${p && show?esc(p.py):mode>=6?'打出拼音':'打出姓名拼音'}</small></div></div>
+      <div class="spelling"><div>${typed || rest ? `<em>${typed}</em><mark>${rest[0]||''}</mark>${rest.slice(1)}`:p?'试着拼出这个名字':'直接打字，或点选一位伙伴'}</div>
+      <small role="status">${message || (exact.length>1?'有同音的名字，点选一位吧':exact.length?'按回车确认，或继续输入':free()&&!chosen&&typed?'继续输入，随时可以换一位伙伴':'用英文键盘，不打空格和声调，ü 按 V')}</small></div>
+      <div class="classActions"><button id="recall">${recall?'默写':'跟打'} ⇄</button>
+      ${recall?'<button id="peek">看一眼</button>':''}
+      ${free() && (typed||chosen)?'<button id="clearCall">重选</button>':''}</div>
+      ${exact.length?`<div class="twins">${exact.map(p=>`<button data-pick="${people.indexOf(p)}">${esc(label(p))} · ${people.indexOf(p)+1}号</button>`).join('')}</div>`:''}`
+    $('#recall').onclick = () => { recall=!recall; peek=false; prompt() }
+    if ($('#peek')) $('#peek').onclick = () => { peek=true; prompt() }
+    if ($('#clearCall')) $('#clearCall').onclick = () => begin(0)
+    root.querySelectorAll('[data-pick]').forEach(b=> b.onclick = () => finishCall(people[+b.dataset.pick]))
+    root.querySelectorAll('.seat').forEach(b=>b.classList.toggle('focusSeat',people[+b.dataset.index]===p))
+    if(mode>=6) life.move(done,typed.length)
+  }
+  function finishCall(p) {
+    if (responding) return
+    responding = true
+    chosen = p
+    life.complete(p)
+    if(mode>=6) {
+      if(people.includes(p)) p.lit=true
+      prompt()
+      life.success(done)
+      root.querySelectorAll('.classActions button').forEach(b=>b.disabled=true)
+      audio.win()
+      timer=setTimeout(advance,900)
+      return
+    }
+    start = pageOf(p)
+    p.lit = true
+    const prize=Campus.record(data,p,mode)
+    saveClass(data)
+    if(mode>=4) prompt()
+    else draw()
+    const seat = root.querySelector(`[data-index="${people.indexOf(p)}"]`)
+    if(mode>=4) seat.classList.add('invited')
+    seat.classList.add('answer')
+    if(mode>=4) $('.talk').textContent=mode===4?'早上好，'+p.name+'！':'好呀，我来了！'
+    else seat.insertAdjacentHTML('beforeend', `<b>${mode===2?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
+    const panel = $('.classPrompt')
+    if (mode===2) {
+      const book = $('.copybook')
+      const a = book.getBoundingClientRect(), b = seat.getBoundingClientRect()
+      if (state.animate) book.animate([{},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.bottom-a.bottom}px) rotate(-12deg) scale(.72)`}],{duration:640,fill:'forwards',easing:'ease-in-out'})
+    }
+    panel.querySelector('.spelling small').textContent = prize || '★ '+p.name+' 已点亮'
+    panel.querySelectorAll('button').forEach(b=>b.disabled=true)
+    audio.win()
+    timer = setTimeout(advance,1100)
+  }
+  function advance() {
+    clearTimeout(timer)
+    responding=false
+    if (!free()) done++
+    chosen = null
+    typed = ''
+    peek = false
+    if (mode<6 && target()) start = pageOf(target())
+    draw()
+  }
+  function key(e) {
+    if (editor.open || !root.querySelector('.spelling')) return
+    if (e.isComposing || e.keyCode===229) {
+      $('.spelling small').textContent='请切换到英文输入法'
+      return
+    }
+    if (!/^[a-z]$/i.test(e.key) && !['Backspace','Enter','Escape'].includes(e.key)) return
+    if (e.key==='Enter' && document.activeElement.matches('button')) return
+    e.preventDefault()
+    document.activeElement.blur()
+    if (responding) advance()
+    if (!free() && !target()) return
+    if (e.key==='Escape') {
+      typed=''
+      chosen=null
+      return prompt()
+    }
+    if (e.key==='Backspace') {
+      typed=typed.slice(0,-1)
+      return prompt()
+    }
+    const pool = target() ? [target()] : matches()
+    if (e.key==='Enter') {
+      const exact = pool.filter(p=>keys(p)===typed)
+      if (exact.length===1) finishCall(exact[0])
+      else if (exact.length>1) prompt('有同音的名字，点选一位吧')
+      return
+    }
+    const next = typed+e.key.toLowerCase()
+    const options = pool.filter(p=>keys(p).startsWith(next))
+    life.press(target() || (pool.length===1 ? pool[0] : null),typed.length,options.length>0)
+    if (!options.length) return prompt('这个字母不太对，再试一试吧！')
+    typed=next
+    audio.hit(typed.length)
+    if (options.length===1 && keys(options[0])===typed) return finishCall(options[0])
+    if (mode<6 && start!==pageOf(options[0])) { start=pageOf(options[0]); draw() }
+    else prompt()
+  }
+
+
+  function edit(source) {
+    let draft = structuredClone(source)
+    editor.innerHTML = `<div class="rosterBar"><strong>班级档案</strong>
+      <button id="backup">备份当前存档</button><button id="restore">恢复备份</button>
+      <input type="file" accept=".json" hidden><button id="emptyClass">清空名单</button></div>
+      <div class="rosterBar"><label>学校 <input id="schoolName" maxlength="30"></label>
+      <label>班级 <input id="groupName" maxlength="30"></label></div>
+      <textarea rows="2" placeholder="从 Excel 粘贴，每行一人，按姓名、性别、身份、拼音排列。只填姓名也可以。&#10;例如　陈思涵　女　同学　chen si han"></textarea>
+      <div class="rosterBar"><button id="addRow">＋ 单个添加</button><button id="parse">粘贴到名单</button>
+      <span id="warnings" role="status"></span></div>
+      <div class="rosterRows"></div>
+      <div class="rosterBar"><small>仅保存在本机。请核对读音，备份文件含姓名，请妥善保管。</small>
+      <button id="cancelClass">取消</button><button id="saveClass">保存班级</button></div>`
+    const rows = $('.rosterRows'), batch = editor.querySelector('textarea')
+    const warn = msg => $('#warnings').textContent = msg
+    function review() {
+      const names = draft.people.map(p=>p.name)
+      rows.querySelectorAll('small').forEach((s,i)=>{
+        const name = names[i]
+        s.textContent = names.indexOf(name)!==names.lastIndexOf(name)?'重名':
+          [...name].some(c=>pinyinPro.pinyin(c,{multiple:true,type:'array'}).length>1)?'多音字':''
+      })
+      warn(names.length+' 人 · 保存前可修改拼音')
+    }
+    function render() {
+      const options = (items,v)=>items.map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join('')
+      rows.innerHTML = draft.people.map((p,i)=>`<div>
+        ${i+1}<input aria-label="姓名" maxlength="10" value="${esc(p.name)}" placeholder="姓名">
+        <select aria-label="性别">${options(genders,p.gender)}</select>
+        <select aria-label="身份">${options(roles,p.role)}</select>
+        <input aria-label="拼音" maxlength="60" value="${esc(p.py)}" placeholder="自动生成拼音">
+        <small></small><button>移除</button></div>`).join('')
+      Array.from(rows.children).forEach((row,i)=>{
+        const [name,gender,role,py,flag,remove] = row.children
+        const p = draft.people[i]
+        name.oninput = () => {
+          p.name=name.value.trim()
+          p.py=py.value=reading(p.name)
+          p.lit=false
+          delete p.practice
+        }
+        name.onchange=review
+        gender.onchange=()=>p.gender=gender.value
+        role.onchange=()=>p.role=role.value
+        py.oninput=()=>{p.py=py.value.trim();delete p.practice}
+        remove.onclick=()=>{draft.people.splice(i,1); render()}
+      })
+      review()
+    }
+    function loadDraft(d) {
+      draft=d
+      $('#schoolName').value=d.school
+      $('#groupName').value=d.group
+      batch.value=''
+      render()
+    }
+    loadDraft(draft)
+    if (draft.demo) warn('首次添加会替换示例名单')
+    function append(list) {
+      if (list.length+(draft.demo?0:draft.people.length)>200) return warn('每班最多 200 人')
+      if (draft.demo) { draft.people=[]; delete draft.rewards; delete draft.stars; delete draft.decor; delete draft.life }
+      draft.demo=false
+      draft.people.push(...list)
+      render()
+      rows.lastElementChild.querySelector('input').focus()
+    }
+    $('#addRow').onclick=()=>append([{name:'',py:'',gender:'未设置',role:'同学',lit:false}])
+    $('#parse').onclick=()=>{
+      if (!batch.value.trim()) return warn('请先粘贴名单')
+      const list=[]
+      for (const line of batch.value.split(/\r?\n/)) {
+        if (!line.trim()) continue
+        const [name,g,r,...rest]=(line.includes('\t')?line.split('\t'):line.trim().split(/[\s,，]+/)).map(t=>t.trim())
+        if (name==='姓名') continue
+        const gender=g||'未设置',role=r||'同学'
+        if (!genders.includes(gender)||!roles.includes(role)||!name||name.length>10)
+          return warn('请检查第 '+(list.length+1)+' 人的姓名、性别和身份')
+        const custom=rest.join(' ').trim()
+        list.push({name,gender,role,py:custom && /^[a-z]+$/.test(letters(custom))?custom:reading(name),lit:false})
+      }
+      if (!list.length) return warn('没有找到姓名')
+      if (list.length+(draft.demo?0:draft.people.length)>200) return warn('每班最多 200 人')
+      append(list)
+      batch.value=''
+    }
+    $('#emptyClass').onclick=()=>{draft.people=[];draft.demo=false;render();warn('保存后才会清空，可取消')}
+    $('#backup').onclick=()=>{
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(source)],{type:'application/json'}))
+      a.download='花瓣打字-班级备份.json'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    }
+    const file=editor.querySelector('[type=file]')
+    $('#restore').onclick=()=>file.click()
+    file.onchange=async()=>{
+      if (!file.files.length) return
+      try {
+        if (file.files[0].size>500000) throw Error()
+        const d=JSON.parse(await file.files[0].text())
+        if (!valid(d)) throw Error()
+        loadDraft(d)
+        warn('已预览备份，保存后替换')
+      } catch { warn('备份无效，名单未变更') }
+      file.value=''
+    }
+    $('#cancelClass').onclick=()=>editor.close()
+    $('#saveClass').onclick=()=>{
+      if (batch.value.trim()) return warn('请先点「粘贴到名单」')
+      draft.school=$('#schoolName').value.trim()
+      draft.group=$('#groupName').value.trim()
+      draft.demo=false
+      if (!valid(draft)) return warn('请补全学校、班级、姓名和有效拼音')
+      if (!saveClass(draft)) return warn('本机存储失败，请检查磁盘空间')
+      editor.close()
+      mount(false)
+    }
+    editor.onclose=()=>editor.replaceChildren()
+    editor.showModal()
+  }
+  return {mount,leave,key}
+})()

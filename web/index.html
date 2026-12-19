@@ -24,6 +24,14 @@
   <script defer src="arcade.js"></script>
   <script defer src="cat-motion.js"></script>
   <script defer src="pet.js"></script>
+  <link rel="stylesheet" href="classroom.css">
+  <script defer src="pinyin-pro.js"></script>
+  <link rel="stylesheet" href="campus.css">
+  <script defer src="characters.js"></script>
+  <script defer src="campus.js"></script>
+  <link rel="stylesheet" href="life.css">
+  <script defer src="life.js"></script>
+  <script defer src="classroom.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -50,6 +58,7 @@
     <nav>
       <button data-page="learn"><svg><use href="#keyboard"/></svg>打字闯关</button>
       <button data-page="vocab"><svg><use href="#book-icon"/></svg>词语练习</button>
+      <button data-page="classroom"><svg viewBox="0 0 24 24"><path d="M3 21V10l9-6 9 6v11H3M12 4V1h5v3h-5M10 21v-6h4v6M6 12v2m12-2v2"/></svg>快乐校园</button>
       <button data-page="song"><svg><use href="#music"/></svg>音乐小屋</button>
       <button data-page="arcade"><svg><use href="#arcade-icon"/></svg>游戏乐园</button>
       <button data-page="garden"><svg><use href="#leaf"/></svg>我的花园</button>
@@ -85,6 +94,7 @@
     <div id="guide" role="status"></div>
     <div id="board" aria-hidden="true"></div>
   </section>
+  <section id="classroom" hidden></section>
   <section id="vocab" class="sheet" hidden></section>
   <section id="arcade" class="sheet" hidden></section>
   <section id="library" class="sheet" hidden></section>
@@ -93,5 +103,6 @@
 </main>
 <p id="saveError" hidden>进度暂时无法保存，仍可以继续练习。</p>
 <dialog><button id="dismiss" class="circle" title="关闭" aria-label="关闭"><svg><use href="#close"/></svg></button><article></article></dialog>
+<dialog id="roster"></dialog>
 </body>
 </html>
