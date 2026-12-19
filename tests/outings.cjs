@@ -62,6 +62,15 @@ async function check(browser) {
   assert.equal((await read()).sales,3)
   assert.match(await txt('.lifeResult'),/升级/)
   await click('#goLife')
+  await mode(13)
+  for(let i=0;i<4;i++) {
+    assert.equal(await page.locator('.serving').count(),1)
+    await solve()
+  }
+  assert.equal(await txt('.spelling div'),'xiexienin')
+  await solve()
+  assert.equal((await read()).meals,1)
+  await click('#goLife')
   assert.deepEqual(errors,[])
   console.log('Passed campus rewards, sticker purchases and persistence.')
 }

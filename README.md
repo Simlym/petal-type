@@ -4,7 +4,7 @@
 
 从 F、J 两个定位键开始，逐步练习字母、英语单词和中文拼音，再通过音乐、游戏与校园任务巩固。无需账号，不依赖网络或后台服务。
 
-当前版本：**0.8.2**　适用平台：**64 位 Windows 10 / 11**
+当前版本：**0.9.0**　适用平台：**64 位 Windows 10 / 11**
 
 ![打字闯关中的指法与键盘提示](docs/screenshots/typing.png)
 
@@ -63,6 +63,7 @@
 
 校园包含问候同学、操场互动、分发作业和教室装扮，并提供以下练习：
 
+- 校园小店接单、快乐食堂配餐，拼写赚校园币，在收藏册兑换贴纸。
 - 四棒往返接力与校园小信使。
 - 40 个校园词语、16 组短对话和三章故事。
 - 根据实际错误安排的错音复习，并在合适时补充同音节练习。
@@ -170,6 +171,7 @@ node tests/rush.cjs
 node tests/campus.cjs
 node tests/classroom.cjs
 node tests/life.cjs
+node tests/outings.cjs
 
 # 拼音分节、进度重置、捏脸与换装
 node tests/progress.cjs

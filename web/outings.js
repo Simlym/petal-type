@@ -43,8 +43,38 @@ const Outings = (() => {
       result:()=>level()>start?'升级啦！累计送出 '+log.sales+' 单':'今天送出 3 袋商品！'
     }
   }
+  const menu=[
+    [['米饭','🍚'],['面条','🍜'],['玉米','🌽'],['饺子','🥟']],
+    [['鸡腿','🍗'],['煎蛋','🍳'],['豆腐','🍲'],['虾仁','🍤']],
+    [['西兰花','🥦'],['胡萝卜','🥕'],['青菜','🥬'],['黄瓜','🥒']],
+    [['西瓜','🍉'],['梨子','🍐'],['葡萄','🍇'],['橙子','🍊']]
+  ]
+  function lunch({log,num,choose,students,item,esc}) {
+    const dishes=menu.map(choose)
+    const friend=choose(students)
+    const who=friend?esc(friend.name):'花花'
+    const labels=['主食','蛋白质','蔬菜','水果']
+    return {
+      queue:[...names(dishes),'谢谢您'].map(item),
+      draw(i) {
+        return `<div class="lifePerson">${friend?Characters.draw(friend,true):'<img src="cat.svg" alt="花花">'}</div>
+          <div class="lunchSlip"><small>${who} 的午餐</small>
+          <strong>${i<4?'请给我一份'+dishes[i][0]+'。':'接过餐盘，和食堂阿姨说声谢谢吧！'}</strong>
+          <div class="tray">${dishes.map(([name,icon],j)=>`<div class="${j===i?'serving':''}">
+            <span>${j<=i?icon:'·'}</span>${j<=i?name:labels[j]}</div>`).join('')}</div></div>`
+      },
+      success(i) {
+        if(i<4) return labels[i]+'上盘了！'
+        log.meals=num(log.meals)+1
+        $('.lunchSlip strong').textContent='不客气，慢慢吃！'
+        return '开饭啦！'
+      },
+      result:()=>'午餐配好啦！累计送出 '+log.meals+' 份'
+    }
+  }
   const list=[
-    {title:'校园小店',caption:'为同学打包文具和点心',icon:'🛍️',words:names(goods),start:shop}
+    {title:'校园小店',caption:'为同学打包文具和点心',icon:'🛍️',words:names(goods),start:shop},
+    {title:'快乐食堂',caption:'配好午餐，记得说谢谢',icon:'🍱',words:[...names(menu.flat()),'谢谢您'],start:lunch}
   ]
   return {list}
 })()
