@@ -15,13 +15,16 @@ const Huahua = (() => {
     const width = document.documentElement.clientWidth
     const top = friend.getBoundingClientRect().top
     const size = Math.min(box.width * .76, Math.max(52, (card.left - 12)/1.14))
+    // At 30% of nuzzle, scaling and rotating around the bottom extends
+    // the image ~0.612 widths from center, farther than the held swing.
+    const edge = size * .62 + 1
     area = {
       home:{x:box.left + box.width/2, y:box.top + box.height/2},
       speech:document.querySelector('#speech').getBoundingClientRect(),
-      size, scale:size / box.width, edge:size/2 + 5, right:width - size/2 - 5,
+      size, scale:size / box.width, edge, right:width - edge,
       leftLane:card.left - size/2 - 6, rightLane:card.right + size/2 + 6,
       top:top + size*.42 + 3, path:card.top - size*.42 - 3,
-      bottom:innerHeight - size*.42 - 8
+      bottom:innerHeight - size*.48 - 1
     }
     position ??= area.home
   }

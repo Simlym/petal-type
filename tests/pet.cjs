@@ -28,6 +28,33 @@ async function check(browser) {
   assert.equal(await pose(),'happy')
   await cat.hover()
   await page.mouse.down()
+  const pageSize = () => page.evaluate(() => [
+    document.documentElement.scrollWidth, document.documentElement.scrollHeight
+  ])
+  const initialSize = await pageSize()
+  await page.mouse.move(1365,767)
+  for (const progress of [0,1]) {
+    await cat.locator('img').evaluate((img,progress) => {
+      const swing = img.getAnimations().find(a => a.animationName === 'dangle')
+      swing.pause()
+      swing.currentTime = progress * swing.effect.getTiming().duration
+    },progress)
+    assert.deepEqual(await pageSize(),initialSize)
+  }
+  assert.equal(await pose(),'held')
+  await page.mouse.up()
+  assert.equal(await pose(),'happy')
+  // The widest frame is the first keyframe of the release animation.
+  const peak = await cat.locator('img').evaluate(img => {
+    const nuzzle = img.getAnimations().find(a => a.animationName === 'nuzzle')
+    nuzzle.currentTime = nuzzle.effect.getTiming().duration * .30
+    const {right,bottom} = img.getBoundingClientRect()
+    return {right,bottom}
+  })
+  assert(peak.right <= initialSize[0] && peak.bottom <= initialSize[1])
+  assert.deepEqual(await pageSize(),initialSize)
+  await cat.hover()
+  await page.mouse.down()
   await page.mouse.move(1250,550,{steps:8})
   assert.equal(await pose(),'held')
   await page.mouse.up()
