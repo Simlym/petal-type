@@ -135,11 +135,12 @@ const SchoolLife = (() => {
       return '校园币 +'+amount
     }
     function stop() { round=null;reset() }
-    function header(title) {
+    function header(title,id) {
       return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 校园地图</button>
-        <strong>${title}</strong><button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">校园生活</button><button id="lifeReport">家长报告</button></div>`
+        ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">校园生活</button><button id="lifeReport">家长报告</button></div>`
     }
     function bind() {
+      campus.bindTabs()
       $('#campusHome').onclick=campus.map
       $('#wallet').onclick=album
       $('#lifeHome').onclick=hub
@@ -230,8 +231,8 @@ const SchoolLife = (() => {
     function story() {
       leave()
       stop()
-      root.innerHTML=header('校园故事 · 我们的小花园')+`<div class="lifeHub storyHub">
-        <div class="lifeWelcome"><strong>一颗种子，三段故事</strong><span>每章首次完成 +1 ★</span></div>
+      root.innerHTML=header('',10)+`<div class="lifeHub storyHub">
+        <div class="lifeWelcome"><strong>我们的小花园 · 一颗种子，三段故事</strong><span>每章首次完成 +1 ★</span></div>
         <div class="lifeCards">${chapters.map(([title,intro],i)=>`<button data-chapter="${i}" ${i>log.level?'disabled':''}>
           <span>${['🪴','🌱','🌸'][i]}</span><strong>第${i+1}章 · ${title}</strong><small>${intro}</small>
           <b>${i<log.level?'已完成 · 重温':i===log.level?'继续故事 '+log.step+' / 3':'完成上一章解锁'}</b></button>`).join('')}</div></div>`
@@ -240,7 +241,7 @@ const SchoolLife = (() => {
     }
     function options(n,activity) {
       const cards=activity.options(log,num)
-      root.innerHTML=header(activity.title)+`<div class="lifeHub storyHub outingChoices">
+      root.innerHTML=header('',n)+`<div class="lifeHub storyHub outingChoices">
         <div class="lifeWelcome"><strong>${activity.prompt}</strong><span>${activity.tip}</span></div>
         <div class="lifeCards">${cards.map(({icon,title,caption,progress},i)=>`<button data-option="${i}">
           <span>${icon}</span><strong>${title}</strong><small>${caption}</small><b>${progress}</b></button>`).join('')}</div></div>`
@@ -295,7 +296,7 @@ const SchoolLife = (() => {
     function draw(i,prompt) {
       const q=queue[i]
       const title=mode===10?chapters[chapter][0]:nameOf(mode)
-      root.innerHTML=header(title+(q?'　'+(startAt+i+1)+' / '+(startAt+queue.length):''))+
+      root.innerHTML=header(q?(startAt+i+1)+' / '+(startAt+queue.length):'',mode)+
         '<div class="lifeScene scene'+mode+'"></div><div class="classPrompt lifePrompt"></div>'
       bind()
       const scene=$('.lifeScene'), panel=$('.lifePrompt')

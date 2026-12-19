@@ -103,3 +103,17 @@
 .route .visited{background:#dbf7d2}
 .route .visited b{color:#236a50}
 .dayNote{background:#fffdf1f5;border-radius:1.1em;align-self:center;padding:.55em 1.5em;font-size:.91em;color:#775033}
+/* Use the same colors as the matching map signs. */
+.sceneTabs{display:flex;align-items:center;gap:.32em;white-space:nowrap}
+.sceneTabs strong,.sceneTabs b{color:var(--area)}
+.sceneTabs b{font-size:.92em;margin-left:.42em}
+.sceneTabs button{padding-inline:.72em}
+.sceneTabs button[aria-pressed=true]{background:var(--area);box-shadow:inset 0 -3px #0002;color:white}
+.sceneTabs button:not([aria-pressed=true]):hover{background:#f8ecd7;color:var(--area)}
+.campusBar:has(.sceneTabs){gap:.56em}
+@container(max-width:1050px){
+ .campusBar:has(.sceneTabs){font-size:min(1em,1.7cqw);gap:.42em}
+ .campusBar:has(.sceneTabs) button{padding-inline:.58em}
+ .sceneTabs{gap:.18em}
+ .sceneTabs strong{padding-inline:.22em}
+}

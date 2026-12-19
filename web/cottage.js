@@ -72,7 +72,7 @@ const Cottage = (() => {
       return Number.isInteger(j) && j>0 && j<items.length && owned.includes(i+'-'+j)?j:0
     })
     function render(message='选择喜欢的家具，自动保存') {
-      root.innerHTML=header('我的小屋')+`<div class="lifeHub cottage">
+      root.innerHTML=header('','cottage')+`<div class="lifeHub cottage">
         <div>${interior(selected,badge(),Outings.companion(log),log)}
           <div class="seasonPicker">${['自动',...seasons.map(s=>s[0])].map((s,i)=>`<button data-season="${i-1}" aria-pressed="${i===0?!seasons[log.season]:log.season===i-1}">${s}</button>`).join('')}</div></div>
         <div class="roomTools"><strong role="status">${message}</strong>

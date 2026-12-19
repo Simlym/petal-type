@@ -40,8 +40,32 @@ async function check(browser) {
   for(const [id,scene] of Object.entries(places)) {
     await click(`.landmark[data-trip="${id}"]`)
     await page.waitForSelector(scene)
+    if(id!=='0') {
+      assert.equal(await page.getAttribute('.sceneTabs [aria-pressed=true]','data-scene'),id)
+      assert.ok(await page.locator('.campusBar').evaluate(el=>el.scrollWidth<=el.clientWidth))
+    }
     await click('#campusHome')
   }
+  const tab=id=>click(`[data-scene="${id}"]`)
+  const groups=[[4,7,9],[5,6],[8,10,11],[12,13],[14,'cottage','closet'],[15,16]]
+  for(const group of groups) {
+    await click(`.landmark[data-trip="${group[0]}"]`)
+    for(const id of [...group.slice(1),group[0]]) {
+      await tab(id)
+      await page.waitForSelector(places[id])
+      assert.equal(await page.getAttribute('.sceneTabs [aria-pressed=true]','data-scene'),String(id))
+    }
+    await click('#campusHome')
+  }
+  // Changing buildings must also cancel any pending answer animation.
+  await page.clock.install()
+  await click('.landmark[data-trip="12"] span')
+  await page.keyboard.type(await page.textContent('.spelling div'))
+  await tab(13)
+  await page.clock.runFor(1200)
+  await page.waitForSelector('.tray')
+  assert.equal(await page.textContent('.sceneTabs b'),'1 / 5')
+  await click('#campusHome')
   await click('#mapAlbum')
   await page.waitForSelector('.album')
   await click('#campusHome')

@@ -75,10 +75,27 @@ const Campus = (() => {
           title="${area} · ${titleOf(id)}"><span>${titleOf(id)}</span></button>`
       }).join('')).join('')
     }
-    function bar(title) {
-      return `<div class="classTabs campusBar"><button id="campusHome">‹ 校园地图</button><strong>${title}</strong><button id="manage">管理名单</button></div>`
+    function sceneTabs(id,progress='') {
+      const [name,color,ids]=areaOf(id)
+      return `<div class="sceneTabs" role="group" aria-label="${name}" style="--area:${color}">
+        <strong>${name}</strong>${ids.map(n=>`<button data-scene="${n}" aria-pressed="${id===n}">${titleOf(n)}</button>`).join('')}
+        ${progress?`<b>${progress}</b>`:''}</div>`
+    }
+    function bindTabs() {
+      root.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{
+        // An active game shouldn't restart on a stray click. Multi-stage games
+        // can return to their own chapter or activity picker.
+        const id=b.dataset.scene
+        if(b.getAttribute('aria-pressed')==='true' && !['10','14','15','16'].includes(id)) return
+        visit(id)
+      })
+    }
+    function bar(title,id) {
+      return `<div class="classTabs campusBar"><button id="campusHome">‹ 校园地图</button>
+        ${id==null?`<strong>${title}</strong>`:sceneTabs(id,title)}<button id="manage">管理名单</button></div>`
     }
     function bind() {
+      bindTabs()
       $('#campusHome').onclick=map
       $('#manage').onclick=()=>edit(data)
     }
@@ -145,7 +162,7 @@ const Campus = (() => {
         if(part) return choices(part===1?'neck':'bag')
         return `<div class="clipGrid">${options.clip.map((name,n)=>`<button data-kind="clip" data-value="${n}" aria-pressed="${index(p.clip,options.clip)===n}">${Characters.thumbnail(active,n,p.design)}${name}</button>`).join('')}</div>`
       }
-      root.innerHTML=bar('换装小屋')+`<div class="dressing">
+      root.innerHTML=bar('','closet')+`<div class="dressing">
         <div class="mirror">${portrait(p,true)}<strong>${esc(p.name)}</strong></div>
         <div class="fittings"><div class="wearRow">
         <button id="prevWearer" aria-label="上一位" aria-keyshortcuts="ArrowLeft" title="上一位（←）">←</button>
@@ -233,7 +250,7 @@ const Campus = (() => {
         arrange(start,first)
       })
     }
-    return {map,arrange,bar,bind,manage:()=>edit(data)}
+    return {map,arrange,bar,bind,sceneTabs,bindTabs,manage:()=>edit(data)}
   }
   return {open,record,decor}
 })()

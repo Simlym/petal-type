@@ -140,7 +140,7 @@ const Classroom = (() => {
     const task=!p ? (gate?'大家都到校啦！':'伙伴到齐，一起跳绳吧！') :
       gate ? (student(p)?'早上好，一起进校吧！':'早上好，今天也要加油哦！') :
       '邀请'+badge(p)+'来跳绳吧！'
-    root.innerHTML=campus.bar((gate?'早安打招呼':'操场找朋友')+'　'+done+' / '+queue.length)+`
+    root.innerHTML=campus.bar(done+' / '+queue.length,mode)+`
       <div class="field ${gate?'morning':'playtime'}">
         ${Cottage.weather(data.life)}
         <strong class="talk">${queue.length?task:'先在名单里添加同学吧'}</strong>
