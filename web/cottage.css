@@ -1,0 +1,18 @@
+.cottage{padding:2.5%;display:grid;grid-template-columns:54% 1fr;align-items:center;gap:2%;background:linear-gradient(145deg,#ffedcd,#f8c6ac)}
+.myRoom,.roomTools{border:3px solid #9c6440;border-radius:1.2em;box-shadow:0 5px #bc7851;overflow:hidden;position:relative}
+.myRoom{container-type:inline-size;width:100%;aspect-ratio:5/4;background:#fff4c8}
+.bayWindow{position:absolute;inset:11% 47% 49% 10%;background:url(art/field.png) center/cover;overflow:hidden}
+.furnish{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.myRoom span{position:absolute;translate:-50% -50%;font-size:10cqw;line-height:1;filter:drop-shadow(0 3px 1px #74411e44)}
+.wallSticker{left:76.6%;top:23%}
+.myRoom .potPlant{left:18.5%;top:51.5%;font-size:15cqw}
+.onDesk{left:61%;top:47%}
+.roomPet{position:absolute;left:28%;bottom:9%;height:45%;width:32%}
+.roomTools{background:#fffdf0;padding:1em;display:grid;gap:1.6vh}
+.roomTools strong{text-align:center;color:#206c60}
+.roomTools div{display:grid;grid-template-columns:3em repeat(3,1fr);align-items:center;gap:.45em}
+.roomTools button{background:#faead3;flex-direction:column;gap:0;padding:.55em .12em;font-size:.95em}
+.roomTools small{font-weight:500;font-size:.78em}
+.roomTools button[aria-pressed=true]{background:#237965;color:white}
+.roomTools button:disabled{color:#826e5d;cursor:default}
+.roomTools button:hover:enabled{outline:2px solid #288676}

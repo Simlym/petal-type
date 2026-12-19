@@ -444,7 +444,7 @@ function settings() {
 function resetPanel(){
   $('article').innerHTML=`<h2>重置哪些进度？</h2>
     <div class="resetChoices">
-      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、校园币、贴纸、活动记录、教室装饰解锁、故事、错音和校园报告。</small></button>
+      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、校园币、贴纸、家具、活动记录、教室装饰解锁、故事、错音和校园报告。</small></button>
       <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、乐曲练习、花园、游戏成绩、奖章和累计统计。</small></button>
     </div>
     <p>两种方式都保留班级名单、座位、人物搭配、自创乐曲和设置。</p>

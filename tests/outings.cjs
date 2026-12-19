@@ -116,6 +116,17 @@ async function check(browser) {
   }
   assert.deepEqual((await read()).stamps,[1,1,1])
   await click('#lifeHome')
+  await click('#openCottage')
+  await fits()
+  assert.equal((await read()).companion,2)
+  assert.match(await txt('.wallSticker'),/🏰/)
+  const coins=(await read()).coins
+  for(const n of [1,0,1]) await click(`[data-place="0-${n}"]`)
+  await page.reload()
+  await click('#openLife')
+  await click('#openCottage')
+  assert.equal((await read()).coins,coins-30)
+  assert.equal(await page.getAttribute('[data-place="0-1"]','aria-pressed'),'true')
   assert.deepEqual(errors,[])
   console.log('Passed campus rewards, sticker purchases and persistence.')
 }

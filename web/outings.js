@@ -118,6 +118,7 @@ const Outings = (() => {
           <div class="lifeTrail">${['喂食','喝水','玩耍','休息'].map((s,j)=>`<b class="${j<=i?'reached':''}">${j<i?'✓':s}</b>`).join('')}</div></div>`
       },
       success(i) {
+        log.companion=choice
         log.bonds[choice]++
         $('.petStage').innerHTML=petArt(choice,bond())+'<b>♥ +1</b>'
         $('.lifeCard strong').textContent=['真香！','好清凉！','再来一次！','晚安，好梦！'][i]
@@ -237,5 +238,9 @@ const Outings = (() => {
         return {title,icon,caption,progress:n?'✓ 已盖章 × '+n:'去挑战'}
       })}
   ]
-  return {list}
+  function companion(log) {
+    const i=Number.isInteger(log.companion) && pets[log.companion]?log.companion:0
+    return petArt(i,Number.isSafeInteger(log.bonds?.[i])?log.bonds[i]:0)
+  }
+  return {list,companion}
 })()

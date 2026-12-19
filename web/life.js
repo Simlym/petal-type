@@ -156,8 +156,10 @@ const SchoolLife = (() => {
       root.innerHTML=header('校园生活')+`<div class="lifeHub activityGrid">
         <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span></div>
         <div class="lifeCards">${activities.map(([title,caption,icon],i)=>`<button data-life="${i+6}">
-          <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}</div></div>`
+          <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}
+          <button id="openCottage"><span>🏡</span><strong>我的小屋</strong><small>换家具，看看小伙伴</small></button></div></div>`
       bind()
+      $('#openCottage').onclick=()=>Cottage.open({log,root,header,bind,leave,save,badge})
     }
     function report() {
       leave()
