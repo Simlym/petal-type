@@ -1,0 +1,22 @@
+nav [data-page=vocab] svg {color:#4983bc}
+nav {gap:clamp(4px,.75vw,16px)}
+nav button {padding-inline:clamp(6px,1vw,18px)}
+.brand {white-space:nowrap}
+.school-controls {display:flex;align-items:center;gap:.6em;justify-content:space-between;font-weight:700;font-size:clamp(14px,1.85vh,18px)}
+.school-controls .switch button {font-size:inherit;padding-inline:.78em}
+.school-controls span {color:#846c51;font-size:.94em}
+.school-controls select {background:#fff7e6;font-size:inherit;border:1.5px solid #d8c19e;max-width:26%;padding:.4em .65em;border-radius:12px}
+.school-controls select[name="group"] {text-overflow:ellipsis}
+@media(max-width:1100px) {
+  .bar {width:97%}
+  .brand {flex:0 0 auto;font-size:20px}
+  .tools {flex:0 0 auto}
+  nav {gap:2px}
+  nav button {gap:5px;padding-inline:7px}
+}
+@media(max-width:945px) {
+  nav button {font-size:15px}
+  .school-controls {gap:5px}
+  .school-controls select {padding-inline:.4em}
+}
+@media(max-width:865px) {nav svg {display:none}}

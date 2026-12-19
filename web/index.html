@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>花瓣打字</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="rush.css">
+  <link rel="stylesheet" href="vocab.css">
+  <link rel="stylesheet" href="school.css">
+  <script defer src="audio.js"></script>
+  <script defer src="lessons.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="english.js"></script>
+  <script defer src="chinese.js"></script>
+  <script defer src="school.js"></script>
+  <script defer src="vocab.js"></script>
+  <script defer src="rush.js"></script>
+  <script defer src="arcade.js"></script>
+  <script defer src="cat-motion.js"></script>
+  <script defer src="pet.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="3"/><path d="M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M9 15.5h6"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.5" cy="18" rx="3.5" ry="2.8"/><ellipse cx="17.5" cy="16" rx="3.5" ry="2.8"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 21h14M12 21v-6C12 7 17 4 22 4c0 6-3 9-10 9M12 16C5 16 2 13 2 7c6 0 10 3 10 9Z"/></symbol>
+  <symbol id="book-icon" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14M6 9h2m8 0h2M6 13h2m8 0h2"/></symbol>
+  <symbol id="arcade-icon" viewBox="0 0 24 24"><path d="M8 5h8q4 0 5 6l1 6q0 5-4 2l-3-3H9l-3 3q-4 3-4-2l1-6q1-6 5-6z"/><path d="M6 11h4M8 9v4m7-1h.2M18 10h.2"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M9 4l1-2h4l1 2 2 1 2-.2 2.2 3.5-1.2 2v3.4l1.2 2-2.2 3.5-2-.2-2 1-1 2h-4l-1-2-2-1-2 .2-2.2-3.5 1.2-2v-3.4l-1.2-2L5 4.8 7 5Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM17 10l5 5m0-5-5 5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0" fill="currentColor"/></symbol>
+</svg>
+<header>
+  <div class="bar">
+    <div class="brand"><img src="icon.svg" alt="">花瓣打字</div>
+    <nav>
+      <button data-page="learn"><svg><use href="#keyboard"/></svg>打字闯关</button>
+      <button data-page="vocab"><svg><use href="#book-icon"/></svg>词语练习</button>
+      <button data-page="song"><svg><use href="#music"/></svg>音乐小屋</button>
+      <button data-page="arcade"><svg><use href="#arcade-icon"/></svg>游戏乐园</button>
+      <button data-page="garden"><svg><use href="#leaf"/></svg>我的花园</button>
+    </nav>
+    <div class="tools">
+      <button id="sound" class="circle"></button>
+      <button id="settings" class="circle" aria-label="设置" title="设置"><svg><use href="#gear"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="friend">
+    <div class="pet">
+      <button id="huahua" aria-label="摸摸小猫花花" title="摸摸我，拖着我走，或按住花园空地逗我玩！">
+        <img draggable="false" src="cat.svg" alt="小猫花花">
+        <canvas width="72" height="80" aria-hidden="true"></canvas>
+      </button>
+    </div>
+    <div id="yarn" hidden aria-hidden="true"></div>
+    <div id="speech"></div>
+  </div>
+  <section id="exercise" class="sheet">
+    <div class="line">
+      <button id="pick" class="pick"></button><h1></h1>
+      <button id="demo" hidden></button>
+      <div class="progress">
+        <img src="icon.svg" alt=""><div class="track"><div></div></div>
+        <span id="total"></span>
+      </div>
+      <button id="reset" title="重新开始" aria-label="重新开始"><svg><use href="#restart"/></svg></button>
+    </div>
+    <div id="letters"></div>
+    <div id="guide" role="status"></div>
+    <div id="board" aria-hidden="true"></div>
+  </section>
+  <section id="vocab" class="sheet" hidden></section>
+  <section id="arcade" class="sheet" hidden></section>
+  <section id="library" class="sheet" hidden></section>
+  <section id="studio" class="sheet" hidden></section>
+  <section id="garden" class="sheet" hidden></section>
+</main>
+<p id="saveError" hidden>进度暂时无法保存，仍可以继续练习。</p>
+<dialog><button id="dismiss" class="circle" title="关闭" aria-label="关闭"><svg><use href="#close"/></svg></button><article></article></dialog>
+</body>
+</html>

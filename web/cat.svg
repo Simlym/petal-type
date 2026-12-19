@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 53 43" shape-rendering="crispEdges">
+<style>
+  #happy:target ~ .tail {transform-origin:36px 39px;animation:wag .45s ease-in-out infinite alternate}
+  #held:target ~ .feet {transform:translateY(2px)}
+  .smile, #happy:target ~ .eyes {display:none}
+  #happy:target ~ .smile {display:block}
+  @keyframes wag {to {transform:rotate(-28deg)}}
+</style>
+<g id="happy"/><g id="held"/>
+<g class="tail">
+<path fill="#66392c" d="M33 36h7v-3h2v-5h2v-2h5v1h2v3h1v5h-1v3h-2v2h-3v1H33z"/>
+<path fill="#ffb24e" d="M35 37h6v-3h2v-5h2v-2h4v2h1v5h-1v3h-2v2H35z"/>
+<path fill="#ec7739" d="M43 32h4v2h-4zM40 36h2v3h-2z"/>
+<path fill="#fff2dc" d="M44 29h1v-2h4v2h1v2h-6z"/>
+</g>
+<path fill="#66392c" d="M11 24h24v5h2v2h1v3h1v6h-2v2H9v-1H7v-7h1v-3h1v-2h2z"/>
+<path fill="#ffb453" d="M12 26h22v4h1v2h1v3h1v5H9v-6h1v-2h1v-2h1z"/>
+<path fill="#ed7f40" d="M10 32h5v2h-5zM32 32h4v2h-4z"/>
+<path fill="#fff3da" d="M17 30h12v10H17z"/>
+<g class="feet">
+<path fill="#66392c" d="M10 40v-3h2v-2h2v-3h1v4h4v-3h1v4h1v4h-2v2h-7v-1h-2zM25 37h1v-4h1v3h4v-4h1v3h2v2h2v5h-2v1h-7v-2h-2z"/>
+<path fill="#ffe0af" d="M12 38h1v-1h6v4h-7zM27 37h6v1h1v3h-7z"/>
+<path fill="#fffcf2" d="M12 38h1v-1h6v3h-7zM27 37h6v1h1v2h-7z"/>
+</g>
+<!-- green scarf -->
+<path fill="#593e28" d="M11 26h26v5h-3v2h-4v1h-9v2h-3v2h-7v-4h1v-3h-1z"/>
+<path fill="#41a279" d="M13 28h22v2h-3v2H20v2h-3v2h-5v-2h2v-3h-1z"/>
+<path fill="#98d65e" d="M14 29h18v2H18v2h-3v-2h-1z"/>
+<path fill="#84492a" d="M21 31h5v1h1v4h-1v1h-5v-1h-1v-4h1z"/><path fill="#ffb421" d="M21 32h5v4h-5z"/><path fill="#fff08a" d="M21 32h4v2h-4z"/>
+<!-- Ears -->
+<path fill="#63362c" d="M5 15V4h1V2h2V1h4v1h2v2h2v2h3V5h8v1h3V4h2V2h2V1h4v1h2v2h1v11h1v3h1v6h-2v2h-2v2h-3v1h-4v1H14v-1h-4v-1H7v-2H5v-2H3v-6h1v-3z"/>
+<path fill="#ffb655" d="M7 16V5h1V3h4v2h2v2h2v1h3V7h8v1h4V6h2V4h2V3h3v2h1v11h1v3h1v4h-2v2h-2v1h-2v1h-5v1H15v-1h-4v-1H9v-1H7v-2H5v-4h1v-3z"/>
+<path fill="#e37842" d="M8 14V6h3v2h2v2h2v2h-3v1h-2v1zm30 0V6h-3v2h-2v2h-2v2h3v1h2v1zM16 8h3v4h-2v-2h-1zm5-1h4v4h-1v2h-2v-2h-1zm6 1h3v2h-1v2h-2zM6 16h4v2H6zm30 0h4v2h-4z"/>
+<path fill="#ff9e8e" d="M8 8h2v2h2v2h-2v1H8zm30 0h-2v2h-2v2h2v1h2z"/>
+<path fill="#ffdbab" d="M5 21h36v2h-2v2h-2v1h-2v1h-4v1H14v-1h-3v-1H9v-1H7v-2H5z"/>
+<path fill="#fff9ea" d="M6 20h4v-1h6v-2h3v-2h2v-1h3v1h2v2h3v2h6v1h5v3h-2v1h-2v1h-4v1H13v-1h-3v-1H8v-1H6z"/>
+<path fill="#ff9489" d="M8 20h5v2H8zM32 20h5v2h-5z"/>
+<path fill="#55302a" d="M2 19h5v1H2zM1 23h3v-1h3v1H4v1H1zM39 19h5v1h-5zM39 22h3v1h3v1h-3v-1h-3zM21 19h3v2h-1v1h2v-1h1v2h-3v-1h-1v1h-3v-2h1v1h2v-1h-1z"/>
+<path class="smile" fill="#432c2b" d="M11 19v-2h1v-1h1v-1h3v1h1v1h1v2h-2v-1h-3v1zM27 19v-2h1v-1h1v-1h3v1h1v1h1v2h-2v-1h-3v1z"/>
+<g class="eyes" fill="#432c2b"><path d="M13 15h3v1h1v4h-1v1h-3v-1h-1v-4h1zM29 15h3v1h1v4h-1v1h-3v-1h-1v-4h1z"/>
+<path fill="#fff" d="M13 16h2v2h-2zm16 0h2v2h-2z"/>
+<path fill="#9b5137" d="M14 19h2v1h-2zm16 0h2v1h-2z"/></g>
+<!-- Blossom -->
+<path fill="#7f422c" d="M34 7h3V5h4v2h3v4h-1v1h-1v3h-6v-2h-2v-2h-1V8h1z"/>
+<path fill="#fa6681" d="M34 8h4V6h2v2h3v3h-2v3h-2v-1h-2v-2h-3z"/>
+<path fill="#ffb4bc" d="M34 8h3v2h-3zm4-2h2v2h-2zm3 2h2v2h-2z"/>
+<path fill="#ffdf5a" d="M38 9h2v2h-2z"/>
+</svg>

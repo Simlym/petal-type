@@ -1,0 +1,502 @@
+'use strict'
+const $ = selector => document.querySelector(selector)
+const icon = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'
+const audio = window.PetalAudio
+const dialog = $('dialog')
+const book = {learn: lessons, song: songs}
+// Older clients discard unfamiliar games and music. Import once, leaving
+// those profiles intact so switching versions cannot overwrite new records.
+const storageKey = 'petalType.v4'
+const defaults = {music: false, effects: true, mute: false, animate: true, step: 570,
+  learn: 0, song: 0, runs: {}, awards: {}, page: 'learn',
+  correct: 0, attempts: 0, weak: {}, waterings: 0, instrument: 'bell',
+  difficulty: 0, records: {}, theme:'auto'}
+let state = defaults
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) ??
+    localStorage.getItem('petalType.v3') ?? localStorage.getItem('petalType.v2'))
+  if (saved && Number.isInteger(saved.learn) && Number.isInteger(saved.song) &&
+      lessons[saved.learn] && songs[saved.song] && saved.runs && saved.awards &&
+      [saved.correct, saved.attempts, saved.waterings].every(n => Number.isSafeInteger(n) && n >= 0) &&
+      [390,570,780].includes(saved.step) && saved.weak && typeof saved.weak === 'object') {
+    state = {...defaults, ...saved}
+  }
+} catch { $('#saveError').hidden = false }
+const instruments = {bell: '八音盒', piano: '钢琴', harp: '竖琴', flute: '长笛'}
+const themes = {off:'关闭', auto:'跟随场景', meadow:'花园午后', sky:'晚安星星', pond:'荷叶舞曲', road:'晨光小路', rally:'海风冲刺', orchard:'花园巡逻'}
+if (!Object.hasOwn(themes, state.theme) || state.theme === 'off') state.theme = 'auto'
+if (!Object.hasOwn(instruments, state.instrument)) state.instrument = 'bell'
+if (![0,1,2].includes(state.difficulty)) state.difficulty = 0
+state.records = Object.fromEntries(Object.entries(state.records || {}).filter(([id,n]) =>
+  /^(sky|pond|road|rally|orchard)[0-2]$/.test(id) && Number.isSafeInteger(n) && n > 0))
+state.paces = Object.fromEntries(Object.entries(state.paces || {}).filter(([id,n]) =>
+  /^(rally|orchard)[0-2]$/.test(id) && Number.isInteger(n) && n % 6 === 0 && n >= 30*(1 + Number(id.at(-1))) && n <= 180))
+audio.instrument(state.instrument)
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)) }
+  catch { $('#saveError').hidden = false }
+}
+
+let page, id, task, run, demoIndex = -1, demoTimer, consecutive = 0, memory = false
+const musical = () => page === 'song'
+const watering = () => page === 'water'
+const letters = $('#letters')
+const board = $('#board')
+const keycaps = new Map()
+const space = '空格'
+const signal = label => {
+  $('#speech').textContent = label
+}
+for (const row of ['QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./', ' ']) {
+  const line = document.createElement('div')
+  board.append(line)
+  for (const char of row) {
+    const cap = document.createElement('kbd')
+    cap.textContent = char === ' ' ? space : char
+    if (char === 'F' || char === 'J') cap.className = 'home'
+    keycaps.set(char, cap)
+    line.append(cap)
+  }
+}
+
+function audioSettings() {
+  const scene = page === 'arcade' ? Arcade.theme() : 'meadow'
+  audio.settings(state.music && !['song','library','studio'].includes(page) && scene !== 'paused',
+    state.effects, state.theme === 'auto' ? (scene === 'paused' ? 'meadow' : scene) : state.theme)
+  audio.pause(state.mute || document.hidden || !document.hasFocus())
+  const toggle = $('#sound')
+  toggle.innerHTML = icon(state.mute ? 'mute' : 'speaker')
+  toggle.title = state.mute ? '打开声音' : '全部静音'
+  toggle.setAttribute('aria-label', toggle.title)
+}
+// Reserve half a round for tricky keys and interleave keys the child
+// already met. A successful press gradually retires a tricky key.
+function waterSequence() {
+  const learned = lessons.filter((_, i) => state.awards['learn'+i]).map(l => l.keys).join('')
+  const pool = [...new Set('FJ' + learned + Object.keys(state.weak).filter(k => fingerFor(k) >= 0).join(''))]
+  const focus = pool.filter(k => state.weak[k] > 0).sort((a,b) => state.weak[b] - state.weak[a])
+  const pick = () => pool[Math.floor(Math.random() * pool.length)]
+  let keys = ''
+  for (let i = 0; i < 4; i++) keys += (focus.length ? focus[i % focus.length] : pick()) + pick()
+  return keys
+}
+function showPage(name, index) {
+  stopDemo()
+  if (page === 'arcade') Arcade.leave()
+  if (page === 'studio') Studio.stop()
+  if (dialog.open) dialog.close()
+  page = name === 'song' && index == null ? 'library' : name
+  memory = false
+  const exercise = ['learn','water','song'].includes(page)
+  const nav = {water:'garden', library:'song', studio:'song'}[page] || page
+  for (const panel of document.querySelectorAll('main > section')) {
+    panel.hidden = panel.id !== (exercise ? 'exercise' : page)
+  }
+  for (const tab of document.querySelectorAll('nav button')) {
+    tab.setAttribute('aria-pressed', String(tab.dataset.page === nav))
+  }
+  document.body.dataset.page = page
+  document.body.classList.toggle('still', !state.animate)
+  Huahua.reset()
+  audioSettings()
+  if (page === 'garden') return drawGarden(index === 'song' ? 'song' : 'learn')
+  state.page = page
+  if (!exercise) {
+    save()
+    if (page === 'library') return library()
+    if (page === 'vocab') return Vocab.mount()
+    if (page === 'studio') return Studio.mount()
+    if (page === 'arcade') return Arcade.mount()
+  }
+  index ??= state[page]
+  id = watering() ? 'water' : page + index
+  run = state.runs[id]
+  if (watering()) {
+    const keys = /^[A-Z; ]{8}$/.test(run?.keys) ? run.keys : waterSequence()
+    task = {title:'浇水练习',keys,hint:'帮花园浇浇水，和学过的按键再见个面吧！'}
+  } else {
+    state[page] = index
+    task = book[page][index]
+  }
+  if (!run || !Number.isInteger(run.pos) || run.pos < 0 || run.pos >= task.keys.length || !Array.isArray(run.review)) {
+    run = state.runs[id] = {pos: 0, review: []}
+  }
+  if (watering()) run.keys = task.keys
+  save()
+  $('#pick').innerHTML = watering() ? icon('leaf') + '回花园' : musical() ?
+    icon('music') + '选曲' + icon('down') : icon('flag') + '第 ' + (index + 1) + ' 关' + icon('down')
+  $('#pick').title = watering() ? '回花园' : musical() ? '选择乐曲' : '选择关卡'
+  $('#exercise h1').textContent = task.title
+  $('#demo').hidden = !musical()
+  board.lastChild.hidden = !task.keys.includes(' ')
+  $('#exercise').classList.toggle('with-space', !board.lastChild.hidden)
+  signal(task.hint)
+  paint()
+}
+
+function hand(index) {
+  const thumb = index === 8
+  const left = index < 4 || thumb
+  const finger = left ? index : 7 - index
+  // A view of the back of the hand, with the thumb on the inside.
+  return '<svg class="hand" aria-hidden="true" viewBox="0 0 42 42"><g transform="' +
+    (left ? '' : 'translate(42 0) scale(-1 1)') + '">' +
+    [14, 7, 3, 6].map((top, i) => '<rect x="' + (2 + i*7) + '" y="' + top +
+      '" width="7" height="' + (27-top) + '" rx="3.5" ' + (i === finger ? 'class="pink"' : '') + '/>').join('') +
+    '<path d="M2 22v4q0 6 7 10v3h16v-3q4-2 7-7l7-10c2-4-2-7-5-4l-4 5v-2"/>' +
+    (thumb ? '<path class="pink" d="M30 20l4-5c3-3 7 0 5 4l-6 9"/>' : '') +
+    '</g></svg>'
+}
+
+function paint(miss = false) {
+  const playing = demoIndex >= 0
+  const pos = playing ? demoIndex : run.pos
+  const start = Math.floor(pos / 8) * 8
+  const target = task.keys[pos]
+  const hide = memory && !miss && !playing
+  const end = task.keys.length
+  $('#total').innerHTML = '<b>' + run.pos + '</b> / ' + end
+  $('.track div').style.width = (100 * run.pos / end) + '%'
+  $('#demo').innerHTML = playing ? icon('stop') + '停止' : icon('play') + '听示范'
+  letters.innerHTML = [...task.keys.slice(start, start+8)].map((char, i) => {
+    const n = start + i
+    const cls = n < pos ? 'done' : n === pos ? 'current' : ''
+    let face = char === ' ' ? '<small>空格</small>' : char
+    if (musical()) {
+      if (n < pos) face = '<img src="icon.svg" alt="已弹">'
+      else if (hide || (memory && !playing && n > pos)) face = '♪'
+      face = '<span style="--pitch:' + task.pitches[n] + '">' + face + '</span>'
+    }
+    return '<div class="tile ' + cls + '">' + face + '</div>'
+  }).join('')
+  keycaps.forEach((el, char) => {
+    el.classList.toggle('lit', !hide && char === target)
+    el.classList.toggle('tuned', musical() && task.range.includes(char))
+  })
+  const index = fingerFor(target)
+  const hint = (index === 8 ? '' : index < 4 ? '左手' : '右手') + fingers[index]
+  const prompt = $('#guide')
+  if (playing) prompt.innerHTML = icon('music') + '仔细听，跟着音符找一找键位'
+  else if (hide) prompt.innerHTML = '记得下一个音吗？试一试吧！'
+  else prompt.innerHTML = hand(index) + '<span>用 <strong>' + hint + '</strong> 按下 <strong>' +
+    (target === ' ' ? space : target) + '</strong> 键</span>'
+  if (musical() && !playing) {
+    const selector = document.createElement('select')
+    selector.id = 'instrument'
+    selector.setAttribute('aria-label', '演奏音色')
+    selector.innerHTML = Object.entries(instruments).map(([name,label]) =>
+      '<option value="' + name + '">' + label + '</option>').join('')
+    selector.value = state.instrument
+    selector.onchange = () => {
+      state.instrument = selector.value
+      audio.instrument(state.instrument)
+      audio.note(task.pitches[run.pos])
+      selector.blur()
+      save()
+    }
+    prompt.append(selector)
+    const btn = document.createElement('button')
+    btn.id = 'memory'
+    btn.textContent = memory ? '显示提示' : '挑战记忆'
+    btn.onclick = () => {
+      memory = !memory
+      paint()
+      signal(memory ? '记住旋律，试着把音符弹出来吧！' : task.hint)
+    }
+    prompt.append(btn)
+  }
+}
+
+function hop() {
+  if (!state.animate) return
+  $('.pet').getAnimations().forEach(a => a.cancel())
+  $('.pet').animate([{transform:'translateY(0)'},{transform:'translateY(-10px) rotate(-4deg)'},{transform:'translateY(0)'}], {duration:290})
+}
+function press(char) {
+  const target = task.keys[run.pos]
+  state.attempts++
+  if (char !== target) {
+    if (!run.review.includes(target)) {
+      run.review.push(target)
+      state.weak[target] = Math.min(6, (state.weak[target] || 0) + 3)
+    }
+    save()
+    paint(true)
+    signal('没关系，看看亮起来的键，再试一次！')
+    return
+  }
+  state.correct++
+  if (state.weak[target] && !run.review.includes(target)) state.weak[target]--
+  if (musical()) audio.note(task.pitches[run.pos])
+  else audio.hit(run.pos)
+  hop()
+  run.pos++
+  if (run.pos === task.keys.length) return finish()
+  if (state.animate) {
+    const rect = $('.current').getBoundingClientRect()
+    const spark = document.createElement('span')
+    spark.className = 'spark'
+    spark.textContent = musical() ? '♫' : '✦'
+    spark.style.left = (rect.right - 15) + 'px'
+    spark.style.top = (rect.top - 10) + 'px'
+    document.body.append(spark)
+    setTimeout(() => spark.remove(), 500)
+  }
+  paint()
+  signal(run.pos === task.keys.length / 2 ? '已经一半啦，手指放松，慢慢来。' :
+    run.pos === task.keys.length - 1 ? '还差最后一下，花儿就开啦！' :
+    memory ? '听听看，下一个音在哪里？' : task.hint)
+  save()
+}
+
+function stopDemo() {
+  clearTimeout(demoTimer)
+  audio.stopDemo()
+  if (demoIndex < 0) return
+  demoIndex = -1
+  paint()
+  signal(memory ? '轮到你啦！想不起来就按「显示提示」。' : task.hint)
+}
+$('#demo').onclick = () => {
+  if (demoIndex >= 0) return stopDemo()
+  const start = run.pos
+  signal(state.mute ? '静音示范中，点右上角的喇叭可以打开声音。' : '我来弹一遍，先听听看！')
+  audio.demo(task.pitches.slice(start), state.step, task.beats.slice(start))
+  demoIndex = start
+  let nextBeat = performance.now()
+  function tick() {
+    paint()
+    hop()
+    nextBeat += task.beats[demoIndex] * state.step
+    demoTimer = setTimeout(() => {
+      if (++demoIndex >= task.keys.length) stopDemo()
+      else tick()
+    }, Math.max(0, nextBeat - performance.now()))
+  }
+  tick()
+}
+
+function popup(html) {
+  stopDemo()
+  if (page === 'studio') Studio.stop()
+  if (page === 'arcade') Arcade.pause()
+  $('article').innerHTML = html
+  dialog.showModal()
+}
+function finish() {
+  const fresh = !state.awards[id]
+  if (watering()) state.waterings++
+  else state.awards[id] = true
+  delete state.runs[id]
+  const current = state[page]
+  const next = watering() ? 0 : current + 1
+  const more = !watering() && next < book[page].length
+  if (more) state[page] = next
+  save()
+  consecutive++
+  audio.win()
+  const review = run.review.filter(c => typeof c === 'string' && c.length === 1 && task.keys.includes(c)).slice(0,3)
+  const note = review.length ? '你找到了 ' + review.map(c => c === ' ' ? space : c).join('、') + '，坚持试一试就能做到！' : '每一下都按对了，真棒！'
+  const rest = consecutive % 3 === 0 ? '<p>已经完成 3 轮啦，伸伸手，看看远处吧。</p>' : ''
+  const heading = watering() ? '已经浇水 ' + state.waterings + ' 次啦！' : fresh ? '种出了' + task.prize + '！' : '又完成了一轮！'
+  popup('<div class="reward">' + plant(page, watering() ? state.waterings % lessons.length : current, true) + '</div><h2>' +
+    heading + '</h2><p>' + note + '</p>' + rest +
+    '<div class="choices"><button id="again">再玩一次</button><button id="visit">去花园</button>' +
+    (more ? '<button class="primary" id="advance">' + (musical() ? '下一首' : '下一关') + '</button>' : '') + '</div>')
+  $('#again').onclick = () => showPage(page, current)
+  $('#visit').onclick = () => showPage('garden', page)
+  if (more) $('#advance').onclick = () => showPage(page, next)
+  // Escape and the close button return to the just-finished exercise.
+  dialog.oncancel = () => showPage(page, current)
+  dialog.onclose = () => { dialog.oncancel = null; dialog.onclose = null }
+  signal('太棒了！你让花园更美啦！')
+}
+
+function picker() {
+  if (musical()) return showPage('song')
+  popup('<h2>选择关卡</h2><div class="list">' +
+    book[page].map((lesson, i) => '<button data-i="' + i + '"' +
+      (state[page] === i ? ' class="selected"' : '') + '><em>' + (i+1) + '</em>' +
+      lesson.title + '<small>' + (lesson.range || [...new Set(lesson.keys)].join('').replace(' ', '␣')) +
+      '</small>' + (state.awards[page+i] ? icon('check') : '') + '</button>').join('') + '</div>')
+  $('.list').onclick = event => {
+    const btn = event.target.closest('button')
+    if (btn) showPage(page, +btn.dataset.i)
+  }
+  $('.selected').scrollIntoView({block:'nearest'})
+}
+
+function plant(kind, i, open) {
+  // Each prize uses its own petal count, profile and colour.
+  const styles = kind === 'song'
+    ? [[279,5,8,10],[193,7,6,11],[42,5,4,11],[348,8,6,9],
+       [205,5,4,10],[320,6,5,11],[26,6,6,10],[225,8,5,9],
+       [4,5,8,9],[62,9,4,10],[186,7,6,8],[285,8,5,11]]
+    : [[345,5,8,10],[48,12,3,10],[225,5,6,10],[6,5,7,10],
+       [38,14,3,11],[95,6,5,8],[203,9,6,10],[330,5,9,10],
+       [265,5,7,8],[355,7,7,9],[186,5,4,11],[26,10,4,10],
+       [341,8,7,10],[52,16,2,10],[125,6,5,11],[276,5,8,10]]
+  const [tone, petals, width, height] = styles[i]
+  const pale = kind === 'learn' && [1,5,14].includes(i)
+  const middle = kind === 'learn' && i === 4 ? '#80432c' : '#ffce46'
+  const petalsSVG = Array.from({length:petals}, (_,n) => {
+    const colour = kind === 'song' && i === 11 ? n*45 : kind === 'learn' && i === 15 && (n===2 || n===3) ? 40 : tone
+    const light = pale ? 98 : 74 + (n%2)*4
+    return '<ellipse cx="25" cy="10" rx="' + width + '" ry="' + height +
+      '" transform="rotate(' + 360*n/petals + ' 25 18)" fill="hsl(' + colour + ',92%,' + light +
+      '%)" stroke="hsl(' + colour + ',63%,' + (pale ? 66 : 50) + '%)"/>'
+  }).join('')
+  const top = open ? petalsSVG + '<circle cx="25" cy="18" r="6" fill="' + middle +
+    '" stroke="#b86a2a"/><path d="M22 17h2" stroke="#fff7bb" stroke-width="2"/>' : ''
+  return '<svg class="plant" viewBox="0 -3 50 64" aria-hidden="true"><path stroke="#538851" fill="#9ed162" d="M25 50V' +
+    (open ? 18 : 36) + 'V42Q8 41 7 28Q23 28 25 42Q27 28 43 28Q42 41 25 42Z"/>' +
+    top + '<path d="M12 43h26l-3 15H15z" stroke="#965631" fill="#e98c57"/><path d="M10 41h30v6H10z" stroke="#965631" fill="#ffb47e"/></svg>'
+}
+function drawGarden(kind) {
+  const earned = Object.keys(state.awards).length
+  signal(earned ? '你已经种出了 ' + earned + ' 朵花，来看看它们吧！' : '完成一关或一首曲子，就能种下一朵花。')
+  $('#garden').innerHTML = '<div class="line"><h1>我的花园</h1><span>已开花　' + earned + ' / ' + (lessons.length+songs.length) +
+    '</span><div class="switch"><button id="learnFlowers" aria-pressed="' + (kind === 'learn') + '">闯关花田</button>' +
+    '<button id="musicFlowers" aria-pressed="' + (kind === 'song') + '">音乐花田</button></div>' +
+    '<button id="water" title="优先练习按错过的键"><svg viewBox="0 0 40 40"><path d="M20 3Q16 9 9 19a13 13 0 1 0 22 0Z" fill="#72ceff" stroke="#307499"/><path d="M12 23q-1 6 5 8" stroke="white"/></svg>浇水练习 · ' + state.waterings + '</button></div><div class="flowers">' +
+    book[kind].map((lesson,i) => {
+      const open = state.awards[kind+i]
+      const num = kind === 'learn' ? '第 ' + (i+1) + ' 关' : '乐曲 ' + (i+1)
+      return '<button data-kind="' + kind + '" data-i="' + i + '" title="' + num + ' · ' + lesson.title + '">' +
+        plant(kind,i,open) + (open ? lesson.prize : num) + '</button>'
+    }).join('') + '</div>'
+  $('#water').onclick = () => showPage('water')
+  $('#learnFlowers').onclick = () => drawGarden('learn')
+  $('#musicFlowers').onclick = () => drawGarden('song')
+  $('.flowers').onclick = event => {
+    const btn = event.target.closest('button')
+    if (btn) showPage(kind, +btn.dataset.i)
+  }
+}
+
+// Hand-drawn miniature album covers. Each motif is keyed to the score's position.
+function cover(i) {
+  if ([0,2].includes(i)) return '<img alt="" src="' + (i ? 'icon' : 'cat') + '.svg">'
+  const shapes = [
+    '',
+    '<path fill="#68caff" d="M20 3Q16 9 9 19a13 13 0 1 0 22 0Z"/><path d="M12 23q-1 6 5 8" stroke="white"/>',
+    '',
+    '<path fill="#ffbc40" d="M29 14l9 4-8 4Z"/><path fill="#7bcafb" d="M4 15l10 4C13 5 31 5 32 16Q35 32 17 32Q5 31 4 15Z"/><path fill="#fff8d5" d="M9 26Q17 17 21 24Q23 30 9 26Z"/><path d="M26 15v1" stroke-width="3"/>',
+    '<path fill="#ffdb48" d="M20 3l6 11 12 2-9 9 2 11-11-5-11 5 2-11-9-9 12-2Z"/><path d="M16 19v3m8-3v3"/>',
+    '<path fill="white" d="M10 18C0 -1 18 -3 17 15H23C22 -3 40 -1 30 18C48 43 -8 43 10 18Z"/><path stroke="#ff9aab" d="M11 8l2 5m16-5-2 5"/><path d="M14 22v2m12-2v2m-7 3h2"/>',
+    '<g fill="#ffad42"><circle cx="9" cy="12" r="6"/><circle cx="31" cy="12" r="6"/><ellipse cx="20" cy="21" rx="16" ry="14"/></g><path fill="#fff5cc" d="M10 28C10 21 30 21 30 28Q20 39 10 28Z"/><path d="M20 7v7m-5-6v3m10-3v3M6 20l3 2m25-2-3 2M14 18v2m12-2v2m-7 5h2"/>',
+    '<path fill="#ffda5e" d="M21 3a16 16 0 1 0 16 21Q18 27 21 3Z"/><path fill="#fff" d="M30 5l2 5 4 1-4 1-2 5-2-5-4-1 4-1Z"/>',
+    '<path fill="#ffc82a" d="M10 10H3q0 12 10 12M30 10h7q0 12-10 12M10 6h20Q30 24 22 25v6h6v4H12v-4h6v-6Q10 24 10 6Z"/><path stroke="#fff" d="M14 11l1 6"/>',
+    '<path fill="white" d="M20 16C38 -2 44 23 24 23M20 16C2 -2 -4 23 16 23"/><circle cx="20" cy="25" r="9" fill="#f5ed57"/><circle cx="20" cy="14" r="5" fill="#8e6550"/><path d="M17 10l-3-5M23 10l3-5"/>',
+    '<path fill="#fff" d="M2 19L37 5 25 35l-7-9-6 6-1-10Z"/><path fill="#8ddff5" d="M11 22L37 5 18 26l-6 6Z"/>',
+    '<g stroke-width="4"><path d="M4 27a16 16 0 1 1 32 0" stroke="#eb676a"/><path d="M8 27a12 12 0 1 1 24 0" stroke="#ffbc30"/><path d="M12 27a8 8 0 1 1 16 0" stroke="#85c86c"/><path d="M16 27a4 4 0 1 1 8 0" stroke="#54bcea"/></g><path fill="white" d="M6 33C-3 33 3 24 6 26Q12 18 15 27Q22 33 14 33ZM27 33C19 33 24 24 27 26Q32 18 35 27Q42 33 35 33Z"/>'
+  ]
+  return '<svg aria-hidden="true" viewBox="0 0 40 40">' + shapes[i] + '</svg>'
+}
+function library() {
+  const active = state.song
+  const colors = [28,197,340,149,47,315,25,248,45,88,195,348]
+  const finished = songs.filter((s,i) => state.awards['song'+i]).length
+  signal('选一首曲子弹给我听，或者自己写一首吧！')
+  $('#library').innerHTML = '<div class="line"><h1>我的曲库</h1><span>已弹完　' + finished + ' / ' + songs.length +
+    '</span><button id="openStudio">' + icon('music') + '小小作曲家 ›</button></div>' +
+    '<div class="albums">' + songs.map((song,i) => {
+      const savedPos = state.runs['song'+i]?.pos
+      const pos = Number.isInteger(savedPos) && savedPos > 0 && savedPos < song.keys.length ? savedPos : 0
+      const progress = pos ? '继续 · ' + pos + '/' + song.keys.length : song.range.length + ' 键 · ' + song.keys.length + ' 音'
+      return '<button data-song="' + i + '" style="--hue:' + colors[i] + '"' + (active === i ? ' class="recent"' : '') +
+        '><span class="cover">' + cover(i) + '</span><span>' + song.title +
+        '<small>' + progress + '</small></span>' + (state.awards['song'+i] ? icon('check') : '') + '</button>'
+    }).join('') + '</div>'
+  $('.albums').onclick = event => {
+    const btn = event.target.closest('button')
+    if (btn) showPage('song', +btn.dataset.song)
+  }
+  $('#openStudio').onclick = () => showPage('studio')
+}
+function settings() {
+  const options = [['effects','按键和过关音效'],['animate','小猫和按键动画']]
+  popup('<h2>设置</h2><div class="options"><label>闯关和游戏背景音乐<select name="theme">' +
+    Object.entries(themes).map(([key,label]) => '<option value="' + key + '">' + label + '</option>').join('') +
+    '</select></label>' + options.map(([key,title]) =>
+    '<label>' + title + '<input type="checkbox" name="' + key + '"' + (state[key]?' checked':'') + '></label>').join('') +
+    '<label>乐曲示范速度<select name="step"><option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option></select></label>' +
+    '</div><p>乐曲的琴声单独播放。点右上角喇叭可全部静音。</p><p>用实体键盘，切到英文输入法，不用按 Shift。</p><p>累计按对 ' + state.correct + ' 次　准确率 ' +
+    (state.attempts ? Math.round(state.correct * 100 / state.attempts) + '%' : '—') + '</p><button class="primary" id="ok">完成</button>')
+  $('.options select[name="step"]').value = state.step
+  $('.options select[name="theme"]').value = state.music ? state.theme : 'off'
+  $('.options').onchange = event => {
+    const el = event.target
+    if (el.name === 'theme') {
+      state.music = el.value !== 'off'
+      if (state.music) state.theme = el.value
+    } else state[el.name] = el.type === 'checkbox' ? el.checked : +el.value
+    document.body.classList.toggle('still', !state.animate)
+    Huahua.reset()
+    audioSettings()
+    save()
+  }
+  $('#ok').onclick = () => dialog.close()
+}
+$('#dismiss').onclick = () => {
+  if ($('#again')) $('#again').click()
+  else dialog.close()
+}
+$('#settings').onclick = settings
+$('#pick').onclick = () => watering() ? showPage('garden') : picker()
+$('#reset').onclick = () => {
+  delete state.runs[id]
+  showPage(page, state[page])
+}
+$('#sound').onclick = () => {
+  stopDemo()
+  if (page === 'studio') Studio.stop()
+  state.mute = !state.mute
+  audioSettings()
+  save()
+}
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.onclick = () => showPage(btn.dataset.page)
+})
+document.addEventListener('pointerdown', () => audio.unlock())
+document.addEventListener('click', event => {
+  if (event.target.closest('button') && !dialog.open) document.activeElement.blur()
+})
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return
+  audio.unlock()
+  if (['garden','library'].includes(page) || dialog.open) return
+  if (event.key === 'Escape') {
+    if (page === 'arcade') return Arcade.togglePause()
+    if (page === 'studio') return Studio.stop()
+    return stopDemo()
+  }
+  if (event.isComposing || event.keyCode === 229) {
+    if (page === 'arcade' && Rush.active()) Arcade.pause()
+    signal('请切换到英文输入法，再试一次。')
+    return
+  }
+  if (!/^[a-z;,./ ]$/i.test(event.key)) return
+  if (event.key === ' ' && document.activeElement.matches('button,select')) return
+  event.preventDefault()
+  if (demoIndex >= 0) return
+  document.activeElement.blur()
+  const char = event.key.toUpperCase()
+  if (page === 'studio') return Studio.key(char)
+  if (page === 'vocab') return Vocab.key(char)
+  if (page === 'arcade') return Arcade.key(char)
+  press(char)
+})
+function focusChanged() {
+  if (document.hidden || !document.hasFocus()) {
+    stopDemo()
+    if (page === 'studio') Studio.stop()
+    if (page === 'arcade') Arcade.pause()
+  }
+  audioSettings()
+}
+window.addEventListener('blur', focusChanged)
+window.addEventListener('focus', focusChanged)
+document.addEventListener('visibilitychange', focusChanged)
+const home = ['song','water','studio','library','arcade','vocab'].includes(state.page) ? state.page : 'learn'
+showPage(home, state[home])

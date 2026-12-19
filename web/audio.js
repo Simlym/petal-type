@@ -1,0 +1,318 @@
+// Original music and instruments. Everything is synthesized locally.
+window.PetalAudio = (() => {
+  'use strict'
+  const scale = [0, 2, 4, 5, 7, 9, 11, 12]
+  const hits = [0, 4, 7, 9, 7, 4, 2, 12]
+  const themes = {
+    meadow: { bpm: 76, steps: 8, play: meadow },
+    sky: { bpm: 62, steps: 6, play: sky },
+    pond: { bpm: 114, steps: 6, play: pond },
+    road: { bpm: 88, steps: 8, play: road },
+    rally: { bpm: 144, steps: 8, play: rally },
+    orchard: { bpm: 108, steps: 8, play: orchard }
+  }
+  // One call per event. Notes are [delay, semitones above C4, duration, gain, pitch bend].
+  const cues = {
+    tick: [[0, 7, .33, .052]],
+    go: [[0, 7, .45, .055], [.07, 12, .55, .053], [.14, 16, .82, .052]],
+    hurry: [[0, 9, .28, .042], [.13, 12, .36, .037]],
+    boost: [[0, 0, .4, .041, 4], [.06, 7, .43, .039, 5], [.12, 12, .54, .037, 7]],
+    pop: [[0, 2, .35, .052, 13]],
+    leak: [[0, 4, .51, .042, -7], [.12, -3, .55, .034, -4]]
+  }
+  let track = themes.meadow
+  // Eight bars, each voiced from bass to treble, with a little answering melody.
+  const chords = [
+    [-24, -5, 4, 7], [-19, -3, 2, 7], [-15, 0, 4, 7], [-19, -5, 2, 4],
+    [-19, -3, 0, 7], [-20, -5, 0, 4], [-22, -3, 0, 5], [-17, -5, 2, 9]
+  ]
+  const melody = [12, 9, 7, 4, 9, 7, 5, 2]
+  let context, limiter, timer, musicStep = 0, nextBeat = 0, demo
+  let paused = false, music = false, sfx = true
+  let instrument = 'bell'
+  const groups = { music: new Set(), sfx: new Set(), demo: new Set(), keys: new Set() }
+
+  // The outer gain is independent of the note envelope, so a cancelled note
+  // can fade out even in the middle of its attack, or before its scheduled start.
+  function silence(group) {
+    for (const voice of groups[group]) voice.fade()
+  }
+
+  function play(group, semitones, time, duration, volume, pan = 0, bend = 0) {
+    if (!context || paused || !Number.isFinite(semitones)) return
+    const voices = groups[group]
+    if (voices.size >= 10) voices.values().next().value.fade()
+    const out = context.createGain()
+    const stereo = context.createStereoPanner()
+    stereo.pan.value = pan
+    out.connect(stereo).connect(limiter)
+    const sources = []
+    const voice = {
+      fade() {
+        const now = context.currentTime
+        out.gain.setTargetAtTime(0, now, 0.006)
+        for (const source of sources) source.stop(now + 0.045)
+        voices.delete(voice)
+      }
+    }
+    voices.add(voice)
+
+    const hz = 261.625565 * 2 ** (semitones / 12)
+    function partial(ratio, level, attack, length, sustain = 0) {
+      const osc = context.createOscillator()
+      const amp = context.createGain()
+      osc.frequency.value = hz * ratio
+      if (bend) {
+        osc.frequency.setValueAtTime(hz * ratio, time)
+        osc.frequency.exponentialRampToValueAtTime(hz * ratio * 2 ** (bend / 12), time + 0.095)
+      }
+      amp.gain.setValueAtTime(0, time)
+      amp.gain.linearRampToValueAtTime(volume * level, time + attack)
+      if (sustain > 0) {
+        amp.gain.linearRampToValueAtTime(volume * level * 0.75, time + sustain)
+        // A gentle five-cycle-per-second vibrato on sustained flute notes.
+        osc.detune.setValueAtTime(0, time + 0.12)
+        for (let t = 0.17, cents = 7; t < sustain; t += 0.1, cents = -cents) {
+          osc.detune.linearRampToValueAtTime(cents, time + t)
+        }
+      }
+      amp.gain.exponentialRampToValueAtTime(0.00001, time + duration * length)
+      osc.connect(amp).connect(out)
+      osc.start(time)
+      osc.stop(time + duration * length + 0.01)
+      sources.push(osc)
+    }
+    if (group === 'music') {
+      partial(1, 1, 0.038, 1)
+      partial(2.003, 0.18, 0.015, 0.58)
+    } else if (group === 'sfx' || instrument === 'bell') {
+      // A rounded mallet sound with two short, slightly inharmonic bell tones.
+      partial(1, 1, 0.009, 1)
+      partial(2.006, 0.29, 0.006, 0.53)
+      partial(4.017, 0.09, 0.005, 0.26)
+    } else if (instrument === 'piano') {
+      // A pair of almost unison strings with a brighter hammer attack.
+      partial(1, 0.65, 0.005, 1)
+      partial(1.002, 0.22, 0.008, 0.92)
+      partial(2.001, 0.36, 0.004, 0.78)
+      partial(3.004, 0.21, 0.003, 0.52)
+      partial(5.012, 0.095, 0.003, 0.25)
+    } else if (instrument === 'harp') {
+      // The higher harmonics disappear quickly after the initial pluck.
+      partial(1, 0.84, 0.012, 1)
+      partial(2, 0.18, 0.004, 0.43)
+      partial(3, 0.37, 0.004, 0.21)
+      partial(5, 0.15, 0.003, 0.12)
+      partial(7, 0.07, 0.002, 0.08)
+    } else if (instrument === 'flute') {
+      const hold = duration - 0.27
+      partial(1, 0.57, 0.07, 1, hold)
+      partial(2.004, 0.09, 0.085, 1, hold)
+      partial(3, 0.06, 0.05, 1, hold)
+    }
+    sources[0].onended = () => {
+      voices.delete(voice)
+      out.disconnect()
+      stereo.disconnect()
+    }
+  }
+
+  function playNote(group, pitch, time, interval = 0.48) {
+    const duration = { bell: 1.75, piano: 2.25, harp: 2.9, flute: Math.max(0.4, interval + 0.17) }
+    play(group, scale[pitch], time, duration[instrument], 0.12)
+  }
+
+  function meadow(bar, step, time) {
+    const chord = chords[bar]
+    if (step === 0) play('music', chord[0], time, 3.7, 0.058)
+    if ([1, 2, 4, 5, 7].includes(step)) {
+      const string = [0, 1, 2, 0, 3, 2, 0, 1][step]
+      play('music', chord[string], time, 2.4, 0.031, string === 2 ? 0.23 : -0.23)
+    }
+    if (step === 3 || (step === 6 && bar % 2 === 0)) {
+      play('music', step === 3 ? melody[bar] : chord[2], time, 2.7, 0.023, 0.12)
+    }
+  }
+
+  // A slow three-beat sway, with a distant echo on alternating bars.
+  const skyChords = [
+    [-15, 0, 7, 16], [-19, -3, 4, 12], [-24, -5, 2, 14], [-17, -1, 2, 7],
+    [-15, -5, 0, 12], [-20, -5, 4, 16], [-19, -3, 0, 19], [-17, -5, 2, 14]
+  ]
+  function sky(bar, step, time) {
+    const [bass, low, mid, high] = skyChords[bar]
+    if (step === 0) play('music', bass, time, 5.2, 0.038)
+    if (step === 1) play('music', low, time, 3.5, 0.024, -0.26)
+    if (step === 2) play('music', mid, time, 3.7, 0.021, 0.23)
+    if (step === 3) play('music', high, time, 3.8, 0.019, -0.14)
+    if (step === 5 && bar % 2 === 0) play('music', high, time, 2.1, 0.009, 0.46)
+  }
+
+  // Two bouncing groups of three, exchanging little calls across the pond.
+  const pondPhrases = [
+    [-19, 9, 12, 7], [-17, 7, 9, 2], [-15, 7, 4, 0], [-24, 4, 7, 2],
+    [-19, 5, 9, 12], [-22, 9, 5, 2], [-17, 2, 7, 9], [-24, 7, 4, 0]
+  ]
+  function pond(bar, step, time) {
+    const [bass, first, skip, last] = pondPhrases[bar]
+    if (step === 0 || step === 3) play('music', step ? bass + 7 : bass, time, 1.55, 0.043)
+    if (step === 0) play('music', first, time, 1.4, 0.024, -0.19)
+    if (step === 2) play('music', skip, time, 0.97, 0.022, -0.19)
+    if (step === 3) play('music', last, time, 1.8, 0.027, 0.18)
+    if (step === 5 && bar % 2 === 0) play('music', skip, time, 1.05, 0.017, 0.26)
+  }
+
+  // Walking bass and light offbeat chords under a dotted marching tune.
+  const roadPhrases = [
+    [-24, 4, 7, 12], [-20, 11, 9, 7], [-19, 5, 7, 9], [-17, 7, 2, 4],
+    [-24, 4, 7, 12], [-15, 12, 14, 16], [-17, 14, 11, 7], [-24, 4, 2, 0]
+  ]
+  function road(bar, step, time) {
+    const [bass, start, pickup, finish] = roadPhrases[bar]
+    if (step === 0 || step === 4) play('music', step ? bass + 7 : bass, time, 2.4, 0.048)
+    if (step === 2 || step === 6) {
+      play('music', bass + 12, time, 1.3, 0.022, -0.17)
+      play('music', bass + 19, time, 1.3, 0.017, -0.17)
+    }
+    if (step === 0) play('music', start, time, 2.3, 0.027, 0.13)
+    if (step === 3) play('music', pickup, time, 1.2, 0.021, 0.13)
+    if (step === 4) play('music', finish, time, 2.8, 0.026, 0.13)
+  }
+
+  // A syncopated bass with answering runs up the scale on the straights.
+  const rallyPhrases = [
+    [-24, 4, 7, 9, 12], [-17, 11, 7, 2, 7], [-15, 9, 12, 16, 12], [-19, 9, 5, 4, 5],
+    [-24, 4, 7, 9, 12], [-17, 14, 11, 7, 11], [-19, 12, 9, 5, 9], [-17, 7, 2, 7, 11]
+  ]
+  function rally(bar, step, time) {
+    const [root, first, second, third, last] = rallyPhrases[bar]
+    if (step % 2 === 0) {
+      play('music', root + [0, 7, 12, 7][step / 2], time, 1.03, 0.043)
+    }
+    if (step === 0) play('music', first, time, 1.55, 0.026, -0.13)
+    if (step === 3) play('music', second, time, 0.93, 0.024, -0.13)
+    if (step === 4) play('music', third, time, 1.2, 0.023, 0.14)
+    if (step === 6) play('music', last, time, 1.12, 0.025, 0.14)
+    if (step === 7 && bar % 2) play('music', third, time, 0.76, 0.017, 0.25)
+  }
+
+  // A little marching patrol. The response gets busier every two bars
+  // before the final pickup leads back to the opening A minor chord.
+  const orchardPhrases = [
+    [-15, 0, 4, 7], [-20, -1, 4, 2], [-19, 0, 5, 9], [-24, 4, 7, 12],
+    [-22, 5, 9, 12], [-15, 4, 9, 12], [-19, 9, 12, 14], [-20, 11, 7, 4]
+  ]
+  function orchard(bar, step, time) {
+    const [root, call, answer, high] = orchardPhrases[bar]
+    if (step === 0 || step === 4) play('music', step ? root + 7 : root, time, 1.85, 0.044)
+    if (step === 2 || step === 6) play('music', root + 12, time, 0.86, 0.026, -0.12)
+    if (step === 0) play('music', call, time, 1.8, 0.025, 0.14)
+    if (step === 4) play('music', answer, time, 1.5, 0.024, 0.14)
+    if (bar >= 2 && step === 6) play('music', high, time, 1.24, 0.022, 0.18)
+    if (bar >= 4 && step === 3) play('music', high, time, 0.79, 0.02, -0.18)
+    if (bar >= 6 && (step === 1 || step === 7)) play('music', answer, time, 0.74, 0.018, -0.18)
+  }
+
+  // JS only fills a short look-ahead queue. The audio clock times each note.
+  function schedule() {
+    clearTimeout(timer)
+    if (!context || context.state !== 'running' || paused || !(music || demo)) return
+    const now = context.currentTime
+    if (music) {
+      if (nextBeat < now) nextBeat = now + 0.04
+      while (nextBeat < now + 0.15) {
+        track.play(Math.floor(musicStep / track.steps), musicStep % track.steps, nextBeat)
+        musicStep = (musicStep + 1) % (track.steps * 8)
+        nextBeat += 30 / track.bpm
+      }
+    }
+    if (demo && demo.time < now) demo.time = now
+    while (demo && demo.time < now + 0.15) {
+      const beats = demo.beats[demo.index]
+      const interval = demo.step * (Number.isFinite(beats) && beats > 0 ? beats : 1)
+      playNote('demo', demo.notes[demo.index++], demo.time, interval)
+      demo.time += interval
+      if (demo.index >= demo.notes.length) demo = null
+    }
+    if (music || demo) timer = setTimeout(schedule, 70)
+  }
+
+  function unlock() {
+    if (!window.AudioContext) return
+    if (!context) {
+      context = new AudioContext({ latencyHint: 'interactive' })
+      limiter = context.createDynamicsCompressor()
+      limiter.threshold.value = -16
+      limiter.knee.value = 8
+      limiter.ratio.value = 8
+      const master = context.createGain()
+      master.gain.value = 0.48
+      limiter.connect(master).connect(context.destination)
+      context.onstatechange = schedule
+    }
+    if (context.state !== 'running' && !paused) context.resume().catch(() => {})
+    schedule()
+  }
+
+  function stopDemo() {
+    demo = null
+    silence('demo')
+    schedule()
+  }
+
+  return {
+    unlock,
+    settings(background, effects, theme = 'meadow') {
+      const selected = Object.hasOwn(themes, theme) ? themes[theme] : themes.meadow
+      music = background
+      sfx = effects
+      if (!music || track !== selected) {
+        silence('music')
+        nextBeat = musicStep = 0
+        track = selected
+      }
+      if (!sfx) silence('sfx')
+      schedule()
+    },
+    pause(value) {
+      if (paused === value) return
+      paused = value
+      if (paused) {
+        demo = null
+        for (const group of Object.keys(groups)) silence(group)
+        clearTimeout(timer)
+      } else if (context) unlock()
+    },
+    hit(index) {
+      if (context && sfx) play('sfx', hits[index % hits.length], context.currentTime, 1.05, 0.078)
+    },
+    cue(name) {
+      if (!context || paused || !sfx || !Object.hasOwn(cues, name)) return
+      const now = context.currentTime
+      for (const [delay, pitch, duration, volume, bend] of cues[name]) {
+        play('sfx', pitch, now + delay, duration, volume, 0, bend)
+      }
+    },
+    win() {
+      if (!context || !sfx) return
+      const start = context.currentTime + 0.14
+      ;[4, 7, 12, 16, 19].forEach((pitch, i) => {
+        play('sfx', pitch, start + i * 0.115, i === 4 ? 2.3 : 1.45, 0.078, (i - 2) * 0.12)
+      })
+    },
+    instrument(name) {
+      if (['bell', 'piano', 'harp', 'flute'].includes(name)) instrument = name
+    },
+    note(pitch) {
+      if (context) playNote('keys', pitch, context.currentTime)
+    },
+    demo(pitches, stepMs, beats = []) {
+      stopDemo()
+      if (!context || paused || !pitches.length || !(stepMs > 0)) return
+      demo = { notes: [...pitches], beats: [...beats], index: 0,
+        time: context.currentTime, step: stepMs / 1000 }
+      schedule()
+    },
+    stopDemo
+  }
+})()

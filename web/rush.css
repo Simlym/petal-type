@@ -1,0 +1,112 @@
+/* Speed challenges share the existing arcade and keep its three practice games. */
+.sprints {display:grid;grid-template-columns:1fr 1fr;gap:2.2%;margin-top:calc(2.4 * var(--u))}
+.sprints button {border:2px solid #397691;box-shadow:0 4px #95cfdb,0 6px #397691;border-radius:18px;background:#e9f8ff;overflow:hidden;gap:0;text-align:left}
+.sprints button+button {background:#fff2de;border-color:#a26142;box-shadow:0 4px #efc896,0 6px #a26142}
+.sprints button:hover {transform:translateY(-3px);filter:brightness(1.035)}
+.sprints button:active {transform:translateY(2px)}
+.rush-cover,.terrain {position:relative;background-size:100% 100%;overflow:hidden}
+.rush-cover {width:50%;height:calc(21 * var(--u));border-right:2px solid #47341f36}
+.rally.rush-cover,.rally .terrain {background-image:url(art/rally.svg)}
+.orchard.rush-cover,.orchard .terrain {background-image:url(art/orchard.svg)}
+.rush-cover img,.brief-picture img {display:block;position:absolute;filter:drop-shadow(0 3px 0 #3c302e40)}
+.tiny-rival {width:42%;top:15%;left:9%}
+.main-racer {width:70%;right:5%;bottom:10%}
+.flower-hero {width:56%;bottom:10%;left:4%}
+.bug-guest {width:38%;right:3%;top:12%}
+.sprint-intro {width:50%;display:flex;align-items:flex-start;flex-direction:column;gap:calc(1.1 * var(--u));padding-left:4.6%}
+.sprint-intro b {font-size:clamp(19px,2.95vh,29px)}
+.sprint-intro small {font-size:clamp(13px,1.72vh,17px);color:#725b4a}
+.rush-link {background:#b7e8fd;border:1.5px solid #6db8db;box-shadow:0 2px #6db8db;padding:.36em .95em;border-radius:11px;color:#265778;font-size:clamp(14px,1.94vh,19px)}
+.sprints button+button .rush-link {background:#ffdb88;color:#713c1d;border-color:#d99551;box-shadow:0 2px #d99551}
+.sprints + .games {margin-top:calc(2.6 * var(--u))}
+.sprints + .games button {padding-bottom:calc(1.25 * var(--u))}
+.sprints + .games .scene {height:calc(13 * var(--u))}
+.sprints + .games b {font-size:clamp(16px,2.28vh,23px);margin:.35em 0 .1em}
+.sprints + .games small {font-size:clamp(13px,1.7vh,17px)}
+.sprints + .games .record {font-size:clamp(13px,1.7vh,17px);padding:.25em 1.2em;margin-top:.45em}
+.sprints + .games .courier img {height:83%;width:auto}
+.sprints + .games .courier .envelope {height:37%;width:auto;right:27%}
+.sprints + .games .froggie {height:75%;width:auto}
+.sprints + .games .lily:before {width:47%}
+.sprints + .games .trio .star-shape {height:80%;top:9%}
+.sprints + .games .trio .star-shape:first-child {height:43%;top:43%}
+.sprints + .games .trio .star-shape:last-child {height:48%;top:15%}
+.rush-best,#standing {font-weight:bold;color:#427448;margin-left:auto;font-size:clamp(15px,2vh,20px)}
+#rush-book {margin:calc(2.4 * var(--u)) 0}
+.brief {display:flex;border-radius:19px;overflow:hidden;border:2px solid #dbc7a4;background:#fff6e3;align-items:center}
+.brief-picture {flex:0 0 39%;height:calc(27.5 * var(--u))}
+.instructions {padding:0 3%;font-weight:bold;font-size:clamp(15px,2.03vh,20px)}
+.instructions b {font-size:1.34em}
+.instructions p {margin-top:.45em;line-height:1.5}
+.launch-row,.pace-dial,.live,.recap {display:flex;align-items:center;justify-content:space-between}
+.launch-row {margin-top:calc(3.6 * var(--u))}
+.pace-dial {font-size:clamp(16px,2.22vh,22px);gap:1em;font-weight:bold}
+#pace {min-width:6em;text-align:center;color:#b23955}
+.pace-dial .circle {font-size:1.25em}
+.pace-dial button:disabled {cursor:default;opacity:.45}
+#launch {padding:.8em 1.75em}
+#clock {min-width:9em;font:700 clamp(18px,2.55vh,26px) 'Trebuchet MS',sans-serif;font-variant-numeric:tabular-nums;border:2px solid #e9c669;background:#fff1bd;border-radius:12px;padding:.26em .52em;text-align:center;color:#8e581b}
+#clock.urgent {color:#b72e4e;background:#ffe0e3;border-color:#e88485}
+.rush-stage {position:relative;margin:calc(2.2 * var(--u)) auto}
+.rush-track {border:2px solid #75573f;border-radius:18px;height:calc(33.5 * var(--u))}
+#count-in,#hold {position:absolute;inset:0;display:grid;place-items:center;background:#28314265;color:white;font:900 calc(16 * var(--u)) Arial;text-shadow:0 4px #713a2f;border-radius:17px;backdrop-filter:blur(2px);z-index:4}
+#hold {font:inherit;text-shadow:none;z-index:5;background:#272741a6}
+#rush[data-phase=paused] * {animation-play-state:paused!important}
+.live {font-size:clamp(15px,2vh,20px);font-weight:bold;color:#725441}
+.live span:first-child {color:#345f3a}
+#chain {color:#c65a36}
+#velocity {color:#356f9c}
+.checker {position:absolute;top:25%;height:66%;right:5%;width:calc(2.6 * var(--u));background:repeating-conic-gradient(#faf4e8 0 25%,#241f31 0 50%) 0/100% calc(2.6 * var(--u))}
+.kart {position:absolute;left:8%;top:var(--lane);width:calc(12.7 * var(--u));transform:translate(-50%,-57%);filter:drop-shadow(0 3px 1px #0a15386b)}
+.kart img {position:relative;width:100%;display:block}
+#kart-cat {transition:left .135s ease-out}
+#kart-cat:before {content:"";position:absolute;right:88%;top:63%;background:linear-gradient(90deg,#fc702c,#ffcf27,#fffbc8);width:55%;height:22%;clip-path:polygon(100% 0,77% 0,0 15%,43% 50%,5% 85%,75% 100%,100% 100%);opacity:0}
+#kart-cat.jet:before {animation:nitro .4s ease-out}
+@keyframes nitro {0%,45% {opacity:1}100% {opacity:0;width:5%}}
+#race-banner {position:absolute;top:3.3%;left:50%;transform:translateX(-50%);max-width:88%;background:#fffdf6f5;color:#4b3b30;text-align:center;font-size:clamp(15px,2.2vh,22px);font-weight:bold;border:2px solid #7b6051;border-radius:12px;box-shadow:0 3px #693d2529;padding:.25em 1.05em}
+#race-keys {display:flex;align-items:center;justify-content:center;gap:1.45%;height:calc(10 * var(--u));margin:calc(1.9 * var(--u)) auto}
+#race-keys b {display:grid;align-items:center;text-align:center;min-width:8.6%;height:84%;background:#fff;border:2px solid #dfd1b9;box-shadow:0 4px #e8decc;border-radius:13px;font:700 calc(4.55 * var(--u)) Arial;color:#5c473b}
+#race-keys b[data-key=" "] {font-size:calc(2.45 * var(--u))}
+#race-keys .typed {background:#e0f2c7;color:#4e8640}
+#race-keys .needed {background:#ff7996;border-color:#ad3a5d;box-shadow:0 4px #bc4365;color:white;transform:translateY(-3px)}
+.orchard .rush-track {height:calc(45.5 * var(--u))}
+.orchard #standing {color:#d33658;letter-spacing:.09em;font-size:clamp(19px,3vh,30px)}
+.garden-lane {position:absolute;width:100%}
+.guard,.bug,.pollen {position:absolute}
+.guard {width:calc(9 * var(--u));left:5.7%;transform:translate(-50%,-54%);filter:drop-shadow(0 3px #37542852)}
+.bug {transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bug img {height:calc(6.55 * var(--u));display:block;filter:drop-shadow(0 2px #303d3844);animation:scurry .48s infinite alternate}
+@keyframes scurry {to{transform:translateY(-4%) rotate(-4deg)}}
+.bug-tag {font:bold calc(2.94 * var(--u)) 'Trebuchet MS',Arial;color:#483934;letter-spacing:.09em;order:-1;background:#fffef2;border:2px solid #78482f;border-radius:9px;padding:.11em .4em;box-shadow:0 2px #7149213b;white-space:nowrap;text-align:center;font-size:min(calc(2.94 * var(--u)),calc(24 * var(--u) / var(--word-size)))}
+.bug-tag small {display:block;letter-spacing:0;font:bold clamp(12px,1.67vh,16px)/1.22 'Microsoft YaHei UI',sans-serif;max-width:calc(14 * var(--u));overflow:hidden;text-overflow:ellipsis}
+.bug-tag strong {color:#b12c50;border-bottom:2px solid}
+.solved {color:#54935f}
+.bug.priority .bug-tag {background:#fff0ae;border-color:#a36819;box-shadow:0 0 0 2px #ffda49,0 3px #945421}
+.bug.priority:before {content:"";background:#ffd221;clip-path:polygon(0 28%,45% 28%,45% 0,100% 50%,45% 100%,45% 72%,0 72%);width:calc(3.5 * var(--u));height:calc(3.3 * var(--u));position:absolute;top:4%;right:calc(100% + .6em);animation:point .85s infinite}
+.bug.danger .bug-tag {background:#ffded9;border-color:#c94149}
+.pollen {width:calc(2.1 * var(--u));height:calc(2.1 * var(--u));background:#fff889;border-radius:50%;border:2px solid #f39137;box-shadow:0 0 9px 4px #fff3af;top:0}
+.rush-end {text-align:center;padding:calc(1.5 * var(--u)) 0}
+.rush-end img {height:calc(12.8 * var(--u));margin-bottom:1vh}
+.rush-end h2 {margin-bottom:.22em}
+.recap {margin:calc(2.3 * var(--u)) 0;justify-content:center;gap:2%}
+.recap div {border:2px solid #e9ddbf;border-radius:14px;width:20%;background:#fff6dd;padding:1.42vh 0;font-weight:bold;color:#85654e}
+.recap b {display:block;font-size:clamp(20px,3vh,32px);color:#4c7133}
+@media(max-height:660px) {
+  .sprints + .games .scene {height:11.4vh}
+  .sprints .rush-cover {height:19.5vh}
+  .sprints + .games .record {margin-top:.26em}
+  .sprints + .games {margin-top:2.45vh}
+  #rush-book {margin:1.65vh 0}
+  .brief-picture {height:26vh}
+  .launch-row {margin-top:2.5vh}
+  .instructions {font-size:14px}
+  .game-top {gap:8px}
+  .rush-link {padding:.22em .75em}
+}
+@media(max-aspect-ratio:1/1) {
+  #race-keys b {font-size:3vw}
+  .garden-lane {font-size:1.6vw}
+  .bug-tag {font-size:min(2.9vw,calc(21vw / var(--word-size)))}
+  .bug-tag small {max-width:11vw}
+  .kart {width:11.8vw}
+}

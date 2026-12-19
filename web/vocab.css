@@ -1,0 +1,80 @@
+#vocab {
+  --vu:var(--unit);
+  --vfont:clamp(14px,1.95vh,20px);
+  padding-top:calc(2.35 * var(--vu));padding-bottom:calc(2.6 * var(--vu))
+}
+#vocab .v-word {
+  display:grid;align-items:center;grid-template-columns:1fr 2.4fr 1fr;
+  margin:calc(1.7 * var(--vu)) 0 calc(3.7 * var(--vu));
+  min-height:calc(10.5 * var(--vu));padding:.22em 3%;
+  border-radius:18px;border:2px solid #cce1ac;
+  background:linear-gradient(92deg,#e6f5cd,#fafbea 50%,#e6f5cd);
+  box-shadow:0 3px #dfe9c7;font-size:var(--vfont)
+}
+.v-word .v-count {color:#50713d;text-align:center;justify-self:start;line-height:1.65}
+#v-progress {display:flex;align-items:center;gap:.3em}
+#v-progress img,#v-progress span {width:1.02em;height:1.02em}
+#v-progress span {background:#d1e5b4;border-radius:50%;border:1.5px solid #acca86}
+#v-progress .here {background:#ffe687;border-color:#ce903d}
+#v-meaning {font-size:calc(4.1 * var(--vu));line-height:1.35;margin:0}
+#v-meaning.v-long {font-size:calc(2.7 * var(--vu))}
+.v-center {text-align:center;overflow-wrap:anywhere}
+#v-reading {font:700 calc(2.7 * var(--vu))/1.2 'Trebuchet MS',Arial,sans-serif;color:#4b7646}
+#v-shuffle,#v-mode,#v-hint {
+  background:#fffdf4;color:#716051;border:1.5px solid #d2bf9c;box-shadow:0 2px #d7c5a0;
+  font-size:var(--vfont);padding:.5em .95em;border-radius:12px;line-height:1.3
+}
+#v-shuffle {justify-self:end}
+#v-shuffle svg {width:1em;height:1em}
+#v-mode {background:#f3eaff;border-color:#c7aeec;color:#7344a1;box-shadow:0 2px #c7aeec}
+#v-hint {background:#ffedb7;border-color:#e5b15d;box-shadow:0 2px #e5b15d}
+#v-shuffle:hover,#v-mode:hover,#v-hint:hover {filter:brightness(.96)}
+#v-answer {
+  display:flex;justify-content:center;gap:1.22%;height:calc(8.7 * var(--vu));align-items:center
+}
+#v-answer .tile {
+  font-size:calc((5.1 * var(--vu)) * 8 / var(--slots));height:100%;width:calc(81% / var(--slots));
+  border-radius:calc(1.45 * var(--vu));border-width:1.5px
+}
+#v-answer.v-two {
+  display:grid;grid-template-columns:repeat(15,1fr);gap:8px 1.2%;grid-template-rows:repeat(2,1fr)
+}
+#v-answer.v-two .tile {width:100%;font-size:calc(2.55 * var(--vu));border-radius:7px}
+#v-answer .current:after {top:calc(-2 * var(--vu))}
+#v-answer.v-two .current:after {display:none}
+#v-content .v-line {
+  position:relative;display:flex;justify-content:center;align-items:center;margin:calc(2.1 * var(--vu)) auto calc(1.6 * var(--vu));
+  height:calc(5.75 * var(--vu))
+}
+#v-mode {position:absolute;left:0}
+#v-hint {position:absolute;right:0}
+#v-tip {display:flex;align-items:center;gap:.55em;font-size:clamp(16px,2.3vh,24px);font-weight:bold;color:#6d5843}
+#v-tip b {color:#d43d63;font-size:1.1em}
+#v-keys {width:91%;margin:auto;background:#f0e5d0;border:2px solid #dcc5a8;border-radius:18px;
+  padding:calc(1.45 * var(--vu)) 2.1% calc(2 * var(--vu));box-shadow:inset 0 3px #e3d5b9}
+#v-keys div {display:flex;gap:1.03%;height:calc(5.45 * var(--vu))}
+#v-keys div + div {margin-top:max(9px,calc(1.38 * var(--vu)))}
+#v-keys div:nth-child(2) {margin-left:2.28%;margin-right:-2.28%}
+#v-keys div:nth-child(3) {margin-left:6.96%;margin-right:-6.96%}
+#v-keys kbd {width:8.33%;height:100%;font-size:calc(2.6 * var(--vu));border-radius:9px}
+#v-keys .home:after {height:2px}
+#v-content .v-finish {text-align:center;padding:calc(3 * var(--vu)) 0}
+#v-content .v-finish h2 {font-size:calc(3.25 * var(--vu));display:flex;justify-content:center;align-items:center;gap:.5em}
+.v-finish img {width:1.4em}
+.v-results {display:flex;flex-wrap:wrap;justify-content:center;gap:calc(1.4 * var(--vu));margin:calc(2.6 * var(--vu)) auto}
+.v-results div {display:grid;align-content:center;gap:.25em;width:30%;overflow-wrap:anywhere;min-height:calc(11 * var(--vu));
+  padding:.52em;background:#eaf5d7;color:#42623d;border:1.5px solid #c4dd9b;border-radius:16px;font-size:var(--vfont)}
+.v-results b {font-size:1.25em}
+.v-results .v-review {background:#ffecd3;color:#7e4a2b;border-color:#efbe82}
+@media(max-height:665px) {
+  #vocab {padding-block:1.9vh}
+  #v-content .v-finish {padding:1.65vh 0}
+  .v-finish .choices {margin-top:2.6vh}
+  .v-results {margin-block:1.8vh}
+  #vocab .v-word {margin-top:1.25vh;margin-bottom:3.5vh;min-height:10vh}
+  #v-keys {padding-block:1.2vh 1.8vh}
+  #v-keys div {height:5.2vh}
+  #v-keys div + div {margin-top:9px}
+  #v-keys kbd {font-size:max(15px,2.6vh)}
+  #v-shuffle,#v-mode,#v-hint {padding:.41em .84em}
+}
