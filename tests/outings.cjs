@@ -82,6 +82,21 @@ async function check(browser) {
   }
   assert.match(await txt('[data-option="2"]'),/最佳拍档/)
   await click('#lifeHome')
+  await mode(15)
+  for(const [index,keys] of [['0',['操场','看台','蓝色']],['1',['下雨','梅花','小猫']],['2',['图书馆','借书证','林']]]) {
+    await click(`[data-option="${index}"]`)
+    for(const key of keys) {
+      await fits()
+      assert.equal(await page.locator('.spelling').count(),0)
+      await page.locator('.guess').filter({hasNotText:key}).first().click()
+      assert.match(await txt('.lifePrompt'),/再读/)
+      await page.getByRole('button',{name:key,exact:true}).click()
+      await solve()
+    }
+    assert.ok((await read()).cases[index])
+    await mode(15)
+  }
+  await click('#lifeHome')
   assert.deepEqual(errors,[])
   console.log('Passed campus rewards, sticker purchases and persistence.')
 }

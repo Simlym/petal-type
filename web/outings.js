@@ -126,6 +126,56 @@ const Outings = (() => {
       result:()=>name+(bond()===4?'戴上了铃铛！':bond()===12?'戴上了小皇冠！':'做了一个甜甜的梦！')
     }
   }
+  const cases=[
+    ['消失的水杯','🥤','运动会后，水杯去哪儿了？',[
+      ['同学最后一次喝水时，听到了比赛的发令声。','操场','图书馆','美术室'],
+      ['跑道旁有成排的座位，大家在这里给选手加油。','看台','花坛','讲台'],
+      ['杯盖和天空一个颜色，哪一只才对？','蓝色','黄色','红色']
+    ],'看台上找到了蓝色水杯！'],
+    ['神秘的脚印','🐾','窗台上的小客人是谁？',[
+      ['窗台上有泥印，昨晚什么天气让地面变湿了？','下雨','晴天','刮风'],
+      ['四个小脚趾，中间有软软的肉垫，印子像什么？','梅花','竹叶','月牙'],
+      ['小客人轻轻跳上窗台，喵地叫了一声。','小猫','小狗','小鸟']
+    ],'原来是小猫来躲雨！'],
+    ['书里的信','✉️','是谁留下了感谢信？',[
+      ['信里说“谢谢你帮我还书”。先去哪儿问问？','图书馆','操场','食堂'],
+      ['哪张卡能查到这本书是谁借的？','借书证','贺卡','车票'],
+      ['借书人画了一棵树，名字里有两个木字，姓什么？','林','王','李']
+    ],'找到了！是林同学写的感谢信。']
+  ]
+  function puzzle(answers,shuffle,panel,prompt) {
+    const [answer]=answers
+    panel.innerHTML=`<span role="status">先选答案，再打拼音</span>${shuffle(answers.slice()).map(s=>`<button class="guess">${s}</button>`).join('')}`
+    panel.querySelectorAll('.guess').forEach(b=>b.onclick=()=>{
+      if(b.textContent===answer) {
+        $('.mystery strong').textContent='猜对了！打出「'+answer+'」的拼音吧。'
+        prompt()
+      } else {
+        b.disabled=true
+        panel.querySelector('span').textContent='再读一遍线索吧！'
+      }
+    })
+  }
+  function detective({choice,log,shuffle,item}) {
+    const [title,icon,,clues,ending]=cases[choice]
+    log.cases=cases.map((_,i)=>log.cases?.[i]===true)
+    return {
+      queue:clues.map(c=>item(c[1])),
+      draw(i) {
+        return `<div class="mystery">
+          <div class="cluePicture">${icon}<span>🔎</span></div>
+          <div><small>侦探手记　·　${title}</small>
+          <div class="lifeTrail">${clues.map((c,j)=>`<b class="${j<i?'reached':''}">${j<i?c[1]:'线索 '+(j+1)}</b>`).join('')}</div>
+          <strong>${clues[i][0]}</strong></div></div>`
+      },
+      puzzle:(i,panel,prompt)=>puzzle(clues[i].slice(1),shuffle,panel,prompt),
+      success(i) {
+        if(i===clues.length-1) log.cases[choice]=true
+        return '记下了一条线索！'
+      },
+      result:()=>ending
+    }
+  }
   const list=[
     {title:'校园小店',caption:'为同学打包文具和点心',icon:'🛍️',words:names(goods),start:shop},
     {title:'快乐食堂',caption:'配好午餐，记得说谢谢',icon:'🍱',words:[...names(menu.flat()),'谢谢您'],start:lunch},
@@ -135,7 +185,10 @@ const Outings = (() => {
       options:(log,num)=>pets.map(([title,,food,,toy],i)=>{
         const hearts=num(log.bonds?.[i])
         return {title,icon:petArt(i,hearts),caption:'喜欢 '+food+' 和 '+toy,progress:bondLevel(hearts)+' ♥ '+hearts}
-      })}
+      })},
+    {title:'校园小侦探',caption:'读线索，解开三个谜题',icon:'🔎',start:detective,
+      words:cases.flatMap(c=>c[3].map(q=>q[1])),prompt:'翻开一本侦探手记',tip:'每个谜题有三条线索',
+      options:log=>cases.map(([title,icon,caption],i)=>({title,icon,caption,progress:log.cases?.[i]===true?'✓ 已解开':'去调查'}))}
   ]
   return {list}
 })()

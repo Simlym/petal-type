@@ -169,8 +169,7 @@ const Classroom = (() => {
   }
   function draw() {
     if(mode>=6) {
-      life.draw(done)
-      if(target()) prompt()
+      life.draw(done,prompt)
       return
     }
     if(mode>=4) return outdoors()

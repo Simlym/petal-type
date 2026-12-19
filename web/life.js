@@ -243,7 +243,7 @@ const SchoolLife = (() => {
       }
       return queue
     }
-    function draw(i) {
+    function draw(i,prompt) {
       const q=queue[i]
       const title=mode===10?chapters[chapter][0]:nameOf(mode)
       root.innerHTML=header(title+(q?'　'+(startAt+i+1)+' / '+(startAt+queue.length):''))+
@@ -265,6 +265,7 @@ const SchoolLife = (() => {
       }
       if(outing) {
         scene.innerHTML=outing.draw(i)
+        if(outing.puzzle) return outing.puzzle(i,panel,prompt)
       } else if(mode===6) {
         scene.classList.toggle('returnLeg',i%2===1)
         const next=queue[i+1]
@@ -284,6 +285,7 @@ const SchoolLife = (() => {
           ${mode===7?'<div class="parcel">📦</div>':''}
           ${mode===10?`<div class="storyPlant">${['🪴','🌱','🌸'][chapter]}</div>`:''}`
       }
+      prompt()
     }
     function move(i,pos) {
       if(mode!==6 || !$('.runner')) return

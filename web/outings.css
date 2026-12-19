@@ -49,3 +49,13 @@
 .lifeDone .careTool{animation:popIn .32s}
 @keyframes palHop{50%{transform:translateY(-7%) rotate(5deg)}}
 @keyframes heartFloat{0%{opacity:0}35%{opacity:1}100%{opacity:0;transform:translateY(-100%)}}
+.scene15{background:linear-gradient(#7d482348,#632c124d),url(art/classroom.png) center/cover}
+.mystery{position:absolute;inset:12% 9%;background:repeating-linear-gradient(#fffcf0 0 calc(1.85em - 1px),#dedaca calc(1.85em - 1px) 1.85em);border-radius:1em;border:3px solid #936239;box-shadow:0 6px #e1bc85,0 10px #794930;display:grid;grid-template-columns:32% 1fr;align-items:center;gap:6%;padding:0 5%}
+.mystery small{padding:.45em 1em;background:#f7dfa9;color:#743912;font-weight:bold;border-radius:5px}
+.mystery strong{font-size:1.28em;display:block;min-height:3em;color:#245d54}
+.mystery .lifeTrail{margin:1.4em 0 1em}
+.cluePicture{background:#c9edd4;text-align:center;border:7px solid white;font-size:min(7cqw,10vh);padding:.25em;transform:rotate(-7deg);box-shadow:0 3px 8px #683c2e47}
+.cluePicture span{position:absolute;right:-22%;bottom:-22%;font-size:.82em}
+.lifeDone .cluePicture span{animation:popIn .45s}
+.lifePrompt .guess{width:18%;font-size:1.12em;border:2px solid #b67d4c;box-shadow:0 3px #ac6c40}
+.lifePrompt .guess:disabled{opacity:.45;cursor:default}
