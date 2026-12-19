@@ -9,6 +9,7 @@ const Huahua = (() => {
   const still = () => document.body.classList.contains('still')
   let area, position, grip, frame, timer, route
 
+  const canPlay = () => !still() && !document.hidden && friend.getClientRects().length > 0
   function measure() {
     const box = cat.parentElement.getBoundingClientRect()
     const card = document.querySelector('.sheet:not([hidden])').getBoundingClientRect()
@@ -80,7 +81,7 @@ const Huahua = (() => {
     friend.classList.remove('crossing')
     yarn.hidden = true
     pose('')
-    if (!still() && !document.hidden) timer = setTimeout(stroll, 18000)
+    if (canPlay()) timer = setTimeout(stroll, 18000)
   }
 
   function travel(goal, speed, done) {
@@ -205,7 +206,7 @@ const Huahua = (() => {
     const owner = event.target.closest('#huahua')
     const lawn = event.target.matches('body, main, .friend')
     if (!owner && !lawn) return reset()
-    if (still()) return
+    if (!canPlay()) return
     event.preventDefault()
     stop()
     measure()

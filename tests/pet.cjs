@@ -102,6 +102,13 @@ async function check(browser) {
   await page.mouse.click(820,110)
   assert(!await page.isVisible('#yarn'))
   assert.equal(await pose(),'')
+  await page.click('#settings')
+  await page.check('input[name=animate]')
+  await page.click('#ok')
+  await page.click('nav [data-page=classroom]')
+  await page.mouse.click(3,400)
+  await page.clock.fastForward(20000)
+  assert(!await page.isVisible('#yarn'))
   assert.deepEqual(errors,[])
   console.log('Passed petting, dragging, chasing, typing, compact layout and animation settings.')
 }
