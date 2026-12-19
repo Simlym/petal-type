@@ -15,7 +15,8 @@ body[data-page=classroom] main:has(.campusMap){width:100%;padding:1.1vh 1vw 1.6v
 .mapBar #decorate,.mapBar #manage{margin-left:0}
 #mapAlbum{background:#ffedb7;color:#804219}
 .campusMap{position:relative;border:3px solid #916442;border-radius:22px;box-shadow:0 4px #855435;overflow:hidden;background:#b4dd88 url(art/campus-garden.png) center/100% 100%;container-type:size}
-.campusMap .weather{opacity:.54}
+/* Keep the panorama's original colors. Only the falling particles belong on the map. */
+.campusMap .weather{background:none;opacity:.54}
 .campusMap .weather i{font-size:min(1.15cqw,2vh)}
 .landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(15px,min(1.85cqw,3.6cqh),32px);white-space:nowrap}
 .landmark:before{content:'';position:absolute;bottom:50%;left:50%;translate:-50%;width:16cqw;height:21cqh}

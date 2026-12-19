@@ -119,7 +119,7 @@ const Campus = (() => {
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
-        <div class="campusMap daylight${trip.count}">
+        <div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
         </div>

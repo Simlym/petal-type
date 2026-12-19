@@ -134,7 +134,10 @@ async function check(browser) {
     await fits()
   }
   await click('#campusHome')
-  await page.waitForSelector('.campusMap .sky3')
+  await page.waitForSelector('.campusMap .sky3 i')
+  assert.match(await txt('#dayPlan'),/5 \/ 5/)
+  assert.doesNotMatch(await page.locator('.campusMap').evaluate(el=>getComputedStyle(el).boxShadow),/inset/)
+  assert.equal(await page.locator('.campusMap .weather').evaluate(el=>getComputedStyle(el).backgroundImage),'none')
   await click('#openLife')
   await mode(8)
   assert.match(await txt('.lifeCard strong'),/冬日飘雪/)
