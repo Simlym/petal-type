@@ -51,9 +51,11 @@ async function check(browser) {
     for(const id of group){
       if(id!==group[0]) await click('[data-scene="'+id+'"]')
       await page.waitForSelector(places[id])
+      assert.equal(await page.textContent('#campusHome'),'‹ 地图')
       if(id!==0){
         const tabs=page.locator('.sceneTabs')
         assert.equal(await tabs.getAttribute('aria-label'),name)
+        assert.equal(await page.locator('#campusHome + .sceneTabs > button:first-child').count(),1)
         assert.deepEqual(await tabs.locator('button').evaluateAll(bs=>bs.map(b=>b.dataset.scene)),group.map(String))
         assert.equal(await page.getAttribute('.sceneTabs [aria-pressed=true]','data-scene'),String(id))
         assert.ok(await page.locator('.campusBar').evaluate(el=>el.scrollWidth<=el.clientWidth),name)

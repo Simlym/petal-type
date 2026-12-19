@@ -136,7 +136,7 @@ const SchoolLife = (() => {
     }
     function stop() { round=null;reset() }
     function header(title,id) {
-      return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 校园地图</button>
+      return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 地图</button>
         ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">活动目录</button><button id="lifeReport">家长报告</button></div>`
     }
     function bind() {

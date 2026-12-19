@@ -87,7 +87,7 @@ const Campus = (() => {
     function sceneTabs(id,progress='') {
       const {name,color,ids}=areas.find(area=>area.ids.includes(id))
       return `<div class="sceneTabs" role="group" aria-label="${name}" style="--area:${color}">
-        <strong>${name}</strong>${ids.map(n=>`<button data-scene="${n}" aria-pressed="${id===n}">${activity(n)[0]}</button>`).join('')}
+        ${ids.map(n=>`<button data-scene="${n}" aria-pressed="${id===n}">${activity(n)[0]}</button>`).join('')}
         ${progress?`<b>${progress}</b>`:''}</div>`
     }
     function bindTabs() {
@@ -100,7 +100,7 @@ const Campus = (() => {
       })
     }
     function bar(title,id) {
-      return `<div class="classTabs campusBar"><button id="campusHome">‹ 校园地图</button>
+      return `<div class="classTabs campusBar"><button id="campusHome">‹ 地图</button>
         ${id==null?`<strong>${title}</strong>`:sceneTabs(id,title)}<button id="manage">管理名单</button></div>`
     }
     function bind() {
