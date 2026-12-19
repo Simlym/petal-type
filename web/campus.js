@@ -57,6 +57,7 @@ const Campus = (() => {
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
         <div class="campusMap">
+          ${Cottage.weather(data.life)}
           <button class="pin gate" data-trip="4">早安打招呼</button>
           <button class="pin school" data-trip="0">我的班级</button>
           <button class="pin sports" data-trip="5">操场找朋友</button>

@@ -16,3 +16,19 @@
 .roomTools button[aria-pressed=true]{background:#237965;color:white}
 .roomTools button:disabled{color:#826e5d;cursor:default}
 .roomTools button:hover:enabled{outline:2px solid #288676}
+.seasonPicker{margin-top:1.8vh;display:flex;justify-content:space-between}
+.seasonPicker button{font-size:.85em;background:#fff8e6;padding:.46em .75em;border-radius:1em;box-shadow:0 3px #c58554}
+.seasonPicker button[aria-pressed=true]{color:white;background:#197963;box-shadow:0 3px #125342}
+.weather{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size}
+.weather i{position:absolute;line-height:1;font-size:2cqw;font-style:normal;animation:seasonFall 9s linear infinite;opacity:.8}
+.weather i:nth-child(3n){font-size:1.45cqw;animation-duration:6s}
+.sky0{background:linear-gradient(#ffcdcf24,transparent)}
+.sky1{background:linear-gradient(#7597d164,#4e8aa41c)}
+.sky1 i{height:6%;width:2px;background:#ffffffbf;rotate:12deg;animation:summerRain 1.3s linear infinite}
+.sky1 i:nth-child(3n){animation-duration:1s}
+.sky2{background:linear-gradient(#ffb14750,#f07e2428)}
+.sky3{background:linear-gradient(#addaff69,#f9ffff22,#e2f4ff98)}
+.bayWindow i{font-size:6cqw}
+@keyframes seasonFall{from{top:-12%;transform:translateX(-1em) rotate(0deg)}to{top:105%;transform:translateX(1.6em) rotate(190deg)}}
+@keyframes summerRain{from{top:-8%;transform:translateX(0)}to{top:102%;transform:translateX(-2cqw)}}
+@media(max-height:700px){.cottage{padding-block:1.9vh}}

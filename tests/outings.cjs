@@ -127,6 +127,16 @@ async function check(browser) {
   await click('#openCottage')
   assert.equal((await read()).coins,coins-30)
   assert.equal(await page.getAttribute('[data-place="0-1"]','aria-pressed'),'true')
+  for(let i=-1;i<4;i++) {
+    await click(`[data-season="${i}"]`)
+    await fits()
+  }
+  await click('#campusHome')
+  await page.waitForSelector('.campusMap .sky3')
+  await click('#openLife')
+  await mode(8)
+  assert.match(await txt('.lifeCard strong'),/冬日飘雪/)
+  await click('#lifeHome')
   assert.deepEqual(errors,[])
   console.log('Passed campus rewards, sticker purchases and persistence.')
 }

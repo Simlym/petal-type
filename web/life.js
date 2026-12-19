@@ -32,7 +32,7 @@ const SchoolLife = (() => {
   ]
   const clean = s=>s.replace(/[，。！？、]/g,'')
   const phrase = name=>({name,py:pinyinPro.pinyin(clean(name))})
-  const catalog = [...new Set([...words,...Outings.list.flatMap(a=>a.words),...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
+  const catalog = [...new Set([...words,...Cottage.words,...Outings.list.flatMap(a=>a.words),...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
   const item = name=>catalog.find(q=>q.name===name)
   const num = x=>Number.isSafeInteger(x)&&x>=0?x:0
   const day = (ago=0)=>{
@@ -226,7 +226,7 @@ const SchoolLife = (() => {
         lines=['帮我找到要送的物品。','包裹收好了！送到哪里呢？','到了！打出收件人的姓名。']
         if(!people.length) queue=[]
       } else if(n===8) {
-        queue=shuffle(words.slice()).slice(0,5).map(item)
+        queue=[choose(Cottage.current(log)[2]),...shuffle(words.slice()).slice(0,4)].map(item)
       } else if(n===9) {
         const chats=shuffle(exchanges.slice()).slice(0,4)
         queue=chats.map(x=>item(x[1]))
@@ -279,7 +279,7 @@ const SchoolLife = (() => {
       } else {
         const person=people.includes(q)?q:actor
         const sound=mode===11 && num(practice(q).weight)?esc(String(practice(q).sound||'')):''
-        const text=mode===8?'读一读，再打出词语的拼音。':mode===11?(sound?'这次留意「'+sound+'」的拼法。':'换个词，再练一次相同的音节。'):lines[i]
+        const text=mode===8?(i?'读一读，再打出词语的拼音。':Cottage.current(log)[0]+' · 季节词语'):mode===11?(sound?'这次留意「'+sound+'」的拼法。':'换个词，再练一次相同的音节。'):lines[i]
         scene.innerHTML=`<div class="lifePerson">${Characters.draw(person,true)}</div>
           <div class="lifeCard"><small>${mode===7?'寄送单 · '+parcel:mode===9?esc(actor.name||'同学')+' 说':title}</small>
           <strong>${text}</strong><div>${mode===9?'我说　':''}${esc(q.name)}</div>

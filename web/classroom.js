@@ -142,6 +142,7 @@ const Classroom = (() => {
       '邀请'+badge(p)+'来跳绳吧！'
     root.innerHTML=campus.bar((gate?'早安打招呼':'操场找朋友')+'　'+done+' / '+queue.length)+`
       <div class="field ${gate?'morning':'playtime'}">
+        ${Cottage.weather(data.life)}
         <strong class="talk">${queue.length?task:'先在名单里添加同学吧'}</strong>
         <div class="friends ${!p && !gate ? 'jumping' : ''}">${group.map(q=>`<button class="buddy ${gate && q===p?'invited':queue.indexOf(q)<done?'joined':''}" data-index="${people.indexOf(q)}" ${gate||!p?'disabled':''}>
           ${portrait(q,true)}<span>${badge(q)}</span></button>`).join('')}</div>

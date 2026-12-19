@@ -7,12 +7,25 @@ const Cottage = (() => {
     ['窗边',['绿叶','向日葵','仙人掌'],[0,60,60]],
     ['书桌',['台灯','地球仪','闹钟'],[0,80,80]]
   ]
-  function interior(selected,badge,pet) {
+  const seasons=[
+    ['春日花雨','🌸',['春风','花瓣','嫩芽','燕子','春雨']],
+    ['夏日阵雨','💧',['雨伞','彩虹','雷雨','荷叶','蝉鸣']],
+    ['秋日落叶','🍁',['枫叶','丰收','桂花','秋风','稻田']],
+    ['冬日飘雪','❄️',['雪花','雪人','围巾','手套','冰雪']]
+  ]
+  const season=log=>Number.isInteger(log?.season) && seasons[log.season]?log.season:
+    Math.floor(((new Date().getMonth()+10)%12)/3)
+  function weather(log) {
+    const n=season(log)
+    return `<div class="weather sky${n}" aria-hidden="true">${Array.from({length:n===1?45:19},(_,i)=>
+      `<i style="left:${i*37%100}%;top:${i*53%100}%;animation-delay:-${i*1.67}s">${n===1?'':seasons[n][1]}</i>`).join('')}</div>`
+  }
+  function interior(selected,badge,pet,log) {
     const [wall,rug,plant,desk]=selected
     const paint=['#ffedbc','#ffd7ce','#c8f0dd'][wall]
     const fabric=['#f3ad45','#e98596','#63b8d0'][rug]
     return `<div class="myRoom">
-      <div class="bayWindow"></div>
+      <div class="bayWindow">${weather(log)}</div>
       <svg class="furnish" viewBox="0 0 600 480" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <pattern id="roomWall" patternUnits="userSpaceOnUse" width="36" height="36">
@@ -60,7 +73,8 @@ const Cottage = (() => {
     })
     function render(message='选择喜欢的家具，自动保存') {
       root.innerHTML=header('我的小屋')+`<div class="lifeHub cottage">
-        ${interior(selected,badge(),Outings.companion(log))}
+        <div>${interior(selected,badge(),Outings.companion(log),log)}
+          <div class="seasonPicker">${['自动',...seasons.map(s=>s[0])].map((s,i)=>`<button data-season="${i-1}" aria-pressed="${i===0?!seasons[log.season]:log.season===i-1}">${s}</button>`).join('')}</div></div>
         <div class="roomTools"><strong role="status">${message}</strong>
           ${furniture.map(([name,items,costs],i)=>`<div><b>${name}</b>${items.map((item,j)=>{
             const price=owned.includes(i+'-'+j)?0:costs[j]
@@ -68,6 +82,11 @@ const Cottage = (() => {
           }).join('')}</div>`).join('')}
         </div></div>`
       bind()
+      root.querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{
+        log.season=+b.dataset.season
+        save()
+        render('窗外和校园 · '+seasons[season(log)][0])
+      })
       root.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{
         const key=b.dataset.place
         const [i,j]=key.split('-').map(Number)
@@ -84,5 +103,5 @@ const Cottage = (() => {
     }
     render()
   }
-  return {open}
+  return {open,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
 })()
