@@ -50,14 +50,16 @@ const Campus = (() => {
     function map() {
       leave()
       const stats=daily(data)
+      const trip=life().itinerary()
       root.innerHTML=`<div class="classTabs campusBar"><strong>快乐校园</strong>
         <span>${esc(data.school)} · ${esc(data.group)}</span>
         <button id="openLife">校园生活</button>
         <button id="openReport">家长报告</button>
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
-        <div class="campusMap">
+        <div class="campusMap daylight${trip.count}">
           ${Cottage.weather(data.life)}
+          <button id="dayPlan">${trip.label} ›</button>
           <button class="pin gate" data-trip="4">早安打招呼</button>
           <button class="pin school" data-trip="0">我的班级</button>
           <button class="pin sports" data-trip="5">操场找朋友</button>
@@ -71,6 +73,7 @@ const Campus = (() => {
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}</div>`
       root.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>begin(+b.dataset.trip))
       $('#closet').onclick=()=>wardrobe(0)
+      $('#dayPlan').onclick=life().schedule
       $('#openLife').onclick=()=>life().hub()
       $('#openReport').onclick=()=>life().report()
       $('#decorate').onclick=()=>arrange()

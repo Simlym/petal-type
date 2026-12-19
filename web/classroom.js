@@ -160,12 +160,13 @@ const Classroom = (() => {
       return prompt('点一点要找的同学，也可以直接打拼音')
     }
     $('.classPrompt').innerHTML=queue.length?
-      '<button id="anotherTrip">再来一轮</button><button id="backMap">看看今日任务</button>':
+      '<button id="anotherTrip">再来一轮</button><button id="backMap">看看今日任务</button><button id="dayPlan">校园的一天</button>':
       '<button id="addPeople">管理名单</button>'
     if (!queue.length) $('#addPeople').onclick=()=>edit(data)
     else {
       $('#anotherTrip').onclick=()=>begin(mode)
       $('#backMap').onclick=campus.map
+      $('#dayPlan').onclick=life.schedule
     }
   }
   function draw() {
@@ -266,7 +267,7 @@ const Classroom = (() => {
     start = pageOf(p)
     p.lit = true
     const prize=Campus.record(data,p,mode)
-    const coins=life.complete(p,!free() && done===queue.length-1,!!prize)
+    const coins=life.complete(p,!free() && done===queue.length-1,!!prize,mode)
     saveClass(data)
     if(mode>=4) prompt()
     else draw()
@@ -317,7 +318,10 @@ const Classroom = (() => {
     if (e.key==='Enter' && document.activeElement.matches('button')) return
     e.preventDefault()
     document.activeElement.blur()
-    if (responding) advance()
+    if (responding) {
+      advance()
+      if (!root.querySelector('.spelling')) return
+    }
     if (!free() && !target()) return
     if (e.key==='Escape') {
       typed=''

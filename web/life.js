@@ -9,6 +9,13 @@ const SchoolLife = (() => {
     ['错音复习','再练练容易按错的拼音','🎯'],
     ...Outings.list.map(a=>[a.title,a.caption,a.icon])
   ]
+  const periods=[
+    ['清晨','🌤️',[4,9]],
+    ['上午','📚',[8,7,10]],
+    ['午间','🍱',[13,12]],
+    ['下午','🎪',[16,6,5]],
+    ['放学后','🌇',[14,15]]
+  ]
   const stickers = [
     ['🍓','草莓甜心',25],['🐳','蓝鲸邮局',40],['🌻','太阳花',50],
     ['🎈','气球派对',60],['🦄','独角兽',80],['🏰','云端城堡',100]
@@ -101,11 +108,19 @@ const SchoolLife = (() => {
       if(round) round.earned+=amount
       record('earned',amount)
     }
-    function complete(q,last=false,daily=false) {
+    function complete(q,last=false,daily=false,activity=mode) {
       record('finished')
       const r=practice(q)
       if(!mistakes.has(q)) r.weight=Math.max(0,num(r.weight)-1)
       reset()
+      if(last) {
+        const i=periods.findIndex(([, ,choices])=>choices.includes(activity))
+        if(i>=0) {
+          const r=today()
+          r.periods=obj(r.periods)
+          r.periods[i]=activity
+        }
+      }
       const firstTask=daily && !today().taskBonus
       if(firstTask) today().taskBonus=true
       const amount=(people.includes(q)?2:mode===9 || [...clean(q.name)].length>=4?5:3)
@@ -123,7 +138,30 @@ const SchoolLife = (() => {
       $('#wallet').onclick=album
       $('#lifeHome').onclick=hub
       $('#lifeReport').onclick=report
+      if($('#dayPlan')) $('#dayPlan').onclick=schedule
       root.querySelectorAll('[data-life]').forEach(b=>b.onclick=()=>begin(+b.dataset.life))
+    }
+    function itinerary() {
+      const done=log.days[day()]?.periods
+      const marks=periods.map(([, ,choices],i)=>choices.includes(done?.[i])?done[i]:null)
+      const count=marks.filter(Boolean).length
+      return {marks,count,next:marks.indexOf(null),label:'校园的一天　'+count+' / '+periods.length}
+    }
+    function schedule() {
+      leave()
+      const {marks,count,next}=itinerary()
+      const title=n=>n===4?'早安打招呼':n===5?'操场找朋友':nameOf(n)
+      root.innerHTML=header('校园的一天')+`<div class="lifeHub schoolDay daylight${count}">
+        <div class="lifeWelcome"><strong>${next<0?'今天的旅程完成啦！':'每站任选一项，玩完一轮就能点亮'}</strong>
+          <span>${Cottage.current(log)[0]}　${count} / ${periods.length} 站</span></div>
+        <div class="route">${periods.map(([name,icon,choices],i)=>`<div class="${marks[i]?'visited':i===next?'upNext':''}">
+          <span>${icon}</span><strong>${name}</strong>
+          ${choices.map(n=>`<button data-life="${n}" class="${marks[i]===n?'chosenTrip':''}">${title(n)}</button>`).join('')}
+          <b>${marks[i]?'✓ 已点亮':i===next?'下一站':'自由选择'}</b>
+        </div>`).join('')}</div>
+        <div class="dayNote">今天拼完了 ${num(log.days[day()]?.finished)} 项，赚到 ${num(log.days[day()]?.earned)} 枚校园币。随时可以休息，明天再出发！</div>
+        </div>`
+      bind()
     }
     function album() {
       leave()
@@ -154,7 +192,7 @@ const SchoolLife = (() => {
       leave()
       stop()
       root.innerHTML=header('校园生活')+`<div class="lifeHub activityGrid">
-        <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span></div>
+        <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>★ ${num(data.stars)}　故事 ${log.level} / 3</span><button id="dayPlan">${itinerary().label} ›</button></div>
         <div class="lifeCards">${activities.map(([title,caption,icon],i)=>`<button data-life="${i+6}">
           <span>${icon}</span><strong>${title}</strong><small>${i===5?'待练 '+pending().length+' 项':caption}</small></button>`).join('')}
           <button id="openCottage"><span>🏡</span><strong>我的小屋</strong><small>换家具，看看小伙伴</small></button></div></div>`
@@ -258,7 +296,7 @@ const SchoolLife = (() => {
           outing?outing.result():['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
         scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
           <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div></div>`
-        panel.innerHTML=`<button id="goLife">返回校园生活</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
+        panel.innerHTML=`<button id="goLife">返回校园生活</button><button id="dayPlan">${itinerary().label}</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
           `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':Outings.list[mode-12]?.options?'再选一次':'再来一轮'}</button>`}`
         bind()
         $('#goLife').onclick=hub
@@ -324,7 +362,7 @@ const SchoolLife = (() => {
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {hub,report,prepare,draw,press,complete,move,success,stop}
+    return {hub,report,schedule,itinerary,prepare,draw,press,complete,move,success,stop}
   }
   return {open}
 })()
