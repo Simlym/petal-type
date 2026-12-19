@@ -12,7 +12,7 @@ const Campus = (() => {
     {name:'图书馆',color:'#704888',ids:[8,10,15,11],x:21.5,y:38},
     {name:'操场',color:'#24629d',ids:[5,6,16],x:82,y:52},
     {name:'校门口',color:'#a34b26',ids:[4,9,7],x:16,y:87},
-    {name:'生活小屋',color:'#a13b66',ids:['closet','cottage',14],x:48,y:88},
+    {name:'生活小屋',color:'#a13b66',ids:['cottage','closet',14],x:48,y:88},
     {name:'食堂',color:'#99591e',ids:[13,12],x:81,y:86}
   ]
   const specials={
@@ -72,12 +72,9 @@ const Campus = (() => {
     function landmarks() {
       return areas.map(({name,color,ids,x,y})=>{
         const style=`--x:${x}%;--y:${y}%;--area:${color}`
-        if(ids.length===1) return `<button class="landmark school" data-trip="${ids[0]}" style="${style}">
-          <span>${name} · ${activity(ids[0])[0]}</span></button>`
-        return `<details class="landmark" style="${style}">
-          <summary><span>${name}</span></summary>
-          <div class="placeMenu ${y>50?'above':''}">${choices(ids)}</div>
-        </details>`
+        const first=ids[0]
+        return `<button class="landmark${first===0?' school':''}" data-trip="${first}" style="${style}">
+          <span>${name}${first===0?' · 我的班级':''}</span></button>`
       }).join('')
     }
     function directory() {
@@ -131,19 +128,6 @@ const Campus = (() => {
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}</div>`
       bindTrips()
-      const atlas=root.querySelector('.campusMap')
-      atlas.onclick=e=>{
-        const opened=atlas.querySelector('details[open]')
-        if(opened && !opened.contains(e.target)) opened.open=false
-      }
-      atlas.onkeydown=e=>{
-        if(e.key!=='Escape') return
-        const opened=atlas.querySelector('details[open]')
-        if(opened) {
-          opened.open=false
-          opened.querySelector('summary').focus()
-        }
-      }
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
       $('#openLife').onclick=()=>life().hub()

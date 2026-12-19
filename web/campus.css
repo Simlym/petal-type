@@ -18,24 +18,16 @@ body[data-page=classroom] main:has(.campusMap){width:100%;padding:1.1vh 1vw 1.6v
 .campusMap .weather{opacity:.54}
 .campusMap .weather i{font-size:min(1.15cqw,2vh)}
 .landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(15px,min(1.85cqw,3.6cqh),32px);white-space:nowrap}
-.landmark[open]{z-index:2}
-.landmark summary{display:block;cursor:pointer}
-.landmark summary:before,.landmark.school:before{content:'';position:absolute;bottom:50%;left:50%;translate:-50%;width:16cqw;height:21cqh}
+.landmark:before{content:'';position:absolute;bottom:50%;left:50%;translate:-50%;width:16cqw;height:21cqh}
 .landmark.school:before{width:28cqw;height:31cqh}
 .landmark span{position:relative;display:flex;align-items:center;gap:.5em;border-radius:1.25em;padding:.35em .92em;color:var(--area);background:linear-gradient(#fffffa,#fff4d8);border:.14em solid var(--area);font-weight:bold;line-height:1.4;box-shadow:0 .16em #704529,0 .3em .54em #57321d55;transition:transform .18s}
-.landmark summary span:after{content:'';border:solid currentColor;border-width:0 .13em .13em 0;width:.36em;height:.36em;rotate:45deg;margin-top:-.18em}
-.landmark[open] summary span:after{rotate:225deg;margin-top:.16em}
-.landmark.school:hover{background:none}
-.landmark:is(:hover,:focus-within,[open]) span,.landmark.school span{background:var(--area);border-color:#fffce9;color:white}
-.landmark.school:hover span{transform:translateY(-.2em)}
-.landmark summary:focus-visible{outline:3px solid white;outline-offset:3px;border-radius:1.2em}
-.placeMenu{position:absolute;top:calc(100% + .42em);left:50%;translate:-50%;border:2px solid var(--area);background:#fffdf4;padding:.36em;border-radius:1em;box-shadow:0 4px #81522e,0 8px 20px #603c2659}
-.placeMenu:not(.above){left:42%;translate:0}
-.placeMenu.above{top:auto;bottom:calc(100% + .58em)}
-.placeMenu button,.directoryRow button{gap:.58em;padding:.53em .8em;justify-content:flex-start;font-size:.94em;border-radius:.7em}
-.placeMenu button{width:100%;display:flex;min-width:9em;padding-block:.42em}
-.placeMenu button:hover,.directoryRow button:hover{background:#ffedbc;color:var(--area)}
-.placeMenu i,.directoryRow i{font-style:normal;font-size:1.16em}
+.landmark:hover{background:none}
+.landmark:is(:hover,:focus-visible) span,.landmark.school span{background:var(--area);border-color:#fffce9;color:white}
+.landmark:hover span{transform:translateY(-.2em)}
+.landmark:focus-visible{outline:3px solid white;outline-offset:3px;border-radius:1.2em}
+.directoryRow button{gap:.58em;padding:.53em .8em;justify-content:flex-start;font-size:.94em;border-radius:.7em}
+.directoryRow button:hover{background:#ffedbc;color:var(--area)}
+.directoryRow i{font-style:normal;font-size:1.16em}
 .daily{display:grid;grid-template-columns:1.1fr .7fr repeat(3,1fr);align-items:center;gap:1em;background:#fffcf0;border:2px solid #966b4b;border-radius:22px;box-shadow:0 4px #b47749;padding:.42em .85em;text-align:center}
 .daily strong{color:#8d512e;font-size:1.08em}
 .daily small{display:block;font-size:.7em;color:#986b4d;font-weight:500}
