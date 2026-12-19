@@ -63,7 +63,10 @@
  .lifeReport{padding:1em}
  .lifeNumbers,.lifeColumns{gap:.5em;margin-bottom:.8em}
  .lifeCard{padding:1em;gap:.65em}
- .campusBar:has(#openLife){font-size:.93em}
+}
+@container (width < 48em){
+ .campusBar:has(#openLife){gap:.25em}
+ .campusBar:has(#openLife) button{padding-inline:.35em}
 }
 .runner .stride{transform-origin:41px 115px}
 .parcel,.storyPlant{position:absolute;font-size:3.3em;left:14%;bottom:13%;filter:drop-shadow(0 4px 3px #59381245)}

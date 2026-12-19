@@ -1,4 +1,4 @@
-#classroom .classTabs:not(.campusBar) button{padding-inline:.64em;white-space:nowrap}
+#classroom .classTabs:not(.campusBar) button{padding-inline:min(.64em,.55cqw);white-space:nowrap}
 .campusBar{gap:1em}
 .campusBar strong{color:#206c60;font-size:1.15em;padding:0 .5em}
 .campusBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#805735}
@@ -7,10 +7,7 @@
 #decorate+#manage{margin-left:0}
 #campusHome,#arrange{background:#e1f1da;color:#286d54}
 .field,.dressing{position:relative;height:min(60vh,47cqw);margin:1.8vh auto 1.5vh;border:3px solid #916442;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden;background:url(art/campus.png) center/100% 100%}
-/* Expand only the atlas. The classroom and typing scenes retain their own sizing. */
-body[data-page=classroom] main:has(.campusMap){width:100%;padding:1.1vh 1vw 1.6vh}
-#classroom:has(.campusMap){display:grid;grid-template-rows:auto minmax(350px,1fr) auto;gap:1.5vh;height:calc(97.3vh - var(--header));font-size:clamp(14px,min(2.1vh,1.68vw),22px)}
-.mapBar{padding:.32em .65em}
+.mapBar strong{flex:none}
 .mapBar span{margin-right:auto}
 .mapBar #decorate,.mapBar #manage{margin-left:0}
 #mapAlbum{background:#ffedb7;color:#804219}
@@ -29,7 +26,7 @@ body[data-page=classroom] main:has(.campusMap){width:100%;padding:1.1vh 1vw 1.6v
 .directoryRow button{gap:.58em;padding:.53em .8em;justify-content:flex-start;font-size:.94em;border-radius:.7em}
 .directoryRow button:hover{background:#ffedbc;color:var(--area)}
 .directoryRow i{font-style:normal;font-size:1.16em}
-.daily{display:grid;grid-template-columns:1.1fr .7fr repeat(3,1fr);align-items:center;gap:1em;background:#fffcf0;border:2px solid #966b4b;border-radius:22px;box-shadow:0 4px #b47749;padding:.42em .85em;text-align:center}
+.daily{display:grid;grid-template-columns:1.1fr .8fr repeat(4,1fr);align-items:center;gap:1em;background:#fffcf0;border:2px solid #966b4b;border-radius:22px;box-shadow:0 4px #b47749;padding:.42em .85em;text-align:center}
 .daily strong{color:#8d512e;font-size:1.08em}
 .daily small{display:block;font-size:.7em;color:#986b4d;font-weight:500}
 .daily button{display:block;padding:.42em .9em;background:#f6efd9}
@@ -150,3 +147,8 @@ body[data-page=classroom] main:has(.campusMap){width:100%;padding:1.1vh 1vw 1.6v
 #confirmFaces{background:#237e68;color:white}
 #distinct{color:#924c31}
 @media(max-height:750px){.fittings{gap:.82vh}.wearChoices button:has(svg){padding:.22em .08em}.mixGrid svg{height:6.2vh}}
+
+@container (max-width:1000px){
+  #classroom .classTabs:not(.campusBar){gap:.25em}
+  #classroom .classTabs:not(.campusBar) button[data-mode]{font-size:min(1em,1.93cqw)}
+}

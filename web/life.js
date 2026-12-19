@@ -47,6 +47,7 @@ const SchoolLife = (() => {
   const phrase = name=>({name,py:readings.get(name) || pinyinPro.pinyin(clean(name))})
   const catalog = [...new Set([...words,...Cottage.words,...Outings.list.flatMap(a=>a.words),...exchanges.map(x=>x[1]),...chapters.flatMap(c=>c[2].map(x=>x[1]))])].map(phrase)
   const item = name=>catalog.find(q=>q.name===name)
+  const reviewWords = [...new Map([...SchoolChinese.map(w=>({name:w.text,py:w.pinyin})),...catalog].map(q=>[q.name,q])).values()]
   const num = x=>Number.isSafeInteger(x)&&x>=0?x:0
   const day = (ago=0)=>{
     const d=new Date()
@@ -89,11 +90,15 @@ const SchoolLife = (() => {
       return log.practice[q.name]=obj(log.practice[q.name])
     }
     function pending() {
-      return [...people,...catalog].filter(q=>num((people.includes(q)?q.practice:log.practice[q.name])?.weight))
+      return [...people,...reviewWords].filter(q=>num((people.includes(q)?q.practice:log.practice[q.name])?.weight))
         .sort((a,b)=>practice(b).weight-practice(a).weight)
     }
     function reset() { mistakes=new Set() }
     reset()
+    function homeworkHistory(course) {
+      const records=log.homework=obj(log.homework)
+      return records[course]=obj(records[course])
+    }
     function press(q,pos,correct) {
       record('keys')
       if(round) round.keys++
@@ -116,8 +121,10 @@ const SchoolLife = (() => {
     }
     function complete(q,last=false,daily=false,activity=mode) {
       record('finished')
-      const r=practice(q)
-      if(!mistakes.has(q)) r.weight=Math.max(0,num(r.weight)-1)
+      if(q && !mistakes.has(q)) {
+        const r=practice(q)
+        r.weight=Math.max(0,num(r.weight)-1)
+      }
       reset()
       if(last) {
         const i=periods.findIndex(([, ,choices])=>choices.includes(activity))
@@ -129,7 +136,7 @@ const SchoolLife = (() => {
       }
       const firstTask=daily && !today().taskBonus
       if(firstTask) today().taskBonus=true
-      const amount=(people.includes(q)?2:phrases.has(q.name)?5:3)
+      const amount=(people.includes(q)?2:phrases.has(q?.name)?5:3)
         +(last?20:0)+(firstTask?50:0)
       earn(amount)
       return '校园币 +'+amount
@@ -370,7 +377,7 @@ const SchoolLife = (() => {
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {hub,report,schedule,itinerary,album,cottage,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop}
+    return {homeworkHistory,save,hub,report,schedule,itinerary,album,cottage,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop}
   }
   return {open}
 })()

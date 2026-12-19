@@ -12,18 +12,19 @@ const Campus = (() => {
     {name:'图书馆',color:'#704888',ids:[8,10,15,11],x:21.5,y:38},
     {name:'操场',color:'#24629d',ids:[5,6,16],x:82,y:52},
     {name:'校门口',color:'#a34b26',ids:[4,9,7],x:16,y:87},
-    {name:'生活小屋',color:'#a13b66',ids:['cottage','closet',14],x:48,y:88},
+    {name:'生活小屋',color:'#a13b66',ids:['closet',14,'cottage'],x:48,y:88},
     {name:'食堂',color:'#99591e',ids:[13,12],x:81,y:86}
   ]
   const specials={
-    0:['我的班级','点名、发作业、合影','🏫'],4:['早安打招呼','向老师和同学问好','👋'],
+    0:['我的班级','点名、发作业、批改、合影','🏫'],4:['早安打招呼','向老师和同学问好','👋'],
     5:['操场找朋友','邀请同学来跳绳','🤝'],closet:['换装小屋','挑头像、换衣服','🎀'],
     cottage:['我的小屋','选家具、换季节','🏡']
   }
   const tasks = [
     {mode:4,title:'早安问好',goal:5},
     {mode:5,title:'邀请伙伴',goal:3},
-    {mode:2,title:'分发作业',goal:5}
+    {mode:2,title:'分发作业',goal:5},
+    {mode:17,title:'批改作业',goal:5}
   ]
   function daily(data) {
     const date=today()

@@ -12,7 +12,7 @@ async function check(browser) {
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   await click('nav [data-page=classroom]')
   const groups={'教学楼':[0],'图书馆':[8,10,15,11],'操场':[5,6,16],'校门口':[4,9,7],
-    '生活小屋':['cottage','closet',14],'食堂':[13,12]}
+    '生活小屋':['closet',14,'cottage'],'食堂':[13,12]}
   const openPlace=name=>page.locator('.landmark').filter({hasText:name}).click()
   const places={0:'.seats',4:'.morning',5:'.playtime',6:'.runner',7:'.parcel',8:'.scene8',9:'.scene9',
     10:'[data-chapter]',11:'.scene11',12:'.shopSlip',13:'.tray',14:'.outingChoices .petPal',15:'.outingChoices',
@@ -21,13 +21,14 @@ async function check(browser) {
   const expected=Object.keys(places).sort()
   assert.equal(await page.locator('.landmark').count(),6)
   assert.deepEqual(await ids('.campusMap [data-trip]'),Object.values(groups).map(g=>String(g[0])))
-  for(const [width,height] of [[900,610],[900,850],[1200,800],[1920,1009],[2560,1080]]) {
+  for(const [width,height] of [[900,610],[900,850],[900,960],[1200,800],[1920,1009],[2560,1080]]) {
     await page.setViewportSize({width,height})
     const issues=await page.evaluate(()=>{
       const bad=[]
       const map=document.querySelector('.campusMap')
       const rect=map.getBoundingClientRect()
-      if(rect.width<innerWidth*.97 || rect.height<innerHeight*.64) bad.push('map too small')
+      const bar=document.querySelector('.mapBar')
+      if(bar.scrollWidth>bar.clientWidth) bad.push('toolbar overflow')
       if(document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight+1) bad.push('overflow')
       for(const b of map.querySelectorAll('.landmark span')) {
         const r=b.getBoundingClientRect()
@@ -37,6 +38,10 @@ async function check(browser) {
       return bad
     })
     assert.deepEqual(issues,[],width+' x '+height+': '+issues)
+    const map=await page.locator('.campusMap').boundingBox()
+    await openPlace('教学楼')
+    assert.deepEqual(await page.locator('.room').boundingBox(),map,width+' x '+height)
+    await click('#campusHome')
   }
   await page.setViewportSize({width:900,height:610})
   await click('#openLife')
@@ -76,7 +81,7 @@ async function check(browser) {
   await page.waitForSelector('.album')
   await click('#campusHome')
   assert.deepEqual(errors,[])
-  console.log('Passed full-window map, six locations, unique activity assignments, directory and navigation.')
+  console.log('Passed map and classroom alignment, six locations, unique activity assignments, directory and navigation.')
 }
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})

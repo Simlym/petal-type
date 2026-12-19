@@ -1,0 +1,47 @@
+.gradeDesk{display:flex;align-items:center;justify-content:center;height:min(59vh,52cqw);margin:1.7vh auto 1.4vh;border:3px solid #986342;border-radius:24px;box-shadow:0 4px #945c3b,inset 0 0 30px #a8623644;background:repeating-linear-gradient(2deg,#f3c48955 0 3px,transparent 4px 11px),repeating-linear-gradient(#efbc82 0 5em,#d39562 5em 5.14em);font-size:min(2.6vh,2.15cqw)}
+.gradeDesk aside{width:22%;text-align:center;font-weight:bold;color:#6c4128;display:grid;justify-items:center;gap:.65em}
+.gradeStack{background:linear-gradient(90deg,#285e63 9%,#67ac9f 9%);border:2px solid #385855;color:white;border-radius:.4em;padding:1.7em 1.5em 2.3em 2em;rotate:-10deg;box-shadow:0 4px #fff8df,0 7px #285e63,4px 12px #f7ac76,4px 16px #fff8df,4px 19px #a96245,0 22px 9px #75402355;margin-bottom:1.5em}
+.gradePage{position:relative;width:54%;height:91%;padding:0 4%;background:linear-gradient(90deg,transparent 5%,#edaea7 5% 5.3%,transparent 5.3%),#fffdf0;border:2px solid #ac7851;border-radius:6px 18px 18px 6px;box-shadow:0 4px #fff6d9,0 7px #ad754c,0 10px #396c68,0 16px 14px #81492666;display:grid;grid-template-rows:repeat(5,1fr);align-items:stretch;transform-origin:left;animation:gradeFlip .32s ease-out}
+.gradeTitle,.gradeRow,.gradeFoot{display:flex;align-items:center;border-bottom:2px solid #b7d5d1}
+.gradeTitle{font-weight:bold;color:#286962;font-size:1.35em;justify-content:space-between;border-bottom:4px double}
+.gradeTitle small,.gradeDesk aside strong{overflow-wrap:anywhere}
+.gradeTitle small{font-size:.7em;max-width:55%}
+.gradeRow{display:grid;grid-template-columns:23% 40% 37%;padding:0 2%;font-size:1.14em}
+.gradeRow.checking{background:#ffedab;border-radius:.5em;box-shadow:inset 4px 0 #ec9a35}
+.gradeRow span,.gradeRow em,.gradeTools strong{font:600 1em Consolas,monospace;color:#26507c}
+.gradeRow em{color:#cd3743;font-size:.91em;font-style:italic;animation:gradeWrite .32s}
+.gradeRow em:empty{animation:none}
+.gradeRow .crossed{text-decoration:line-through 3px #d83d49}
+.gradeFoot{border:none;color:#ac8163;font-size:.86em}
+.gradeStudent{position:relative;height:6.8em;width:7em}
+.gradeStudent .portrait{height:100%;bottom:0}
+.gradeStudent.happy{animation:gradeHop .45s 2}
+.gradeBubble{background:#fffbed;border-radius:1em;padding:.6em .8em;font-size:.93em;box-shadow:0 3px #bc8455}
+.gradeTools{justify-content:center;min-height:4.2em}
+.gradeTools button{background:#ffe4bf;color:#ad3c33}
+.gradeTools .gradeYes,.gradeTools button[aria-pressed=true]{background:#287865;color:white}
+.gradeTools [role=status]{font-weight:bold;margin-right:1em}
+.gradeTools strong{font-size:1.6em;color:#907f72;letter-spacing:.06em}
+.gradePage.ready{cursor:url("art/stamp-cursor.svg") 20 34,pointer}
+.gradeSeal{position:absolute;translate:-50% -50%;pointer-events:none;border:5px double;border-radius:50%;padding:.7em .4em;color:#d02640;background:#fffdf0bb;font-size:1.2em;left:clamp(2.4em,var(--x),100% - 2.4em);top:clamp(1.8em,var(--y),100% - 1.8em);animation:gradePress .28s}
+@keyframes gradeFlip{from{transform:rotateY(-45deg);opacity:.35}}
+@keyframes gradeWrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes gradePress{from{scale:2;opacity:.2}70%{scale:.88}}
+@keyframes gradeHop{50%{transform:translateY(-.65em) rotate(5deg)}}
+@container (max-width:950px){
+
+  .daily{font-size:1.6cqw;gap:.4em}
+  .daily button{padding-inline:.25em}
+}
+.gradeCourse:not(:empty){margin-top:1.45vh;background:#fffbee;border:2px solid #986342;border-radius:16px;padding:.28em .7em}
+.gradeCourse .switch{display:flex;gap:.3em}
+.gradeCourse .switch button{padding:.38em .85em;border-radius:10px;color:#815231}
+.gradeCourse .switch button[aria-pressed=true]{background:#267866;color:white}
+.gradeCourse:not(:empty)+.gradeDesk{height:min(51vh,49cqw);margin-top:1vh;font-size:min(2.25vh,2cqw)}
+.gradeDesk[data-subject=en] .gradeStack{background:linear-gradient(90deg,#354f88 9%,#6d98d4 9%)}
+.gradeDesk[data-subject=en] .gradeRow{grid-template-columns:32% 35% 33%}
+.gradeDesk[data-subject=math] .gradeStack{background:linear-gradient(90deg,#9b4c28 9%,#dc843c 9%)}
+.gradeDesk[data-subject=math] .gradePage{grid-template-rows:repeat(7,1fr)}
+.gradeDesk[data-subject=math] .gradeRow{grid-template-columns:55% 23% 22%}
+.gradeDesk[data-subject=math] .gradeRow b{font-variant-numeric:tabular-nums}
+.gradeTools .spelling{font-size:min(1.55em,2.6cqw)}

@@ -3,7 +3,7 @@ const Classroom = (() => {
   const root = document.getElementById('classroom')
   const editor = document.getElementById('roster')
   const storage = 'petalType.classroom.v1'
-  const modes = ['自由点名','课堂点名','分发作业','班级合影']
+  const modes = new Map([[0,'自由点名'],[1,'课堂点名'],[2,'分发作业'],[17,'批改作业'],[3,'班级合影']])
   const roles = ['同学','老师','校长']
   const genders = ['未设置','女','男']
   const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -32,10 +32,10 @@ const Classroom = (() => {
     }
     return match(0,0)||parts
   }
-  function segmented(p,show) {
+  function segmented(p,show,input=typed) {
     let offset=0
     return syllables(p).map(s=>{
-      const pos=typed.length-offset
+      const pos=input.length-offset
       offset+=s.length
       if(!show && pos<=0) return ''
       const done=s.slice(0,Math.max(0,pos))
@@ -61,8 +61,9 @@ const Classroom = (() => {
     try { localStorage.setItem(storage, JSON.stringify(d)); return true }
     catch { $('#saveError').hidden = false; return false }
   }
-  let campus, fieldOrder, life
+  let campus, fieldOrder, life, grading
   function mount(home=true) {
+    leave()
     try {
       data = JSON.parse(localStorage.getItem(storage)) ?? demo
       if (!valid(data)) throw Error()
@@ -88,6 +89,7 @@ const Classroom = (() => {
     else begin(0)
   }
   function leave() {
+    grading=null
     clearTimeout(timer)
     responding=false
     life?.stop()
@@ -106,6 +108,19 @@ const Classroom = (() => {
     typed = ''
     chosen = null
     peek = false
+    if(n===17) {
+      const day=new Date().toDateString()
+      const seen=p=>Number(p.visits?.[n]===day)
+      const pupils=shuffle(people.filter(student)).sort((a,b)=>seen(a)-seen(b)).slice(0,5)
+      tabs()
+      grading=Grading.open({root,pupils,shuffle,esc,letters,segmented,life,mathGrade:chapter,restart:grade=>begin(n,grade),finish(p,q,last){
+        const prize=Campus.record(data,p,n)
+        const coins=life.complete(q,last,!!prize,n)
+        saveClass(data)
+        return prize+' '+coins
+      }})
+      return
+    }
     if(n>=6) {
       queue=life.prepare(n,chapter)
       if(queue) draw()
@@ -169,6 +184,17 @@ const Classroom = (() => {
       $('#dayPlan').onclick=life.schedule
     }
   }
+  function tabs(content='') {
+    const lit=people.filter(p=>p.lit).length
+    root.innerHTML = `<div class="classTabs">
+      <button id="campusHome">‹ 地图</button>
+      ${[...modes].map(([i,m])=>`<button data-mode="${i}" aria-pressed="${mode===i}">${m}${i===3?'　'+lit+'/'+people.length:''}</button>`).join('')}
+      <button id="arrange">调座位</button>
+      <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>`+content
+    campus.bind()
+    $('#arrange').onclick=()=>campus.arrange(start)
+    root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode))
+  }
   function draw() {
     if(mode>=6) {
       life.draw(done,prompt)
@@ -183,12 +209,8 @@ const Classroom = (() => {
     const cols = photo() ? Math.min(10,Math.max(4,Math.ceil(Math.sqrt(list.length*2)))) : Math.min(6,Math.ceil(list.length/2)||1)
     const rows = Math.max(1, Math.ceil(list.length/cols))
     const board = photo() ? full ? '全员到齐，笑一笑！' : `点亮了 ${lit} / ${people.length} 位伙伴` :
-      free() ? '今天想叫谁呀？' : `${modes[mode]}　${done} / ${queue.length}`
-    root.innerHTML = `<div class="classTabs">
-      <button id="campusHome">‹ 地图</button>
-      ${modes.map((m,i)=>`<button data-mode="${i}" aria-pressed="${mode===i}">${m}${i===3?'　'+lit+'/'+people.length:''}</button>`).join('')}
-      <button id="arrange">调座位</button>
-      <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
+      free() ? '今天想叫谁呀？' : `${modes.get(mode)}　${done} / ${queue.length}`
+    tabs(`
       <div class="room ${photo()?'photo':''}">
         ${Campus.decor(data)}
         <div class="chalk"><small>${title}</small><strong>${board}</strong></div>
@@ -201,10 +223,7 @@ const Classroom = (() => {
         ${photo() && full ? '<div class="confetti" aria-hidden="true">'+Array.from({length:42},(_,i)=>
           `<i style="left:${i*37%100}%;background:hsl(${i*85%360} 90% 70%);animation-delay:${i%9/10}s"></i>`).join('')+'</div>':''}
       </div>
-      <div class="classPrompt"></div>`
-    campus.bind()
-    $('#arrange').onclick=()=>campus.arrange(start)
-    root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode))
+      <div class="classPrompt"></div>`)
     if ($('#prev')) {
       $('#prev').onclick = () => { start = (start+12*(pages-1))%(12*pages); draw() }
       $('#next').onclick = () => { start = (start+12)%(12*pages); draw() }
@@ -299,6 +318,7 @@ const Classroom = (() => {
   }
   function key(e) {
     if (editor.open) return
+    if (grading) return grading.key(e)
     const wearer=root.querySelector('#wearer')
     if (wearer) {
       if (e.isComposing || e.keyCode===229 || e.shiftKey || document.activeElement.matches('input,textarea,select,[contenteditable]') || root.querySelector('.dedup')) return
