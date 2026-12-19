@@ -2,6 +2,12 @@
 
 给刚开始接触实体键盘的孩子做的中文 Windows 桌面练习程序。打开即可按键，从 F 和 J 两个定位键开始。基础课程可以按自己的节奏练习，熟练后可选限时挑战。
 
+## 界面预览
+
+| 打字闯关 | 词语练习 | 海风赛车 |
+| :---: | :---: | :---: |
+| ![打字闯关中的指法与键盘提示](docs/screenshots/typing.png) | ![英语词语练习与输入进度](docs/screenshots/vocabulary.png) | ![海风赛车限时挑战](docs/screenshots/racing.png) |
+
 - **打字闯关** 16 关覆盖 26 个字母、分号和空格。小手图示与键盘一起提示。最后两关练习短词与拼音字母，不负责汉字转换。
 - **词语练习** 一至五年级上、下册，英语 850 条、语文拼音 576 条，包含跨册复习。默认三年级上册，可选择整册或分组。每轮 5 词，支持跟打、默写、提示、错词复习及按组续练。完成后可把当前选词范围带入限时挑战。
 - **音乐小屋** 12 首小曲，包括《小星星》《欢乐颂》《两只老虎》。示范带节奏，演奏只判断音序。可切换记忆模式，使用八音盒、钢琴、竖琴或长笛的合成音色。
@@ -34,5 +40,5 @@
 
 - 客户端入口为 `main_windows.go`。执行 `go run ./build` 生成 `dist/PetalType.exe`。
 - `web/` 是全部界面资源，课程与曲谱在 `lessons.js`，交互在 `app.js`，配乐在 `audio.js`，创作在 `studio.js`，游戏在 `arcade.js` 与 `rush.js`，游戏场景在 `art/`。词语练习在 `vocab.js`，筛选逻辑在 `school.js`，两科数据在 `english.js` 和 `chinese.js`。浏览器内也可单独打开 `web/index.html` 预览，浏览器存档独立。
-- 自动测试需要 Node.js 和 Playwright。可用 `npm install --no-save --package-lock=false playwright` 及 `npx playwright install chromium` 准备环境。依次执行 `node tests/smoke.cjs`、`node tests/play.cjs`、`node tests/rush.cjs` 和 `node tests/words.cjs`，也可通过环境变量 `CHROMIUM_PATH` 指定本机 Chromium。测试在内存中加载本地资源，覆盖所有关卡、指法提示、存档恢复、花园、记忆挑战、静音示范、浇水复习、存档升级、游戏成绩、限时挑战的倒计时和暂停、两科十册的选择、默写与复习。
+- 自动测试需要 Node.js 和 Playwright。可用 `npm install --no-save --package-lock=false playwright` 及 `npx playwright install chromium` 准备环境。依次执行 `node tests/smoke.cjs`、`node tests/play.cjs`、`node tests/rush.cjs` 和 `node tests/words.cjs`，也可通过环境变量 `CHROMIUM_PATH` 指定本机 Chromium。测试在内存中加载本地资源，覆盖所有关卡、指法提示、存档恢复、花园、记忆挑战、静音示范、浇水复习、存档升级、游戏成绩、限时挑战的倒计时和暂停、两科十册的选择、默写与复习。执行 `node tests/capture-readme.cjs` 可重新生成 README 中的三张界面截图。
 - 当前版本已在 Linux 环境交叉编译，并用 Chromium 验证交互流程。Windows 真机启动、DPI 和扬声器效果仍需实测。测试版未签名。
