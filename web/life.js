@@ -246,10 +246,12 @@ const SchoolLife = (() => {
     }
     function options(n,activity) {
       const cards=activity.options(log,num)
-      root.innerHTML=header('',n)+`<div class="lifeHub storyHub outingChoices">
-        <div class="lifeWelcome"><strong>${activity.prompt}</strong><span>${activity.tip}</span></div>
-        <div class="lifeCards">${cards.map(({icon,title,caption,progress},i)=>`<button data-option="${i}">
-          <span>${icon}</span><strong>${title}</strong><small>${caption}</small><b>${progress}</b></button>`).join('')}</div></div>`
+      const tip=typeof activity.tip==='function'?activity.tip(cards):activity.tip
+      root.innerHTML=header('',n)+`<div class="lifeHub storyHub outingChoices ${activity.theme||''}">
+        <div class="lifeWelcome"><strong>${activity.prompt}</strong><span>${tip}</span></div>
+        <div class="lifeCards">${cards.map(({icon,title,caption,progress,action},i)=>`<button data-option="${i}">
+          <span>${icon}</span><strong>${title}</strong><small>${caption}</small><b>${progress}</b>
+          ${action?`<em data-key="${i+1}">${action} ›</em>`:''}</button>`).join('')}</div></div>`
       bind()
       root.querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>begin(n,+b.dataset.option))
     }
@@ -309,10 +311,18 @@ const SchoolLife = (() => {
         const empty=!queue.length
         const message=empty?(mode===11?'没有待复习的内容啦！':'请先在班级名单中添加同学。'):
           outing?outing.result():['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
-        scene.innerHTML=`<div class="lifeResult"><span>${empty?'🌼':mode===6?'🏆':'🎉'}</span><strong>${message}</strong>
+        scene.innerHTML=`<div class="lifeResult"><span>${outing?.souvenir?.() || (empty?'🌼':mode===6?'🏆':'🎉')}</span><strong>${message}</strong>
           <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div></div>`
         panel.innerHTML=`<button id="goLife">活动目录</button><button id="dayPlan">${itinerary().label}</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
           `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':Outings.list[mode-12]?.options?'再选一次':'再来一轮'}</button>`}`
+        if(outing?.souvenir) {
+          panel.querySelector('[data-life]').textContent=mode===14?'换个伙伴':'换个摊位'
+          const replay=document.createElement('button')
+          replay.className='outingReplay'
+          replay.textContent=mode===14?'再陪它玩':'再玩一轮'
+          replay.onclick=()=>begin(mode,chapter)
+          panel.append(replay)
+        }
         bind()
         $('#goLife').onclick=hub
         if($('#openRoster')) $('#openRoster').onclick=campus.manage
@@ -320,6 +330,7 @@ const SchoolLife = (() => {
       }
       if(outing) {
         scene.innerHTML=outing.draw(i)
+        outing.bind?.(scene)
         if(outing.puzzle) return outing.puzzle(i,panel,prompt)
       } else if(mode===6) {
         scene.classList.toggle('returnLeg',i%2===1)
