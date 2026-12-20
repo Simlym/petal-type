@@ -1,0 +1,69 @@
+#catwalk,#groupPhoto{background:#ffe2ea;color:#963758;padding-inline:.7em}
+.showBar{justify-content:flex-start}
+#toCloset{color:#266855;background:#def2dc}
+#showLead{font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;color:#875436}
+.showRoom{margin-top:1.8vh;height:75vh;display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:1.15em}
+.showRoom button,.printPhoto button{border-radius:.8em;background:#f5e8d7;padding:.45em .72em;white-space:nowrap}
+.showRoom button:hover,.printPhoto button:hover{box-shadow:inset 0 0 0 2px #d99a70}
+.showRoom button:disabled,.printPhoto button:disabled{opacity:.47;cursor:default}
+.showLeft,.castPanel{display:flex;flex-direction:column;min-height:0;background:#fffdf3;border:3px solid #926448;box-shadow:0 5px #976045;border-radius:1.3em;padding:.72em;gap:.65em}
+.lens{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:.9em;overflow:hidden;background:repeating-linear-gradient(120deg,#fff2df 0 14px,#fcead4 14px 28px)}
+#showStage{width:100%;height:100%;fill:none;stroke:none;stroke-width:1}
+#showStage .model{cursor:pointer}
+.showSettings,.showControls,.castHeader,.castPages,.printPhoto>div,.sets,.transport{display:flex;gap:.42em;align-items:center}
+.showSettings{flex-direction:column;gap:.64em}
+.sets,.showControls{width:100%;justify-content:center}
+.sets button{flex:1;background:#ffe3dc;color:#8c424f;font-size:.9em}
+.sets button:nth-child(2){background:#dff4d2;color:#306756}
+.sets button:nth-child(3){background:#e9e2fb;color:#574792}
+.sets button:nth-child(4){background:#dbf3fb;color:#226887}
+.sets button[aria-pressed=true]{box-shadow:inset 0 0 0 3px currentColor}
+#takePhoto,#savePhoto{background:#c44767;color:white;padding-inline:1.8em}
+#playShow,.castPoses button[aria-pressed=true]{background:#217c68;color:white}
+.transport button{min-width:2.6em}
+.castPanel{font-size:.9em}
+.castHeader b{flex:1;color:#775233;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.castHeader button,.castPages button{font-size:.85em;padding:.35em .65em;color:#85512d}
+#findModel{font:inherit;font-size:.9em;padding:.46em .8em;border-radius:.65em;background:#fff9ef;border:2px solid #efd9bf;color:#573a30;width:100%}
+.castList,.castPoses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.34em}
+.castList{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr))}
+.castList small{grid-column:span 2;text-align:center}
+.castMember{position:relative;min-height:0;min-width:0}
+.castMember [data-model]{width:100%;height:100%;padding:.25em .4em;gap:.32em;justify-content:flex-start;font-size:.93em;background:#f9eede}
+.castMember [data-model] span{overflow:hidden;text-overflow:ellipsis}
+.castMember svg{height:100%;width:32%;stroke:none}
+.castMember [aria-pressed=true]{background:#cdeedf;color:#176f5a;padding-right:1.5em}
+.castMember.current [data-model]{box-shadow:inset 0 0 0 2px #1f8165}
+.castMember [data-drop]{position:absolute;right:.12em;top:50%;translate:0 -50%;width:1.48em;height:1.48em;padding:0;border-radius:50%;background:#fff9ed;color:#9b4350}
+.castPages{justify-content:center;color:#925c39;font-size:.9em}
+.castPoses{grid-template-columns:repeat(3,minmax(0,1fr))}
+.castPoses button{padding-inline:.15em}
+.printPhoto{max-width:min(94vw,116vh);border:3px solid #9b6451;background:#fff9ed;border-radius:1.3em;padding:1em}
+.printPhoto::backdrop{background:#321733a8}
+.printPhoto img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:.6em}
+.printPhoto>div{margin-top:.8em;justify-content:space-between;color:#85523b}
+.printPhoto span{font-size:.9em}
+@container(max-width:1050px){
+  .showRoom{gap:.6em;grid-template-columns:minmax(0,1fr) 33%}
+  .showLeft,.castPanel{padding:.6em;gap:.38em}
+  .showSettings{gap:.45em}
+  .showRoom .sets button{padding-inline:.2em}
+}
+#showStage [data-motion=tilt] .schoolHead{transform:rotate(-10deg)}
+#showStage [data-motion=tilt] .near .shoulder{transform:rotate(24deg)}
+#showStage [data-motion=taDa] .shoulder{transform:rotate(62deg)}
+#showStage [data-motion=taDa] .forearm{transform:rotate(32deg)}
+#showStage [data-motion=taDa] .schoolHead{transform:rotate(5deg)}
+@media(prefers-reduced-motion:no-preference){
+  #showStage [data-motion=walk]{--cycle:.82s}
+  #showStage [data-motion=walk] .far{--offset:-.41s}
+  #showStage [data-motion=walk] .stride{animation:showStep var(--cycle) var(--offset,0s) ease-in-out infinite}
+  #showStage [data-motion=walk] .shoulder{animation:showArm var(--cycle) var(--offset,0s) ease-in-out infinite}
+  #showStage [data-motion=walk] .chest{animation:runTilt var(--cycle) ease-in-out infinite}
+  #showStage [data-motion=walk] .schoolBody{animation:runBounce .41s ease-in-out infinite}
+  #showStage [data-motion=walk] .skirt{animation:hemSwing var(--cycle) ease-in-out infinite}
+  #showStage [data-motion=walk] .dressOverlay{animation:tulleStep var(--cycle) ease-in-out infinite}
+  #showStage [data-motion=walk] .pendant{animation:bagSwing var(--cycle) ease-in-out infinite}
+}
+@keyframes showStep{0%,100%{transform:none}50%{transform:rotate(7deg) scaleY(.84)}}
+@keyframes showArm{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-6deg)}}

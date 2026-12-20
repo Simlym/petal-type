@@ -1,0 +1,116 @@
+/* Pivots are in the SVG's local coordinates, before mirroring the far side. */
+.figure{overflow:visible}
+.figure .chest{transform-origin:50px 109px}
+.figure .schoolHead{transform-origin:50px 76px}
+.figure .shoulder{transform-origin:32px 87px}
+.figure .forearm{transform-origin:23px 98px}
+.figure .stride{transform-origin:41px 114px}
+.figure .knee{transform-origin:40px 124px}
+.figure .hairBack{transform-origin:50px 30px}
+.figure .ankle{transform-origin:41px 138px}
+.figure .skirt{transform-origin:50px 109px}
+.figure .pendant{transform-origin:66px 103px}
+.figure .shoeShadow{transform-origin:50px 147px}
+.schoolGreeting,.raisedSleeve,:is(.buddy.invited,.lifeDone .lifePerson,[data-motion=wave]) .schoolArm{display:none}
+:is(.buddy.invited,.lifeDone .lifePerson,[data-motion=wave]) :is(.schoolGreeting,.raisedSleeve){display:inline}
+.schoolWrist{transform-origin:13px 78px;transform:rotate(-8deg)}
+[data-motion=wave] .schoolHead{transform:rotate(4deg)}
+/* Static key poses also work when motion is disabled. */
+[data-motion=run] .near .stride{transform:translateY(-5px) rotate(13deg) scaleY(.85)}
+[data-motion=run] .far .shoulder{transform:rotate(24deg)}
+[data-motion=jump] .shoulder{transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=idle] .chest{animation:breatheIn 3.4s ease-in-out infinite}
+  [data-motion=idle] .schoolHead{animation:lookAround 6.8s ease-in-out infinite}
+  :is(.buddy.invited,.lifeDone .lifePerson,[data-motion=wave]) .schoolWrist{animation:schoolWave .39s ease-in-out alternate infinite}
+  :is(.buddy.invited,.lifeDone .lifePerson,[data-motion=wave]) .chest{animation:greetTilt 1.56s ease-in-out infinite}
+  [data-motion=run]{--cycle:.64s}
+  .runner[data-motion=run]{--cycle:.48s}
+  [data-motion=run] .far{--offset:calc(var(--cycle) * -.5)}
+  [data-motion=run] .schoolBody{animation:runBounce calc(var(--cycle) / 2) ease-in-out infinite}
+  [data-motion=run] .stride{animation:takeStep var(--cycle) var(--offset,0s) ease-in-out infinite}
+  [data-motion=run] .knee{animation:bendKnee var(--cycle) var(--offset,0s) ease-in-out infinite}
+  [data-motion=run] .hairBack{animation:hairSwing var(--cycle) ease-in-out infinite}
+  [data-motion=run] .ankle{animation:heelUp var(--cycle) var(--offset,0s) ease-in-out infinite}
+  [data-motion=run] .shoulder{animation:pumpArm var(--cycle) var(--offset,0s) ease-in-out infinite}
+  [data-motion=run] .forearm{animation:bendArm var(--cycle) var(--offset,0s) ease-in-out infinite}
+  [data-motion=run] .chest{animation:runTilt var(--cycle) ease-in-out infinite}
+  [data-motion=run] .skirt{animation:hemSwing var(--cycle) ease-in-out infinite}
+  [data-motion=run] .pendant{animation:bagSwing var(--cycle) ease-in-out infinite}
+  [data-motion=run] .shoeShadow{animation:stepShadow calc(var(--cycle) / 2) ease-in-out infinite}
+  :is(.jumping,[data-motion=jump]){--hop:1.18s}
+  :is(.jumping,[data-motion=jump]) .schoolBody{animation:liftOff var(--hop) infinite}
+  :is(.jumping,[data-motion=jump]) .stride{animation:tuckLegs var(--hop) infinite}
+  :is(.jumping,[data-motion=jump]) .knee{animation:foldKnee var(--hop) infinite}
+  :is(.jumping,[data-motion=jump]) .hairBack{animation:hairFloat var(--hop) infinite}
+  :is(.jumping,[data-motion=jump]) .shoulder{animation:reachOut var(--hop) infinite}
+  :is(.jumping,[data-motion=jump]) .skirt{animation:skirtFloat var(--hop) infinite}
+  :is(.jumping,[data-motion=jump]) .shoeShadow{animation:jumpShadow var(--hop) infinite}
+}
+@keyframes breatheIn{50%{transform:translateY(-1px) rotate(-1deg)}}
+@keyframes lookAround{28%,38%{transform:rotate(2deg)}72%,82%{transform:rotate(-2deg)}}
+@keyframes schoolWave{from{transform:rotate(-24deg)}to{transform:rotate(13deg)}}
+@keyframes greetTilt{50%{transform:rotate(3deg)}}
+@keyframes runBounce{50%{transform:translateY(-3.2px)}}
+@keyframes takeStep{
+  0%,100%{transform:rotate(3deg)}
+  25%{transform:rotate(8deg) scaleY(.93)}
+  50%{transform:rotate(18deg) scaleY(.77)}
+  75%{transform:rotate(5deg) scaleY(.91)}
+}
+@keyframes hairSwing{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}}
+@keyframes hairFloat{0%,20%,83%,100%{transform:none}36%{transform:translateY(1px)}61%{transform:translateY(-2px)}}
+@keyframes bendKnee{0%,100%{transform:none}43%{transform:rotate(-15deg)}75%{transform:rotate(5deg)}}
+@keyframes foldKnee{0%,26%,62%,82%,100%{transform:none}16%,69%{transform:rotate(-6deg)}44%{transform:rotate(-10deg)}}
+@keyframes heelUp{50%{transform:rotate(10deg)}}
+@keyframes pumpArm{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-9deg)}}
+@keyframes bendArm{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-24deg)}}
+@keyframes runTilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes hemSwing{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+@keyframes bagSwing{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-12deg)}}
+@keyframes stepShadow{50%{transform:scaleX(.84);opacity:.76}}
+@keyframes liftOff{
+  0%,82%,100%{transform:translateY(0)}
+  16%,69%{transform:translateY(4px);animation-timing-function:ease-out}
+  42%{transform:translateY(-13px);animation-timing-function:ease-in}
+  62%{transform:translateY(0)}
+}
+@keyframes tuckLegs{
+  0%,26%,62%,82%,100%{transform:none}
+  16%,69%{transform:rotate(5deg) scaleY(.88)}
+  44%{transform:rotate(16deg) scaleY(.93)}
+}
+@keyframes reachOut{0%,80%,100%{transform:none}16%{transform:rotate(-10deg)}43%{transform:rotate(56deg)}65%{transform:rotate(15deg)}}
+@keyframes skirtFloat{0%,22%,80%,100%{transform:none}50%{transform:scale(1.07,.91)}68%{transform:scale(.97,1.04)}}
+@keyframes jumpShadow{0%,19%,65%,100%{transform:none;opacity:1}43%{transform:scaleX(.64);opacity:.52}}
+/* The waist stays attached. The outer layer trails each change of direction. */
+.figure .gown,.figure .dressOverlay{transform-origin:50px 104px}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion=run] .skirt.gown{animation:dressStep var(--cycle) ease-in-out infinite}
+  [data-motion=run] .dressOverlay{animation:tulleStep var(--cycle) ease-in-out infinite}
+  :is(.jumping,[data-motion=jump]) .skirt.gown{animation:dressJump var(--hop) ease-in-out infinite}
+  :is(.jumping,[data-motion=jump]) .dressOverlay{animation:tulleJump var(--hop) ease-in-out infinite}
+}
+@keyframes dressStep{
+  0%,100%{transform:skew(-5deg,-5deg) scaleY(.895)}
+  25%,75%{transform:scale(1.035,1)}
+  50%{transform:skew(5deg,5deg) scaleY(.895)}
+}
+@keyframes tulleStep{
+  0%,100%{transform:rotate(-1deg)}
+  10%{transform:rotate(-2deg) scaleY(.985)}
+  35%,85%{transform:scaleX(1.025)}
+  60%{transform:rotate(2deg) scaleY(.985)}
+}
+@keyframes dressJump{
+  0%,24%,81%,100%{transform:none}
+  16%,68%{transform:scale(1.04,.94)}
+  35%{transform:scale(.98,1.02)}
+  54%{transform:scale(1.06,.91)}
+}
+@keyframes tulleJump{
+  0%,20%,86%,100%{transform:none}
+  36%{transform:scale(.98,1.05)}
+  58%{transform:scale(1.035,.955)}
+  73%{transform:scale(1.01,1.035)}
+}

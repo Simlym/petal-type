@@ -37,7 +37,9 @@ func main() {
 
 	ready := make(chan struct{})
 	var window context.Context
+	photos := &PhotoStore{}
 	app := &options.App{
+		Bind:             []interface{}{photos},
 		Title:            title,
 		Width:            1200,
 		Height:           850,
@@ -55,6 +57,7 @@ func main() {
 		},
 		OnStartup: func(ctx context.Context) {
 			window = ctx
+			photos.ctx = ctx
 			close(ready)
 		},
 		SingleInstanceLock: &options.SingleInstanceLock{

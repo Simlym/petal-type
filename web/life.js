@@ -338,8 +338,14 @@ const SchoolLife = (() => {
         scene.innerHTML=`<div class="relayTeam">${queue.map((runner,j)=>`<span class="${j===i?'activeLeg':''}">${j<i?'✓':j+1+'棒'}　${esc(runner.name)}</span>`).join('')}</div>
           <div class="finishLine"></div>
           ${next?`<div class="nextRunner">${Characters.draw(next,true)}<small>下一棒</small></div>`:''}
-          <div class="runner">${Characters.draw(q,true)}<i></i></div>
+          <div class="runner">${Characters.draw(q,true)}</div>
           <strong class="meters"></strong>`
+        const grip=scene.querySelector(i%2?'.runner .near .forearm':'.runner .far .forearm')
+        grip.insertAdjacentHTML('afterbegin',`<g class="baton">
+          <g transform="rotate(-24 18 110)">
+            <rect x="15.5" y="91" width="5" height="25" rx="2.5" fill="#ef4e3c" stroke="#a83428"/>
+            <path d="M16 95H20M16 99H20" stroke="#fff1cd" stroke-width="2"/>
+          </g></g>`)
       } else {
         const person=people.includes(q)?q:actor
         const sound=mode===11 && num(practice(q).weight)?esc(String(practice(q).sound||'')):''
@@ -353,6 +359,7 @@ const SchoolLife = (() => {
       }
       prompt()
     }
+    let stepTimer
     function move(i,pos) {
       if(outing?.move) return outing.move(i,pos/letters(queue[i].py).length)
       if(mode!==6 || !$('.runner')) return
@@ -360,13 +367,15 @@ const SchoolLife = (() => {
       const runner=$('.runner')
       runner.style.left=(i%2?90-m*.81:9+m*.81)+'%'
       $('.meters').textContent=(i*100+m)+' / 400 米'
-      if(pos && state.animate && runner.dataset.step!==String(pos)) {
+      if(!pos) {
+        clearTimeout(stepTimer)
+        delete runner.dataset.step
+        delete runner.dataset.motion
+      } else if(state.animate && runner.dataset.step!==String(pos)) {
         runner.dataset.step=pos
-        runner.querySelector('.schoolBody').animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:210})
-        const stride=pos%2===0?1:-1
-        runner.querySelectorAll('.stride').forEach((leg,j)=>{
-          leg.animate([{transform:'rotate(0)'},{transform:'rotate('+(j?-1:1)*stride*24+'deg)'},{transform:'rotate(0)'}],{duration:230})
-        })
+        runner.dataset.motion='run'
+        clearTimeout(stepTimer)
+        stepTimer=setTimeout(()=>delete runner.dataset.motion,480)
       }
     }
     function success(i) {

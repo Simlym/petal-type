@@ -57,7 +57,7 @@
 
 @keyframes skipRope{0%,100%{transform:scaleY(-1.15);z-index:0}25%{transform:scaleY(0);z-index:0}50%{transform:scaleY(1);z-index:0}51%{z-index:2}75%{transform:scaleY(0);z-index:2}99%{z-index:2}}
 .dressing{display:flex;align-items:center;justify-content:space-evenly;background:radial-gradient(#fffcefaa 18%,transparent 19%) 0 0/24px 24px,linear-gradient(120deg,#ffdaa9,#ffc9c9);height:75vh}
-.mirror{position:relative;width:31%;height:78%;border-radius:50% 50% 35% 35%;box-shadow:0 5px #bb7954,0 14px 28px #75462040,inset 0 0 0 6px #ffd083;border:10px solid ivory;background:linear-gradient(115deg,#bce9e7 36%,#ebffff 36% 42%,#ccefed 42%)}
+.mirror{position:relative;width:94%;height:84%;border-radius:50% 50% 35% 35%;box-shadow:0 5px #bb7954,0 14px 28px #75462040,inset 0 0 0 6px #ffd083;border:10px solid ivory;background:linear-gradient(115deg,#bce9e7 36%,#ebffff 36% 42%,#ccefed 42%)}
 .mirror .figure{height:82%;bottom:8%;width:90%}
 .mirror strong{position:absolute;bottom:0;left:50%;translate:-50% 25%;background:ivory;white-space:nowrap;padding:.45em 1.2em;border-radius:2em}
 .fittings button[aria-pressed=true],.styles button[aria-pressed=true],#wearDone,#seatDone{background:#227c69;color:white}
@@ -79,11 +79,7 @@
 .friends .buddy:enabled:focus-visible{outline-offset:6px}
 
 .mirror .figure{position:absolute;left:50%;translate:-50% 0;stroke:none;filter:drop-shadow(0 3px 3px #53382733)}
-.schoolGreeting,:is(.buddy.invited,.lifeDone .lifePerson) .schoolArm{display:none}
-:is(.buddy.invited,.lifeDone .lifePerson) .schoolGreeting{display:inline}
-@keyframes schoolWave{from{transform:rotate(-18deg)}to{transform:rotate(12deg)}}
 @media(prefers-reduced-motion:no-preference){
-  :is(.buddy.invited,.lifeDone .lifePerson) .schoolWrist{transform-origin:19px 95px;animation:schoolWave .4s ease-in-out alternate infinite}
   :is(.friends,.lifeScene,.room:not(.photo),.mirror) .schoolEyes{transform-origin:50px 51px;animation:schoolBlink 4.2s var(--blink-delay) ease-in-out infinite}
   :is(.friends,.lifeScene,.room:not(.photo),.mirror) .schoolLids{animation:schoolClose 4.2s var(--blink-delay) infinite}
   :is(.answer,.lifeDone .lifePerson,.scene9 .lifePerson) .schoolSpeech{animation:schoolSpeak .72s}
@@ -94,10 +90,6 @@
   @keyframes schoolTalk{0%,100%{transform:scaleY(1)}20%,66%{transform:scaleY(.22)}43%,85%{transform:scaleY(1.18)}}
 }
 .jumping .buddy{z-index:1}
-.jumping .schoolBody{transform-origin:50px 147px;animation:schoolJump .9s ease-in-out infinite}
-.jumping .shoeShadow{transform-origin:50px 147px;animation:schoolShadow .9s ease-in-out infinite}
-@keyframes schoolJump{0%,100%{transform:translateY(0)}16%,84%{transform:scaleY(.965)}50%{transform:translateY(-19px)}}
-@keyframes schoolShadow{50%{transform:scaleX(.65);opacity:.6}}
 .fittings{width:59%;height:93%;padding:1em 1.15em;background:#fffdf4;border-radius:24px;box-shadow:0 6px #cb835a;display:flex;flex-direction:column;gap:1.2vh;font-size:.94em}
 .wearRow,.wearTabs{display:flex;align-items:center;gap:.5em}
 .wearRow select{flex:1;min-width:0}
@@ -112,7 +104,7 @@
 .wearOptions button:hover,.wearRow button:hover{box-shadow:inset 0 0 0 2px #57b59f}
 .wearOptions i{width:1.05em;height:1.05em;border:1px solid #ffffff99;border-radius:50%;box-shadow:0 0 0 1px #63492733}
 .faceGrid,.clipGrid{height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:.35em}
-.clipGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+.clipGrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr))}
 .faceGrid button,.clipGrid button{margin:0;min-width:0;min-height:0;padding:.08em;background:#f8f0e4}
 .faceGrid svg,.clipGrid svg{width:100%;height:100%;stroke:none}
 .clipGrid svg{width:43%}
@@ -130,14 +122,14 @@
 .wearChoices.shoes svg{height:3.5vh}
 @media(max-height:700px){.wearChoices.outfit button{padding-inline:.15em!important}.wearOptions h3{font-size:.92em}.wearChoices svg{height:4vh}}
 
-.wearChoices.bottom .schoolBody>g:not(.schoolLegs){display:none}
 .wearParts{display:flex;gap:.32em}
 .wearParts button,.wearTabs button{flex:1;font-size:.94em;padding:.4em .26em}
 .mixGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.35em}
 .mixGrid button{flex-direction:column;min-width:0;margin:0;padding:.28em;font-size:.86em}
 .mixGrid svg{height:7vh;width:100%;stroke:none}
 .wearChoices.cut,.wearChoices.trim,.wearChoices.shoes,.wearChoices.bottom{grid-template-columns:repeat(5,minmax(0,1fr))}
-.wearChoices.cut,.wearChoices.trim{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wearChoices.trim{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wearChoices.cut,.wearChoices.sole{grid-template-columns:repeat(5,minmax(0,1fr))}
 .wearChoices.neck{grid-template-columns:repeat(5,minmax(0,1fr))}
 .wearChoices.bag svg,.wearChoices.neck svg{height:8vh}
 .wearChoices.shoes button{flex-direction:column}
@@ -151,4 +143,75 @@
 @container (max-width:1000px){
   #classroom .classTabs:not(.campusBar){gap:.25em}
   #classroom .classTabs:not(.campusBar) button[data-mode]{font-size:min(1em,1.93cqw)}
+}
+.tryOn{width:34%;height:94%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.poses{display:flex;gap:.15em;border-radius:2em;padding:.24em;background:#fffdf2;box-shadow:0 3px #b8704d66}
+.poses button{font-size:min(.88em,1.65cqw);background:transparent;padding:.42em .68em;border-radius:2em;white-space:nowrap}
+.poses button[aria-pressed=true]{background:#237e68;color:white}
+.wearOptions:has(>.lookGrid){display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);overflow:clip}
+.lookGrid{display:grid;grid-template: minmax(0,1fr) / repeat(3,minmax(0,1fr));gap:.6em;padding:2px}
+.lookGrid button:active{transform:scale(.985)}
+.lookGrid button:focus-visible{outline-offset:-4px}
+.lookGrid button{flex-direction:column;min-height:0;margin:0;padding:.55em .4em;background:#fffbf2;box-shadow:inset 0 0 0 2px #f4e3d1;border-radius:1em}
+.lookGrid button>span:first-child{position:relative;width:100%;flex:1;min-height:0;border-radius:.78em;background:radial-gradient(ellipse at center,#fffefa,var(--wash))}
+.lookGrid svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;filter:drop-shadow(0 2px 2px #57283826)}
+.lookGrid small{font-size:.72em;color:#775342;white-space:nowrap}
+.lookColors{display:flex;gap:.32em;font-size:.72em;margin:.26em 0}
+.wearTabs{gap:.12em}
+@media(max-height:660px){.lookColors{display:none}.lookGrid button{gap:.16em}.mirror{height:81%}}
+/* The same three-card shelf fits the short desktop layout. */
+.fittings .wearRow:first-child{gap:.36em}
+.fittings .wearRow:first-child button{white-space:nowrap}
+.fittings .wearTabs button{font-size:min(.91em,1.65cqw);padding-inline:.15em}
+.fittings .wearTabs [data-tab="6"]{flex:1.3}
+#rollLook{background:#ffdb99;color:#754322}
+#saveLook{background:#ffe1df;color:#99415a;min-width:5.6em}
+#saveLook:disabled{background:#ffeaf0;color:#bc4064;cursor:default}
+#rollLook:disabled,#unlockAll:disabled{opacity:.6;cursor:default}
+.styleNote{position:absolute;left:50%;top:2%;translate:-50% 0;white-space:nowrap;font-size:.75em;font-weight:bold;background:#fffdf4;color:#266e5e;border-radius:2em;padding:.26em .85em;box-shadow:0 2px 0 #547c7833}
+.stylePanel,.savedPanel{height:100%;display:flex;flex-direction:column;gap:.46em}
+.styleChoices,.lockHint,.savedHead{display:flex;gap:.35em;align-items:center}
+.styleChoices button{flex:1;font-size:.91em;margin:0;padding:.42em .15em}
+.lockHint,.savedHead{font-size:.82em;color:#825635}
+.lockHint span,.savedHead span{margin-right:auto}
+.savedHead strong{color:#ab4361;margin-right:.6em}
+.lockHint button,.savedHead button{margin:0;padding:.25em .65em}
+.lockGrid,.savedGrid{flex:1;min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:.48em;padding:2px}
+.lockGrid button{margin:0;padding:.36em;min-width:0;min-height:0;text-align:left;gap:.42em;background:#faf0df;font-size:.94em}
+.lockGrid button>span:nth-child(2){flex:1;white-space:nowrap}
+.lockGrid small{display:block;font-size:.82em;color:#835942}
+.lockSample{display:grid;color:#ae8263;place-items:center;width:38%;height:90%;background:#fffaf2;border-radius:.65em;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.lockSample svg{width:100%;height:100%;stroke:none}
+.padlock{width:1.1em;height:1.1em;color:#9b7354;fill:none}
+.lockGrid [aria-pressed=true] .padlock{color:#126957}
+.lockGrid [aria-pressed=true] .padlock rect{fill:#ffd774}
+.savedGrid{grid-template-rows:minmax(0,1fr)}
+.savedGrid>div,.removePrompt,.emptyCloset{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;min-height:0}
+.savedGrid button{margin:0;font-size:.86em}
+.savedGrid [data-favorite]{width:100%;flex:1;min-height:0;flex-direction:column;padding:.6em .25em;background:linear-gradient(#fbe5de,#fff4e4)}
+.savedGrid [data-favorite]>span{width:100%;flex:1;min-height:0;position:relative}
+.savedGrid svg{position:absolute;inset:0;stroke:none;width:100%;height:100%}
+.savedGrid [data-remove]{font-size:.78em;background:none;color:#93535e;padding:.25em .8em}
+.emptyCloset{height:100%;background:#fff4e9;color:#97505e;border-radius:1em}
+.emptyCloset b{font-size:2.5em;color:#db6483}
+.emptyCloset span{font-size:.84em;color:#81553e}
+.removePrompt{height:100%;width:100%;background:#fff0ea;border-radius:.75em;font-size:.88em}
+.removePrompt button:first-of-type{background:#227c69;color:white}
+@container (max-width:1000px){
+  .fittings .wearRow:first-child button{padding-inline:.45em}
+  .lockGrid button{font-size:.85em}
+}
+.wearOptions:has(>.dressRack){display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.dressRack{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));padding:2px;gap:.45em}
+.dressRack button{margin:0;min-height:0;min-width:0;padding:.25em .4em;font-size:.86em;background:linear-gradient(115deg,var(--wash),#fff8ea);white-space:nowrap}
+.dressRack button:active{transform:scale(.98)}
+.dressRack span{position:relative;flex:1;height:100%}
+.dressRack svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.fittings .collections button{font-size:.85em;padding:.31em .08em}
+.wearRow button[data-kind=dress]:disabled{opacity:.48;cursor:default}
+.lockGrid [data-lock=dress]{grid-column:span 2}
+.lockGrid [data-lock=dress] .lockSample{width:54%}
+@container(max-width:1000px){
+  .fittings .wearTabs button{font-size:min(.86em,1.59cqw)}
+  .dressRack button{font-size:.78em}
 }

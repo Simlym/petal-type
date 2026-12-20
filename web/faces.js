@@ -101,7 +101,7 @@ const Faces = (()=>{
       <radialGradient id="${id}s"><stop stop-color="#fff6eb"/><stop offset="1" stop-color="#ffd6bd"/></radialGradient>
       <linearGradient id="${id}e" x2="0" y2="1"><stop stop-color="#251d2d"/><stop offset="1" stop-color="#bf7143"/></linearGradient>
       <radialGradient id="${id}b"><stop stop-color="#ff7881" stop-opacity=".66"/><stop offset="1" stop-color="#ff8792" stop-opacity="0"/></radialGradient></defs>
-      <g fill="${lock}">${back}<ellipse cx="50" cy="38" rx="35" ry="31"/></g>
+      <g fill="${lock}"><g class="hairBack">${back}</g><ellipse cx="50" cy="38" rx="35" ry="31"/></g>
       <g fill="#ffc5a1">${pair('<ellipse cx="19" cy="52" rx="6" ry="7"/>')}</g>
       <path fill="url(#${id}s)" d="${jaw}Q71 18 50 17Q28 18 18 41Z"/>
       ${cheek===4?'':pair(`<ellipse cx="27" cy="59" rx="8" ry="4.7" fill="url(#${id}b)" stroke="none"/>`+['','<path d="M24 58h.4m3 2h.4m2 -2h.4" stroke="#a65d47"/>','<path fill="#ea5c79" stroke="none" d="M27 58Q21 54 27 63Q33 54 27 58"/>','<path fill="#ffdc54" stroke="none" d="M27 55L28 58H31L29 60L30 63L27 61L24 63L25 60L23 58H26Z"/>'][cheek])}

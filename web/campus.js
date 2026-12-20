@@ -102,7 +102,7 @@ const Campus = (() => {
     }
     function bar(title,id) {
       return `<div class="classTabs campusBar"><button id="campusHome">‹ 地图</button>
-        ${id==null?`<strong>${title}</strong>`:sceneTabs(id,title)}<button id="manage">管理名单</button></div>`
+        ${id==null?`<strong>${title}</strong>`:sceneTabs(id,title)}${id==='closet'?'<button id="catwalk">时装秀</button><button id="groupPhoto">拍照合影</button>':''}<button id="manage">管理名单</button></div>`
     }
     function bind() {
       bindTabs()
@@ -136,20 +136,21 @@ const Campus = (() => {
       $('#decorate').onclick=()=>arrange()
       $('#manage').onclick=()=>edit(data)
     }
-    function wardrobe(i,tab=0,original=null,part=0) {
+    let pose='idle',styleIndex=-1
+    const {options}=Stylist
+    const looks=[...Atelier.looks.map(x=>({...x,items:{...x.items,dress:0}})),...Dresses.looks]
+    const collections=['经典校园','公主礼服','梦幻蓬蓬','花园日常']
+    let favorites=Stylist.readFavorites(data.favoriteLooks)
+    function wardrobe(i,tab=0,original=null,part=0,message='') {
       if(!people.length) return edit(data)
       const p=people[i]
-      const options={
-        cut:['经典校服','水手服','连帽衫','爱心条纹','牛仔背带','运动外套','小熊衫','菱格背心','星星队服','牛仔外套','音乐衫','小兔衫'],
-        outfit:['藏青','薄荷绿','草莓粉','晴空蓝','柠檬黄','香芋紫','蜜橙','奶油白','青苹果','樱桃红'],
-        bottom:['原搭配','百褶裙','短裤','长裤','同色裙','牛仔裤','运动裤','工装裤','花边裙','格子裙'],
-        trim:['原色','藏青','薄荷','草莓','晴空','柠檬','香芋','蜜橙','奶油','青果','樱桃'],
-        shoes:['可可棕','米白','樱花粉','海蓝','松绿','橘黄','紫藤','红莓','黑色','湖蓝'],
-        sole:['小皮鞋','运动鞋','雪地靴','搭扣鞋','兔兔鞋','高帮鞋'],
-        neck:['无','红领巾','围巾','大领结','金牌'],
-        bag:['无','草莓包','柠檬包','天空包','薄荷包','香芋包'],
-        clip:['无配饰','小花','星星','蝴蝶结','小皇冠','爱心','绿叶','小兔子','蝴蝶']
-      }
+      const current=Stylist.snapshot(p)
+      const groups=Stylist.groupsFor(p)
+      const locks=new Set(groups.filter(([k])=>Array.isArray(p.lookLocks)&&p.lookLocks.includes(k)).map(([k])=>k))
+      const saved=favorites.some(x=>Stylist.same(x,current))
+      const allLocked=locks.size===groups.length
+      const pages=Math.ceil(favorites.length/3)
+      if(tab===7)part=Math.min(part,Math.max(0,pages-1))
       const keys=['avatar','design',...Object.keys(options)]
       original??=Object.fromEntries(keys.map(key=>[key,p[key]]))
       const design=Faces.normalize(p.design||Faces.fresh(p,new Set(),i*13))
@@ -159,9 +160,50 @@ const Campus = (() => {
           portrait({...p,[key]:n},key!=='cut',key)
         return `<button data-kind="${key}" data-value="${n}" aria-pressed="${index(p[key],options[key])===n}">${sample}${name}</button>`
       }).join('')}</div>`
-      const tabs=['经典头像','上衣','裤裙和鞋','配饰','捏脸']
-      const sections=[[],[],['裤裙','裤裙颜色','鞋款'],['发饰','领饰','挎包'],['发型','发色','脸型','眼睛','嘴型','眼镜','脸颊']][tab]
+      const tabs=['经典头像','上衣','裤裙和鞋','配饰','捏脸','套装',locks.size?'已锁 '+locks.size:'风格·锁定','收藏夹','连衣裙']
+      const sections=[[],[],['裤裙','裤裙颜色','鞋款'],['发饰','领饰','挎包'],['发型','发色','脸型','眼睛','嘴型','眼镜','脸颊'],[],[],[],[]][tab]
       function content() {
+        if(tab===8)return `<div class="dressRack">${Dresses.list.map(({name,tone},j)=>
+          `<button data-kind="dress" data-value="${j+1}" aria-pressed="${current.dress===j+1}" style="--wash:${tone[0]}">
+            <span>${portrait({...p,dress:j+1,neck:0},true,'dress')}</span>${name}</button>`).join('')}</div>`
+        if(tab===6)return `<div class="stylePanel">
+          <div class="styleChoices" role="group" aria-label="搭配风格">${['随心',...Stylist.styles.map(x=>x.name)].map((name,n)=>
+            `<button data-style="${n-1}" aria-pressed="${styleIndex===n-1}">${name}</button>`).join('')}</div>
+          <div class="lockHint"><span>${allLocked?'全部锁住了，点一件解锁吧': '点一下锁住款式和颜色，再点「智能搭配」'}</span>
+          <button id="unlockAll" ${locks.size?'':'disabled'}>全部解锁</button></div>
+          <div class="lockGrid">${groups.map(([k,label])=>{
+            const on=locks.has(k)
+            const sample=!current[k]&&['clip','neck','bag'].includes(k)?'—':
+              k==='clip'?Characters.thumbnail(active,current.clip,p.design):portrait(p,k!=='cut',k)
+            return `<button data-lock="${k}" aria-pressed="${on}" aria-label="${label} · ${options[k][current[k]]}">
+              <span class="lockSample">${sample}</span>
+              <span>${label}<small>${options[k][current[k]]}</small></span>
+              <svg class="padlock" viewBox="0 0 24 24" aria-hidden="true"><path d="${on?'M7 11V7a5 5 0 0 1 10 0v4':'M7 11V7a5 5 0 0 1 10 0'}"/><rect x="4" y="11" width="16" height="11" rx="3"/><path d="M12 15v3"/></svg>
+            </button>`
+          }).join('')}</div>
+        </div>`
+        if(tab===7){
+          if(!favorites.length)return '<div class="emptyCloset"><b>♡</b><strong>收藏喜欢的搭配</strong><span>穿好后点上方「收藏」，就能在这里一键换上啦。</span></div>'
+          return `<div class="savedPanel">
+            <div class="savedHead"><strong>全班收藏 · ${favorites.length} 套</strong><span>点人物换上这套</span>
+            ${pages>1?`<button data-shelf="-1" aria-label="上一页">←</button>${part+1} / ${pages}<button data-shelf="1" aria-label="下一页">→</button>`:''}</div>
+            <div class="savedGrid">${favorites.slice(part*3,part*3+3).map((items,j)=>{
+              const n=part*3+j
+              return `<div><button data-favorite="${n}" aria-pressed="${Stylist.same(items,current)}">
+                <span>${portrait({...p,...items},true)}</span><b>${items.dress?options.dress[items.dress]:options.outfit[items.outfit]+' · '+options.cut[items.cut]}</b>
+              </button><button data-remove="${n}" aria-label="移除收藏 ${n+1}">移除</button></div>`
+            }).join('')}</div>
+          </div>`
+        }
+        if(tab===5) return `<div class="lookGrid">${looks.slice(part*3,part*3+3).map(({name,items,note,colors},j)=>{
+          const n=part*3+j
+          const selected=Stylist.same(Stylist.snapshot(items),current)
+          return `<button data-look="${n}" aria-pressed="${selected}" style="--wash:${colors[0]}">
+            <span>${portrait({...p,...items},true)}</span>
+            <b>${name}</b><small>${note}</small>
+            <span class="lookColors">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>
+          </button>`
+        }).join('')}</div>`
         if(!tab) return `<div class="faceGrid">${Array.from({length:32},(_,n)=>`<button data-kind="avatar" data-value="${n}" aria-pressed="${!p.design&&active===n}" aria-label="头像 ${n+1}" title="头像 ${n+1}">${Characters.thumbnail(n)}</button>`).join('')}</div>`
         if(tab===4){
           const key=Object.keys(Faces.lists)[part]
@@ -173,21 +215,33 @@ const Campus = (() => {
         return `<div class="clipGrid">${options.clip.map((name,n)=>`<button data-kind="clip" data-value="${n}" aria-pressed="${index(p.clip,options.clip)===n}">${Characters.thumbnail(active,n,p.design)}${name}</button>`).join('')}</div>`
       }
       root.innerHTML=bar('','closet')+`<div class="dressing">
-        <div class="mirror">${portrait(p,true)}<strong>${esc(p.name)}</strong></div>
+        <div class="tryOn">
+          <div class="mirror" data-motion="${pose}">${portrait(p,true)}${message?`<span role="status" class="styleNote">${message}</span>`:''}<strong>${esc(p.name)}</strong></div>
+          <div class="poses" role="group" aria-label="动作预览">
+          ${Object.entries({idle:'站立',wave:'挥手',run:'跑步',jump:'跳跃'}).map(([key,title])=>
+            `<button data-pose="${key}" aria-pressed="${key===pose}">${title}</button>`).join('')}
+          </div>
+        </div>
         <div class="fittings"><div class="wearRow">
         <button id="prevWearer" aria-label="上一位" aria-keyshortcuts="ArrowLeft" title="上一位（←）">←</button>
         <select id="wearer" aria-label="给谁换装？">${people.map((q,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1} · ${esc(q.name)}（${q.role}）</option>`).join('')}</select>
         <button id="nextWearer" aria-label="下一位" aria-keyshortcuts="ArrowRight" title="下一位（→）">→</button>
         <small>${i+1} / ${people.length}</small>
-        <button id="rollLook">随机搭配</button></div>
-        <div class="wearTabs">${[4,0,1,2,3].map(n=>`<button data-tab="${n}" aria-pressed="${tab===n}">${tabs[n]}</button>`).join('')}</div>
+        <button id="rollLook" ${allLocked?'disabled':''}>${allLocked?'全部已锁':'智能搭配'}</button>
+        <button id="saveLook" ${saved?'disabled':''}>${saved?'♥ 已收藏':'♡ 收藏'}</button></div>
+        <div class="wearTabs">${[5,8,6,7,4,0,1,2,3].map(n=>`<button data-tab="${n}" aria-pressed="${tab===n}">${tabs[n]}</button>`).join('')}</div>
+        ${tab===5?`<div class="wearParts collections">${collections.map((name,j)=>`<button data-part="${j}" aria-pressed="${part===j}">${name}</button>`).join('')}</div>`:''}
         ${sections.length?`<div class="wearParts">${sections.map((t,n)=>`<button data-part="${n}" aria-pressed="${part===n}">${t}</button>`).join('')}</div>`:''}
         <div class="wearOptions">${content()}</div>
         <div class="wearRow"><button id="undoLook">还原搭配</button>
+        ${tab===8?`<button data-kind="dress" data-value="0" ${current.dress?'':'disabled'}>换回上衣和裤裙</button>`:''}
         ${tab===0?'<button id="autoFace">自动头像</button>':''}
         ${tab===4?'<button id="newFace">换个脸</button><button id="distinct">全班去重</button>':''}
         <button id="wearDone">穿好啦，回教室</button></div></div></div>`
       bind()
+      const show=mode=>FashionShow.open(root,people,i,mode,esc,next=>wardrobe(next,tab,next===i?original:null,part))
+      $('#catwalk').onclick=()=>show('runway')
+      $('#groupPhoto').onclick=()=>show('photo')
       function switchTo(next) {
         if(next===i) return
         const scroll=root.querySelector('.wearOptions').scrollTop
@@ -197,18 +251,37 @@ const Campus = (() => {
       $('#wearer').onchange=e=>switchTo(+e.target.value)
       $('#prevWearer').onclick=()=>switchTo((i+people.length-1)%people.length)
       $('#nextWearer').onclick=()=>switchTo((i+1)%people.length)
-      function apply(changes) {
+      function apply(changes,note) {
+        // A dress replaces both garment slots, but never overwrites their saved pieces.
+        if('dress' in changes&&!!changes.dress!==!!current.dress){
+          if(locks.has('cut')||locks.has('bottom')||locks.has('dress'))
+            changes={...changes,lookLocks:[...locks].filter(k=>!['cut','bottom','dress'].includes(k))}
+        }
         const updated={...p,...changes}
         const copy=people.slice()
         copy[i]=updated
         if(!saveClass({...data,people:copy})) return
+        if(changes.dress===0&&Stylist.styles[styleIndex]?.dressOnly)styleIndex=-1
+        if(changes.dress&&styleIndex===2)styleIndex=-1
         Object.assign(p,changes)
-        wardrobe(i,tab,original,part)
+        wardrobe(i,tab,original,part,note)
       }
+      root.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{
+        pose=b.dataset.pose
+        root.querySelector('.mirror').dataset.motion=pose
+        root.querySelectorAll('[data-pose]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b))
+      })
+      root.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>apply(looks[b.dataset.look].items))
       root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>wardrobe(i,+b.dataset.tab,original))
       root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>wardrobe(i,tab,original,+b.dataset.part))
       root.querySelectorAll('[data-feature]').forEach(b=>b.onclick=()=>apply({design:{...design,[b.dataset.feature]:+b.dataset.value}}))
-      root.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>apply(b.dataset.kind==='avatar'?{avatar:+b.dataset.value,design:undefined}:{[b.dataset.kind]:+b.dataset.value}))
+      root.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
+        const {kind,value}=b.dataset
+        if(kind==='avatar')return apply({avatar:+value,design:undefined})
+        const changes={[kind]:+value}
+        if(current.dress&&['cut','outfit','bottom','trim'].includes(kind))changes.dress=0
+        apply(changes)
+      })
       if(!tab) $('#autoFace').onclick=()=>apply({avatar:undefined,design:undefined})
       if(tab===4){
         $('#newFace').onclick=()=>apply({design:Faces.fresh(p,new Set(people.map(Faces.key)),Math.floor(Math.random()*800))})
@@ -225,7 +298,42 @@ const Campus = (() => {
           }
         }
       }
-      $('#rollLook').onclick=()=>apply(Object.fromEntries(Object.entries(options).map(([k,list])=>[k,Math.floor(Math.random()*list.length)])))
+      function roll(){
+        if((tab===8||Stylist.styles[styleIndex]?.dressOnly)&&(locks.has('cut')||locks.has('bottom')))
+          return wardrobe(i,tab,original,part,'请先解锁上衣和裤裙')
+        const chosen=tab===8&&styleIndex===2?-1:styleIndex
+        const look=Stylist.mix(p,locks,chosen,tab===8)
+        if(look)apply(look.changes,look.name)
+        else wardrobe(i,tab,original,part,'换个风格或解锁吧')
+      }
+      $('#rollLook').onclick=roll
+      root.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{
+        styleIndex=+b.dataset.style
+        if(allLocked)wardrobe(i,tab,original,part)
+        else roll()
+      })
+      root.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>{
+        const k=b.dataset.lock
+        if(locks.has(k))locks.delete(k)
+        else locks.add(k)
+        apply({lookLocks:[...locks]})
+      })
+      if(tab===6)$('#unlockAll').onclick=()=>apply({lookLocks:[]})
+      function saveShelf(next,note,page){
+        if(!saveClass({...data,favoriteLooks:next}))return
+        favorites=data.favoriteLooks=next
+        wardrobe(i,tab,original,page,note)
+      }
+      $('#saveLook').onclick=()=>saveShelf([current,...favorites],'♥ 已放入收藏夹',tab===7?0:part)
+      root.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>apply(favorites[+b.dataset.favorite],'已换上收藏'))
+      root.querySelectorAll('[data-shelf]').forEach(b=>b.onclick=()=>wardrobe(i,tab,original,(part+pages+Number(b.dataset.shelf))%pages))
+      root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
+        const n=+b.dataset.remove
+        const box=b.parentElement
+        box.innerHTML='<div class="removePrompt"><strong>从收藏夹移除？</strong><button>保留</button><button>确认移除</button></div>'
+        box.querySelector('button').onclick=()=>wardrobe(i,tab,original,part)
+        box.querySelector('button:last-child').onclick=()=>saveShelf(favorites.filter((_,j)=>j!==n),'已移除收藏',part)
+      })
       $('#undoLook').onclick=()=>apply(original)
       $('#wearDone').onclick=()=>begin(0)
     }

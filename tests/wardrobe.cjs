@@ -73,6 +73,64 @@ async function check(browser){
   await click('.landmark:has-text("生活小屋")')
   await click('[data-scene="closet"]')
   assert.deepEqual((await people())[0],first)
+  await select('tab',5)
+  for(const [width,height] of [[1440,780],[1280,720],[900,610]]){
+    await page.setViewportSize({width,height})
+    assert.ok(await page.locator('.wearOptions').evaluate(el=>{
+      const bounds=el.getBoundingClientRect()
+      return el.scrollHeight===el.clientHeight && el.scrollWidth===el.clientWidth &&
+        [...el.querySelectorAll('[data-look]')].every(card=>{
+          const box=card.getBoundingClientRect()
+          return box.bottom<=bounds.bottom && box.top>=bounds.top && card.scrollHeight<=card.clientHeight
+        })
+    }))
+  }
+  const mirror=page.locator('.mirror')
+  const animation=sel=>mirror.locator(sel).first().evaluate(el=>getComputedStyle(el).animationName)
+  for(const [n,cut,bottom,sole,clip] of [[0,12,10,6,9],[1,13,11,7,10],[2,14,12,8,11]]){
+    await select('look',n)
+    const worn=(await people())[0]
+    assert.deepEqual([worn.cut,worn.bottom,worn.sole,worn.clip],[cut,bottom,sole,clip])
+    assert.deepEqual(worn.design,first.design)
+    assert.equal(await mirror.locator('.stride .knee .ankle').count(),2)
+    assert.equal(await mirror.locator('.skirt').count(),n===2?0:1)
+    await select('pose','wave')
+    assert.ok(await mirror.locator('.schoolGreeting').isVisible())
+    assert.ok(await mirror.locator('.raisedSleeve').isVisible())
+    assert.equal(await animation('.schoolWrist'),'schoolWave')
+    assert.equal(await animation('.raisedSleeve'),'none')
+    await select('pose','run')
+    assert.ok(await mirror.locator('.raisedSleeve').isHidden())
+    assert.equal(await animation('.stride'),'takeStep')
+    assert.equal(await animation('.knee'),'bendKnee')
+    const delays=await mirror.locator('.stride').evaluateAll(legs=>legs.map(el=>getComputedStyle(el).animationDelay))
+    assert.notEqual(delays[0],delays[1])
+    await select('pose','jump')
+    assert.equal(await animation('.schoolBody'),'liftOff')
+    assert.deepEqual((await people())[0],worn)
+  }
+  assert.equal(await mirror.locator('.knee .trouser').count(),2)
+  await select('tab',1)
+  await pick('cut',1)
+  assert.equal(await mirror.getAttribute('data-motion'),'jump')
+  assert.equal((await people())[0].bottom,12)
+  await click('#undoLook')
+  assert.deepEqual((await people())[0],first)
+  // Rotate every original piece through a mixed outfit on the live SVG rig.
+  const issues=await page.evaluate(()=>{
+    const problems=[]
+    for(let i=0;i<12;i++){
+      const bottom=i%9+1, sole=i%6
+      const p={face:0,cut:i,bottom,sole,outfit:i%10,trim:i%11,shoes:i%10,clip:i%8+1,bag:i%5+1,neck:i%4+1}
+      const node=document.createElement('div')
+      node.innerHTML=Characters.draw(p,true)
+      if(/undefined|NaN/.test(node.innerHTML) || node.querySelectorAll('.stride .knee .ankle').length!==2 ||
+         node.querySelectorAll('.knee .trouser').length!==([3,5,6].includes(bottom)?2:0) ||
+         !node.querySelector('.pendant') || !node.querySelector('.schoolWrist')) problems.push(i)
+    }
+    return problems
+  })
+  assert.deepEqual(issues,[])
   await select('tab',0)
   for(const i of [1,2]){
     await page.selectOption('#wearer',String(i))

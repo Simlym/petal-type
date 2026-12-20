@@ -32,7 +32,6 @@
 .relayTeam .activeLeg{background:#197b69;color:white;border-color:white}
 .runner{position:absolute;left:9%;width:17%;height:49%;bottom:13%;translate:-50% 0;transition:left .24s linear}
 .runner .figure,.lifePerson .figure{width:100%;height:100%;stroke:none;filter:drop-shadow(0 3px 2px #52271c3d)}
-.runner i{position:absolute;width:6%;height:19%;top:54%;left:72%;background:linear-gradient(90deg,#cf2927,#ff9974,#d8251f);border:1px solid #a73b27;border-radius:1em;rotate:25deg;box-shadow:inset 0 4px white}
 .finishLine{position:absolute;left:90%;bottom:0;width:2.2%;height:42%;background:conic-gradient(#4d414a 25%,#fff 0 50%,#4d414a 0 75%,white 0) 0 0/2cqw 2cqw;transform:skewX(-9deg)}
 .meters{position:absolute;bottom:3%;left:50%;translate:-50% 0;font-size:.88em}
 .lifePerson{position:absolute;width:30%;height:73%;bottom:8%;left:6%}
@@ -68,7 +67,6 @@
  .campusBar:has(#openLife){gap:.25em}
  .campusBar:has(#openLife) button{padding-inline:.35em}
 }
-.runner .stride{transform-origin:41px 115px}
 .parcel,.storyPlant{position:absolute;font-size:3.3em;left:14%;bottom:13%;filter:drop-shadow(0 4px 3px #59381245)}
 .storyPlant{left:28%;bottom:5%}
 .lifeDone .parcel{animation:deliverParcel .75s ease-in-out forwards}
@@ -77,13 +75,12 @@
 @keyframes plantGrows{50%{scale:1.28;rotate:8deg}}
 
 .returnLeg .finishLine{left:9%}
-.returnLeg .runner i{left:22%;rotate:-25deg}
 .nextRunner{position:absolute;width:12%;height:30%;left:90%;translate:-50% 0;bottom:41%;transition:opacity .2s}
 .returnLeg .nextRunner{left:9%}
 .nextRunner .figure{width:100%;height:100%;stroke:none}
 .nextRunner small{position:absolute;top:-1.7em;left:50%;translate:-50% 0;white-space:nowrap;font-size:.78em;border-radius:1em;padding:.15em .75em;color:#62442f;background:#fff7d8}
 .lifeDone .nextRunner{opacity:0;transition-delay:.23s}
-.lifeDone .runner i{animation:passBaton .55s .22s ease-in-out}
+.lifeDone .runner .baton{transform-box:fill-box;transform-origin:center;animation:passBaton .55s .22s ease-in-out}
 @keyframes passBaton{50%{transform:translateY(-230%) rotate(35deg)}}
 #dayPlan{padding:.35em 1em;background:#ffea9f;color:#804720;box-shadow:0 3px #ae6e35;white-space:nowrap}
 #dayPlan:hover{background:#ffda71}
