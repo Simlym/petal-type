@@ -76,11 +76,21 @@ async function check(browser) {
   await mode(14)
   await fits()
   for(let j=0;j<3;j++) {
-    await click('[data-option="2"]')
+    await page.keyboard.press('3')
     await fits()
+    await click('.petStage')
+    assert.match(await txt('.petStage b'),/蹭蹭/)
+    await page.keyboard.type('x')
+    assert.match(await txt('.spelling small'),/下一键是 Q/)
+    await page.keyboard.type('q')
+    assert.ok(await page.locator('.careTool').evaluate(el=>+el.style.getPropertyValue('--progress')>0))
+    await page.keyboard.press('Backspace')
+    assert.equal(await page.locator('.careTool').evaluate(el=>el.style.getPropertyValue('--progress')),'0')
     for(let i=0;i<4;i++) await solve()
     assert.equal((await read()).bonds[2],(j+1)*4)
-    await mode(14)
+    await click('.outingReplay')
+    assert.match(await txt('.bondStatus'),/小兔团团/)
+    await click('.campusBar button:has-text("校园萌宠")')
   }
   assert.match(await txt('[data-option="2"]'),/最佳拍档/)
   await click('#lifeHome')
@@ -101,12 +111,14 @@ async function check(browser) {
   await click('#lifeHome')
   await mode(16)
   for(let j=0;j<3;j++) {
-    await click(`[data-option="${j}"]`)
+    await page.keyboard.press(String(j+1))
     for(let i=0;i<4;i++) {
       if(j===2) {
         const hint=await txt('.mystery strong')
         const answer=({千:'雨',有:'课桌',白:'星星',身:'铅笔',两:'眼镜',小:'书本'})[hint[0]]
-        await page.getByRole('button',{name:answer,exact:true}).click()
+        const button=page.getByRole('button',{name:answer,exact:true})
+        if(i===0) await page.keyboard.press(await button.getAttribute('data-key'))
+        else await button.click()
       } else {
         await page.keyboard.type((await txt('.spelling div'))[0])
         assert.ok(await page.locator('.fairTarget').evaluate(el=>+el.style.getPropertyValue('--progress')>0))
@@ -117,6 +129,8 @@ async function check(browser) {
     await mode(16)
   }
   assert.deepEqual((await read()).stamps,[1,1,1])
+  assert.match(await txt('.lifeWelcome'),/3 \/ 3/)
+  assert.equal(await page.locator('.fairChoices em:has-text("再玩一轮")').count(),3)
   await click('#lifeHome')
   await click('.directory [data-trip="cottage"]')
   await fits()

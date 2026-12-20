@@ -309,6 +309,14 @@ const Classroom = (() => {
       wearer.dispatchEvent(new Event('change'))
       return
     }
+    if (/^[123]$/.test(e.key) && !e.isComposing && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      const option=root.querySelectorAll('.playChoices [data-option],.scene16 + .lifePrompt .guess')[Number(e.key)-1]
+      if(option) {
+        e.preventDefault()
+        option.click()
+        return
+      }
+    }
     if (!root.querySelector('.spelling')) return
     if (e.isComposing || e.keyCode===229) {
       $('.spelling small').textContent='请切换到英文输入法'
@@ -342,7 +350,12 @@ const Classroom = (() => {
     const next = typed+e.key.toLowerCase()
     const options = pool.filter(p=>keys(p).startsWith(next))
     life.press(target() || (pool.length===1 ? pool[0] : null),typed.length,options.length>0)
-    if (!options.length) return prompt('这个字母不太对，再试一试吧！')
+    if (!options.length) {
+      if ((mode===14 || mode===16) && (!recall || peek)) {
+        return prompt('再试一次，下一键是 '+keys(target())[typed.length].toUpperCase())
+      }
+      return prompt('这个字母不太对，再试一试吧！')
+    }
     typed=next
     audio.hit(typed.length)
     if (options.length===1 && keys(options[0])===typed) return finishCall(options[0])
