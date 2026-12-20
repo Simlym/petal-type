@@ -95,6 +95,25 @@ async function check(browser) {
   await page.mouse.down()
   await page.mouse.move(map.x+map.width*.22,map.y+map.height*.72)
   assert.ok(await page.isVisible('.mapToy'))
+  await page.clock.runFor(2200)
+  assert.equal(await pose(),'happy')
+  const caught=await pal.boundingBox()
+  for(const offset of [2,-3,4,-2,1]) {
+    await page.mouse.move(map.x+map.width*.22+offset,map.y+map.height*.72+offset)
+    await page.clock.runFor(50)
+    assert.equal(await pose(),'happy')
+    assert.deepEqual(await pal.boundingBox(),caught)
+  }
+  // Small steps should still accumulate into a deliberate chase.
+  await page.mouse.move(map.x+map.width*.22+40,map.y+map.height*.72,{steps:20})
+  await page.clock.runFor(300)
+  assert.equal(await pose(),'happy')
+  assert.ok((await pal.boundingBox()).x>caught.x+30)
+  for(const offset of [24,8,-8]) {
+    await page.mouse.move(map.x+map.width*.22+offset,map.y+map.height*.72)
+    await page.clock.runFor(80)
+    assert.equal(await pose(),'run')
+  }
   await page.mouse.up()
   await page.clock.runFor(2300)
   assert.ok(await page.isHidden('.mapToy'))

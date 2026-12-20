@@ -176,7 +176,8 @@ const CampusPet=(()=>{
         const dx=next.x-x,dy=next.y-y,d=Math.hypot(dx,dy)
         const advance=Math.min(50,now-prev)*size*(fast ? .006 : .00165)
         prev=now
-        if(Math.abs(dx)>1) pal.classList.toggle('left',dx<0)
+        const turnDistance=grip&&!grip.held?size*.1:1
+        if(Math.abs(dx)>turnDistance) pal.classList.toggle('left',dx<0)
         if(still()||(!route.length&&d<=advance)) {
           place(goal)
           goal=null
@@ -269,9 +270,11 @@ const CampusPet=(()=>{
       ball.style.left=target.x+'px'
       ball.style.top=target.y+'px'
       if(goal) { goal=target; return }
+      // Keep the running pose between nearby samples of a slow drag.
+      if(grip) clearTimeout(timer)
       say('')
       move(target,true,()=>{
-        if(grip) { pose('happy'); return }
+        if(grip) return later(()=>pose('happy'),140)
         respond('jump',message)
       },roam)
     }
@@ -428,8 +431,16 @@ const CampusPet=(()=>{
         return
       }
       if(e.pointerId!==grip.id) return
-      if(!grip.held) return chase(p)
       const dx=p.x-grip.px,dy=p.y-grip.py
+      if(!grip.held) {
+        // Measure from the last accepted pointer position, before safe() can
+        // snap a tiny movement to the opposite side of a landmark label.
+        const threshold=goal?3:Math.max(8,size*.15)
+        if(Math.hypot(dx,dy)<threshold) return
+        grip.px=p.x
+        grip.py=p.y
+        return chase(p)
+      }
       if(!grip.moved&&Math.hypot(dx,dy)<5) return
       grip.moved=true
       close()
