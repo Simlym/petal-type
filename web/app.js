@@ -11,17 +11,18 @@ const defaults = {music: false, effects: true, mute: false, animate: true, step:
   learn: 0, song: 0, runs: {}, awards: {}, page: 'learn',
   correct: 0, attempts: 0, weak: {}, waterings: 0, instrument: 'bell',
   difficulty: 0, records: {}, theme:'auto'}
-let state = defaults
+let state = defaults, unreadable = false
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) ??
-    localStorage.getItem('petalType.v3') ?? localStorage.getItem('petalType.v2'))
+  const raw = Profiles.store.getItem(storageKey) ??
+    Profiles.store.getItem('petalType.v3') ?? Profiles.store.getItem('petalType.v2')
+  const saved = JSON.parse(raw)
   if (saved && Number.isInteger(saved.learn) && Number.isInteger(saved.song) &&
       lessons[saved.learn] && songs[saved.song] && saved.runs && saved.awards &&
       [saved.correct, saved.attempts, saved.waterings].every(n => Number.isSafeInteger(n) && n >= 0) &&
       [390,570,780].includes(saved.step) && saved.weak && typeof saved.weak === 'object') {
     state = {...defaults, ...saved}
-  }
-} catch { $('#saveError').hidden = false }
+  } else if (raw !== null) throw Error()
+} catch { unreadable = true; $('#saveError').hidden = false }
 const instruments = {bell: '八音盒', piano: '钢琴', harp: '竖琴', flute: '长笛'}
 const themes = {off:'关闭', auto:'跟随场景', meadow:'花园午后', sky:'晚安星星', pond:'荷叶舞曲', road:'晨光小路', rally:'海风冲刺', orchard:'花园巡逻', campus:'早安校园'}
 if (!Object.hasOwn(themes, state.theme) || state.theme === 'off') state.theme = 'auto'
@@ -29,11 +30,13 @@ if (!Object.hasOwn(instruments, state.instrument)) state.instrument = 'bell'
 if (![0,1,2].includes(state.difficulty)) state.difficulty = 0
 state.records = Object.fromEntries(Object.entries(state.records || {}).filter(([id,n]) =>
   /^(sky|pond|road|rally|orchard)[0-2]$/.test(id) && Number.isSafeInteger(n) && n > 0))
+state.gameRecords = GameRecords.load(state.gameRecords)
 state.paces = Object.fromEntries(Object.entries(state.paces || {}).filter(([id,n]) =>
   /^(rally|orchard)[0-2]$/.test(id) && Number.isInteger(n) && n % 6 === 0 && n >= 30*(1 + Number(id.at(-1))) && n <= 180))
 audio.instrument(state.instrument)
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)) }
+  if (unreadable) return
+  try { Profiles.store.setItem(storageKey, JSON.stringify(state)) }
   catch { $('#saveError').hidden = false }
 }
 
@@ -72,9 +75,10 @@ function audioSettings() {
 // Reserve half a round for tricky keys and interleave keys the child
 // already met. A successful press gradually retires a tricky key.
 function waterSequence() {
+  const candidates = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ;,./ '].filter(k=>fingerFor(k)>=0 && Learning.keyScore(k))
   const learned = lessons.filter((_, i) => state.awards['learn'+i]).map(l => l.keys).join('')
-  const pool = [...new Set('FJ' + learned + Object.keys(state.weak).filter(k => fingerFor(k) >= 0).join(''))]
-  const focus = pool.filter(k => state.weak[k] > 0).sort((a,b) => state.weak[b] - state.weak[a])
+  const pool = [...new Set('FJ' + learned + candidates.join(''))]
+  const focus = pool.filter(k => Learning.keyScore(k)).sort((a,b) => Learning.keyScore(b) - Learning.keyScore(a))
   const pick = () => pool[Math.floor(Math.random() * pool.length)]
   let keys = ''
   for (let i = 0; i < 4; i++) keys += (focus.length ? focus[i % focus.length] : pick()) + pick()
@@ -97,6 +101,7 @@ function showPage(name, index) {
     tab.setAttribute('aria-pressed', String(tab.dataset.page === nav))
   }
   document.body.dataset.page = page
+  $('#today').hidden=!['learn','vocab','garden','water'].includes(page)
   document.body.classList.toggle('still', !state.animate)
   Huahua.reset()
   audioSettings()
@@ -124,6 +129,7 @@ function showPage(name, index) {
     run = state.runs[id] = {pos: 0, review: []}
   }
   if (watering()) run.keys = task.keys
+  Learning.cue()
   save()
   $('#pick').innerHTML = watering() ? icon('leaf') + '回花园' : musical() ?
     icon('music') + '选曲' + icon('down') : icon('flag') + '第 ' + (index + 1) + ' 关' + icon('down')
@@ -216,19 +222,19 @@ function hop() {
 }
 function press(char) {
   const target = task.keys[run.pos]
+  Learning.press({module:page,course:id,target,actual:char,pos:run.pos,attempt:run})
+  // Maintain the v4 field for older clients. Only Learning schedules reviews.
+  const weight=Learning.keyWeight(target)
+  if (weight!==undefined && (weight || state.weak[target])) state.weak[target]=weight
   state.attempts++
   if (char !== target) {
-    if (!run.review.includes(target)) {
-      run.review.push(target)
-      state.weak[target] = Math.min(6, (state.weak[target] || 0) + 3)
-    }
+    if (!run.review.includes(target)) run.review.push(target)
     save()
     paint(true)
     signal('没关系，看看亮起来的键，再试一次！')
     return
   }
   state.correct++
-  if (state.weak[target] && !run.review.includes(target)) state.weak[target]--
   if (musical()) audio.note(task.pitches[run.pos])
   else audio.hit(run.pos)
   hop()
@@ -256,6 +262,7 @@ function stopDemo() {
   audio.stopDemo()
   if (demoIndex < 0) return
   demoIndex = -1
+  Learning.cue()
   paint()
   signal(memory ? '轮到你啦！想不起来就按「显示提示」。' : task.hint)
 }
@@ -279,6 +286,7 @@ $('#demo').onclick = () => {
 }
 
 function popup(html) {
+  Learning.pause()
   stopDemo()
   if (page === 'studio') Studio.stop()
   if (page === 'arcade') Arcade.pause()
@@ -417,14 +425,22 @@ function library() {
   $('#openStudio').onclick = () => showPage('studio')
 }
 function settings() {
+  const totals=Learning.totals()
+  const speed=totals.elapsed ? totals.speed+' 正确键/分' : '键速 —'
+  const seconds=Math.round(totals.elapsed/1000)
+  const duration=Math.floor(seconds/60)+' 分 '+seconds%60+' 秒'
+  const first=PracticeStats.percent({correct:totals.firstCorrect,attempts:totals.first})
   const options = [['effects','按键和过关音效'],['animate','小猫和按键动画']]
   popup('<h2>设置</h2><div class="options"><label>闯关和游戏背景音乐<select name="theme">' +
     Object.entries(themes).map(([key,label]) => '<option value="' + key + '">' + label + '</option>').join('') +
     '</select></label>' + options.map(([key,title]) =>
     '<label>' + title + '<input type="checkbox" name="' + key + '"' + (state[key]?' checked':'') + '></label>').join('') +
     '<label>乐曲示范速度<select name="step"><option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option></select></label>' +
-    '</div><p>乐曲的琴声单独播放。点右上角喇叭可全部静音。</p><p>用实体键盘，切到英文输入法，不用按 Shift。</p><p>累计按对 ' + state.correct + ' 次　准确率 ' +
-    (state.attempts ? Math.round(state.correct * 100 / state.attempts) + '%' : '—') + '</p><div class="progressActions"><button id="resetProgress">重置进度</button><button class="primary" id="ok">完成</button></div>')
+    '</div><p>乐曲的琴声单独播放。点右上角喇叭可全部静音。</p><p>用实体键盘，切到英文输入法，不用按 Shift。</p>'+
+    '<button id="todaySettings" class="pick">今日推荐练习 ›</button> <button id="parents" class="pick">家长中心 ›</button><div id="practiceStats">升级后练习 '+duration+'　'+speed+
+    '<br>按对 '+totals.correct+' / '+totals.attempts+' 键　准确率 '+PracticeStats.percent(totals)+'　首次正确率 '+first+
+    '<br>闯关、浇水、乐曲和词语累计按对 '+state.correct+' 次　准确率 '+PracticeStats.percent(state)+'</div>'+
+    '<div class="progressActions"><button id="learningProfile">学习档案</button><button id="resetProgress">重置进度</button><button class="primary" id="ok">完成</button></div>')
   $('.options select[name="step"]').value = state.step
   $('.options select[name="theme"]').value = state.music ? state.theme : 'off'
   $('.options').onchange = event => {
@@ -439,13 +455,57 @@ function settings() {
     save()
   }
   $('#ok').onclick = () => dialog.close()
+  $('#todaySettings').onclick = Daily.open
+  $('#parents').onclick = ParentReport.open
+  $('#learningProfile').onclick = learningPanel
   $('#resetProgress').onclick = resetPanel
+}
+function learningPanel() {
+  const rows=Learning.entries()
+  $('article').innerHTML='<h2>学习档案</h2><div class="studyTypes"></div>'+
+    '<div class="studyRows"></div><p>独立答对按首次作答统计。跟打可练键位，词语和音节需默写才计入独立答对。</p>'+
+    '<button class="primary" id="studyBack">返回设置</button>'
+  const groups=[['键位',['key']],['词语',['en','zh']],['音节',['sound']],['作业',['question']]]
+  const date=t=>t?new Date(t).toLocaleDateString('zh-CN'):'—'
+  const box=$('.studyRows')
+  for (const [label,types] of groups) {
+    const list=rows.filter(r=>types.includes(r.id.split('/')[0]))
+    const button=document.createElement('button')
+    button.textContent=label+' '+list.length
+    $('.studyTypes').append(button)
+    button.onclick=()=>{
+      for (const tab of $('.studyTypes').children) tab.setAttribute('aria-pressed',String(tab===button))
+      box.replaceChildren()
+      box.scrollTop=0
+      if (!list.length) { box.textContent='还没有记录，完成练习后再来看看吧。'; return }
+      function row(values) {
+        const line=document.createElement('div')
+        for (const text of values) {
+          const cell=document.createElement('span')
+          cell.textContent=text
+          line.append(cell)
+        }
+        box.append(line)
+      }
+      row(['内容','独立答对','最近练习','下次复习'])
+      for (const r of list) {
+        const [type,name,...rest]=r.id.split('/')
+        let title=name===' '?'空格':name
+        if (type==='question') title=r.label || rest.slice(1).join('/')
+        if (type==='zh') title=name||rest[0]
+        if (type==='sound') title=name.toLowerCase()
+        row([title,r.independent,date(r.last),r.score>1?'待巩固':r.score?'已到期':date(r.due)])
+      }
+    }
+  }
+  $('.studyTypes button').click()
+  $('#studyBack').onclick=settings
 }
 function resetPanel(){
   $('article').innerHTML=`<h2>重置哪些进度？</h2>
     <div class="resetChoices">
-      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、校园币、贴纸、家具、活动记录、教室装饰解锁、故事、错音和校园报告。</small></button>
-      <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、乐曲练习、花园、游戏成绩、奖章和累计统计。</small></button>
+      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、校园币、贴纸、家具、活动记录、教室装饰解锁、故事、错音、校园报告和学习档案中的校园与作业记录。</small></button>
+      <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、乐曲练习、花园、游戏成绩、奖章、累计统计和学习档案。</small></button>
     </div>
     <p>两种方式都保留班级名单、座位、人物搭配、自创乐曲和设置。</p>
     <button id="cancelReset" class="primary">取消</button>`
@@ -464,15 +524,16 @@ function confirmReset(all){
   $('#cancelReset').focus()
   $('#confirmReset').onclick=()=>{
     const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
-      waterings:0,records:{},wordRounds:{},page:'learn'}
+      waterings:0,records:{},gameRecords:{},wordRounds:{},page:'learn'}
     try {
-      const previous=localStorage.getItem(storageKey)
-      if(all) localStorage.setItem(storageKey,JSON.stringify(next))
-      try { Classroom.resetProgress() }
+      if (all && unreadable) throw Error()
+      const previous=Profiles.store.getItem(storageKey)
+      if(all) Profiles.store.setItem(storageKey,JSON.stringify(next))
+      try { Learning.reset(all,Classroom.resetProgress) }
       catch(error) {
         if(all) {
-          if(previous===null) localStorage.removeItem(storageKey)
-          else localStorage.setItem(storageKey,previous)
+          if(previous===null) Profiles.store.removeItem(storageKey)
+          else Profiles.store.setItem(storageKey,previous)
         }
         throw error
       }
@@ -481,6 +542,7 @@ function confirmReset(all){
       return
     }
     if(all) state=next
+    Daily.refresh()
     showPage(all?'learn':'classroom')
     popup(`<h2>${scope}已重置</h2><p>名单和人物搭配已保留。</p><button class="primary" id="resetDone">开始练习</button>`)
     $('#resetDone').onclick=()=>dialog.close()
@@ -489,6 +551,13 @@ function confirmReset(all){
 $('#dismiss').onclick = () => {
   if ($('#again')) $('#again').click()
   else dialog.close()
+}
+$('#profileButton').onclick = () => {
+  Learning.pause()
+  stopDemo()
+  if (page === 'studio') Studio.stop()
+  if (page === 'arcade') Arcade.pause()
+  Profiles.open()
 }
 $('#settings').onclick = settings
 $('#pick').onclick = () => watering() ? showPage('garden') : picker()
@@ -514,7 +583,8 @@ document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey) return
   if (event.repeat && !(page==='classroom' && ['ArrowLeft','ArrowRight'].includes(event.key) && $('#wearer'))) return
   audio.unlock()
-  if (['garden','library'].includes(page) || dialog.open) return
+  if (dialog.open) return Daily.key(event)
+  if (['garden','library'].includes(page)) return
   if (page === 'classroom') return Classroom.key(event)
   if (event.key === 'Escape') {
     if (page === 'arcade') return Arcade.togglePause()
@@ -549,4 +619,8 @@ window.addEventListener('blur', focusChanged)
 window.addEventListener('focus', focusChanged)
 document.addEventListener('visibilitychange', focusChanged)
 const home = ['song','water','studio','library','arcade','vocab','classroom'].includes(state.page) ? state.page : 'learn'
-showPage(home, state[home])
+Profiles.start(()=>{
+  Learning.open(state)
+  Daily.init()
+  showPage(home,state[home])
+})

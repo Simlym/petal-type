@@ -7,17 +7,18 @@
 #decorate+#manage{margin-left:0}
 #campusHome,#arrange{background:#e1f1da;color:#286d54}
 .field,.dressing{position:relative;height:min(60vh,47cqw);margin:1.8vh auto 1.5vh;border:3px solid #916442;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden;background:url(art/campus.png) center/100% 100%}
-.mapBar strong{flex:none}
-.mapBar span{margin-right:auto}
+/* Keep the map aligned with the classroom when the toolbar text is smaller. */
+.mapBar strong{flex:none;font-size:1em;padding:.44em .5em}
+.mapBar span{margin-right:auto;font-size:.92em}
+.mapBar button{font-size:.92em}
+.mapBar #manage{font-size:.8em}
 .mapBar #decorate,.mapBar #manage{margin-left:0}
 #mapAlbum{background:#ffedb7;color:#804219}
 .campusMap{position:relative;border:3px solid #916442;border-radius:22px;box-shadow:0 4px #855435;overflow:hidden;background:#b4dd88 url(art/campus-garden.png) center/100% 100%;container-type:size}
 /* Keep the panorama's original colors. Only the falling particles belong on the map. */
 .campusMap .weather{background:none;opacity:.54}
 .campusMap .weather i{font-size:min(1.15cqw,2vh)}
-.landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(15px,min(1.85cqw,3.6cqh),32px);white-space:nowrap}
-.landmark:before{content:'';position:absolute;bottom:50%;left:50%;translate:-50%;width:16cqw;height:21cqh}
-.landmark.school:before{width:28cqw;height:31cqh}
+.landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(14px,min(1.65cqw,3.2cqh),28px);white-space:nowrap}
 .landmark span{position:relative;display:flex;align-items:center;gap:.5em;border-radius:1.25em;padding:.35em .92em;color:var(--area);background:linear-gradient(#fffffa,#fff4d8);border:.14em solid var(--area);font-weight:bold;line-height:1.4;box-shadow:0 .16em #704529,0 .3em .54em #57321d55;transition:transform .18s}
 .landmark:hover{background:none}
 .landmark:is(:hover,:focus-visible) span,.landmark.school span{background:var(--area);border-color:#fffce9;color:white}
@@ -27,9 +28,9 @@
 .directoryRow button:hover{background:#ffedbc;color:var(--area)}
 .directoryRow i{font-style:normal;font-size:1.16em}
 .daily{display:grid;grid-template-columns:1.1fr .8fr repeat(4,1fr);align-items:center;gap:1em;background:#fffcf0;border:2px solid #966b4b;border-radius:22px;box-shadow:0 4px #b47749;padding:.42em .85em;text-align:center}
-.daily strong{color:#8d512e;font-size:1.08em}
+.daily strong{color:#8d512e;font-size:1em}
 .daily small{display:block;font-size:.7em;color:#986b4d;font-weight:500}
-.daily button{display:block;padding:.42em .9em;background:#f6efd9}
+.daily button{display:block;padding:.42em .9em;background:#f6efd9;font-size:.92em}
 .daily button:hover{background:#ffe3ac}
 .daily span{display:block;background:#dfd4ba;border-radius:1em;height:.44em;margin-top:.3em;overflow:hidden}
 .daily i{display:block;height:100%;background:#f1a43b;border-radius:inherit}

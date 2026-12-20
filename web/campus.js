@@ -75,7 +75,7 @@ const Campus = (() => {
         const style=`--x:${x}%;--y:${y}%;--area:${color}`
         const first=ids[0]
         return `<button class="landmark${first===0?' school':''}" data-trip="${first}" style="${style}">
-          <span>${name}${first===0?' · 我的班级':''}</span></button>`
+          <span>${name}</span></button>`
       }).join('')
     }
     function directory() {
@@ -109,6 +109,11 @@ const Campus = (() => {
       $('#campusHome').onclick=map
       $('#manage').onclick=()=>edit(data)
     }
+    let pet
+    function stopPet() {
+      pet?.stop()
+      pet=null
+    }
     function map() {
       leave()
       const stats=daily(data)
@@ -128,6 +133,7 @@ const Campus = (() => {
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}</div>`
+      pet=CampusPet.mount(root.querySelector('.campusMap'),data.life,save,()=>visit(14))
       bindTrips()
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
@@ -386,7 +392,7 @@ const Campus = (() => {
         arrange(start,first)
       })
     }
-    return {map,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
+    return {map,stopPet,petKey:e=>pet?.key(e),arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }
   return {open,record,decor}
 })()

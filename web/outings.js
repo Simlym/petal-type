@@ -77,7 +77,7 @@ const Outings = (() => {
     ['小狗豆豆','狗粮','🥣','飞盘','🥏'],
     ['小兔团团','青草','🌿','皮球','⚽']
   ]
-  function petArt(n,bond) {
+  function petArt(n,bond,outside=false) {
     const fur=['#ffbc6f','#d8945a','#fffbee'][n]
     const ear=[
       '<path d="M19 59Q11 5 28 22L50 40" fill="#ffbf7b"/><path d="M25 50L24 32L37 44" fill="#ff9086" stroke="none"/>',
@@ -88,16 +88,21 @@ const Outings = (() => {
     return `<svg class="petPal" viewBox="0 0 120 139" aria-hidden="true">
       <ellipse cx="60" cy="131" rx="50" ry="6" fill="#64342042" stroke="none"/>
       <g fill="${fur}" stroke="#673e31">
+        ${outside?CampusPet.body(n):''}
+        <g class="palSeat">
         <rect x="29" y="78" width="62" height="52" rx="24"/>
         <ellipse cx="60" cy="110" rx="19" ry="18" fill="#fff8e7" stroke="none"/>
-        ${pair('<ellipse cx="32" cy="123" rx="14" ry="9"/><path d="M33 101q0 19 14 13l2-10"/>')}
-        ${pair(ear)}
+        ${pair('<ellipse cx="32" cy="123" rx="14" ry="9"/><path class="palPaw" d="M33 101q0 19 14 13l2-10"/>')}
+        </g>
+        <g class="palHead">
+        ${pair('<g class="palEar">'+ear+'</g>')}
         <path d="M17 70Q17 37 60 37T103 70Q106 99 60 99T17 70Z"/>
         ${n===0?'<path d="M49 43l3 8m8-9v10m11-9-3 8" stroke="#df8149" stroke-width="5"/>':''}
         ${pair('<ellipse cx="33" cy="80" rx="8" ry="4" stroke="none" fill="#ff9c90"/><g class="palEye"><ellipse cx="42" cy="69" rx="5" ry="7" fill="#553128"/><circle cx="41" cy="66" r="2" fill="white" stroke="none"/></g>')}
         <path d="M56 75q4-3 8 0l-4 4Z" fill="#a75745"/><path d="M51 81q5 6 9-2q4 8 9 2" fill="none"/>
         ${bond>=4?'<path d="M33 95Q60 103 87 95L84 103Q60 112 36 103Z" fill="#52c9b0"/><circle cx="60" cy="107" r="5" fill="#ffcd51"/>':''}
         ${bond>=12?'<path d="M47 39L43 23L53 29L60 18L67 29L77 23L73 39Z" fill="#ffd357"/>':''}
+        </g>
       </g></svg>`
   }
   const bondLevel=n=>n<4?'初次相识':n<12?'好朋友':'最佳拍档'
@@ -265,9 +270,11 @@ const Outings = (() => {
         return {title,icon:stallArt(i),caption,stamped:n>0,progress:n?'✓ 已盖章 × '+n:'待盖章',action:n?'再玩一轮':'去挑战'}
       })}
   ]
-  function companion(log) {
+  function companionInfo(log,outside=false) {
     const i=Number.isInteger(log.companion) && pets[log.companion]?log.companion:0
-    return petArt(i,Number.isSafeInteger(log.bonds?.[i])?log.bonds[i]:0)
+    const [name,food,foodIcon,toy,icon]=pets[i]
+    return {name,food,foodIcon,toy,icon,greeting:['喵～','汪汪！','蹭蹭～'][i],
+      art:petArt(i,Number.isSafeInteger(log.bonds?.[i])?log.bonds[i]:0,outside)}
   }
-  return {list,companion}
+  return {list,companionInfo,companion:log=>companionInfo(log).art}
 })()

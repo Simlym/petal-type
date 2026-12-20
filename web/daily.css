@@ -1,0 +1,29 @@
+#today {flex:none;gap:10px;margin:0 3% calc(4 * var(--unit)) auto;padding:10px 15px 10px 10px;background:#fff7ce;border:2px solid #925d32;border-radius:20px;box-shadow:0 4px #d99a4d,0 6px #855734;color:#69432b;font-size:clamp(15px,2vh,20px);line-height:1.35;z-index:1}
+#today:hover {background:#ffe9a4;transform:translateY(-2px)}
+#today img {width:2.15em}
+#today small {display:block;color:#527439;font-size:.82em;margin-top:2px}
+#todaySettings {margin:8px auto 12px;font-size:15px;padding:6px 12px}
+.dailyPanel h2 {margin:0 0 12px}
+.dailyPanel p {font-size:17px;line-height:1.6}
+.dailyPanel > .primary {margin-top:20px}
+#dailyList {margin:20px 2% 2px;display:grid;gap:9px}
+#dailyList > div {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;padding:13px 18px;border-radius:16px;background:#fff0cb;text-align:left}
+#dailyList span {font-size:16px;color:#7b6046;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#dailyList strong {font-size:16px;color:#426c35}
+#dailyList > div:nth-child(even) {background:#eaf4d8}
+.dailyTrack {display:flex;gap:6px;margin:18px auto;width:90%}
+.dailyTrack i {height:9px;background:#eee4cf;border-radius:10px;flex:1}
+.dailyTrack .past {background:#85bb53}
+.dailyTrack .now {background:#ff859f}
+#dailyRun {outline:none}
+#dailyTitle {display:block;font-size:clamp(23px,4vh,32px);margin-top:10px;overflow-wrap:anywhere}
+#dailyKeys {display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:22px auto}
+#dailyKeys span {display:grid;place-items:center;background:#fff5df;border:2px solid #e1c9a5;border-radius:12px;min-width:40px;padding:0 5px;height:51px;font:700 24px Arial;color:#836344}
+#dailyKeys .past {background:#e4f2d1;border-color:#a5c785;color:#47783a}
+#dailyKeys .now {background:#fa7898;color:white;border-color:#b64366;box-shadow:0 3px #b64366}
+@media(max-height:700px) {
+  #today {padding:6px 10px;gap:6px}
+  dialog:has(#todaySettings) {padding-block:18px}
+  dialog:has(#todaySettings) .options {padding-bottom:6px}
+  #dailyKeys {margin:14px auto}
+}

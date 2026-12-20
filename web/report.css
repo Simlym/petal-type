@@ -1,0 +1,51 @@
+#parents {margin-left:8px;font-size:15px;padding:6px 12px;background:#dceff8;border-color:#7295ac;box-shadow:0 3px #7295ac;color:#264e6b}
+dialog:has(#parentsPanel) {width:min(810px,94vw);padding:24px 30px}
+#parentsPanel {text-align:left;font-size:16px;line-height:1.45}
+.parentHeading,.parentTabs,.parentLine,.parentAction,.heatBoard>div {display:flex;align-items:center;gap:12px}
+.parentHeading {padding-right:52px}
+.parentHeading h2 {font-size:24px;margin:0}
+.parentHeading span {max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#795f47}
+.parentHeading div {margin-left:auto;background:#efe8d7;padding:4px;border-radius:14px}
+.parentHeading button,.parentTabs button {padding:6px 13px;font-size:15px}
+.parentHeading [aria-pressed=true] {background:white;color:#366537;box-shadow:0 1px 3px #67482530}
+.parentTabs {gap:6px;margin:14px 0;border-bottom:2px solid #e8dbc2;padding-bottom:10px}
+.parentTabs button:last-child {margin-left:auto;color:#346787}
+.parentTabs [aria-pressed=true] {color:#436827;background:#e1f2c9}
+.parentLine {justify-content:space-between}
+.parentLine span {font-size:15px;color:#775d49}
+.parentMetrics {display:flex;gap:10px;margin:12px 0}
+.parentMetrics button {display:block;flex:1;text-align:left;background:white;border:2px solid #ecdfc5;border-radius:15px;padding:10px 14px;color:#775c47;font-size:15px}
+.parentMetrics button b {display:block;font-size:21px;color:#453e34;margin-top:4px;font-variant-numeric:tabular-nums}
+.parentMetrics [aria-pressed=true] {border-color:#77a568;background:#eff8df}
+.parentChart {display:flex;height:clamp(95px,19vh,175px);background:repeating-linear-gradient(to top,#ebdfcb 0 1px,transparent 1px 25%);margin:18px 6px 28px}
+.parentChart button {flex:1;display:flex;align-items:end;height:100%;position:relative;border-radius:6px}
+.parentChart small {position:absolute;bottom:-21px;font-weight:500;font-size:13px;color:#705e4d}
+.parentChart i {background:#9ac997;display:block;width:min(64%,45px);border-radius:6px 6px 0 0}
+.parentChart [aria-pressed=true] i {background:#33866f}
+.parentChart i.noData {height:2px;background:#b9ab95}
+.parentDay {text-align:center;font-weight:bold;font-size:15px;color:#427256}
+.parentAction {justify-content:space-between;border-radius:14px;background:#fff0cb;padding:9px 14px;margin:12px 0}
+.practiceGroup {flex:none;padding:6px 16px;border:1px solid #8bb165;box-shadow:0 2px #8bb165;background:#dcf4b8;color:#345827;font-size:15px}
+.practiceGroup:hover {background:#c8ed99}
+#parentsPanel .parentNote {font-size:14px;line-height:1.5;color:#755e49}
+.heatBoard {margin:12px auto}
+.heatBoard>div {justify-content:center;gap:6px;margin:5px 0}
+.heatBoard button {border-radius:9px;width:8.6%;height:clamp(28px,4.8vh,42px);color:#493922;border:1px solid #0001;box-shadow:0 2px #57392122}
+.heatBoard>div:last-child button {width:36%;font-size:14px}
+.heatBoard .few {background:#eae7df}
+.heatBoard .steady {background:#c5e6bc}
+.heatBoard .warm {background:#ffe29a}
+.heatBoard .hot {background:#ffac97}
+.heatBoard [aria-pressed=true],.heatBoard button:hover {outline:2px solid #68452b;outline-offset:1px}
+.pairList,.masterList {margin-bottom:10px}
+.pairList .parentLine,.masterList .parentLine {padding:7px 5px;border-bottom:1px solid #e9dcc7}
+.masterList {max-height:33vh;overflow-y:auto}
+.masterList b {overflow-wrap:anywhere;flex:1}
+.masterList span {font-size:14px}
+@media(max-height:700px){
+  dialog:has(#parentsPanel) {padding-block:16px}
+  .parentTabs {margin:8px 0}
+  .parentAction,.parentMetrics {margin:8px 0}
+  .parentMetrics button {padding:6px 12px}
+  .parentMetrics button b {font-size:18px}
+}

@@ -10,7 +10,19 @@ window.Rush = (() => {
   const root = () => document.getElementById('rush')
   const active = () => !!game
   const theme = () => game.phase === 'paused' ? 'paused' : game.art
-  const random = source => source[Math.floor(Math.random()*source.length)]
+  function random(source) {
+    const pick=list=>list[Math.floor(Math.random()*list.length)]
+    if (Math.random()<.5) return pick(source)
+    const score=typeof source==='string'?Learning.keyScore:Learning.wordScore
+    const focus=[...source].filter(x=>score(x)>0)
+    return pick(focus.length?focus:source)
+  }
+  function record(c,item,pos,holder) {
+    const activeMs=game.elapsed-(game.lastInput||0)
+    game.lastInput=game.elapsed
+    Learning.press({module:game.art,activeMs,course:game.d+'/'+(game.items.length?School.identity():'letters'),
+      target:item.keys[pos],actual:c,item:game.items.length?item:null,pos,attempt:holder.attempt ||= {}})
+  }
   const timeText = ms => (Math.ceil(Math.max(0,ms)/100)/10).toFixed(1)
   const pauseIcon = '<svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg>'
   let game, frame
@@ -21,12 +33,14 @@ window.Rush = (() => {
       sprite('blossom','flower-hero') + sprite('beetle','bug-guest')
     ]
     return '<div class="sprints">' + titles.map((title,g) => {
-      const best = state.records[kinds[g]+d]
+      const best = GameRecords.best(kinds[g],d)
+      const label = GameRecords.labels[School.mode()]
+      const old = state.records[kinds[g]+d]
       return `<button data-game="${3+g}">
         <span class="rush-cover ${kinds[g]}">${art[g]}</span>
         <span class="sprint-intro"><b>${title}</b>
         <small>${g ? '三波来袭' : '30 秒争冠'} · ${paceFor(g,d)} 键/分</small>
-        <span class="rush-link">${best ? '★ ' + best + ' 键/分' : '限时挑战'} ›</span></span>
+        <span class="rush-link">${best ? label+' ★ ' + best.speed + ' 键/分' : old ? '历史 '+old+' 键/分' : label+'挑战'} ›</span></span>
       </button>`
     }).join('') + '</div>'
   }
@@ -45,11 +59,10 @@ window.Rush = (() => {
     audioSettings()
     signal(car ? '粉色小猫车是你的！每打对一个键，就向前冲一段。' :
       '三条小路都要守住哦！先找亮着黄箭头的小虫。')
-    const best = state.records[game.id]
     $('#arcade').innerHTML = `<div id="rush" class="${art}" data-phase="ready">
       <div class="line game-top">
         <button class="pick" id="lobby">‹ 返回</button><h1>${titles[g]}</h1><small>${levels[d]}</small>
-        <span class="rush-best">${best ? '个人最佳 ' + best + ' 键/分' : '准确率达到 90% 可争奖章'}</span>
+        <span class="rush-best"></span>
       </div>
       <div id="rush-book"></div>
       <div class="brief">
@@ -86,6 +99,10 @@ window.Rush = (() => {
     $('#faster').disabled = pace === 180
     $('#pace').textContent = pace + ' 键/分'
     game.subject = School.mode()
+    const best=GameRecords.best(game.art,d)
+    const label=GameRecords.labels[game.subject]
+    $('.rush-best').textContent=best ? label+'最佳 '+best.speed+' 键/分 · '+PracticeStats.percent(best)
+      : label+' · 准确率达到 90% 可争奖章'
     game.items = game.subject === 'letters' ? [] : School.pool()
     if (g) {
       $('#brief-goal').textContent = game.items.length ?
@@ -149,6 +166,7 @@ window.Rush = (() => {
     }
     if (game.phase === 'countdown') {
       phase('playing')
+      Learning.cue()
       $('#count-in').hidden = true
       audio.cue('go')
       signal(game.g ? '先打黄箭头指的字母，守住三条路！' : '出发！看粉色按键，追上蓝车！')
@@ -193,6 +211,7 @@ window.Rush = (() => {
     if (game.phase !== 'paused') return pause()
     game.origin += performance.now() - game.held
     phase(game.prev)
+    Learning.cue()
     $('#hold').hidden = true
     $('#pause').innerHTML = pauseIcon
     $('#pause').setAttribute('aria-label','暂停')
@@ -228,12 +247,12 @@ window.Rush = (() => {
       {transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}
     ],{duration:150})
   }
-  function rate() { return Math.round(game.correct * 60000 / Math.max(1000,game.elapsed)) }
-  function accuracy() { return game.attempts ? Math.floor(100*game.correct/game.attempts) : 0 }
+  function rate() { return PracticeStats.speed(game) }
+  function accuracy() { return PracticeStats.percent(game) }
   function stats() {
     $('#chain').textContent = '连击 × ' + game.streak
     $('#velocity').textContent = (game.elapsed>=1000 ? rate() : '—') + ' 键/分'
-    $('#aim').textContent = '准确率 ' + (game.attempts ? accuracy()+'%' : '—')
+    $('#aim').textContent = '准确率 ' + accuracy()
   }
 
   // Fill the race with whole words. Prefer an exact fit to the 30-second
@@ -307,6 +326,7 @@ window.Rush = (() => {
     key(c) {
       const item = game.words[game.index]
       const target = item.keys[game.offset]
+      record(c,item,game.offset,game)
       if (target!==c) return wrong(target,$('#race-keys .needed'))
       hit()
       game.offset++
@@ -438,6 +458,7 @@ window.Rush = (() => {
     key(c) {
       const b = game.lock || game.bugs.find(b=>b.word.keys[0]===c) || game.bugs[0]
       const expected = b.word.keys[b.pos]
+      record(c,b.word,b.pos,b)
       if (c!==expected) return wrong(expected,b.el.querySelector('.bug-tag'))
       hit()
       game.lock = b
@@ -463,24 +484,21 @@ window.Rush = (() => {
   function finish(reached, title, detail) {
     phase('result')
     cancelAnimationFrame(frame)
-    const {id,g,d,lobby,pace,longest} = game
-    const win = reached && accuracy() >= 90
+    const {g,d,lobby,pace,longest} = game
+    const win = reached && PracticeStats.qualified(game)
     root().dataset.win = String(win)
-    const best = state.records[id] || 0
-    if (win) {
-      state.records[id] = Math.max(best, rate())
-      save()
-      audio.win()
-    }
+    Learning.finishClock(game.elapsed-(game.lastInput||0))
+    const {earned,improved}=GameRecords.finish(game,win)
+    if (win) audio.win()
     consecutive++
-    const tip = win ? !best ? '获得新奖章！' : rate()>best ? '打破了自己的键速纪录！' : '挑战成功，试试再加快一点！' :
+    const tip = win ? earned ? '获得新奖章！' : improved ? '刷新了这类输入的纪录！' : '挑战成功，试试再加快一点！' :
       reached ? '再练准一点，准确率到 90% 就能拿奖章。' : '再来一次，试试超过刚才的自己！'
     signal(consecutive%3===0 ? '完成三轮了，先放松手指，看看远处吧。' : tip)
     const item = g ? 'blossom' : 'kart-cat'
     root().innerHTML = `<div class="rush-end">${sprite(item)}
-      <h2>${title}</h2><p>${detail} ${win ? '★ 获得奖章' : reached ? '准确率达到 90% 可得奖章。' : ''}</p>
+      <h2>${title}</h2><p>${GameRecords.labels[game.subject]} · ${detail} ${earned ? '★ 获得奖章' : win ? (improved?'★ 新纪录':'挑战成功') : reached ? '准确率达到 90% 可得奖章。' : ''}</p>
       <div class="recap">
-        <div><b id="rate">${rate()}</b>正确键 / 分</div><div><b id="accuracy">${accuracy()}%</b>准确率</div>
+        <div><b id="rate">${rate()}</b>正确键 / 分</div><div><b id="accuracy">${accuracy()}</b>准确率</div>
         <div><b>${longest}</b>最高连击</div><div><b>${timeText(game.elapsed)}s</b>用时</div>
       </div>
       <div class="choices"><button id="lobby">换个游戏</button><button class="primary" id="replay">再试一次</button>

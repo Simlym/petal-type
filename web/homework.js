@@ -69,7 +69,7 @@ const Homework = (() => {
     if(valid[type] && id===[op,a,b].join(':')) return arithmetic([op,a,b])
   }
 
-  function create({history,grade,words,zh,letters,shuffle}) {
+  function create({history,grade,words,zh,letters,shuffle,learning,course}) {
     const size=grade?5:3
     const limit=size*5
     const recent=Array.isArray(history.recent)?history.recent.filter(x=>typeof x==='string').slice(-limit):[]
@@ -87,8 +87,10 @@ const Homework = (() => {
     }
     function draw() {
       // Reserve at most one slot for a past mistake after its cooldown.
-      const due=shuffle([...weak.keys()].filter(id=>!recent.includes(id) && !used.has(id)))
-        .sort((a,b)=>weak.get(b)-weak.get(a))
+      const candidates=new Set([...weak.keys(),...(learning?.homework(course)||[])])
+      const score=id=>learning?.questionScore(course,id) ?? weak.get(id)
+      const due=shuffle([...candidates].filter(id=>score(id)>0 && !recent.includes(id) && !used.has(id)))
+        .sort((a,b)=>score(b)-score(a))
       let review
       let questions
       if(grade) {
@@ -111,7 +113,8 @@ const Homework = (() => {
         const id=due.find(id=>pool.has(id))
         if(id) review=word(id)
         // A small unit can run out. Fall back to the least recently seen words.
-        const ids=shuffle([...pool.keys()].filter(key=>key!==id))
+        let ids=shuffle([...pool.keys()].filter(key=>key!==id))
+        if (learning) ids=learning.prefer(ids,key=>learning.wordScore(pool.get(key)))
         ids.sort((a,b)=>recent.lastIndexOf(a)-recent.lastIndexOf(b))
         questions=ids.slice(0,review?size-1:size).map(word)
         if(review) questions.push(review)
@@ -131,7 +134,8 @@ const Homework = (() => {
       recent.push(q.id)
       if(recent.length>limit) recent.shift()
       history.recent=recent
-      const score=(weak.get(q.id)||0)+(missed?2:-1)
+      const score=learning ? Math.floor(learning.questionScore(course,q.id)/2)
+        : (weak.get(q.id)||0)+(missed?2:-1)
       weak.delete(q.id)
       if(score>0) weak.set(q.id,Math.min(score,4))
       if(weak.size>40) weak.delete(weak.keys().next().value)
@@ -139,5 +143,9 @@ const Homework = (() => {
     }
     return {draw,record}
   }
-  return {create}
+  function review(id,grade) {
+    if (!Number.isInteger(grade) || grade<1 || grade>6) return
+    return restore(id,grade,family(grade,0)) || restore(id,grade,family(grade,1))
+  }
+  return {create,review}
 })()

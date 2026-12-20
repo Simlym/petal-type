@@ -1,0 +1,8 @@
+.studyTypes {display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+.studyTypes button {padding:8px 12px}
+.studyTypes button[aria-pressed=true] {background:#dfefbf;color:#365f35}
+.studyRows {height:min(34vh,290px);overflow:auto;scrollbar-gutter:stable;font-size:16px}
+.studyRows > div {display:grid;grid-template-columns:1.25fr 1fr 1.2fr 1.2fr;align-items:center;padding:9px 4px;border-bottom:1px solid #ecdec3;overflow-wrap:anywhere}
+.studyRows > div:first-child {position:sticky;top:0;background:#fff1ce;font-weight:700}
+.studyRows span:first-child {font-weight:700}
+.studyRows + p {font-size:15px;line-height:1.6}

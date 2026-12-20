@@ -20,6 +20,7 @@ async function check(browser) {
   const ids=async selector=>page.locator(selector).evaluateAll(buttons=>buttons.map(b=>b.dataset.trip))
   const expected=Object.keys(places).sort()
   assert.equal(await page.locator('.landmark').count(),6)
+  assert.deepEqual(await page.locator('.landmark span').allTextContents(),Object.keys(groups))
   assert.deepEqual(await ids('.campusMap [data-trip]'),Object.values(groups).map(g=>String(g[0])))
   for(const [width,height] of [[900,610],[900,850],[900,960],[1200,800],[1920,1009],[2560,1080]]) {
     await page.setViewportSize({width,height})
@@ -34,6 +35,8 @@ async function check(browser) {
         const r=b.getBoundingClientRect()
         const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
         if(!b.contains(hit) || r.left<rect.left || r.right>rect.right || r.top<rect.top || r.bottom>rect.bottom) bad.push(b.textContent)
+        const building=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2-rect.height*.13)
+        if(building.closest('.landmark')) bad.push('building click: '+b.textContent)
       }
       return bad
     })
@@ -44,6 +47,23 @@ async function check(browser) {
     await click('#campusHome')
   }
   await page.setViewportSize({width:900,height:610})
+  await click('.patPal')
+  assert.match(await page.textContent('.patPal span'),/喵/)
+  const start=await page.locator('.patPal').boundingBox()
+  await click('.throwToy')
+  await page.waitForSelector('.mapPal[data-pose=jump]')
+  assert.ok((await page.locator('.patPal').boundingBox()).x>start.x)
+  assert.match(await page.textContent('.patPal span'),/接住/)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await click('.patPal')
+  await click('.throwToy')
+  assert.equal(await page.locator('.mapPal').getAttribute('data-pose'),'jump')
+  assert.ok(Math.abs((await page.locator('.patPal').boundingBox()).x-start.x)<2)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await click('.patPal')
+  await click('.visitPets')
+  await page.waitForSelector(places[14])
+  await click('#campusHome')
   await click('#openLife')
   assert.deepEqual((await ids('.directory [data-trip]')).sort(),expected)
   for(const [name,group] of Object.entries(groups)){

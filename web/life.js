@@ -54,7 +54,7 @@ const SchoolLife = (() => {
     d.setDate(d.getDate()-ago)
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
   }
-  const rate = r=>num(r?.keys)?Math.round(100*(1-num(r.errors)/r.keys))+'%':'—'
+  const rate = r=>PracticeStats.percent({attempts:num(r?.keys),correct:num(r?.keys)-num(r?.errors)})
   function open({data,root,campus,begin,esc,shuffle,letters,syllables,leave,saveClass}) {
     const people=data.people
     const students=people.filter(p=>p.role==='同学')
@@ -89,9 +89,15 @@ const SchoolLife = (() => {
       if(people.includes(q)) return q.practice=obj(q.practice)
       return log.practice[q.name]=obj(log.practice[q.name])
     }
+    function studyItem(q) {
+      return {text:people.includes(q)?'':q.name,keys:letters(q.py).toUpperCase(),pinyin:q.py}
+    }
+    const rank=q=>Learning.wordScore(studyItem(q))
     function pending() {
-      return [...people,...reviewWords].filter(q=>num((people.includes(q)?q.practice:log.practice[q.name])?.weight))
-        .sort((a,b)=>practice(b).weight-practice(a).weight)
+      return [...people,...reviewWords].filter(q=>{
+        const legacy=people.includes(q)?q.practice:log.practice[q.name]
+        return Learning.wordPriority(studyItem(q)) ?? num(legacy?.weight)
+      }).sort((a,b)=>rank(b)-rank(a))
     }
     function reset() { mistakes=new Set() }
     reset()
@@ -110,7 +116,7 @@ const SchoolLife = (() => {
       const sound=syllables(q).find(s=>(end+=s.length)>pos)
       const r=practice(q)
       r.sound=sound || letters(q.py)
-      if(!mistakes.has(q)) r.weight=Math.min(6,num(r.weight)+2)
+      if(!mistakes.has(q)) r.weight=Math.floor((Learning.wordPriority(studyItem(q)) ?? 4)/2)
       mistakes.add(q)
       save()
     }
@@ -123,7 +129,8 @@ const SchoolLife = (() => {
       record('finished')
       if(q && !mistakes.has(q)) {
         const r=practice(q)
-        r.weight=Math.max(0,num(r.weight)-1)
+        const score=Learning.wordPriority(studyItem(q))
+        r.weight=score===undefined ? Math.max(0,num(r.weight)-1) : Math.floor(score/2)
       }
       reset()
       if(last) {
@@ -230,8 +237,9 @@ const SchoolLife = (() => {
           }).join('')}</div></div><div><strong>待复习 · ${weak.length} 项</strong>
           <div class="weakList">${weak.slice(0,5).map(q=>`<div>${esc(q.name)} <b>${esc(String(practice(q).sound||''))}</b></div>`).join('')||'暂时没有待复习的内容。'}</div>
           <button data-life="11">去复习</button></div></div>
-        <small>仅统计升级后的校园练习。准确率按正确字母键占比计算，重复练习也计入。待复习列出容易按错的目标音节，不能据此判断发音。数据保存在本机。</small></div>`
+        <small><button id="campusParents">家长中心 ›</button> 仅统计升级后的校园练习。准确率按正确输入键占比计算，重复练习也计入。待复习列出容易按错的目标音节，不能据此判断发音。数据保存在本机。</small></div>`
       bind()
+      $('#campusParents').onclick=ParentReport.open
     }
     function story() {
       leave()
@@ -271,7 +279,7 @@ const SchoolLife = (() => {
         outing=activity.start({log,num,choose,shuffle,students,item,esc,choice:c})
         queue=outing.queue
       } else if(n===6) {
-        const team=shuffle(students.slice())
+        const team=Learning.prefer(shuffle(students.slice()),rank,2)
         queue=team.length?Array.from({length:4},(_,i)=>team[i%team.length]):[]
       } else if(n===7) {
         const route=choose([['课本','图书馆'],['足球','操场'],['画笔','美术教室'],['作业本','办公室'],['跳绳','体育馆']])
@@ -281,9 +289,9 @@ const SchoolLife = (() => {
         lines=['帮我找到要送的物品。','包裹收好了！送到哪里呢？','到了！打出收件人的姓名。']
         if(!people.length) queue=[]
       } else if(n===8) {
-        queue=[choose(Cottage.current(log)[2]),...shuffle(words.slice()).slice(0,4)].map(item)
+        queue=[choose(Cottage.current(log)[2]),...Learning.prefer(shuffle(words.slice()),w=>rank(item(w)),2).slice(0,4)].map(item)
       } else if(n===9) {
-        const chats=shuffle(exchanges.slice()).slice(0,4)
+        const chats=Learning.prefer(shuffle(exchanges.slice()),x=>rank(item(x[1])),2).slice(0,4)
         queue=chats.map(x=>item(x[1]))
         lines=chats.map(x=>x[0])
       } else if(n===10) {

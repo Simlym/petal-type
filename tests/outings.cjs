@@ -149,6 +149,10 @@ async function check(browser) {
   }
   await click('#campusHome')
   await page.waitForSelector('.campusMap .sky3 i')
+  assert.equal(await page.getAttribute('.patPal','aria-label'),'摸摸小兔团团')
+  await click('.patPal')
+  assert.match(await txt('.throwToy'),/皮球/)
+  assert.equal((await read()).bonds[2],12)
   assert.match(await txt('#dayPlan'),/5 \/ 5/)
   assert.doesNotMatch(await page.locator('.campusMap').evaluate(el=>getComputedStyle(el).boxShadow),/inset/)
   assert.equal(await page.locator('.campusMap .weather').evaluate(el=>getComputedStyle(el).backgroundImage),'none')

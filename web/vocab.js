@@ -31,12 +31,7 @@ window.Vocab = (() => {
       return
     }
     // Indices are valid only while the word list is unchanged.
-    fingerprint = 0
-    for (const item of pool) {
-      for (const c of item.keys + ':' + item.text + '|') {
-        fingerprint = Math.imul(fingerprint ^ c.charCodeAt(0), 16777619)
-      }
-    }
+    fingerprint = Learning.fingerprint(pool)
     if (!state.wordRounds || typeof state.wordRounds !== 'object') state.wordRounds = {}
     const id = 'course-' + School.identity()
     run = state.wordRounds[id]
@@ -57,8 +52,9 @@ window.Vocab = (() => {
 
   function nextWords() {
     const words = []
+    run.bag = Learning.prefer(run.bag,i=>Learning.wordScore(pool[i]),2)
     while (words.length < perRound) {
-      if (!run.bag.length) run.bag = shuffled(pool.map((_,i) => i))
+      if (!run.bag.length) run.bag = Learning.prefer(shuffled(pool.map((_,i) => i)),i=>Learning.wordScore(pool[i]),2)
       // Avoid repeating the previous word at bag boundaries, including tiny groups.
       let index = run.bag.findIndex(i => !words.includes(i) && !run.words.includes(i))
       if (index < 0) index = run.bag.findIndex(i => !words.includes(i))
@@ -69,7 +65,7 @@ window.Vocab = (() => {
   }
 
   function start(words = nextWords()) {
-    Object.assign(run, {words, index:0, pos:0, tricky:[]})
+    Object.assign(run, {words, index:0, pos:0, tricky:[], attempt:{}})
     save()
     draw()
   }
@@ -95,11 +91,14 @@ window.Vocab = (() => {
       ).join('')}</div>`
     el('shuffle').onclick = () => start()
     el('mode').onclick = () => {
+      if (state.wordRecall) run.attempt.guided=true
       state.wordRecall = !state.wordRecall
       save()
       prompt()
     }
     el('hint').onclick = () => {
+      run.attempt.hinted = true
+      save()
       paint(true)
       signal('送你一个字母，下一步再试试自己拼！')
     }
@@ -107,6 +106,8 @@ window.Vocab = (() => {
   }
 
   function prompt() {
+    Learning.cue()
+    run.attempt ||= {guided:run.pos>0}
     const item = current()
     el('meaning').textContent = item.text
     el('meaning').classList.toggle('v-long', item.text.length > 7)
@@ -151,6 +152,9 @@ window.Vocab = (() => {
     if (!pool.length || run.index >= perRound) return
     const word = current()
     const target = word.keys[run.pos]
+    Learning.press({module:'vocab',course:School.identity(),target,actual:char,item:word,pos:run.pos,
+      attempt:run.attempt,hinted:!!run.attempt.hinted,recall:state.wordRecall})
+    run.attempt.hinted=false
     state.attempts++
     if (target !== char) {
       const id = run.words[run.index]
@@ -169,6 +173,7 @@ window.Vocab = (() => {
       else signal(run.pos === word.keys.length-1 ? '还差一个字母啦！' : '找对了，继续拼！')
     } else {
       run.pos = 0
+      run.attempt = {}
       if (++run.index < perRound) {
         prompt()
         signal('拼对了！下一个词是「' + current().text + '」。')

@@ -58,14 +58,14 @@ const Classroom = (() => {
   }
   let data, people, mode, start, queue, done, typed, chosen, peek, timer, responding, recall = false
   function saveClass(d) {
-    try { localStorage.setItem(storage, JSON.stringify(d)); return true }
+    try { Profiles.store.setItem(storage, JSON.stringify(d)); return true }
     catch { $('#saveError').hidden = false; return false }
   }
   let campus, fieldOrder, life, grading
   function mount(home=true) {
     leave()
     try {
-      data = JSON.parse(localStorage.getItem(storage)) ?? demo
+      data = JSON.parse(Profiles.store.getItem(storage)) ?? demo
       if (!valid(data)) throw Error()
     } catch {
       root.innerHTML = '班级档案无法读取，原存档已保留。<button>从备份恢复</button>'
@@ -89,6 +89,7 @@ const Classroom = (() => {
     else begin(0)
   }
   function leave() {
+    campus?.stopPet()
     grading=null
     clearTimeout(timer)
     responding=false
@@ -101,7 +102,10 @@ const Classroom = (() => {
     }
     return list
   }
+  let attempt
+  function newPrompt() { attempt={}; Learning.cue() }
   function begin(n,chapter) {
+    newPrompt()
     leave()
     mode = n
     start = done = 0
@@ -233,6 +237,7 @@ const Classroom = (() => {
       const p = people[+b.dataset.index]
       if (photo()) begin(0)
       chosen = p
+      newPrompt()
       start = pageOf(p)
       typed = ''
       peek = false
@@ -263,7 +268,7 @@ const Classroom = (() => {
       ${free() && (typed||chosen)?'<button id="clearCall">重选</button>':''}</div>
       ${exact.length?`<div class="twins">${exact.map(p=>`<button data-pick="${people.indexOf(p)}">${esc(label(p))} · ${people.indexOf(p)+1}号</button>`).join('')}</div>`:''}`
     $('#recall').onclick = () => { recall=!recall; peek=false; prompt() }
-    if ($('#peek')) $('#peek').onclick = () => { peek=true; prompt() }
+    if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
     if ($('#clearCall')) $('#clearCall').onclick = () => begin(0)
     root.querySelectorAll('[data-pick]').forEach(b=> b.onclick = () => finishCall(people[+b.dataset.pick]))
     root.querySelectorAll('.seat').forEach(b=>b.classList.toggle('focusSeat',people[+b.dataset.index]===p))
@@ -307,6 +312,7 @@ const Classroom = (() => {
     timer = setTimeout(advance,1100)
   }
   function advance() {
+    newPrompt()
     clearTimeout(timer)
     responding=false
     if (!free()) done++
@@ -318,6 +324,7 @@ const Classroom = (() => {
   }
   function key(e) {
     if (editor.open) return
+    if (root.querySelector('.campusMap')) return campus.petKey(e)
     if (grading) return grading.key(e)
     const wearer=root.querySelector('#wearer')
     if (wearer) {
@@ -352,11 +359,13 @@ const Classroom = (() => {
     }
     if (!free() && !target()) return
     if (e.key==='Escape') {
+      newPrompt()
       typed=''
       chosen=null
       return prompt()
     }
     if (e.key==='Backspace') {
+      attempt.guided=true
       typed=typed.slice(0,-1)
       return prompt()
     }
@@ -369,7 +378,12 @@ const Classroom = (() => {
     }
     const next = typed+e.key.toLowerCase()
     const options = pool.filter(p=>keys(p).startsWith(next))
-    life.press(target() || (pool.length===1 ? pool[0] : null),typed.length,options.length>0)
+    const q=target() || (pool.length===1 ? pool[0] : null)
+    const item=q ? {text:people.includes(q)?'':q.name,keys:keys(q).toUpperCase(),pinyin:syllables(q).join(' ')} : null
+    Learning.press({module:'campus',course:String(mode),campus:true,attempt,item,pos:typed.length,
+      actual:e.key.toUpperCase(),target:item?.keys[typed.length] ?? null,correct:options.length>0,
+      hinted:peek,recall:recall && !peek})
+    life.press(q,typed.length,options.length>0)
     if (!options.length) {
       if ((mode===14 || mode===16) && (!recall || peek)) {
         return prompt('再试一次，下一键是 '+keys(target())[typed.length].toUpperCase())
@@ -505,7 +519,7 @@ const Classroom = (() => {
     editor.showModal()
   }
   function resetProgress() {
-    const raw=localStorage.getItem(storage)
+    const raw=Profiles.store.getItem(storage)
     if(!raw) return
     const profile=JSON.parse(raw)
     if(!valid(profile)) throw Error('Invalid classroom archive')
@@ -515,7 +529,7 @@ const Classroom = (() => {
       delete p.visits
       delete p.practice
     }
-    localStorage.setItem(storage,JSON.stringify(profile))
+    Profiles.store.setItem(storage,JSON.stringify(profile))
   }
   return {mount,leave,key,resetProgress}
 })()

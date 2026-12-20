@@ -3,7 +3,7 @@ const Grading = (() => {
   const stamps=['✿ 真棒','★ 优秀','♥ 加油']
   const replies=['我收到小红花啦！','谢谢小老师的星星！','我会继续努力的！']
   const grades=[...'一二三四五六']
-  function course(box,mathGrade,restart) {
+  function drawCourse(box,mathGrade,restart) {
     School.controls(box,false,()=>restart())
     const controls=box.querySelector('.school-controls')
     const buttons=controls.querySelector('.switch')
@@ -31,14 +31,15 @@ const Grading = (() => {
       tools.firstChild.onclick=()=>root.querySelector('#manage').click()
       return null
     }
-    course(root.querySelector('.gradeCourse'),mathGrade,restart)
+    drawCourse(root.querySelector('.gradeCourse'),mathGrade,restart)
     const subject=mathGrade?'math':School.subject()
     const zh=subject==='zh'
     const title={zh:'语文',en:'英语',math:'数学'}[subject]
     const kind={zh:'拼音',en:'单词',math:'答案'}[subject]
     desk.dataset.subject=subject
-    const history=life.homeworkHistory(subject+'/'+(mathGrade||School.book()))
-    const deck=Homework.create({history,grade:mathGrade,words:mathGrade?null:School.pool(),zh,letters,shuffle})
+    const course=subject+'/'+(mathGrade||School.book())
+    const history=life.homeworkHistory(course)
+    const deck=Homework.create({history,course,learning:Learning,grade:mathGrade,words:mathGrade?null:School.pool(),zh,letters,shuffle})
     let book=0, rows, line, fixing, typed, stamp, lastFix, corrected=0
     const last=()=>book===pupils.length-1
     const note=msg=>{tools.querySelector('[role=status]').textContent=msg}
@@ -62,6 +63,7 @@ const Grading = (() => {
       audio.cue('flip')
     }
     function highlight() {
+      Learning.cue()
       tools.innerHTML='<div role="status"></div><button class="gradeNo">F　✗ 有错</button><button class="gradeYes">J　✓ 正确</button>'
       tools.querySelector('.gradeNo').onclick=()=>judge(false)
       tools.querySelector('.gradeYes').onclick=()=>judge(true)
@@ -70,6 +72,7 @@ const Grading = (() => {
     }
     function judge(yes) {
       const {shown,q}=rows[line]
+      Learning.question(course,q,yes,shown===q.answer,!rows[line].missed)
       if(yes!==(shown===q.answer)) {
         rows[line].missed=true
         return note('再看看「'+q.name+'」，正确'+kind+'是 '+q.answer)
@@ -91,6 +94,7 @@ const Grading = (() => {
     function mark() {
       const row=desk.querySelector('.checking')
       const {q}=rows[line]
+      if (fixing && !rows[line].missed) Learning.grade(course,q,true)
       row.classList.remove('checking')
       row.querySelector('em').textContent=fixing?q.answer:'✓'
       if(fixing) {
@@ -158,7 +162,13 @@ const Grading = (() => {
       const {q}=rows[line]
       const answer=letters(q.answer)
       const ok=answer[typed.length]===k
-      if(!ok) rows[line].missed=true
+      if(!ok && !rows[line].missed) {
+        Learning.grade(course,q,false)
+        rows[line].missed=true
+      }
+      const keys=answer.toUpperCase()
+      Learning.press({module:'correction',course,campus:true,target:keys[typed.length],actual:k.toUpperCase(),
+        pos:typed.length,attempt:rows[line].attempt ||= {},item:mathGrade?null:{keys,text:q.name,pinyin:q.py}})
       life.press(zh?q:null,typed.length,ok)
       if(!ok) return note('再试一次，下一位是 '+answer[typed.length].toUpperCase())
       typed+=k

@@ -1,0 +1,22 @@
+#profiles {width:min(540px,92vw);padding:25px;overflow-wrap:anywhere}
+#profiles h2 {margin:4px 0 18px}
+#profiles > button {padding:10px 14px;margin:4px}
+#profiles label {display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700}
+#profiles input {width:min(300px,70%);height:46px;min-width:0;cursor:text;user-select:text;font:inherit;color:inherit;background:white;border:2px solid #c9ac84;border-radius:12px;padding:0 12px}
+#profiles input:focus {border-color:#53874b;outline:3px solid #d6edc5}
+.profileGrid {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 4px}
+.profileGrid:has(.profileAvatar) {grid-template-columns:repeat(4,1fr)}
+.profileGrid button {background:#fff6de;border:2px solid #e8d6ae;box-shadow:0 3px #dfc7a3;min-width:0;padding:12px 6px}
+.profileCard {flex-direction:column;min-height:106px}
+.profileCard span {font-size:34px}
+.profileGrid .profileAvatar {font-size:26px}
+.profileGrid button:hover {background:#ffedc0}
+.profileGrid :is([aria-current=true],[aria-pressed=true]) {background:#e0f5d7;border-color:#74aa70;box-shadow:0 3px #74aa70}
+#profileButton {font-size:21px;flex:none}
+@media(max-width:1100px) {
+  .bar {width:97%}
+  .tools {gap:6px}
+}
+@media(max-width:990px) {
+  nav svg {display:none}
+}

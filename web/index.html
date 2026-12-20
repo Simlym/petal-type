@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="rush.css">
   <link rel="stylesheet" href="vocab.css">
   <link rel="stylesheet" href="school.css">
+  <link rel="stylesheet" href="profiles.css">
+  <script defer src="profiles.js"></script>
+  <link rel="stylesheet" href="learning.css">
+  <link rel="stylesheet" href="records.css">
+  <script defer src="records.js"></script>
+  <script defer src="learning.js"></script>
   <script defer src="audio.js"></script>
   <script defer src="lessons.js"></script>
   <script defer src="studio.js"></script>
@@ -37,6 +43,8 @@
   <link rel="stylesheet" href="fashion-show.css">
   <script defer src="scenery.js"></script>
   <script defer src="fashion-show.js"></script>
+  <link rel="stylesheet" href="campus-pet.css">
+  <script defer src="campus-pet.js"></script>
   <script defer src="campus.js"></script>
   <link rel="stylesheet" href="life.css">
   <link rel="stylesheet" href="outings.css">
@@ -48,6 +56,10 @@
   <script defer src="homework.js"></script>
   <script defer src="grading.js"></script>
   <script defer src="classroom.js"></script>
+  <link rel="stylesheet" href="daily.css">
+  <script defer src="daily.js"></script>
+  <link rel="stylesheet" href="report.css">
+  <script defer src="report.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -80,6 +92,7 @@
       <button data-page="garden"><svg><use href="#leaf"/></svg>我的花园</button>
     </nav>
     <div class="tools">
+      <button id="profileButton" class="circle"></button>
       <button id="sound" class="circle"></button>
       <button id="settings" class="circle" aria-label="设置" title="设置"><svg><use href="#gear"/></svg></button>
     </div>
@@ -95,6 +108,7 @@
     </div>
     <div id="yarn" hidden aria-hidden="true"></div>
     <div id="speech"></div>
+    <button id="today" hidden><img src="icon.svg" alt=""><span>今日推荐练习<small></small></span>›</button>
   </div>
   <section id="exercise" class="sheet">
     <div class="line">
@@ -120,5 +134,6 @@
 <p id="saveError" hidden>进度暂时无法保存，仍可以继续练习。</p>
 <dialog><button id="dismiss" class="circle" title="关闭" aria-label="关闭"><svg><use href="#close"/></svg></button><article></article></dialog>
 <dialog id="roster"></dialog>
+<dialog id="profiles" aria-label="本地档案"></dialog>
 </body>
 </html>

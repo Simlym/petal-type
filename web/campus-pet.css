@@ -1,0 +1,115 @@
+.campusMap{touch-action:none;user-select:none}
+.mapPal,.mapToy{position:absolute;translate:-50% -100%}
+.mapPal,.palActions,.palWords{font-size:clamp(12px,min(1.38cqw,3.2cqh),23px)}
+.mapPal{width:min(8.8cqw,18cqh);--pace:.52s;--look:0px;--tilt:0deg}
+.mapPal{z-index:2}
+.mapPal:is([data-pose=walk],[data-pose=run]){z-index:0}
+.campusMap .landmark{z-index:1}
+.mapPal[data-pose=held],.palActions,.palWords{z-index:3}
+.patPal{display:flex;align-items:flex-end;width:100%;aspect-ratio:120/139;border-radius:48%;cursor:grab;touch-action:none}
+.patPal:active{transform:none;cursor:grabbing}
+.patPal:hover{background:none;filter:drop-shadow(0 0 5px #fff8b2)}
+.patPal .petPal{display:block;width:80%;height:auto;stroke-width:3;overflow:visible;pointer-events:none}
+.patPal span,.palActions,.palWords{white-space:nowrap;background:#fffbed;border:2px solid #8c542f;box-shadow:0 3px #79442566,0 5px 12px #78432830;color:#784329}
+.patPal span{position:absolute;bottom:calc(81% + var(--lift));translate:-50%;pointer-events:none;border-radius:1.4em;padding:.3em .78em;line-height:1.4}
+.patPal span:after{content:'';position:absolute;top:100%;left:calc(50% + var(--tip));translate:-50%;border:.4em solid transparent;border-top-color:#8c542f}
+.patPal span.below{bottom:auto;top:100%}
+.patPal span.below:after{top:auto;bottom:100%;rotate:180deg}
+.palActions,.palWords{position:absolute;padding:.34em;border-radius:1.4em}
+.palActions{display:flex;gap:.2em}
+.palActions button,.palWords button{border-radius:1.25em;padding:.5em .8em;color:#82421b;background:#ffedb4}
+.palActions .palBook,.palWords button.known{color:#166755;background:#d8f1d4}
+.palActions button:hover,.palWords button:hover{background:#ffcf76}
+.palWords{text-align:center;padding:.9em}
+.palWords>button{position:absolute;right:.6em;top:.48em;width:1.9em;height:1.9em}
+.palWords section{display:flex;gap:.4em;margin-top:.65em}
+.palWords section button{flex:1;padding:.35em .8em;background:#f5ebd6}
+.palWords section button[aria-pressed=true]{background:#19705d;color:white}
+.palWords section button:hover{box-shadow:inset 0 0 0 2px #19705d}
+.palWords div{display:grid;grid-template-columns:repeat(2,1fr);gap:.36em;margin:.6em 0}
+.palWords div button{justify-content:space-between;padding:.42em .8em}
+.palWords small{font-size:.88em}
+.mapToy{font-size:min(3.2cqw,7cqh);pointer-events:none}
+.mapPal i{position:absolute;top:29%;right:0;font:900 1.35em/1 sans-serif;color:#ef496d;text-shadow:0 2px white,1px -1px white,-1px -1px white;pointer-events:none;animation:palSpark 1s ease-in-out infinite alternate}
+.patPal .petPal>g{transform-origin:60px 130px;animation:palBreathe 2.8s ease-in-out infinite}
+.patPal .palTail{transform-origin:38px 94px;animation:palWag 1.1s ease-in-out infinite alternate}
+.patPal .palEar{transform-origin:35px 52px;animation:palListen 4s infinite}
+.patPal .palHead{transform-origin:60px 96px;transform:rotate(var(--tilt));transition:transform .2s}
+.patPal .palEye{transform-origin:center;transform-box:fill-box;animation:palBlink 4.2s infinite}
+.patPal .palHead>.palEye{translate:var(--look)}
+.patPal .palHead>g:not(.palEye)>.palEye{translate:calc(-1 * var(--look))}
+.patPal .palWalk{display:none}
+.mapPal[data-pose=run]{--pace:.26s}
+.mapPal:is([data-pose=walk],[data-pose=run]) .palWalk{display:block}
+.mapPal:is([data-pose=walk],[data-pose=run]) .palSeat{display:none}
+.mapPal:is([data-pose=walk],[data-pose=run]) .palHead{transform:translate(26px,4px) scale(.88);transition:none}
+.mapPal:is([data-pose=walk],[data-pose=run]) .petPal>g{animation:palTrot calc(var(--pace) / 2) ease-in-out infinite}
+.mapPal.left:is([data-pose=walk],[data-pose=run]) svg{scale:-1 1}
+.patPal .stride{transform-box:fill-box;transform-origin:50% 0;animation:palStep var(--pace) linear infinite}
+.patPal .stride.far{animation-delay:calc(var(--pace) / -2)}
+.mapPal:is([data-pose=happy],[data-pose=love],[data-pose=sleep],[data-pose=dance]) .palEye{animation:none;transform:scaleY(.12)}
+.mapPal[data-pose=happy] .palHead,.mapPal[data-pose=love] .palHead{animation:palNuzzle .45s ease-in-out 4 alternate}
+.mapPal[data-pose=hello] .palSeat>.palPaw{transform-origin:40px 102px;animation:palWave .32s ease-in-out 6 alternate}
+.mapPal[data-pose=held] .petPal>g{transform-origin:60px 32px;animation:palSwing .4s ease-in-out infinite alternate}
+.mapPal[data-pose=held] svg>ellipse{visibility:hidden}
+.mapPal[data-pose=jump] .petPal>g{animation:palLeap .68s ease-in-out 2}
+.mapPal[data-pose=dance] .petPal>g{animation:palDance .32s ease-in-out 8 alternate}
+.mapPal[data-pose=spin] .petPal>g{transform-origin:60px 75px;animation:palSpin .75s ease-in-out 3}
+.mapPal[data-pose=sleep] .petPal>g{animation:palDoze 1.7s ease-in-out infinite alternate}
+.mapPal[data-pose=sleep] .palHead{transform:translateY(19px) rotate(14deg)}
+.mapPal[data-pose=sleep] i{color:#40589c}
+.mapPal[data-pose=love] i{font-size:2.3em}
+@keyframes palBreathe{50%{transform:scale(1.018,.97)}}
+@keyframes palWag{from{transform:rotate(-16deg)}to{transform:rotate(21deg)}}
+@keyframes palListen{40%,55%{transform:none}45%,51%{transform:rotate(-13deg)}}
+@keyframes palBlink{0%,91%,96%,100%{transform:none}94%{transform:scaleY(.06)}}
+@keyframes palStep{0%,100%{transform:rotate(-32deg)}25%{transform:translateY(-7px)}50%{transform:rotate(32deg)}75%{transform:none}}
+@keyframes palTrot{50%{transform:translateY(-6px)}}
+@keyframes palNuzzle{from{transform:rotate(-12deg)}to{transform:rotate(12deg) translateY(5px)}}
+@keyframes palWave{from{transform:rotate(80deg)}to{transform:rotate(150deg)}}
+@keyframes palSwing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes palLeap{12%,90%{transform:scale(1.1,.84)}50%{transform:translateY(-52px) scale(.95,1.08)}}
+@keyframes palDance{from{transform:rotate(-19deg) translateY(-9px)}to{transform:rotate(19deg)}}
+@keyframes palSpin{50%{transform:translateY(-16px) rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes palDoze{from{transform:scale(1.08,.73)}to{transform:scale(1.04,.8)}}
+@keyframes palSpark{to{transform:translateY(-45%) rotate(15deg)}}
+@media(prefers-reduced-motion:reduce){.mapPal *{animation:none!important;transition:none!important}}
+
+/* Scene props share the pet's foot position. Keep the map interactive beneath them. */
+.palProp{position:absolute;z-index:2;pointer-events:none;font-size:min(3cqw,6.8cqh);line-height:1;translate:-50% -50%;filter:drop-shadow(0 2px 1px #54361c55)}
+.palProp svg{display:block;width:100%;height:100%;stroke:#56382c;stroke-width:2.5}
+.palProp.kick{width:.87em;height:.87em;margin:-.43em 0 0 .7em;animation:fieldGoal 1.22s .7s both}
+.mapPal[data-pose=kick] .palSeat>g ellipse{transform-origin:32px 123px;animation:kickFoot 1.15s}
+.mapPal[data-pose=kick] .petPal>g{animation:kickLean 1.15s}
+@keyframes kickFoot{40%{transform:translate(7px,-3px)}65%,74%{transform:translate(-14px,-9px) rotate(32deg)}}
+@keyframes kickLean{40%{transform:rotate(-14deg)}66%{transform:rotate(9deg)}}
+@keyframes fieldGoal{
+  0%{transform:none;animation-timing-function:ease-out}
+  38%{transform:translate(2.8cqw,-9cqh) rotate(215deg) scale(.86);animation-timing-function:ease-in}
+  70%{transform:translate(5cqw,-4cqh) rotate(360deg) scale(.75)}
+  84%{transform:translate(5.3cqw,-5.8cqh) rotate(420deg) scale(.72)}
+  100%{transform:translate(5.5cqw,-4cqh) rotate(470deg) scale(.7)}
+}
+.palProp.fish{width:1.18em;height:.83em;margin:-7cqh 0 0 5cqw;animation:pondSwim 4.5s ease-in-out both}
+.palProp.fish:after,.palProp.fish:before{content:'';position:absolute;left:0;top:20%;border:1.5px solid white;border-radius:50%;width:.22em;height:.22em;background:#baf6ff99;animation:pondBubble 1.4s infinite}
+.palProp.fish:after{animation-delay:-.65s;left:18%;scale:.7}
+@keyframes pondSwim{0%,100%{transform:translateX(2cqw)}44%{transform:translate(-1.9cqw,1cqh) rotate(-12deg)}54%{transform:translate(-1.9cqw,1cqh) scaleX(-1)}94%{transform:translateX(2cqw) scaleX(-1)}}
+@keyframes pondBubble{to{translate:0 -1.12em;opacity:0}}
+.mapPal[data-pose=fish] .palHead{animation:pondPeek 2.2s alternate infinite}
+@keyframes pondPeek{from{transform:rotate(7deg)}to{transform:translate(11px,13px) rotate(24deg)}}
+.palProp.eat{margin:-.46em 0 0 -.75em;animation:palSnack 2.1s both}
+.mapPal[data-pose=eat] .palHead{animation:palNibble .52s 4}
+@keyframes palSnack{50%{transform:scale(1)}82%{transform:translate(.32em,-.2em) scale(.65)}100%{transform:translate(.52em,-.64em) scale(0)}}
+@keyframes palNibble{50%{transform:translate(-9px,24px) rotate(-16deg)}}
+.palProp.read{margin-top:-.43em;animation:palPages 1.55s alternate infinite}
+@keyframes palPages{to{transform:rotate(8deg) scaleX(.89)}}
+.mapPal[data-pose=read] .palHead{animation:palRead 1.4s alternate infinite}
+@keyframes palRead{from{transform:translate(-6px,8px) rotate(-9deg)}to{transform:translate(6px,8px) rotate(9deg)}}
+.palProp.garden{font-size:min(2.4cqw,5.6cqh);animation:palButterfly 2.1s both}
+@keyframes palButterfly{0%{transform:translate(2em,-1em)}40%{transform:translate(1.1em,-2.6em) rotate(-28deg)}70%{transform:translate(-.62em,-2em)}100%{transform:translateY(-1.18em) scale(.65)}}
+.mapPal[data-pose=garden] .palHead{animation:palNuzzle .65s alternate 4}
+.palProp.wave,.palProp.bell{margin:-1.45em 0 0 1.55em;font-size:min(2.3cqw,5cqh);transform-origin:center bottom;animation:palGreeting .3s alternate 8}
+.mapPal[data-pose=wave] .palSeat>.palPaw{transform-origin:40px 102px;animation:palWave .3s ease-in-out 8 alternate}
+.mapPal[data-pose=bell] .palEar{animation:palGreeting .27s alternate 6}
+@keyframes palGreeting{from{rotate:-18deg}to{rotate:18deg}}
+@media(prefers-reduced-motion:reduce){.palProp,.palProp:before,.palProp:after{animation:none!important}}

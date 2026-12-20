@@ -49,18 +49,20 @@ window.Arcade = (() => {
     audioSettings()
     const d = state.difficulty
     signal('来场限时挑战，还是玩一局熟悉的游戏？')
-    root().innerHTML = `<div class="line"><h1>游戏乐园</h1><span id="arcade-badges">已获奖章　${Object.keys(state.records).length} / 15</span>
+    root().innerHTML = `<div class="line"><h1>游戏乐园</h1><button id="arcade-badges">已获奖章　${GameRecords.medals().size} / 15 · 查看纪录 ›</button>
       <div class="switch" aria-label="游戏难度">${levels.map((label,i) =>
         `<button data-level="${i}" aria-pressed="${i===d}">${label}</button>`).join('')}</div></div>
       ${Rush.cards(d)}
       <div class="games">${games.map((g,i) => {
-        const best = state.records[g.art+d]
+        const best = GameRecords.best(g.art,d)
+        const old = state.records[g.art+d]
         return `<button data-game="${i}">
           <span class="scene ${g.art}">${cover[i]}</span>
           <b>${g.name}</b><small>${g.modes[d]}</small>
-          <span class="record">${best ? '★  最好 ' + best + ' 分' : '开始游戏  ›'}</span>
+          <span class="record">${old && (!best || old>best.score) ? '历史 '+old+' 分' : best ? '★ 最好 ' + best.score + ' 分' : '开始游戏  ›'}</span>
         </button>`
       }).join('')}</div>`
+    $('#arcade-badges').onclick = GameRecords.show
     root().querySelectorAll('[data-level]').forEach(btn => {
       btn.onclick = () => {
         state.difficulty = +btn.dataset.level
@@ -74,7 +76,8 @@ window.Arcade = (() => {
     leave()
     if (index >= games.length) return Rush.open(index - games.length, state.difficulty, mount)
     const game = games[index], d = state.difficulty
-    round = {index, d, game, goal:game.goals[d], progress:0, score:0, streak:0, jumps:0, paused:false}
+    round = {index, d, game, art:game.art, subject:GameRecords.type(game.art,d),
+      correct:0, attempts:0, elapsed:0, goal:game.goals[d], progress:0, score:0, streak:0, jumps:0, paused:false}
     audioSettings()
     root().innerHTML = `<div class="line game-top">
       <button class="pick" id="lobby">‹ 返回</button><h1>${game.name}</h1><small>${levels[d]}</small>
@@ -87,6 +90,8 @@ window.Arcade = (() => {
     $('#continue').onclick = togglePause
     signal(game.line)
     ;[sky, pond, road][index].init()
+    round.origin=performance.now()
+    Learning.cue()
     stats()
     if (index === 0) fly()
   }
@@ -108,20 +113,20 @@ window.Arcade = (() => {
     signal(hint)
   }
   function finish() {
-    const {game,index,d,goal,score} = round
+    const {game,index,d,goal,score,subject} = round
+    const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
+    const old=state.records[game.art+d] || 0
+    const message=earned?'获得新奖章':improved && score>old?'新纪录！':'最好 '+Math.max(old,best.score)+' 分'
     leave()
     audioSettings()
-    const recordKey = game.art+d
-    const best = state.records[recordKey] || 0
-    state.records[recordKey] = Math.max(best,score)
-    save()
     audio.win()
     consecutive++
-    signal(consecutive % 3 ? (best ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？') : '完成三轮啦，伸伸手，看看远处吧。')
+    signal(consecutive % 3 ? (!earned ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？') : '完成三轮啦，伸伸手，看看远处吧。')
     const result = [`接住了 ${goal} 颗星星`, `采到了 ${goal} 朵花`, `送出了 ${goal} 封信`][index]
     root().innerHTML = `<div class="game-end">
       <div class="medal">${star}</div><h2>${result}！</h2>
-      <p>${game.name} · ${levels[d]}　<b>${score} 分</b>　${!best ? '获得新奖章' : score>best ? '新纪录！' : '最好 ' + best + ' 分'}</p>
+      <p>${game.name} · ${levels[d]}　<b>${score} 分</b>　${message}</p>
+      <div class="roundStats">${GameRecords.labels[subject]}　${metrics.speed} 正确键/分　准确率 ${PracticeStats.percent(metrics)}</div>
       <div class="choices"><button id="lobby">换个游戏</button><button id="replay" class="primary">再玩一次</button>
       ${d<2 ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div>`
     $('#lobby').onclick = mount
@@ -137,6 +142,7 @@ window.Arcade = (() => {
     if (Rush.active()) return Rush.pause()
     if (!round || round.paused) return
     cancelAnimationFrame(frame)
+    round.held=performance.now()
     round.paused = true
     audioSettings()
     $('#rest').hidden = false
@@ -148,7 +154,9 @@ window.Arcade = (() => {
     if (Rush.active()) return Rush.togglePause()
     if (!round) return
     if (!round.paused) return pause()
+    round.origin+=performance.now()-round.held
     round.paused = false
+    Learning.cue()
     audioSettings()
     $('#rest').hidden = true
     $('#pause').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg>'
@@ -197,6 +205,20 @@ window.Arcade = (() => {
     }
     frame = requestAnimationFrame(tick)
   }
+  function record(c,target,item,pos) {
+    const elapsed=performance.now()-round.origin
+    const activeMs=elapsed-round.elapsed
+    round.elapsed=elapsed
+    round.attempts++
+    if (c===target) round.correct++
+    Learning.press({module:round.game.art,course:round.d+'/'+round.subject,activeMs,attempt:round.attempt ||= {},
+      actual:c,target,item,pos})
+  }
+  function roadItem({meaning,word}) {
+    if (round.d!==1) return {text:meaning,keys:word}
+    const py=pinyinPro.pinyin(meaning,{toneType:'none'})
+    return {text:meaning,keys:word,pinyin:py.replaceAll(' ','').toUpperCase()===word?py:word}
+  }
   const sky = {
     init() {
       const n = round.d+2
@@ -217,7 +239,8 @@ window.Arcade = (() => {
     },
     spawn(s) {
       const used = round.stars.map(other => other.key)
-      s.key = shuffle(round.pool).find(c => !used.includes(c))
+      const choices=shuffle(round.pool).filter(c=>!used.includes(c))
+      s.key = Math.random()<.5 ? Learning.prefer(choices,Learning.keyScore)[0] : choices[0]
       s.el.lastChild.textContent = s.key
       s.y = 0
       s.el.style.top = '15%'
@@ -225,6 +248,7 @@ window.Arcade = (() => {
     },
     key(c) {
       const s = round.stars.find(star => star.key === c)
+      record(c,s?.key ?? null)
       if (!s) return miss('挑一颗星星，按它肚子里的字母。')
       sparkle(s.el)
       good(10 + Math.round(5 * s.y))
@@ -254,7 +278,8 @@ window.Arcade = (() => {
     },
     target() {
       const possibles = round.cells.map((c,i) => i).filter(i => this.distance(i, round.at) >= 2)
-      round.flower = shuffle(possibles)[0]
+      const choices=shuffle(possibles)
+      round.flower = Math.random()<.5 ? Learning.prefer(choices,i=>Learning.keyScore(round.cells[i]))[0] : choices[0]
       round.min = this.distance(round.flower, round.at)
       round.steps = 0
     },
@@ -271,7 +296,9 @@ window.Arcade = (() => {
     },
     key(c) {
       const to = round.cells.indexOf(c)
-      if (to<0 || this.distance(to,round.at)!==1) {
+      const legal=to>=0 && this.distance(to,round.at)===1
+      record(c,legal?c:null)
+      if (!legal) {
         const near = round.cells.filter((_,i) => this.distance(i,round.at)===1)
         return miss('只跳到旁边亮着的荷叶哦！试试 ' + near.join('、') + '。')
       }
@@ -292,7 +319,7 @@ window.Arcade = (() => {
   }
   const road = {
     init() {
-      round.queue = shuffle(words[round.d]).slice(0, round.goal)
+      round.queue = Learning.prefer(shuffle(words[round.d]),q=>Learning.wordScore(roadItem(q)),2).slice(0, round.goal)
       round.offset = 0
       round.mistakes = 0
       $('#field').innerHTML = `<div class="postcard"><div>${letter}<strong></strong></div><div id="spelling"></div></div>
@@ -314,6 +341,7 @@ window.Arcade = (() => {
     key(c) {
       const target = round.queue[round.progress].word
       const letter = target[round.offset]
+      record(c,letter,roadItem(round.queue[round.progress]),round.offset)
       if (letter !== c) {
         round.mistakes++
         return miss('下一步按 ' + (letter === ' ' ? '空格' : letter) + '，小猫在等你哦！')

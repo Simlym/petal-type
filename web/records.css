@@ -1,0 +1,18 @@
+#arcade-badges {padding:.35em .65em;background:#eaf5d9;border:2px solid #bed596;font-size:clamp(14px,1.9vh,18px)}
+#arcade-badges:hover {background:#dcf1bb}
+.recordFilters {display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+.recordFilters select {padding:7px 10px;background:#fff0ce;border:2px solid #dec899}
+.recordTable {max-height:46vh;overflow:auto;font-size:clamp(14px,1.9vh,17px);font-variant-numeric:tabular-nums}
+.recordTable table {width:100%;border-spacing:0}
+.recordTable th,.recordTable td {padding:5px 4px;border-bottom:1px solid #eedfc1}
+.recordTable th {position:sticky;top:0;background:#fff0ce}
+.recordTable tr>:first-child {font-weight:700;text-align:left;padding-left:9px}
+.recordTable::-webkit-scrollbar {width:9px}
+.recordTable::-webkit-scrollbar-thumb {border-radius:10px;background:#cfb58e}
+.recordTable::-webkit-scrollbar-track {background:#fff4dd}
+dialog:has(#practiceStats) {padding-block:24px}
+.legacyRecord {background:#f3efe5;color:#706353}
+article .recordNote {font-size:15px;line-height:1.6;margin:14px 0 0}
+#arcade .game-end {padding:calc(2 * var(--u)) 0}
+.game-end .roundStats {font-size:clamp(15px,2.2vh,21px);margin:.5em 0 1em;color:#427448;font-weight:700}
+#practiceStats {font-size:16px;line-height:1.5}
