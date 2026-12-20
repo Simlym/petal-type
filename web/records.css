@@ -15,4 +15,5 @@ dialog:has(#practiceStats) {padding-block:24px}
 article .recordNote {font-size:15px;line-height:1.6;margin:14px 0 0}
 #arcade .game-end {padding:calc(2 * var(--u)) 0}
 .game-end .roundStats {font-size:clamp(15px,2.2vh,21px);margin:.5em 0 1em;color:#427448;font-weight:700}
-#practiceStats {font-size:16px;line-height:1.5}
+#practiceStats {font-size:16px;line-height:1.6;margin-bottom:12px;background:#f5efdf;border-radius:12px;padding:6px}
+#practiceStats summary {cursor:pointer;font-weight:700}

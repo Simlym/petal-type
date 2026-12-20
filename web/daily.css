@@ -2,7 +2,6 @@
 #today:hover {background:#ffe9a4;transform:translateY(-2px)}
 #today img {width:2.15em}
 #today small {display:block;color:#527439;font-size:.82em;margin-top:2px}
-#todaySettings {margin:8px auto 12px;font-size:15px;padding:6px 12px}
 .dailyPanel h2 {margin:0 0 12px}
 .dailyPanel p {font-size:17px;line-height:1.6}
 .dailyPanel > .primary {margin-top:20px}
@@ -23,7 +22,5 @@
 #dailyKeys .now {background:#fa7898;color:white;border-color:#b64366;box-shadow:0 3px #b64366}
 @media(max-height:700px) {
   #today {padding:6px 10px;gap:6px}
-  dialog:has(#todaySettings) {padding-block:18px}
-  dialog:has(#todaySettings) .options {padding-bottom:6px}
   #dailyKeys {margin:14px auto}
 }

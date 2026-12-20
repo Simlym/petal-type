@@ -424,23 +424,43 @@ function library() {
   }
   $('#openStudio').onclick = () => showPage('studio')
 }
-function settings() {
+function practiceSummary() {
   const totals=Learning.totals()
   const speed=totals.elapsed ? totals.speed+' 正确键/分' : '键速 —'
   const seconds=Math.round(totals.elapsed/1000)
   const duration=Math.floor(seconds/60)+' 分 '+seconds%60+' 秒'
   const first=PracticeStats.percent({correct:totals.firstCorrect,attempts:totals.first})
-  const options = [['effects','按键和过关音效'],['animate','小猫和按键动画']]
-  popup('<h2>设置</h2><div class="options"><label>闯关和游戏背景音乐<select name="theme">' +
-    Object.entries(themes).map(([key,label]) => '<option value="' + key + '">' + label + '</option>').join('') +
-    '</select></label>' + options.map(([key,title]) =>
-    '<label>' + title + '<input type="checkbox" name="' + key + '"' + (state[key]?' checked':'') + '></label>').join('') +
-    '<label>乐曲示范速度<select name="step"><option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option></select></label>' +
-    '</div><p>乐曲的琴声单独播放。点右上角喇叭可全部静音。</p><p>用实体键盘，切到英文输入法，不用按 Shift。</p>'+
-    '<button id="todaySettings" class="pick">今日推荐练习 ›</button> <button id="parents" class="pick">家长中心 ›</button><div id="practiceStats">升级后练习 '+duration+'　'+speed+
-    '<br>按对 '+totals.correct+' / '+totals.attempts+' 键　准确率 '+PracticeStats.percent(totals)+'　首次正确率 '+first+
-    '<br>闯关、浇水、乐曲和词语累计按对 '+state.correct+' 次　准确率 '+PracticeStats.percent(state)+'</div>'+
-    '<div class="progressActions"><button id="learningProfile">学习档案</button><button id="resetProgress">重置进度</button><button class="primary" id="ok">完成</button></div>')
+  return `<details id="practiceStats">
+    <summary>练习统计</summary>
+    升级后练习 ${duration}　${speed}<br>
+    按对 ${totals.correct} / ${totals.attempts} 键　准确率 ${PracticeStats.percent(totals)}　首次正确率 ${first}<br>
+    闯关、浇水、乐曲和词语累计按对 ${state.correct} 次　准确率 ${PracticeStats.percent(state)}
+  </details>`
+}
+function settings() {
+  popup(`<div class="settingsPanel">
+    <h2>设置</h2>
+    <div class="options">
+      <label>${icon('music')}背景音乐<select name="theme">
+        ${Object.entries(themes).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}
+      </select></label>
+      <label>${icon('speaker')}按键与过关音效<input type="checkbox" name="effects" ${state.effects?'checked':''}></label>
+      <label>${icon('leaf')}小猫与按键动画<input type="checkbox" name="animate" ${state.animate?'checked':''}></label>
+      <label>${icon('play')}乐曲示范速度<select name="step">
+        <option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option>
+      </select></label>
+    </div>
+    <div class="settingsLinks">
+      <button id="todaySettings">今日推荐</button>
+      <button id="learningProfile">学习档案</button>
+      <button id="parents">家长中心</button>
+    </div>
+    <div class="settingsFooter">
+      <button id="settingsHelp">使用帮助</button>
+      <button id="resetProgress">重置进度</button>
+      <button class="primary" id="ok">完成</button>
+    </div>
+  </div>`)
   $('.options select[name="step"]').value = state.step
   $('.options select[name="theme"]').value = state.music ? state.theme : 'off'
   $('.options').onchange = event => {
@@ -455,6 +475,14 @@ function settings() {
     save()
   }
   $('#ok').onclick = () => dialog.close()
+  $('#settingsHelp').onclick = () => {
+    $('article').innerHTML = `<h2>使用帮助</h2>
+      <p>用实体键盘练习时，请切到英文输入法，无需按 Shift。</p>
+      <p>背景音乐用于闯关和游戏，乐曲的琴声单独播放。</p>
+      <p>点主界面右上角的喇叭可全部静音。</p>
+      <div class="choices"><button class="primary" id="helpBack">返回设置</button></div>`
+    $('#helpBack').onclick = settings
+  }
   $('#todaySettings').onclick = Daily.open
   $('#parents').onclick = ParentReport.open
   $('#learningProfile').onclick = learningPanel
@@ -462,7 +490,7 @@ function settings() {
 }
 function learningPanel() {
   const rows=Learning.entries()
-  $('article').innerHTML='<h2>学习档案</h2><div class="studyTypes"></div>'+
+  $('article').innerHTML='<h2>学习档案</h2>'+practiceSummary()+'<div class="studyTypes"></div>'+
     '<div class="studyRows"></div><p>独立答对按首次作答统计。跟打可练键位，词语和音节需默写才计入独立答对。</p>'+
     '<button class="primary" id="studyBack">返回设置</button>'
   const groups=[['键位',['key']],['词语',['en','zh']],['音节',['sound']],['作业',['question']]]

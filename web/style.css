@@ -124,8 +124,34 @@ dialog::backdrop {background:#29251961;backdrop-filter:blur(3px)}
 h2 {font-size:26px;margin-bottom:20px}
 p {line-height:1.8;color:#74624d}
 #saveError {position:fixed;bottom:0;background:white}
-.options {padding:0 5% 18px}
-.options label {display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;padding:14px 0;border-bottom:1px solid #ecdfc7}
+dialog:has(.settingsPanel) {width:min(510px,94vw);padding:22px 30px 26px}
+.settingsPanel h2 {margin-bottom:10px}
+.options label {display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;min-height:58px;cursor:pointer}
+.options label+label {border-top:1px solid #eee5d2}
+.options svg {color:var(--leaf);width:21px}
+.options select {margin-left:auto;width:116px;padding:7px 10px}
+.options input[type="checkbox"] {
+  appearance:none;margin:0 0 0 auto;width:48px;height:28px;padding:3px;
+  background:#c5bbaa;border-radius:20px
+}
+.options input::before {content:"";display:block;width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 1px 3px #49362040}
+.options input:checked {background:var(--leaf)}
+.options input:checked::before {transform:translateX(20px)}
+.options input:focus-visible {outline:3px solid #5287c8;outline-offset:2px}
+.settingsLinks {display:grid;grid-template-columns:repeat(3,1fr);background:#f5efdf;border-radius:14px;margin:14px 0 20px}
+.settingsLinks button {font-size:16px;min-height:46px;gap:6px}
+.settingsLinks button::after {content:"›";color:#977a55;font-size:19px}
+.settingsLinks button:hover {background:#ede2cb}
+.settingsFooter {display:flex;align-items:center;gap:10px}
+.settingsFooter button:not(.primary) {font-weight:500;font-size:15px;color:#79624e;padding:10px 5px}
+.settingsFooter .primary {margin-left:auto;min-width:112px;font-size:17px}
+@media(max-width:460px) {
+  dialog:has(.settingsPanel) {padding-inline:16px}
+  .options label,.settingsLinks button {font-size:14px;gap:4px}
+  .options select {width:100px;font-size:14px}
+  .settingsFooter {gap:2px}
+  .settingsFooter .primary {min-width:0}
+}
 input[type="checkbox"] {width:23px;height:23px;accent-color:var(--leaf);cursor:pointer}
 select {padding:5px 10px;background:#f3ead8;font-size:16px}
 
@@ -209,7 +235,7 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
   #garden .line {margin-bottom:1.5vh}
   #board {padding-top:1.3%;padding-bottom:1.8%}
   #letters {margin-top:4.9vh;margin-bottom:2vh}
-  .options label {padding:9px 0}
+  .options label {min-height:50px}
 }
 .spark {position:fixed;font:bold 28px sans-serif;color:#ffb024;pointer-events:none;text-shadow:0 1px #fff;animation:float .5s ease-out forwards}
 @keyframes float {to {opacity:0;transform:translate(8px,-38px) rotate(20deg)}}
@@ -244,8 +270,6 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 .still #huahua {cursor:pointer}
 .progressActions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:20px}
 .progressActions button{min-width:7.2em}
-#resetProgress{background:#fff6e5;color:#785537;border-color:#c5a37a;box-shadow:0 3px #d7b992}
-#resetProgress:hover{background:#ffebc9}
 #confirmReset{color:#923e2b;background:#ffe9db;border-color:#c78164;box-shadow:0 3px #cf9072}
 #confirmReset:hover{background:#ffd7c2}
 .resetChoices{display:grid;gap:1em;text-align:left}
