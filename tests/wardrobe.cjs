@@ -53,13 +53,12 @@ async function check(browser){
     await click(`[data-feature="${key}"][data-value="2"]`)
     assert.equal((await people())[0].design[key],2)
   }
-  await select('tab',1)
+  await select('wear-category',1)
   await pick('cut',11)
   await select('tab',2)
   await pick('bottom',9)
-  await select('part',1)
   await pick('trim',6)
-  await select('part',2)
+  await select('tab',9)
   await pick('sole',3)
   await pick('shoes',8)
   await select('tab',3)
@@ -73,7 +72,7 @@ async function check(browser){
   await click('.landmark:has-text("生活小屋")')
   await click('[data-scene="closet"]')
   assert.deepEqual((await people())[0],first)
-  await select('tab',5)
+  await select('wear-category',5)
   for(const [width,height] of [[1440,780],[1280,720],[900,610]]){
     await page.setViewportSize({width,height})
     assert.ok(await page.locator('.wearOptions').evaluate(el=>{
@@ -110,7 +109,7 @@ async function check(browser){
     assert.deepEqual((await people())[0],worn)
   }
   assert.equal(await mirror.locator('.knee .trouser').count(),2)
-  await select('tab',1)
+  await select('wear-category',1)
   await pick('cut',1)
   assert.equal(await mirror.getAttribute('data-motion'),'jump')
   assert.equal((await people())[0].bottom,12)
@@ -131,7 +130,7 @@ async function check(browser){
     return problems
   })
   assert.deepEqual(issues,[])
-  await select('tab',0)
+  await select('wear-category',0)
   for(const i of [1,2]){
     await page.selectOption('#wearer',String(i))
     await pick('avatar',31)

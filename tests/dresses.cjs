@@ -25,7 +25,7 @@ async function check(browser){
   })))
   await click('nav [data-page=classroom]')
   await open()
-  await select('tab',5)
+  await select('wear-category',5)
   for(let part=0;part<4;part++){
     await select('part',part)
     assert.equal(await page.locator('[data-look]').count(),3)
@@ -33,6 +33,7 @@ async function check(browser){
     assert.equal((await read()).people[0].dress,part?part*3-2:0)
   }
   await click('#undoLook')
+  await select('wear-category',1)
   await select('tab',8)
   const rack=page.locator('.dressRack')
   assert.equal(await rack.locator('button').count(),9)
@@ -54,6 +55,7 @@ async function check(browser){
   }
   await click('#rollLook')
   assert.ok((await read()).people[0].dress)
+  await select('wear-category',5)
   await select('tab',6)
   await select('style',5)
   const chosen=(await read()).people[0]
@@ -67,15 +69,16 @@ async function check(browser){
   await page.reload()
   await open()
   await click('#nextWearer')
-  await select('tab',7)
+  await select('wear-category',7)
   assert.equal(await page.locator('[data-favorite]').count(),2)
   await select('favorite',0)
   const other=(await read()).people[1]
   assert.deepEqual([other.dress,other.cut,other.bottom,other.avatar],[saved.dress,8,6,12])
+  await select('wear-category',1)
   await select('tab',8)
   await click('[data-kind=dress][data-value="0"]')
   assert.equal(await page.locator('.mirror .knee .trouser').count(),2)
-  await select('tab',7)
+  await select('wear-category',7)
   await select('favorite',0)
   await select('favorite',1)
   assert.equal((await read()).people[1].dress,0)

@@ -140,6 +140,12 @@ const Campus = (() => {
     const {options}=Stylist
     const looks=[...Atelier.looks.map(x=>({...x,items:{...x.items,dress:0}})),...Dresses.looks]
     const collections=['经典校园','公主礼服','梦幻蓬蓬','花园日常']
+    const wardrobeCategories=[
+      {name:'头像',tabs:[0,4]},
+      {name:'服装',tabs:[1,2,9,8,3]},
+      {name:'搭配',tabs:[5,6]},
+      {name:'收藏夹',tabs:[7]}
+    ]
     let favorites=Stylist.readFavorites(data.favoriteLooks)
     function wardrobe(i,tab=0,original=null,part=0,message='') {
       if(!people.length) return edit(data)
@@ -160,8 +166,9 @@ const Campus = (() => {
           portrait({...p,[key]:n},key!=='cut',key)
         return `<button data-kind="${key}" data-value="${n}" aria-pressed="${index(p[key],options[key])===n}">${sample}${name}</button>`
       }).join('')}</div>`
-      const tabs=['经典头像','上衣','裤裙和鞋','配饰','捏脸','套装',locks.size?'已锁 '+locks.size:'风格·锁定','收藏夹','连衣裙']
-      const sections=[[],[],['裤裙','裤裙颜色','鞋款'],['发饰','领饰','挎包'],['发型','发色','脸型','眼睛','嘴型','眼镜','脸颊'],[],[],[],[]][tab]
+      const tabs=['经典头像','上衣','裤裙','配饰','捏脸','套装',locks.size?`风格与锁定（${locks.size}）`:'风格与锁定','收藏夹','连衣裙','鞋子']
+      const category=wardrobeCategories.find(group=>group.tabs.includes(tab))
+      const sections={3:['发饰','领饰','挎包'],4:['发型','发色','脸型','眼睛','嘴型','眼镜','脸颊']}[tab]||[]
       function content() {
         if(tab===8)return `<div class="dressRack">${Dresses.list.map(({name,tone},j)=>
           `<button data-kind="dress" data-value="${j+1}" aria-pressed="${current.dress===j+1}" style="--wash:${tone[0]}">
@@ -210,7 +217,8 @@ const Campus = (() => {
           return `<div class="mixGrid">${Faces.lists[key].map((name,n)=>`<button data-feature="${key}" data-value="${n}" aria-pressed="${!!p.design&&design[key]===n}">${Characters.thumbnail(active,0,{...design,[key]:n})}${name}</button>`).join('')}</div>`
         }
         if(tab===1) return `<h3>款式</h3>${choices('cut')}<h3>颜色</h3>${choices('outfit')}`
-        if(tab===2) return (part===0?choices('bottom'):part===1?choices('trim'):choices('sole'))+'<h3>鞋子颜色</h3>'+choices('shoes')
+        if(tab===2) return `<h3>款式</h3>${choices('bottom')}<h3>颜色</h3>${choices('trim')}`
+        if(tab===9) return `<h3>款式</h3>${choices('sole')}<h3>颜色</h3>${choices('shoes')}`
         if(part) return choices(part===1?'neck':'bag')
         return `<div class="clipGrid">${options.clip.map((name,n)=>`<button data-kind="clip" data-value="${n}" aria-pressed="${index(p.clip,options.clip)===n}">${Characters.thumbnail(active,n,p.design)}${name}</button>`).join('')}</div>`
       }
@@ -229,7 +237,10 @@ const Campus = (() => {
         <small>${i+1} / ${people.length}</small>
         <button id="rollLook" ${allLocked?'disabled':''}>${allLocked?'全部已锁':'智能搭配'}</button>
         <button id="saveLook" ${saved?'disabled':''}>${saved?'♥ 已收藏':'♡ 收藏'}</button></div>
-        <div class="wearTabs">${[5,8,6,7,4,0,1,2,3].map(n=>`<button data-tab="${n}" aria-pressed="${tab===n}">${tabs[n]}</button>`).join('')}</div>
+        <div class="wearTabs" role="group" aria-label="换装分类">${wardrobeCategories.map(group=>
+          `<button data-wear-category="${group.tabs[0]}" aria-pressed="${category===group}">${group.name}</button>`).join('')}</div>
+        ${category.tabs.length>1?`<div class="wearSubTabs" role="group" aria-label="${category.name}选项">${category.tabs.map(n=>
+          `<button data-tab="${n}" aria-pressed="${tab===n}">${tabs[n]}</button>`).join('')}</div>`:''}
         ${tab===5?`<div class="wearParts collections">${collections.map((name,j)=>`<button data-part="${j}" aria-pressed="${part===j}">${name}</button>`).join('')}</div>`:''}
         ${sections.length?`<div class="wearParts">${sections.map((t,n)=>`<button data-part="${n}" aria-pressed="${part===n}">${t}</button>`).join('')}</div>`:''}
         <div class="wearOptions">${content()}</div>
@@ -272,7 +283,14 @@ const Campus = (() => {
         root.querySelectorAll('[data-pose]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b))
       })
       root.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>apply(looks[b.dataset.look].items))
-      root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>wardrobe(i,+b.dataset.tab,original))
+      for(const attribute of ['data-wear-category','data-tab']){
+        root.querySelectorAll(`[${attribute}]`).forEach(button=>button.onclick=()=>{
+          if(button.getAttribute('aria-pressed')==='true')return
+          const next=button.getAttribute(attribute)
+          wardrobe(i,+next,original)
+          root.querySelector(`[${attribute}="${next}"]`).focus()
+        })
+      }
       root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>wardrobe(i,tab,original,+b.dataset.part))
       root.querySelectorAll('[data-feature]').forEach(b=>b.onclick=()=>apply({design:{...design,[b.dataset.feature]:+b.dataset.value}}))
       root.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{

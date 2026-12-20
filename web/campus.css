@@ -91,13 +91,17 @@
 }
 .jumping .buddy{z-index:1}
 .fittings{width:59%;height:93%;padding:1em 1.15em;background:#fffdf4;border-radius:24px;box-shadow:0 6px #cb835a;display:flex;flex-direction:column;gap:1.2vh;font-size:.94em}
-.wearRow,.wearTabs{display:flex;align-items:center;gap:.5em}
-.wearRow select{flex:1;min-width:0}
+.wearRow{display:flex;align-items:center;gap:.5em}
+#wearer{flex:0 1 12em;min-width:0;text-overflow:ellipsis}
 .wearRow small{text-align:center;white-space:nowrap;font-size:.76em;color:#825635}
-.wearTabs{justify-content:space-between;padding:.26em;background:#f6ead6;border-radius:16px}
+.wearTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.24em;padding:.24em;background:#f6ead6;border-radius:16px}
 .fittings button,.fittings select{padding:.42em .76em;background:#f7ebd9;border-radius:12px}
-.fittings select{max-width:67%;text-overflow:ellipsis}
-.wearTabs button{flex:1;background:none;white-space:nowrap}
+.fittings .wearTabs button{background:none;padding:.42em .2em;white-space:nowrap}
+.fittings .wearTabs button[aria-pressed=true]{background:#227c69}
+.wearSubTabs{display:flex;flex-wrap:wrap;gap:.36em}
+.fittings .wearSubTabs button{padding:.35em .66em;font-size:.94em;white-space:nowrap}
+.fittings .wearSubTabs button[aria-pressed=true]{background:#d8eee5;color:#216553}
+.wearTabs button:hover,.wearSubTabs button:hover{box-shadow:inset 0 0 0 2px #57b59f}
 .wearOptions{flex:1;min-height:0;overflow:auto}
 .wearOptions h3{font-size:1em;margin:.3em 0;color:#945832}
 .wearOptions button{margin:.15em;gap:.36em}
@@ -119,15 +123,17 @@
 .wearChoices button{padding:.5em .1em;margin:0;font-size:.94em;white-space:nowrap;min-width:0}
 .wearChoices button:has(svg){flex-direction:column;font-size:.86em}
 .wearChoices svg{width:96%;height:5vh;stroke:none;overflow:hidden}
-.wearChoices.shoes svg{height:3.5vh}
-@media(max-height:700px){.wearChoices.outfit button{padding-inline:.15em!important}.wearOptions h3{font-size:.92em}.wearChoices svg{height:4vh}}
+.wearChoices.sole svg,.wearChoices.shoes svg{height:3.5vh}
+@media(max-height:700px){.wearChoices.outfit button{padding-inline:.15em!important}.wearOptions h3{font-size:.92em}.wearChoices svg{height:4vh}.wearChoices.sole svg,.wearChoices.shoes svg{height:3vh}}
 
 .wearParts{display:flex;gap:.32em}
-.wearParts button,.wearTabs button{flex:1;font-size:.94em;padding:.4em .26em}
+.wearParts button{flex:1;font-size:.94em;padding:.4em .26em}
 .mixGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.35em}
 .mixGrid button{flex-direction:column;min-width:0;margin:0;padding:.28em;font-size:.86em}
 .mixGrid svg{height:7vh;width:100%;stroke:none}
-.wearChoices.cut,.wearChoices.trim,.wearChoices.shoes,.wearChoices.bottom{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wearChoices.shoes{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wearChoices.bottom{grid-template-columns:repeat(7,minmax(0,1fr))}
+.wearChoices.bottom button{font-size:min(.86em,1.55cqw)}
 .wearChoices.trim{grid-template-columns:repeat(6,minmax(0,1fr))}
 .wearChoices.cut,.wearChoices.sole{grid-template-columns:repeat(5,minmax(0,1fr))}
 .wearChoices.neck{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -157,14 +163,11 @@
 .lookGrid svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;filter:drop-shadow(0 2px 2px #57283826)}
 .lookGrid small{font-size:.72em;color:#775342;white-space:nowrap}
 .lookColors{display:flex;gap:.32em;font-size:.72em;margin:.26em 0}
-.wearTabs{gap:.12em}
 @media(max-height:660px){.lookColors{display:none}.lookGrid button{gap:.16em}.mirror{height:81%}}
 /* The same three-card shelf fits the short desktop layout. */
 .fittings .wearRow:first-child{gap:.36em}
 .fittings .wearRow:first-child button{white-space:nowrap}
-.fittings .wearTabs button{font-size:min(.91em,1.65cqw);padding-inline:.15em}
-.fittings .wearTabs [data-tab="6"]{flex:1.3}
-#rollLook{background:#ffdb99;color:#754322}
+#rollLook{margin-inline-start:auto;background:#ffdb99;color:#754322}
 #saveLook{background:#ffe1df;color:#99415a;min-width:5.6em}
 #saveLook:disabled{background:#ffeaf0;color:#bc4064;cursor:default}
 #rollLook:disabled,#unlockAll:disabled{opacity:.6;cursor:default}
@@ -212,6 +215,5 @@
 .lockGrid [data-lock=dress]{grid-column:span 2}
 .lockGrid [data-lock=dress] .lockSample{width:54%}
 @container(max-width:1000px){
-  .fittings .wearTabs button{font-size:min(.86em,1.59cqw)}
   .dressRack button{font-size:.78em}
 }

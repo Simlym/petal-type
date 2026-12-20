@@ -48,6 +48,7 @@ async function check(browser){
       }
     }
   })
+  await click('[data-wear-category="5"]')
   await click('[data-tab="6"]')
   await click('[data-lock=bottom]')
   await click('[data-lock=neck]')
@@ -64,13 +65,14 @@ async function check(browser){
   assert.equal(saved.lookLocks,undefined)
   await page.reload()
   await open()
+  await click('[data-wear-category="5"]')
   await click('[data-tab="6"]')
   assert.equal(await page.locator('[data-lock][aria-pressed=true]').count(),2)
   for(const k of ['cut','sole','clip','bag'])await click('[data-lock='+k+']')
   assert.ok(await page.isDisabled('#rollLook'))
   await click('#unlockAll')
   await click('#nextWearer')
-  await click('[data-tab="7"]')
+  await click('[data-wear-category="7"]')
   await click('[data-favorite="0"]')
   const other=(await read()).people[1]
   for(const [k,v] of Object.entries(saved))assert.equal(other[k],v)
@@ -78,12 +80,12 @@ async function check(browser){
   assert.equal(other.lit,true)
   await click('#undoLook')
   assert.equal((await read()).people[1].cut,undefined)
+  await click('[data-wear-category="5"]')
   for(let i=0;i<3;i++){
-    await click('[data-tab="5"]')
     await click('[data-look="'+i+'"]')
     await click('#saveLook')
   }
-  await click('[data-tab="7"]')
+  await click('[data-wear-category="7"]')
   await click('[data-shelf="1"]')
   await click('[data-remove="3"]')
   await click('.removePrompt button:first-of-type')
