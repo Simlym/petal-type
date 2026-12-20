@@ -1,24 +1,47 @@
-.cottage{padding:2.5%;display:grid;grid-template-columns:54% 1fr;align-items:center;gap:2%;background:linear-gradient(145deg,#ffedcd,#f8c6ac)}
-.myRoom,.roomTools{border:3px solid #9c6440;border-radius:1.2em;box-shadow:0 5px #bc7851;overflow:hidden;position:relative}
-.myRoom{container-type:inline-size;width:100%;aspect-ratio:5/4;background:#fff4c8}
-.bayWindow{position:absolute;inset:11% 47% 49% 10%;background:url(art/field.png) center/cover;overflow:hidden}
-.furnish{position:absolute;inset:0;width:100%;height:100%;stroke:none}
-.myRoom span{position:absolute;translate:-50% -50%;font-size:10cqw;line-height:1;filter:drop-shadow(0 3px 1px #74411e44)}
-.wallSticker{left:76.6%;top:23%}
-.myRoom .potPlant{left:18.5%;top:51.5%;font-size:15cqw}
-.onDesk{left:61%;top:47%}
-.roomPet{position:absolute;left:28%;bottom:9%;height:45%;width:32%}
-.roomTools{background:#fffdf0;padding:1em;display:grid;gap:1.6vh}
-.roomTools strong{text-align:center;color:#206c60}
-.roomTools div{display:grid;grid-template-columns:3em repeat(3,1fr);align-items:center;gap:.45em}
-.roomTools button{background:#faead3;flex-direction:column;gap:0;padding:.55em .12em;font-size:.95em}
-.roomTools small{font-weight:500;font-size:.78em}
-.roomTools button[aria-pressed=true]{background:#237965;color:white}
-.roomTools button:disabled{color:#826e5d;cursor:default}
-.roomTools button:hover:enabled{outline:2px solid #288676}
-.seasonPicker{margin-top:1.8vh;display:flex;justify-content:space-between}
-.seasonPicker button{font-size:.85em;background:#fff8e6;padding:.46em .75em;border-radius:1em;box-shadow:0 3px #c58554}
-.seasonPicker button[aria-pressed=true]{color:white;background:#197963;box-shadow:0 3px #125342}
+.lifeHub.cottage{padding:1vh 1.5cqw;display:grid;grid-template-columns:65% 1fr;gap:1.5cqw;background:linear-gradient(140deg,#fff3d2,#f5cea6);font-size:min(1.72cqw,2.2vh)}
+.roomPage,.houseShop{display:flex;flex-direction:column;justify-content:space-between;gap:1vh}
+.roomTabs,.shopTabs,.seasonPicker{display:flex;gap:.4em}
+.cottage :is(.roomTabs,.shopTabs,.seasonPicker) button{flex:1;background:#fff8e6;color:#764322;padding:.5em 0;box-shadow:0 3px #c78e60;border-radius:1em}
+.cottage button[aria-pressed=true]:is(.roomTabs *,.shopTabs *,.seasonPicker *,.roomTools *){color:white;background:#197963;box-shadow:0 3px #125342}
+.myRoom{position:relative;container-type:inline-size;aspect-ratio:1.5;width:100%;overflow:hidden;border:3px solid #955b37;border-radius:1em;box-shadow:0 4px #c48c57;background:url(art/cottage-rooms.png) 0 0/200% 200%;isolation:isolate}
+.view1{background-position:100% 0}
+.view2{background-position:0 100%}
+.view3{background-position:100% 100%}
+.wallTint{position:absolute;inset:0 0 38%;mix-blend-mode:color;opacity:.48}
+.tint1{background:#ff8096}
+.tint2{background:#87dabe}
+.wovenRug{position:absolute;left:21%;top:68%;width:58%;height:27%;border-radius:50%;background:repeating-radial-gradient(ellipse,#f6c067 0 3%,#facf86 4% 6%);border:.55cqw double #b97944;box-shadow:0 .35cqw .45cqw #64371777,inset 0 0 0 .65cqw #fff0be;opacity:.88}
+.rug1{filter:hue-rotate(-50deg)}
+.rug2{filter:hue-rotate(155deg)}
+.myRoom .wallSticker,.myRoom .potPlant{position:absolute;translate:-50% -50%;line-height:1;filter:drop-shadow(0 2px 1px #683a2133)}
+.myRoom .wallSticker{left:77.45%;top:25.3%;font-size:4.35cqw;background:#fff1d1;width:5.4cqw;height:6cqw;display:grid;place-items:center;border-radius:.25cqw}
+.myRoom .potPlant{left:57%;top:39.5%;font-size:4.5cqw}
+.myRoom .potPlant:after{content:"";position:absolute;top:85%;left:23%;width:54%;height:35%;background:linear-gradient(#9a5233 22%,#dc8860 23%,#aa5d38);clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.album .wallSticker{z-index:1100}
+.roomPet{position:absolute;left:43%;bottom:12%;width:22%;height:39%}
+.honors{position:absolute;left:34%;top:17%;width:33%;height:24%;display:grid;text-align:center;align-content:center;color:#fff6d5;font-size:3.2cqw}
+.honors strong{color:#ffd771;letter-spacing:.12em}
+.roomPiece{position:absolute;translate:-50% -50%;aspect-ratio:1;padding:0;background:transparent;touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 .5cqw .35cqw #67351a55)}
+.roomPiece:is([data-piece="14"],[data-piece="15"],[data-piece="13"]){z-index:1050!important}
+.roomPiece:hover,.roomPiece:active{background:transparent;transform:none;filter:drop-shadow(0 0 .55cqw #fff)}
+.myRoom .roomPiece.moving{z-index:1100!important;cursor:grabbing;filter:drop-shadow(0 1cqw .7cqw #57351988)}
+.houseSprite{display:block;aspect-ratio:1;width:100%;background:url(art/cottage-items.png) no-repeat;background-size:400% 400%;pointer-events:none}
+.roomNote{text-align:center;color:#79502e;font-weight:bold;line-height:1.35}
+.houseShop{background:#fffcf0;padding:1em;border:2px solid #ad744a;border-radius:1.2em;box-shadow:0 4px #c48c57}
+.shopHead{display:flex;justify-content:space-between;align-items:center;color:#206957}
+.shopHead strong{font-size:1.35em}
+.shopHead b{color:#834d18}
+.shopTabs,.roomTools{font-size:.9em}
+.shopGrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.65em;flex:1;margin-top:.4em}
+.shopGrid button{flex-direction:column;gap:.25em;background:#fff1dc;padding:.42em;border:1px solid #e4b88d;border-radius:1em}
+.shopGrid button:hover:enabled{background:#ffe5ba;outline:2px solid #bd8251}
+.shopGrid .houseSprite{width:min(7.65cqw,11.8vh)}
+.shopGrid small{border-radius:2em;background:#1a7763;color:white;padding:.2em .75em}
+.shopGrid button:disabled small{background:#efdfca;color:#884d22}
+.roomTools{display:grid;gap:.55em;flex:1;align-content:space-evenly}
+.roomTools>div:not(.seasonPicker){display:grid;grid-template-columns:2.5em repeat(3,1fr);gap:.28em;align-items:center}
+.roomTools button{background:#faead3;flex-direction:column;gap:.2em;padding:.55em 0}
+.roomTools button:disabled{opacity:.6}
 .weather{position:absolute;inset:0;pointer-events:none;overflow:hidden;container-type:size}
 .weather i{position:absolute;line-height:1;font-size:2cqw;font-style:normal;animation:seasonFall 9s linear infinite;opacity:.8}
 .weather i:nth-child(3n){font-size:1.45cqw;animation-duration:6s}
@@ -28,7 +51,5 @@
 .sky1 i:nth-child(3n){animation-duration:1s}
 .sky2{background:linear-gradient(#ffb14750,#f07e2428)}
 .sky3{background:linear-gradient(#addaff69,#f9ffff22,#e2f4ff98)}
-.bayWindow i{font-size:6cqw}
 @keyframes seasonFall{from{top:-12%;transform:translateX(-1em) rotate(0deg)}to{top:105%;transform:translateX(1.6em) rotate(190deg)}}
 @keyframes summerRain{from{top:-8%;transform:translateX(0)}to{top:102%;transform:translateX(-2cqw)}}
-@media(max-height:700px){.cottage{padding-block:1.9vh}}

@@ -531,5 +531,20 @@ const Classroom = (() => {
     }
     Profiles.store.setItem(storage,JSON.stringify(profile))
   }
-  return {mount,leave,key,resetProgress}
+  // Always read the active profile, even before the classroom has been mounted.
+  function gardenWater(bed) {
+    let archive
+    try { archive=JSON.parse(Profiles.store.getItem(storage)) }
+    catch { return {drops:0,pots:{}} }
+    if(!valid(archive)) return {drops:0,pots:{}}
+    const log=archive.life
+    const drops=Number.isSafeInteger(log?.drops) && log.drops>0?log.drops:0
+    const pots=log?.pots && typeof log.pots==='object' && !Array.isArray(log.pots)?log.pots:{}
+    if(!bed || !drops) return {drops,pots}
+    const count=Number.isSafeInteger(pots[bed]) && pots[bed]>0?pots[bed]:0
+    log.pots={...pots,[bed]:count+1}
+    log.drops--
+    return saveClass(archive)?{drops:log.drops,pots:log.pots,success:true}:{drops,pots}
+  }
+  return {mount,leave,key,resetProgress,gardenWater}
 })()

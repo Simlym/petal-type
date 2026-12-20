@@ -210,6 +210,15 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 /* Keep the entire garden and spacebar visible on laptop screens. */
 .flowers button {font-size:clamp(14px,1.9vh,19px);padding:.2em 0;height:calc(11.7 * var(--unit))}
 .flowers .plant {height:calc(7.2 * var(--unit))}
+#useDrops{background:#daeffc;color:#285778;padding:.6em .8em;white-space:nowrap}
+#useDrops[aria-pressed=true]{background:#2776a8;color:white}
+.flowers button{position:relative}
+.flowers button:has(.potDrops){background:linear-gradient(145deg,#faffea,#dbf4ef)}
+.flowers button:has(.potGold){border-color:#e7b653;background:linear-gradient(145deg,#fffbee,#ffedb0)}
+.flowers button:has(.potDrops):hover{background:#e5f7c9}
+.potDrops{position:absolute;right:4%;top:5%;font-size:.8em;color:#245f85}
+#garden:has(#useDrops[aria-pressed=true]) .flowers button{background:#e3f6fc;border-color:#7dbed8}
+#garden:has(#useDrops[aria-pressed=true]) .flowers button:hover{background:#c7eef9;border-color:#3d88ae}
 #water {background:#dcf3fa;color:#285778;border-color:#b4d9e6}
 #water:hover {background:#bee9f7}
 #water svg {height:calc(6.6 * var(--unit));width:calc(6.6 * var(--unit))}

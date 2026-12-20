@@ -336,7 +336,8 @@ function picker() {
   $('.selected').scrollIntoView({block:'nearest'})
 }
 
-function plant(kind, i, open) {
+function plant(kind, i, open, drops=0) {
+  const pot=['#e98c57','#72badc','#ae91de','#f48795','#eeb244'][Math.min(4,drops)]
   // Each prize uses its own petal count, profile and colour.
   const styles = kind === 'song'
     ? [[279,5,8,10],[193,7,6,11],[42,5,4,11],[348,8,6,9],
@@ -360,27 +361,49 @@ function plant(kind, i, open) {
     '" stroke="#b86a2a"/><path d="M22 17h2" stroke="#fff7bb" stroke-width="2"/>' : ''
   return '<svg class="plant" viewBox="0 -3 50 64" aria-hidden="true"><path stroke="#538851" fill="#9ed162" d="M25 50V' +
     (open ? 18 : 36) + 'V42Q8 41 7 28Q23 28 25 42Q27 28 43 28Q42 41 25 42Z"/>' +
-    top + '<path d="M12 43h26l-3 15H15z" stroke="#965631" fill="#e98c57"/><path d="M10 41h30v6H10z" stroke="#965631" fill="#ffb47e"/></svg>'
+    top + '<path d="M12 43h26l-3 15H15z" stroke="#965631" fill="'+pot+'"/><path d="M10 41h30v6H10z" stroke="#965631" fill="#ffb47e"/>' +
+    (drops?'<text x="25" y="56" text-anchor="middle" font-size="9" fill="#fff9cf">'+(drops>=4?'★':'♥')+'</text>':'')+'</svg>'
 }
 function drawGarden(kind) {
+  const water=Classroom.gardenWater()
   const earned = Object.keys(state.awards).length
   signal(earned ? '你已经种出了 ' + earned + ' 朵花，来看看它们吧！' : '完成一关或一首曲子，就能种下一朵花。')
   $('#garden').innerHTML = '<div class="line"><h1>我的花园</h1><span>已开花　' + earned + ' / ' + (lessons.length+songs.length) +
     '</span><div class="switch"><button id="learnFlowers" aria-pressed="' + (kind === 'learn') + '">闯关花田</button>' +
     '<button id="musicFlowers" aria-pressed="' + (kind === 'song') + '">音乐花田</button></div>' +
+    '<button id="useDrops" aria-pressed="false" title="校园每拼完 3 项得 1 滴，每轮再得 1 滴">💧 浇花 × '+water.drops+'</button>' +
     '<button id="water" title="优先练习按错过的键"><svg viewBox="0 0 40 40"><path d="M20 3Q16 9 9 19a13 13 0 1 0 22 0Z" fill="#72ceff" stroke="#307499"/><path d="M12 23q-1 6 5 8" stroke="white"/></svg>浇水练习 · ' + state.waterings + '</button></div><div class="flowers">' +
     book[kind].map((lesson,i) => {
       const open = state.awards[kind+i]
       const num = kind === 'learn' ? '第 ' + (i+1) + ' 关' : '乐曲 ' + (i+1)
-      return '<button data-kind="' + kind + '" data-i="' + i + '" title="' + num + ' · ' + lesson.title + '">' +
-        plant(kind,i,open) + (open ? lesson.prize : num) + '</button>'
+      const n=water.pots[kind+i]
+      const count=Number.isSafeInteger(n)&&n>0?n:0
+      return '<button data-kind="' + kind + '" data-i="' + i + '" title="' + num + ' · ' + lesson.title + ' · 已浇 '+count+' 滴">' +
+        (count?'<small class="potDrops'+(count>=4?' potGold':'')+'">💧'+count+'</small>':'')+plant(kind,i,open,count) + (open ? lesson.prize : num) + '</button>'
     }).join('') + '</div>'
+  const use=$('#useDrops')
+  use.onclick=()=>{
+    if(!water.drops) return signal('在快乐校园每拼完 3 项得 1 滴水，完成一轮再得 1 滴。')
+    const on=use.getAttribute('aria-pressed')!=='true'
+    use.setAttribute('aria-pressed',String(on))
+    use.textContent=on?'取消浇花':'💧 浇花 × '+water.drops
+    signal(on?'点一盆花用掉 1 滴水，浇满 4 滴换上金星花盆！':'点击花盆，继续练习。')
+  }
   $('#water').onclick = () => showPage('water')
   $('#learnFlowers').onclick = () => drawGarden('learn')
   $('#musicFlowers').onclick = () => drawGarden('song')
   $('.flowers').onclick = event => {
     const btn = event.target.closest('button')
-    if (btn) showPage(kind, +btn.dataset.i)
+    if(!btn) return
+    if(use.getAttribute('aria-pressed')!=='true') return showPage(kind,+btn.dataset.i)
+    const bed=kind+btn.dataset.i
+    const result=Classroom.gardenWater(bed)
+    drawGarden(kind)
+    if(!result.success) return signal('没有浇水，请检查水滴和存档。')
+    const flower=$('.flowers [data-i="'+btn.dataset.i+'"]')
+    flower.focus({preventScroll:true})
+    if(state.animate) flower.querySelector('.plant').animate([{transform:'scale(.8)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],500)
+    signal('浇好啦！这盆已浇 '+result.pots[bed]+' 滴，'+(result.pots[bed]>=4?'金星花盆闪闪发光！':'再浇 '+(4-result.pots[bed])+' 滴换金星花盆。'))
   }
 }
 
@@ -532,7 +555,7 @@ function learningPanel() {
 function resetPanel(){
   $('article').innerHTML=`<h2>重置哪些进度？</h2>
     <div class="resetChoices">
-      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、校园币、贴纸、家具、活动记录、教室装饰解锁、故事、错音、校园报告和学习档案中的校园与作业记录。</small></button>
+      <button id="resetCampus">仅重置校园<small>清除合影点亮、任务、星星、校园币、水滴、花盆装饰、贴纸、家具、活动记录、教室装饰解锁、故事、错音、校园报告和学习档案中的校园与作业记录。</small></button>
       <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、乐曲练习、花园、游戏成绩、奖章、累计统计和学习档案。</small></button>
     </div>
     <p>两种方式都保留班级名单、座位、人物搭配、自创乐曲和设置。</p>

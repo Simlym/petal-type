@@ -3,8 +3,17 @@
 .campusBar:has(#openLife){gap:.48em}
 .campusBar:has(#openLife) button{padding-inline:.78em}
 .lifeBar #wallet{margin-left:auto;background:#ffebae;color:#814b1a}
-.album .lifeCards button{min-height:18vh}
-.album button[aria-pressed=true]{outline:4px solid #208777;outline-offset:-5px}
+.album.lifeHub{padding:2vh 3%;min-height:76vh}
+.albumBody{display:grid;grid-template-columns:min(40%,52vh) 1fr;gap:2cqw;align-items:stretch}
+.albumPreview{align-self:center;border-radius:1.3em;background:#fffdf1;box-shadow:0 5px #946744}
+.albumPreview>div:last-child{display:flex;align-items:center;justify-content:space-between;padding:.65em;color:#206c60;font-size:.92em}
+#visitRoom{background:#dff2dc;color:#206c60;padding:.5em .7em;border-radius:1em;white-space:nowrap}
+.album .lifeCards button{min-height:0;padding:.45em .14em;gap:.3em}
+.album .lifeCards strong{font-size:1.1em}
+.album .lifeCards small{background:#ffedb7;color:#814b1a;padding:.32em .65em;border-radius:2em;font-weight:bold}
+.album button.owned[aria-pressed=false] small{background:#d9efe5;color:#165f53}
+.album button[aria-pressed=true]{border-color:#197963;box-shadow:inset 0 0 0 2px #197963,0 6px #156451}
+.album button[aria-pressed=true] small{background:#197963;color:white}
 .album>small{text-align:center;padding:.5em;background:#fff9e8;border-radius:1em}
 .lifeHub,.lifeScene,.lifeReport{position:relative;margin:1.8vh auto 1.5vh;border:3px solid #94633e;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden}
 .lifeHub{background:linear-gradient(#fff2cc2b,#fcefb392),url(art/field.png) center/cover;min-height:68vh;display:flex;flex-direction:column;justify-content:space-evenly;gap:2vh;padding:2.5vh 5%}
