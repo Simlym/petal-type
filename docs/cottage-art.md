@@ -20,3 +20,7 @@ Single transparent PNG sprite sheet, square format. Exactly 4 columns and 4 rows
 ## 成长社区
 
 [街道背景](../web/art/neighborhood.png) 由 ImageGen 绘制，画面按两行三列排布六栋房屋。人物、姓名、门牌和心愿完成状态由程序按本机名单叠加，图片不包含名单信息。
+
+## 种植园
+
+[种植园图集](../web/art/nursery.png) 由 ImageGen 绘制，透明背景，4 行 4 列。第一行是播种到花苞的四个阶段，第二、三行是八种花，最后一行是班级花园的四件装饰。鲜花图鉴和庭院里的可移动盆栽共用同一组插画。

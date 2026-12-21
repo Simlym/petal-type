@@ -368,10 +368,10 @@ function drawGarden(kind) {
   const water=Classroom.gardenWater()
   const earned = Object.keys(state.awards).length
   signal(earned ? '你已经种出了 ' + earned + ' 朵花，来看看它们吧！' : '完成一关或一首曲子，就能种下一朵花。')
-  $('#garden').innerHTML = '<div class="line"><h1>我的花园</h1><span>已开花　' + earned + ' / ' + (lessons.length+songs.length) +
-    '</span><div class="switch"><button id="learnFlowers" aria-pressed="' + (kind === 'learn') + '">闯关花田</button>' +
+  $('#garden').innerHTML = '<div class="line"><h1>我的花园</h1><span>开花 ' + earned + ' / ' + (lessons.length+songs.length) +
+    '</span><button id="openNursery">种植园</button><div class="switch"><button id="learnFlowers" aria-pressed="' + (kind === 'learn') + '">闯关花田</button>' +
     '<button id="musicFlowers" aria-pressed="' + (kind === 'song') + '">音乐花田</button></div>' +
-    '<button id="useDrops" aria-pressed="false" title="校园每拼完 3 项得 1 滴，每轮再得 1 滴">💧 浇花 × '+water.drops+'</button>' +
+    '<button id="useDrops" aria-pressed="false" title="练习按对 10 次得 1 滴，校园每拼完 3 项得 1 滴，每轮再得 1 滴">💧 浇花 × '+water.drops+'</button>' +
     '<button id="water" title="优先练习按错过的键"><svg viewBox="0 0 40 40"><path d="M20 3Q16 9 9 19a13 13 0 1 0 22 0Z" fill="#72ceff" stroke="#307499"/><path d="M12 23q-1 6 5 8" stroke="white"/></svg>浇水练习 · ' + state.waterings + '</button></div><div class="flowers">' +
     book[kind].map((lesson,i) => {
       const open = state.awards[kind+i]
@@ -381,9 +381,10 @@ function drawGarden(kind) {
       return '<button data-kind="' + kind + '" data-i="' + i + '" title="' + num + ' · ' + lesson.title + ' · 已浇 '+count+' 滴">' +
         (count?'<small class="potDrops'+(count>=4?' potGold':'')+'">💧'+count+'</small>':'')+plant(kind,i,open,count) + (open ? lesson.prize : num) + '</button>'
     }).join('') + '</div>'
+  $('#openNursery').onclick=()=>Classroom.nursery(()=>drawGarden(kind))
   const use=$('#useDrops')
   use.onclick=()=>{
-    if(!water.drops) return signal('在快乐校园每拼完 3 项得 1 滴水，完成一轮再得 1 滴。')
+    if(!water.drops) return signal('练习按对 10 次得 1 滴水，校园每拼完 3 项得 1 滴，每轮再得 1 滴。')
     const on=use.getAttribute('aria-pressed')!=='true'
     use.setAttribute('aria-pressed',String(on))
     use.textContent=on?'取消浇花':'💧 浇花 × '+water.drops

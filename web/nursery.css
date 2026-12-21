@@ -1,0 +1,45 @@
+#garden .line{font-size:clamp(12px,1.9vh,18px);gap:.55em;flex-wrap:wrap}
+#garden .line h1{font-size:1.36em}
+#garden .line :is(#openNursery,#useDrops,#water,.switch button){font-size:inherit;padding:.5em .55em;white-space:nowrap}
+#openNursery,.living .roomNote #plantHere,#classGarden{background:#a83c60;color:white}
+.living .roomPage:has(#waterHere) .roomNote #roomTrip{grid-column:auto}
+.living .roomPage:has(#waterHere) .roomNote :is(#community,#plantHere,#roomTrip,#clearView,#waterHere){font-size:.84em;min-height:2.7em}
+.living .roomPage:has(#plantHere):not(:has(#waterHere)) .roomNote{gap:.28em}
+.botanical{display:block;width:100%;aspect-ratio:1;background:url(art/nursery.png) no-repeat;background-size:400% 400%;pointer-events:none}
+.inventory .botanical{width:3em}
+dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em 1em;background:linear-gradient(#fffaf0,#fff0d6);font-size:clamp(13px,2.2vh,18px);border-color:#885031;color:#653d25}
+.nurseryHead,.gardenTabs,.flowerSend,.gardenPrizes,.gardenRow{display:flex;align-items:center;gap:.6em}
+.nurseryHead{justify-content:space-between;font-weight:bold}
+.nurseryHead strong{font-size:1.5em;letter-spacing:.1em}
+.nurseryHead span{margin-left:auto;border-radius:2em;padding:.4em 1em;background:#ffe6a8}
+.nursery button,.flowerSend select{background:#fffaf0;border:1px solid #d9a36d;padding:.5em .9em;color:#724021;border-radius:1em;box-shadow:0 3px #c89565}
+.nursery button:disabled{cursor:default;color:#906847}
+.nursery button:hover:enabled{outline:2px solid #bc8050;background:#ffebc7}
+.gardenTabs{margin:.8em 0 1em}
+.gardenTabs button{flex:1}
+.nursery :is(.gardenTabs button[aria-pressed=true],#leaveGarden,#sendBloom:enabled){background:#19765e;color:white;box-shadow:0 3px #105643;border-color:#15664f}
+.beds,.seedGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
+.seedGrid{grid-template-columns:repeat(4,1fr)}
+.nursery :is(.beds,.seedGrid) button{flex-direction:column;gap:.25em;background:linear-gradient(155deg,#fffff9,#ffe8c7);padding:.56em .25em}
+.nursery .botanical{width:min(14vh,13vw,124px)}
+.nursery .beds .emptyBed{background:#f5e8cf;border:2px dashed #c59666;box-shadow:none}
+.beds .emptyBed .botanical{opacity:.7}
+.nursery .beds .ripe,.nursery .seedGrid [aria-pressed=true]{outline:3px solid #e2a235;background:#fff2b5}
+.nursery progress{width:62%;height:.65em;accent-color:#219487}
+.nursery small{font-size:.9em;color:#16654c;font-weight:bold}
+.nursery :disabled small{color:#98623d}
+.nursery [role=status]{font-weight:bold;margin-top:1em;min-height:1.5em;color:#705335}
+.flowerSend{justify-content:center;margin-top:1em}
+.flowerSend select{max-width:45%;font-weight:bold}
+.undiscovered .botanical{filter:grayscale(.9);opacity:.5}
+.classBed{display:flex;flex-direction:column;justify-content:space-between;gap:10vh;border-radius:1em;background:url(art/cottage-annex.png) 0 100% / 200% 200%;padding:1.1em .6em;border:2px solid #a37952}
+.gardenPrizes,.gardenRow{justify-content:space-evenly;gap:.15em;font-weight:bold}
+.classBed span{font-size:.86em;display:grid;justify-items:center;padding:.5em .3em;border-radius:.9em;background:#fff8e4e8}
+.gardenRow span{width:12%}
+.gardenRow .botanical{width:100%}
+@media(max-height:630px){
+  dialog.nursery{padding:.8em 1.1em}
+  .nursery .botanical{width:12vh}
+  .gardenRow .botanical{width:100%}
+  .nursery [role=status]{margin-top:.8em}
+}

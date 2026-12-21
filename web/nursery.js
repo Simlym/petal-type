@@ -1,0 +1,140 @@
+'use strict'
+const Nursery=(()=>{
+  // Stable keys are also used for the corresponding movable cottage pieces.
+  const plants=[
+    ['daisy','雏菊',3,4],['sun','向日葵',5,5],['tulips','郁金香',7,6],['rose','玫瑰',9,8],
+    ['lily','百合',12,10],['blue','绣球花',16,12],['cherry','樱花树',24,16],['rainbow','彩虹花',30,20]
+  ]
+  const stages=['播种','发芽','长叶','花苞','开花']
+  const prizes=['爱心花牌','小风车','小鸟屋','金水壶']
+  const tabs=['我的花圃','种子商店','鲜花图鉴','班级花园']
+  const art=i=>`<i class="botanical" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`
+  const num=v=>Number.isSafeInteger(v) && v>0?v:0
+  function read(raw) {
+    const counts=key=>plants.map(([id])=>num(raw?.[key]?.[id]))
+    const beds=Array.from({length:6},(_,j)=>{
+      const bed=raw?.beds?.[j], i=plants.findIndex(([id])=>id===bed?.id)
+      return i<0?null:{id:bed.id,water:Math.min(plants[i][3],num(bed.water))}
+    })
+    const table=key=>Object.fromEntries(counts(key).map((n,i)=>[plants[i][0],n]))
+    return {beds,harvest:table('harvest'),stock:table('stock'),shared:table('shared')}
+  }
+  function open({log,students,save,esc,done,tab=0}) {
+    const modal=document.createElement('dialog')
+    modal.className='nursery'
+    modal.setAttribute('aria-label','种植园')
+    document.body.append(modal)
+    modal.onclose=()=>{modal.remove();done()}
+    let slot=0, chosen=0, recipient='yard'
+    // Spend and grant in one profile write. The editor and garden may share this object.
+    function commit(next,message,{coins=0,drops=0,person=null,bloom=-1}={}) {
+      const old={coins:log.coins,drops:log.drops,nursery:log.nursery,pieces:log.pieces}
+      const previous=person?.home
+      log.coins=num(log.coins)-coins
+      log.drops=num(log.drops)-drops
+      log.nursery=next
+      if(bloom>=0) {
+        const target=person?structuredClone(previous && typeof previous==='object' && !Array.isArray(previous)?previous:{}):structuredClone(log)
+        Cottage.addBloom(target,bloom)
+        if(person) {
+          target.hearts=Community.points(person)+1
+          person.home=target
+        } else log.pieces=target.pieces
+      }
+      if(!save()) {
+        Object.assign(log,old)
+        if(person) person.home=previous
+        return draw('保存失败，已恢复原来的花圃和余额')
+      }
+      draw(message)
+    }
+    function draw(message='') {
+      const g=read(log.nursery), coins=num(log.coins), drops=num(log.drops)
+      const kinds=Object.values(g.harvest).filter(Boolean).length
+      const total=Object.values(g.shared).reduce((a,b)=>a+b,0)
+      const free=!kinds && !g.beds.some(Boolean)
+      const price=i=>free && i===0?0:plants[i][2]
+      const unlocked=i=>i!==7 || kinds>=7
+      const empty=g.beds.indexOf(null)
+      if(slot<0 || g.beds[slot]) slot=empty
+      const body=()=>{
+        if(tab===0) return `<div class="beds">${g.beds.map((b,j)=>{
+          if(!b) return `<button class="emptyBed" data-sow="${j}">${art(0)}<b>＋ 选种子</b><small>${free?'首包雏菊免费':'空花盆 · '+(j+1)}</small></button>`
+          const i=plants.findIndex(([id])=>id===b.id), [,name,,need]=plants[i]
+          const step=Math.floor(4*b.water/need), ready=step===4
+          return `<button data-tend="${j}" class="${ready?'ripe':''}" ${!ready&&!drops?'disabled':''}>
+            ${art(ready?i+4:step)}<b>${name} · ${stages[step]}</b><progress value="${b.water}" max="${need}"></progress>
+            <small>${ready?'收获鲜花':'浇 1 滴 · '+b.water+' / '+need}</small></button>`
+        }).join('')}</div>`
+        if(tab===1) return `<div class="seedGrid">${plants.map(([,name,,need],i)=>
+          `<button data-seed="${i}" ${empty<0||coins<price(i)||!unlocked(i)?'disabled':''}>${art(4+i)}
+            <b>${name} · ${need} 滴</b><small>${!unlocked(i)?'收获前 7 种解锁':empty<0?'花盆已满':!price(i)?'免费播种':coins<price(i)?'差 '+(price(i)-coins)+' 币':price(i)+' 币播种'}</small></button>`).join('')}</div>`
+        if(tab===2) return `<div class="seedGrid">${plants.map(([id,name],i)=>
+          `<button data-bloom="${i}" aria-pressed="${chosen===i}" class="${g.harvest[id]?'':'undiscovered'}">${art(i+4)}<b>${name}</b>
+          <small>${g.harvest[id]?'收获 '+g.harvest[id]+' · 剩 '+g.stock[id]:'尚未收获'}</small></button>`).join('')}</div>
+          <div class="flowerSend"><select aria-label="鲜花去向"><option value="yard">我的庭院</option><option value="class">班级花园</option>
+          ${students.map((p,i)=>`<option value="${i}">送给 ${i+1} · ${esc(p.name)}</option>`).join('')}</select>
+          <button id="sendBloom" ${g.stock[plants[chosen][0]]?'':'disabled'}>送出 1 盆${plants[chosen][1]}</button></div>`
+        return `<div class="classBed"><div class="gardenPrizes">${prizes.map((name,i)=>
+          `<span class="${total>=2*i+1?'':'undiscovered'}">${art(i+12)}${total>=2*i+1?name:2*i+1+' 盆解锁'}</span>`).join('')}</div>
+          <div class="gardenRow">${plants.map(([id,name],i)=>`<span class="${g.shared[id]?'':'undiscovered'}">${art(i+4)}${name} ×${g.shared[id]}</span>`).join('')}</div></div>`
+      }
+      modal.innerHTML=`<div class="nurseryHead"><strong>种植园</strong><span>🪙 ${coins}　💧 ${drops}</span><button id="leaveGarden" aria-label="关闭种植园">完成</button></div>
+        <div class="gardenTabs">${tabs.map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
+        ${body()}<div role="status">${message||[
+          '练习按对 10 次得 1 滴水，离开后植物不会枯萎。',
+          empty<0?'花盆已满，先收获开花的植物吧。':'选中种子就会买下并播进 '+(slot+1)+' 号花盆。',
+          '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
+          '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。'
+        ][tab]}</div>`
+      const on=(key,fn)=>modal.querySelectorAll('[data-'+key+']').forEach(el=>el.onclick=()=>fn(+el.dataset[key]))
+      modal.querySelector('#leaveGarden').onclick=()=>modal.close()
+      on('nursery',i=>{tab=i;draw()})
+      on('sow',j=>{slot=j;tab=1;draw()})
+      on('seed',i=>{
+        if(slot<0 || !unlocked(i) || coins<price(i)) return
+        const [id,name]=plants[i]
+        g.beds[slot]={id,water:0}
+        tab=0
+        commit(g,name+'种好了，点花盆浇水吧！',{coins:price(i)})
+      })
+      on('tend',j=>{
+        const b=g.beds[j], i=plants.findIndex(([id])=>id===b.id)
+        const [id,name,,need]=plants[i]
+        if(b.water<need) {
+          if(!drops) return
+          b.water++
+          commit(g,b.water===need?name+'开花啦！再点一下收获。':name+'还要 '+(need-b.water)+' 滴水就会开花。',{drops:1})
+        } else {
+          g.beds[j]=null
+          g.harvest[id]++
+          g.stock[id]++
+          chosen=i
+          commit(g,'收获了'+name+'！去鲜花图鉴看看吧。')
+        }
+      })
+      on('bloom',i=>{chosen=i;draw()})
+      if(tab===2) {
+        const select=modal.querySelector('select')
+        select.value=recipient
+        select.onchange=()=>recipient=select.value
+        modal.querySelector('#sendBloom').onclick=()=>{
+          const [id,name]=plants[chosen]
+          if(!g.stock[id]) return
+          g.stock[id]--
+          if(recipient==='class') {
+            g.shared[id]++
+            tab=3
+            commit(g,'班级花园多了一盆'+name+'！')
+          } else {
+            const person=students[+recipient]
+            commit(g,person?'已送到'+esc(person.name)+'的庭院 · 友情 +1':'已放入我的庭院，可在装修模式移动或收起。',{person,bloom:chosen})
+          }
+        }
+      }
+    }
+    draw()
+    modal.showModal()
+  }
+  return {plants,art,open}
+})()

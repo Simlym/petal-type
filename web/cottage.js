@@ -31,7 +31,8 @@ const Cottage = (() => {
     ['薄荷沙发',150,30],['花茶几',65,20],['花边落地灯',45,18],['红色收音机',35,12],
     ['绿灯书桌',110,25],['小黑板',70,20],['故事书',10,10],['星空望远镜',95,21],
     ['蔷薇长椅',90,27],['向日葵盆栽',15,14],['苹果树',120,27],['小鸟喷泉',85,20],
-    ['三角钢琴',180,29],['大提琴',80,19],['乐谱架',35,14],['小鼓',20,13]
+    ['三角钢琴',180,29],['大提琴',80,19],['乐谱架',35,14],['小鼓',20,13],
+    ...Nursery.plants.map(([,title])=>[title+'花盆',null,15])
   ]
   const key=i=>i===14?'3-1':i===15?'3-2':'item-'+i
   const owned=(log,i)=>!items[i][1] || log.furniture.includes(key(i))
@@ -39,7 +40,8 @@ const Cottage = (() => {
   const types=['desk','shelf','sofa','lamp','tulip','can','swing','lemon',
     'nest','bowl','tower','basket','cup','medal','globe','clock',
     'couch','tea','floorLamp','radio','study','board','books','scope',
-    'bench','sunflower','apple','fountain','piano','cello','score','drum']
+    'bench','sunflower','apple','fountain','piano','cello','score','drum',
+    ...Nursery.plants.map(([id])=>'bloom-'+id)]
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   function position(piece,room,x,y) {
     const r=items[types.indexOf(piece.type)][2]*piece.size/200
@@ -52,7 +54,7 @@ const Cottage = (() => {
       // Original saves used placed[3], then a single layout slot per sprite.
       log.pieces=[]
       items.forEach((item,i)=>{
-        if(!owned(log,i)) return
+        if(item[1]===null || !owned(log,i)) return
         let point=null
         if(Array.isArray(log.layout)) point=log.layout[i]
         else if(i>=14 && i===log.placed[3]+13) point={room:0,x:85,y:52}
@@ -79,7 +81,18 @@ const Cottage = (() => {
     const width=items[types.indexOf(piece.type)][2]*piece.size/100
     return 'left:'+x+'%;top:'+y+'%;width:'+width+'%;z-index:'+Math.round(y*10)+';scale:'+(piece.flip?-1:1)+' 1'
   }
+  function addBloom(home,index) {
+    setup(home)
+    const id=home.pieces.reduce((next,p)=>Math.max(next,p.id+1),16)
+    const p={id,type:'bloom-'+Nursery.plants[index][0],size:100}
+    const slots=[[15,76],[74,65],[28,58],[52,55],[85,81],[35,81],[59,77],[12,54]]
+    const yard=home.pieces.filter(q=>q.point?.room===6)
+    const distance=([x,y])=>Math.min(...yard.map(q=>Math.hypot(q.point.x-x,(q.point.y-y)/1.5)))
+    p.point=position(p,6,...slots.sort((a,b)=>distance(b)-distance(a))[0])
+    home.pieces.push(p)
+  }
   function sprite(i) {
+    if(i>=32) return Nursery.art(4+i-32)
     const cell=i%16
     return `<i class="houseSprite ${i>=16?'moreArt':''}" style="background-position:${i%4*100/3}% ${Math.floor(cell/4)*100/3}%" aria-hidden="true"></i>`
   }
@@ -109,9 +122,9 @@ const Cottage = (() => {
     const {log,root,header,bind,leave,save,badge,students,esc,begin,day,letters}=options
     leave()
     const visit=(p,page)=>open(options,p,page)
-    const neighborhood=()=>Community.street({...options,visit},street)
+    const neighborhood=()=>Community.street({...options,visit,publicGarden:()=>Nursery.open({log,students,esc,save,tab:3,done:neighborhood})},street)
     if(owner && (!owner.home || typeof owner.home!=='object' || Array.isArray(owner.home))) owner.home={}
-    const home=owner?owner.home:log
+    let home=owner?owner.home:log
     setup(home)
     if(owner && !Community.wishes.some(([key])=>key===home.wish)) {
       home.wish=Community.wishes[students.indexOf(owner)%Community.wishes.length][0]
@@ -184,8 +197,16 @@ const Cottage = (() => {
         ${f && !owner?`<select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
           `<option value="${a.key}" ${a===f?'selected':''}>${a.title} · ${drops(a)} 滴</option>`).join('')}</select>
           <button id="waterHere">浇花 · 💧${log.drops}</button>`:''}
+        ${outdoors() && !owner?'<button id="plantHere">种植园</button>':''}
         <button id="clearView" aria-pressed="false">只看布置</button>
         <button id="roomTrip">${trips[room]} ›</button>`
+    }
+    function garden(tab=0) {
+      Nursery.open({log,students,esc,save,tab,done:()=>{
+        if(owner) home=owner.home
+        history.length=0
+        render()
+      }})
     }
     function living() {
       const get=id=>root.querySelector('#'+id)
@@ -198,6 +219,7 @@ const Cottage = (() => {
       const trip=[()=>showPage('learn'),()=>showPage('garden',flower()?.kind),()=>begin(14),()=>get('wallet').click(),
         ()=>begin(8),()=>begin(11),()=>showPage('garden',flower()?.kind),()=>showPage('library')]
       get('roomTrip').onclick=trip[room]
+      if(get('plantHere')) get('plantHere').onclick=()=>garden()
       get('clearView').onclick=e=>{
         const clear=root.querySelector('.myRoom').classList.toggle('clearView')
         e.currentTarget.setAttribute('aria-pressed',String(clear))
@@ -245,7 +267,7 @@ const Cottage = (() => {
           get('homeFlower').setAttribute('aria-label',f.title+'花苗')
           get('homeFlower').onclick=()=>note('谢谢你送的'+f.title+'！')
         } else get('homeFlower').onclick=get('waterHere').onclick=()=>{
-          if(!log.drops) return note('去快乐校园拼完 3 项，就能得到 1 滴水')
+          if(!log.drops) return note('练习按对 10 次或校园拼完 3 项得 1 滴水')
           if(!Classroom.waterPot(log,f.key,save).success) return render('浇水未保存，水滴已退回')
           render(f.title+' · 已浇 '+drops(f)+' 滴'+(drops(f)>=4?' · 金星花盆！':''))
         }
@@ -263,6 +285,11 @@ const Cottage = (() => {
         sofa:'跳上了沙发',swing:'坐上了秋千',couch:'在沙发上伸懒腰',tea:'来参加下午茶',bench:'坐在长椅上晒太阳'}
       for(const el of root.querySelectorAll('button[data-piece]')) {
         const piece=find(+el.dataset.piece), type=piece.type
+        if(type.startsWith('bloom-')) {
+          el.title=name(piece)+' · 鲜花图鉴'
+          el.onclick=()=>garden(2)
+          continue
+        }
         const action=Object.hasOwn(routes,type)?'前往'+trips[routes[type]]:
           Object.hasOwn(petActions,type)?'呼唤'+pal.name:type==='lamp'||type==='floorLamp'?'切换灯光':'演奏'
         el.title=name(piece)+' · '+action
@@ -444,5 +471,5 @@ const Cottage = (() => {
     }
     render(owner?'欢迎来我家，点信封看心愿！':'')
   }
-  return {open,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
+  return {open,addBloom,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
 })()

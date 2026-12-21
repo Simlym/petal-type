@@ -464,7 +464,7 @@ const Classroom = (() => {
         delete draft.stars
         delete draft.decor
         const personal={}
-        for(const key of ['coins','drops','pots','dropProgress','furniture','placed','layout','pieces','windowFlower','season','stickers','badge'])
+        for(const key of ['coins','drops','pots','dropProgress','furniture','placed','layout','pieces','nursery','windowFlower','season','stickers','badge'])
           if(draft.life?.[key]!==undefined) personal[key]=draft.life[key]
         draft.life=personal
       }
@@ -562,6 +562,18 @@ const Classroom = (() => {
     log.pots=pots
     return {drops,pots}
   }
+  function nursery(done) {
+    try {
+      const raw=Profiles.store.getItem(storage)
+      const archive=raw===null?structuredClone(demo):JSON.parse(raw)
+      if(!valid(archive)) throw Error()
+      const log=archive.life ??= {}
+      if(typeof log!=='object' || Array.isArray(log)) throw Error()
+      Nursery.open({log,students:archive.people.filter(student),esc,save:()=>saveClass(archive),done})
+    } catch {
+      $('#saveError').hidden=false
+    }
+  }
   let coinTimer
   function typingCoin() {
     // Other pages may have changed the garden since the last campus visit.
@@ -573,12 +585,15 @@ const Classroom = (() => {
       if(typeof account!=='object' || Array.isArray(account)) throw Error()
       const coins=account.coins ?? 0
       if(!Number.isSafeInteger(coins+1) || coins<0) throw Error()
+      const water=account.drops ?? 0
+      if(!Number.isSafeInteger(water+1) || water<0) throw Error()
       account.coins=coins+1
+      account.drops=water+1
       if(!saveClass(archive)) return false
       const note=$('#typingCoin') || document.body.appendChild(document.createElement('div'))
       note.id='typingCoin'
       note.setAttribute('role','status')
-      note.textContent='🪙 按对 10 次 +1 · 共 '+account.coins+' 币'
+      note.textContent='按对 10 次 · 🪙 +1　💧 +1 · 共 '+account.coins+' 币'
       note.hidden=false
       clearTimeout(coinTimer)
       coinTimer=setTimeout(()=>note.hidden=true,1500)
@@ -588,5 +603,5 @@ const Classroom = (() => {
       return false
     }
   }
-  return {mount,leave,key,resetProgress,gardenWater,waterPot,typingCoin}
+  return {mount,leave,key,resetProgress,gardenWater,waterPot,nursery,typingCoin}
 })()
