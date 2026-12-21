@@ -9,3 +9,10 @@ A single GAME BACKGROUND ATLAS, LANDSCAPE 3:2 ratio divided into exactly 2 colum
 ## [透明家具图集](../web/art/cottage-items.png)
 
 Single transparent PNG sprite sheet, square format. Exactly 4 columns and 4 rows of 16 individual beautifully hand painted watercolor and gouache storybook cottage furniture props, warm honey oak and dusty rose, mint, cream, sunny highlights, delicate dark brown ink outlines, subtle dimensional depth, detailed cozy picture book style. Consistent front views from slightly above. NO background, no text, no lines between cells, no cast shadows. Each object completely isolated and centered in its own equal square cell, generous clear margins on every side, completely visible, no overlap. Row 1 left to right: oak writing desk with pencil cup and open book, low bookcase full of colorful books, plush pink scalloped reading armchair, cream wooden nightstand with glowing yellow lamp. Row 2: flower planter box with pink tulips, blue watering can with daisy, wicker garden swing seat with cream canopy on freestanding wood frame, potted dwarf lemon tree. Row 3: round turquoise pet bed with pillow, fish-shaped pet food bowl, sisal cat climbing tower, basket full of stuffed toys. Row 4: large gold cup on wood pedestal with ruby, red and gold framed star medal, vintage standing globe with wooden base, small round mint alarm clock with twin bells. Carefully follow 4x4 evenly spaced grid.
+
+## 扩建房间与家具
+
+新增两张由 ImageGen 绘制的图集，使用和原插画相同的网格，原图集和房间顺序保持不变。
+
+- [扩建房间](../web/art/cottage-annex.png) 为 2 × 2 图集，按行排列客厅、书房、庭院和音乐房。
+- [扩建家具](../web/art/cottage-more.png) 为 4 × 4 透明图集，按行排列客厅、学习、庭院和乐器四组家具。存档按家具类型和实例编号记录，图集位置只用于绘制。

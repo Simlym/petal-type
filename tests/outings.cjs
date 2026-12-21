@@ -145,12 +145,14 @@ async function check(browser) {
   assert.equal((await read()).companion,2)
   assert.match(await txt('.wallSticker'),/🏰/)
   const coins=(await read()).coins
+  await click("#roomEdit")
   await click('[data-shelf="4"]')
   for(const n of [1,0,1]) await click(`[data-place="0-${n}"]`)
   await page.reload()
   await click('#openLife')
   await click('.directory [data-trip="cottage"]')
   assert.equal((await read()).coins,coins-30)
+  await click("#roomEdit")
   await click('[data-shelf="4"]')
   assert.equal(await page.getAttribute('[data-place="0-1"]','aria-pressed'),'true')
   for(let i=-1;i<4;i++) {

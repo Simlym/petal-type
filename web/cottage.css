@@ -22,7 +22,7 @@
 .honors{position:absolute;left:34%;top:17%;width:33%;height:24%;display:grid;text-align:center;align-content:center;color:#fff6d5;font-size:3.2cqw}
 .honors strong{color:#ffd771;letter-spacing:.12em}
 .roomPiece{position:absolute;translate:-50% -50%;aspect-ratio:1;padding:0;background:transparent;touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 .5cqw .35cqw #67351a55)}
-.roomPiece:is([data-piece="14"],[data-piece="15"],[data-piece="13"]){z-index:1050!important}
+.roomPiece:is([data-type="globe"],[data-type="clock"],[data-type="medal"]){z-index:1050!important}
 .roomPiece:hover,.roomPiece:active{background:transparent;transform:none;filter:drop-shadow(0 0 .55cqw #fff)}
 .myRoom .roomPiece.moving{z-index:1100!important;cursor:grabbing;filter:drop-shadow(0 1cqw .7cqw #57351988)}
 .houseSprite{display:block;aspect-ratio:1;width:100%;background:url(art/cottage-items.png) no-repeat;background-size:400% 400%;pointer-events:none}
@@ -53,3 +53,65 @@
 .sky3{background:linear-gradient(#addaff69,#f9ffff22,#e2f4ff98)}
 @keyframes seasonFall{from{top:-12%;transform:translateX(-1em) rotate(0deg)}to{top:105%;transform:translateX(1.6em) rotate(190deg)}}
 @keyframes summerRain{from{top:-8%;transform:translateX(0)}to{top:102%;transform:translateX(-2cqw)}}
+#typingCoin{position:fixed;bottom:1em;right:1em;pointer-events:none;z-index:3000;padding:.55em 1em;border-radius:2em;background:#fff1bc;color:#814712;border:2px solid #d69843;font-weight:bold}
+.cottage.living{grid-template-columns:1fr}
+.living .roomPage{display:grid;grid-template-columns:1fr min(77%,104vh);align-items:center;gap:2cqw;margin:0 2cqw}
+.living .myRoom{grid-area:1/2/3/3}
+.living .roomTabs{flex-direction:column;align-self:end;gap:1.4vh}
+.living .roomNote{align-self:start;padding:1em .5em;line-height:1.7}
+.cottage:not(.living) .myRoom{width:min(100%,85vh);margin:auto}
+.cottage .houseShop{padding:.7em}
+.cottage .shopGrid .houseSprite{width:min(7.65cqw,10vh)}
+.roomPage{position:relative;min-width:0}
+.roomPiece.selected{outline:2px dashed white;outline-offset:-3px;filter:drop-shadow(0 0 .45em #f2ac23);z-index:1080!important}
+div.roomPiece{pointer-events:none}
+.cottage #roomEdit,.cottage #warehouse,.pieceTools button{background:#a33862;color:white;padding:.44em .8em;border-radius:1em}
+.cottage #roomEdit{box-shadow:0 3px #802447}
+.cottage .roomNote{min-height:2.35em;display:grid;place-items:center}
+.pieceTools{display:flex;align-items:center;gap:.45em;font-size:.95em}
+.pieceTools button{background:#197963}
+.pieceTools button:disabled{opacity:.48}
+.roomMessage:not(:empty){position:absolute;top:14%;left:50%;translate:-50% 0;background:#fff8e6;color:#733e22;padding:.45em 1em;border-radius:2em;pointer-events:none;white-space:nowrap;animation:roomNotice 2.5s forwards}
+@keyframes roomNotice{80%{opacity:1}100%{opacity:0}}
+.houseShop[inert]{opacity:.6}
+.inventory{flex:1 1 0;height:0;overflow:auto;display:flex;flex-direction:column;gap:.4em;margin-top:.6em}
+.inventory button{background:#fff0d6;color:#734823;display:flex;justify-content:space-between;flex:none;padding:.3em .55em}
+.inventory .houseSprite{width:3em}
+.inventory small{color:#146955}
+
+.myRoom:is(.view4,.view5,.view6,.view7){background-image:url(art/cottage-annex.png)}
+.view5{background-position:100% 0}
+.view6{background-position:0 100%}
+.view7{background-position:100% 100%}
+.houseSprite.moreArt{background-image:url(art/cottage-more.png)}
+.cottage .shopTabs{display:grid;grid-template-columns:repeat(5,1fr);row-gap:.6em}
+.cottage .shopTabs [data-shelf="4"]{grid-row:span 2;grid-column:5}
+.cottage .shopGrid .houseSprite{width:min(7cqw,9.3vh)}
+.cottage:not(.living) .roomTabs{gap:.25em;font-size:.94em}
+.cottage:not(.living) #roomEdit{padding:.4em 0}
+.living .roomPage{grid-template-columns:minmax(0,1fr) min(75%,104vh);grid-template-rows:auto auto}
+.living .roomTabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.75em .4em}
+.living #roomEdit{grid-column:span 2}
+.living .roomNote{padding:0;gap:.5em;min-width:0}
+.living .roomNote :is(select,button){width:100%;min-width:0;font:inherit;font-size:.94em;line-height:1.25;color:#73461f;background:#fff9e9;border:1px solid #cd9061;border-radius:.8em;padding:.48em .32em}
+.living .roomNote button{color:white;background:#227663;border-color:#206659}
+.living .roomMessage{left:62%;top:5%;z-index:1300}
+.living .roomPiece{cursor:pointer;touch-action:auto}
+.living .roomPiece:focus-visible{outline:3px dashed white}
+.myRoom:is(.evening)::after{content:"";position:absolute;inset:0;z-index:1250;background:radial-gradient(circle at 45% 58%,#ffb13d1a,#2d235f85 80%);pointer-events:none}
+.myRoom :is(#resident,#homePet,#homeFlower){position:absolute;padding:0;background:transparent;box-shadow:none;z-index:1070;filter:drop-shadow(0 2px 2px #62382044)}
+.myRoom #resident{left:30%;bottom:8%;width:18%;height:37%;pointer-events:none}
+#resident .figure{width:100%;height:100%;stroke:none;pointer-events:visiblePainted}
+.myRoom #homePet{left:56%;bottom:5%;width:14%;height:24%}
+.myRoom #homeFlower{right:5%;bottom:10%;width:11%;height:22%}
+#homeFlower .plant{width:100%;height:100%;stroke:none}
+.myRoom :is(#homePet,#homeFlower,#resident):hover{filter:drop-shadow(0 0 5px white)}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) #homePet:not(.visiting):not(:hover):not(:focus-visible){animation:roomWalk 16s ease-in-out infinite}
+  body:not(.still) #homePet.visiting{transition:left .65s,bottom .65s}
+}
+@keyframes roomWalk{0%,12%,90%,100%{left:56%}35%,50%{left:73%}70%,77%{left:48%}}
+.clearView :is(#resident,#homePet,#homeFlower){display:none}
+.living .roomNote #clearView{background:#fff7df;color:#764322;border-color:#d7a26f}
+.living .roomPage:has(#waterHere) .roomTabs{row-gap:.48em}
+.living .roomPage:has(#waterHere) .roomNote{gap:.32em}

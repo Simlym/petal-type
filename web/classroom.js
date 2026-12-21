@@ -65,7 +65,7 @@ const Classroom = (() => {
   function mount(home=true) {
     leave()
     try {
-      data = JSON.parse(Profiles.store.getItem(storage)) ?? demo
+      data = JSON.parse(Profiles.store.getItem(storage)) ?? structuredClone(demo)
       if (!valid(data)) throw Error()
     } catch {
       root.innerHTML = '班级档案无法读取，原存档已保留。<button>从备份恢复</button>'
@@ -458,7 +458,16 @@ const Classroom = (() => {
     if (draft.demo) warn('首次添加会替换示例名单')
     function append(list) {
       if (list.length+(draft.demo?0:draft.people.length)>200) return warn('每班最多 200 人')
-      if (draft.demo) { draft.people=[]; delete draft.rewards; delete draft.stars; delete draft.decor; delete draft.life }
+      if (draft.demo) {
+        draft.people=[]
+        delete draft.rewards
+        delete draft.stars
+        delete draft.decor
+        const personal={}
+        for(const key of ['coins','drops','pots','dropProgress','furniture','placed','layout','pieces','windowFlower','season','stickers','badge'])
+          if(draft.life?.[key]!==undefined) personal[key]=draft.life[key]
+        draft.life=personal
+      }
       draft.demo=false
       draft.people.push(...list)
       render()
@@ -537,14 +546,46 @@ const Classroom = (() => {
     try { archive=JSON.parse(Profiles.store.getItem(storage)) }
     catch { return {drops:0,pots:{}} }
     if(!valid(archive)) return {drops:0,pots:{}}
-    const log=archive.life
+    return waterPot(archive.life,bed,()=>saveClass(archive))
+  }
+  // The cottage keeps a live classroom object. Update it and the archive together.
+  function waterPot(log,bed,save) {
     const drops=Number.isSafeInteger(log?.drops) && log.drops>0?log.drops:0
     const pots=log?.pots && typeof log.pots==='object' && !Array.isArray(log.pots)?log.pots:{}
     if(!bed || !drops) return {drops,pots}
     const count=Number.isSafeInteger(pots[bed]) && pots[bed]>0?pots[bed]:0
     log.pots={...pots,[bed]:count+1}
     log.drops--
-    return saveClass(archive)?{drops:log.drops,pots:log.pots,success:true}:{drops,pots}
+    if(save()) return {drops:log.drops,pots:log.pots,success:true}
+    log.drops=drops
+    log.pots=pots
+    return {drops,pots}
   }
-  return {mount,leave,key,resetProgress,gardenWater}
+  let coinTimer
+  function typingCoin() {
+    // Other pages may have changed the garden since the last campus visit.
+    try {
+      const raw=Profiles.store.getItem(storage)
+      const archive=raw===null?structuredClone(demo):JSON.parse(raw)
+      if(!valid(archive)) throw Error()
+      const account=archive.life ??= {}
+      if(typeof account!=='object' || Array.isArray(account)) throw Error()
+      const coins=account.coins ?? 0
+      if(!Number.isSafeInteger(coins+1) || coins<0) throw Error()
+      account.coins=coins+1
+      if(!saveClass(archive)) return false
+      const note=$('#typingCoin') || document.body.appendChild(document.createElement('div'))
+      note.id='typingCoin'
+      note.setAttribute('role','status')
+      note.textContent='🪙 按对 10 次 +1 · 共 '+account.coins+' 币'
+      note.hidden=false
+      clearTimeout(coinTimer)
+      coinTimer=setTimeout(()=>note.hidden=true,1500)
+      return true
+    } catch {
+      $('#saveError').hidden=false
+      return false
+    }
+  }
+  return {mount,leave,key,resetProgress,gardenWater,waterPot,typingCoin}
 })()

@@ -248,7 +248,7 @@ const SchoolLife = (() => {
       campus.bindTrips()
     }
     function cottage() {
-      Cottage.open({log,root,header,bind,leave,save,badge})
+      Cottage.open({log,root,header,bind,leave,save,badge,students,esc,begin})
     }
     function report() {
       leave()

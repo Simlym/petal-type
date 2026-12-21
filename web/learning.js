@@ -231,6 +231,13 @@ window.Learning = (() => {
         delete attempt.soundMiss
       }
     }
+    // Campus activities already pay per item. Daily review can use campus
+    // material outside those activities, so check the module, not the bucket.
+    if (!locked && correct && actual && module!=='campus' && module!=='correction') {
+      const n=data.general.coinKeys
+      const count=(Number.isInteger(n) && n>=0 && n<10?n:0)+1
+      data.general.coinKeys=count===10 && Classroom.typingCoin()?0:Math.min(9,count)
+    }
     attempt.retry=!correct
     log(bucket,{at:now,module,course,target,actual,correct,first,independent,word,sound,soundPair,pos},activeMs)
   }
