@@ -105,17 +105,25 @@ const Cottage = (() => {
     setup(log)
     return scene(log,badge,0,false)
   }
-  function open({log,root,header,bind,leave,save,badge,students,esc,begin}) {
+  function open(options,owner=null,street=0) {
+    const {log,root,header,bind,leave,save,badge,students,esc,begin,day,letters}=options
     leave()
-    setup(log)
+    const visit=(p,page)=>open(options,p,page)
+    const neighborhood=()=>Community.street({...options,visit},street)
+    if(owner && (!owner.home || typeof owner.home!=='object' || Array.isArray(owner.home))) owner.home={}
+    const home=owner?owner.home:log
+    setup(home)
+    if(owner && !Community.wishes.some(([key])=>key===home.wish)) {
+      home.wish=Community.wishes[students.indexOf(owner)%Community.wishes.length][0]
+    }
     let room=0, category=0, editing=false, warehouse=false, selected=null, trial=null
     const history=[]
-    const find=id=>trial?.id===id?trial:log.pieces.find(p=>p.id===id)
+    const find=id=>trial?.id===id?trial:home.pieces.find(p=>p.id===id)
     const name=p=>items[types.indexOf(p.type)][0]
-    const snapshot=()=>structuredClone(log.pieces)
+    const snapshot=()=>structuredClone(home.pieces)
     function commit(before,message,undo=false) {
       if(!save()) {
-        log.pieces=before
+        home.pieces=before
         selected=null
         return render('保存失败，已恢复原来的布置')
       }
@@ -127,15 +135,15 @@ const Cottage = (() => {
       render(message)
     }
     function catalog() {
-      if(warehouse) return `<div class="inventory">${log.pieces.map(p=>{
+      if(warehouse) return `<div class="inventory">${home.pieces.map(p=>{
         const here=p.point?.room===room
         return `<button data-move="${p.id}">${sprite(types.indexOf(p.type))}<strong>${name(p)}</strong>
           <small>${here?'收起':p.point?'从'+rooms[p.point.room]+'搬来':'摆放'}</small></button>`
       }).join('')}</div>`
       if(category===4) return `<div class="roomTools">
         ${furniture.map(([name,choices,prices],i)=>`<div><b>${name}</b>${choices.map((title,j)=>{
-          const price=log.furniture.includes(i+'-'+j)?0:prices[j]
-          const selected=(log.placed[i]||0)===j
+          const price=home.furniture.includes(i+'-'+j)?0:prices[j]
+          const selected=(home.placed[i]||0)===j
           return `<button data-place="${i}-${j}" aria-pressed="${selected}" ${price>log.coins?'disabled':''}>${title}<small>${price?price+' 币':selected?'使用中':'已拥有'}</small></button>`
         }).join('')}</div>`).join('')}
         <b>阳台与校园的季节</b>
@@ -148,14 +156,14 @@ const Cottage = (() => {
           <small>${cost>log.coins?'差 '+(cost-log.coins)+' 币':cost+' 币试摆'}</small></button>`
       }).join('')}</div>`
     }
-    const guest=()=>students.find(p=>p.resident===true) || students[0]
+    const guest=()=>owner || students.find(p=>p.resident===true) || students[0]
     const outdoors=()=>room===1 || room===6
     const flowers=['learn','song'].flatMap(kind=>book[kind].flatMap((lesson,i)=>
       state.awards[kind+i]?[{kind,i,key:kind+i,title:lesson.prize}]:[]))
-    const flower=()=>flowers.find(f=>f.key===log.windowFlower) || flowers[0]
+    const flower=()=>flowers.find(f=>f.key===home.windowFlower) || (!owner && flowers[0])
     const drops=f=>Number.isSafeInteger(log.pots?.[f.key]) && log.pots[f.key]>0?log.pots[f.key]:0
     function residentLeft() {
-      const objects=log.pieces.filter(p=>p.point?.room===room)
+      const objects=home.pieces.filter(p=>p.point?.room===room)
       const space=x=>Math.min(...objects.map(p=>
         Math.hypot(x-p.point.x,(74-p.point.y)/1.5)-items[types.indexOf(p.type)][2]*p.size/200))
       const spots=[39,24,12,45]
@@ -170,9 +178,10 @@ const Cottage = (() => {
     const trips=['打字闯关','我的花园','校园萌宠','收藏册','校园词语','复习易错词','我的花园','音乐小屋']
     function controls() {
       const p=guest(), f=outdoors() && flower()
-      return `${p?`<select id="residentPicker" aria-label="选择入住同学">${students.map((q,i)=>
+      return `<button id="community">成长社区</button>
+        ${owner?`<button id="letter">✉ ${esc(owner.name)} · ♥ ${Community.points(owner)}</button>`:p?`<select id="residentPicker" aria-label="选择入住同学">${students.map((q,i)=>
         `<option value="${i}" ${p===q?'selected':''}>${i+1} · ${esc(q.name)}</option>`).join('')}</select>`:''}
-        ${f?`<select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
+        ${f && !owner?`<select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
           `<option value="${a.key}" ${a===f?'selected':''}>${a.title} · ${drops(a)} 滴</option>`).join('')}</select>
           <button id="waterHere">浇花 · 💧${log.drops}</button>`:''}
         <button id="clearView" aria-pressed="false">只看布置</button>
@@ -194,8 +203,20 @@ const Cottage = (() => {
         e.currentTarget.setAttribute('aria-pressed',String(clear))
         e.currentTarget.textContent=clear?'显示伙伴和花':'只看布置'
       }
+      get('community').onclick=neighborhood
+      if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,letters,esc,log,save,items,types,sprite,flowers,
+        render:(msg,next)=>{
+          if(next!==undefined) {room=next;category=next>=4?next+1:next}
+          render(msg)
+        },
+        buy:i=>{
+          editing=true
+          category=Math.floor(i/4)+(i>=16?1:0)
+          render()
+          root.querySelector('[data-buy="'+i+'"]').click()
+        }})
       if(p) {
-        get('residentPicker').onchange=e=>{
+        if(!owner) get('residentPicker').onchange=e=>{
           const next=students[+e.target.value]
           students.forEach(q=>delete q.resident)
           next.resident=true
@@ -213,13 +234,17 @@ const Cottage = (() => {
       }
       if(get('homeFlower')) {
         const f=flower()
-        get('flowerPicker').onchange=e=>{
-          const old=log.windowFlower
-          log.windowFlower=e.target.value
-          if(!save()) {log.windowFlower=old;return render('鲜花未保存')}
+        if(!owner) get('flowerPicker').onchange=e=>{
+          const old=home.windowFlower
+          home.windowFlower=e.target.value
+          if(!save()) {home.windowFlower=old;return render('鲜花未保存')}
           render()
         }
-        get('homeFlower').onclick=get('waterHere').onclick=()=>{
+        if(owner) {
+          get('homeFlower').title='分享的花苗'
+          get('homeFlower').setAttribute('aria-label',f.title+'花苗')
+          get('homeFlower').onclick=()=>note('谢谢你送的'+f.title+'！')
+        } else get('homeFlower').onclick=get('waterHere').onclick=()=>{
           if(!log.drops) return note('去快乐校园拼完 3 项，就能得到 1 滴水')
           if(!Classroom.waterPot(log,f.key,save).success) return render('浇水未保存，水滴已退回')
           render(f.title+' · 已浇 '+drops(f)+' 滴'+(drops(f)>=4?' · 金星花盆！':''))
@@ -268,18 +293,19 @@ const Cottage = (() => {
           <button data-edit="flip">翻转</button>
           <button data-edit="less" ${p.size<=70?'disabled':''}>缩小</button>
           <button data-edit="more" ${p.size>=130?'disabled':''}>放大</button>
-          ${trial?`<button data-edit="pay">购买 · ${items[types.indexOf(p.type)][1]||30} 币</button>
+          ${trial?`<button data-edit="pay">${owner?'送出':'购买'} · ${items[types.indexOf(p.type)][1]||30} 币</button>
             <button data-edit="cancel">取消</button>`:'<button data-edit="store">收起</button>'}`:'<b>拖动摆放 · 点家具编辑</b>'}
         ${trial?'':`<button data-edit="undo" ${history.length?'':'disabled'}>撤销</button>`}
       </div>`
     }
     function render(message='') {
-      root.innerHTML=header('','cottage')+`<div class="lifeHub cottage ${editing?'':'living'}">
+      root.innerHTML=header('','cottage')+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
         <div class="roomPage">
           <div class="roomTabs">${rooms.map((title,i)=>`<button data-room="${i}" aria-pressed="${room===i}" ${trial?'disabled':''}>${title}</button>`).join('')}
             <button id="roomEdit" ${trial?'disabled':''}>${editing?'完成':'装修'}</button></div>
-          ${scene(log,badge(),room,editing,trial,selected,editing?'':residents())}
+          ${scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,owner?'🌻':badge(),room,editing,trial,selected,editing?'':residents())}
           <div class="roomNote">${toolbar()}</div>
+          ${owner?`<strong class="homeName">${students.indexOf(owner)+1} 号 · ${esc(owner.name)}家</strong>`:''}
           <span class="roomMessage" role="status">${message}</span>
         </div>
         ${editing?`<div class="houseShop" ${trial?'inert':''}>
@@ -303,24 +329,24 @@ const Cottage = (() => {
       })
       actions('place',id=>{
         const [i,j]=id.split('-').map(Number)
-        const cost=log.furniture.includes(id)?0:furniture[i][2][j]
+        const cost=home.furniture.includes(id)?0:furniture[i][2][j]
         if(cost>log.coins) return
-        const old=log.placed.slice()
-        if(cost) {log.coins-=cost;log.furniture.push(id)}
-        log.placed[i]=j
+        const old=home.placed.slice()
+        if(cost) {log.coins-=cost;home.furniture.push(id)}
+        home.placed[i]=j
         if(!save()) {
-          if(cost) {log.coins+=cost;log.furniture.pop()}
-          log.placed=old
+          if(cost) {log.coins+=cost;home.furniture.pop()}
+          home.placed=old
           return render('装饰未保存，未扣币')
         }
         room=0;selected=null;render('卧室换上了'+furniture[i][1][j])
       })
       actions('buy',id=>{
         if(trial || (items[id][1]||30)>log.coins) return
-        selected=log.pieces.reduce((next,p)=>Math.max(next,p.id+1),16) // IDs 0–15 are reserved for legacy saves.
+        selected=home.pieces.reduce((next,p)=>Math.max(next,p.id+1),16) // IDs 0–15 are reserved for legacy saves.
         trial={id:selected,type:types[id],size:100}
         trial.point=vacancy(trial)
-        render('拖动试摆，确认购买才扣币')
+        render(owner?'送给'+esc(owner.name)+'，确认后扣自己的币':'拖动试摆，确认购买才扣币')
       })
       actions('move',id=>{
         const before=snapshot(), p=find(+id)
@@ -334,19 +360,23 @@ const Cottage = (() => {
         if(action==='pay') {
           const cost=items[types.indexOf(p.type)][1]||30
           if(!trial || cost>log.coins) return
+          const wish=owner && trial.type===home.wish && !home.pieces.some(p=>p.type===home.wish)
+          const hearts=owner && Community.points(owner)
+          if(wish) home.hearts=hearts+2
           log.coins-=cost
-          log.pieces.push(trial)
+          home.pieces.push(trial)
           if(!save()) {
             log.coins+=cost
-            log.pieces.pop()
+            home.pieces.pop()
+            if(wish) home.hearts=hearts
             return render('保存失败，未扣币')
           }
           trial=null
           history.length=0
-          return render('已买下'+name(p)+' · −'+cost+' 币')
+          return render((owner?'已送出':'已买下')+name(p)+' · −'+cost+' 币'+(wish?' · 友情 +2':''))
         }
         if(action==='undo') {
-          log.pieces=history.at(-1)
+          home.pieces=history.at(-1)
           selected=null
           return commit(before,'已撤销',true)
         }
@@ -367,7 +397,7 @@ const Cottage = (() => {
       if(guest()) reserved.push([residentLeft()+9,75])
       if(outdoors() && flower()) reserved.push([89,80])
       const score=([x,y])=>Math.min(...reserved.map(([a,b])=>Math.hypot(x-a,(y-b)/1.5)-8),
-        ...log.pieces.map(({point:p,type,size})=>p?.room===room?
+        ...home.pieces.map(({point:p,type,size})=>p?.room===room?
         Math.hypot(x-p.x,(y-p.y)/1.5)-items[types.indexOf(type)][2]*size/200:Infinity))
       return position(piece,room,...slots.sort((a,b)=>score(b)-score(a))[0])
     }
@@ -412,7 +442,7 @@ const Cottage = (() => {
         finish(before)
       }
     }
-    render()
+    render(owner?'欢迎来我家，点信封看心愿！':'')
   }
   return {open,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
 })()

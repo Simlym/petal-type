@@ -115,3 +115,37 @@ div.roomPiece{pointer-events:none}
 .living .roomNote #clearView{background:#fff7df;color:#764322;border-color:#d7a26f}
 .living .roomPage:has(#waterHere) .roomTabs{row-gap:.48em}
 .living .roomPage:has(#waterHere) .roomNote{gap:.32em}
+
+/* Six doors per street, regardless of the roster size. */
+.lifeHub.village{padding:1.2vh 1.5cqw;gap:1.4vh;background:#fff0cd;font-size:min(2cqw,2.35vh);align-items:center}
+.streetBar,.giftRow{display:flex;align-items:center;justify-content:center;gap:.7em}
+.streetBar button,.streetBar select,.houseLetter :is(button,select){background:#197963;color:white;font:inherit;font-weight:bold;padding:.45em .85em;border-radius:1em}
+.streetBar select,.houseLetter select{background:#fffdf3;color:#764322;border:1px solid #c88b5c}
+.streetBar strong{font-size:1.35em;color:#7c4027;margin-inline:1em}
+.streetBar button:disabled,.houseLetter button:disabled{opacity:.58}
+.villageMap{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);width:min(100%,108vh);aspect-ratio:16/9;background:url(art/neighborhood.png) center/cover;border:3px solid #9e6140;border-radius:1em;overflow:hidden}
+.villageMap>button,.villageMap .vacant{display:flex;position:relative;align-items:center;justify-content:flex-end;flex-direction:column;background:transparent;padding:0 0 .6em;box-shadow:none;min-width:0}
+.villageMap>button:hover,.villageMap>button:focus-visible{background:#fffbd32a;box-shadow:inset 0 0 0 4px #fff6ba}
+.villageMap .figure{position:absolute;height:46%;width:32%;bottom:18%;left:2%;stroke:none;filter:drop-shadow(0 2px 1px #54381870)}
+.villageMap span{position:relative;background:#fffae9;color:#713821;border:2px solid #98582e;box-shadow:0 3px #774124;border-radius:1.2em;padding:.32em .72em;display:flex;align-items:center;gap:.5em;max-width:96%}
+.villageMap b,.cottage #letter,.homeName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.villageMap em{color:#ac2b55;font-style:normal;white-space:nowrap}
+.vacant{backdrop-filter:saturate(.4)}
+.emptyStreet{position:absolute;top:47%;background:#fff8df;padding:.7em 1.3em;border-radius:2em}
+.living .roomNote #community,.living .roomNote #letter{background:#944167;border-color:#803256}
+.living .roomNote #letter{background:#ffebc8;color:#8f3652}
+.living .roomPage:has(#waterHere) .roomNote{grid-template-columns:repeat(2,minmax(0,1fr))}
+.living .roomPage:has(#waterHere) .roomNote :is(select,#community,#roomTrip){grid-column:span 2}
+.living .roomPage:has(#waterHere) .roomNote button{font-size:.86em;padding-inline:0}
+.homeName{position:absolute;top:13%;right:2%;color:#7a3920;background:#fff4d6;border:2px solid #c28353;padding:.36em .75em;border-radius:1em;max-width:45%;pointer-events:none}
+.living .homeName{top:3%}
+.roomMessage:not(:empty){z-index:1400}
+.houseLetter[open]{display:grid;justify-items:center;gap:.7em;padding:1.6em;width:min(95vw,32em);font-size:min(2.45vh,18px);overflow:auto}
+.houseLetter strong{font-size:1.2em;color:#96385c}
+.houseLetter .closeLetter{position:absolute;top:.55em;right:.55em;border-radius:50%;padding:.28em .61em}
+.wishArt{width:12vh}
+.writeWish{width:100%;padding:.65em;background:#fff0ce;border-radius:1em;line-height:1.55}
+.houseLetter #writeCard{display:block;width:100%;background:#fffdf4;color:#905038;font:700 1.35em monospace;overflow-wrap:anywhere;letter-spacing:.05em;margin-top:.4em}
+#writeCard em{color:#197963;font-style:normal}
+#writeCard mark{background:#ffe58c;color:#73451d;border-radius:.18em}
+#writeCard.miss mark{background:#ffd9dd;color:#c12854}

@@ -16,3 +16,7 @@ Single transparent PNG sprite sheet, square format. Exactly 4 columns and 4 rows
 
 - [扩建房间](../web/art/cottage-annex.png) 为 2 × 2 图集，按行排列客厅、书房、庭院和音乐房。
 - [扩建家具](../web/art/cottage-more.png) 为 4 × 4 透明图集，按行排列客厅、学习、庭院和乐器四组家具。存档按家具类型和实例编号记录，图集位置只用于绘制。
+
+## 成长社区
+
+[街道背景](../web/art/neighborhood.png) 由 ImageGen 绘制，画面按两行三列排布六栋房屋。人物、姓名、门牌和心愿完成状态由程序按本机名单叠加，图片不包含名单信息。

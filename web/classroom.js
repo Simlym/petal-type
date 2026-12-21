@@ -536,6 +536,7 @@ const Classroom = (() => {
     for(const p of profile.people) {
       p.lit=false
       delete p.visits
+      delete p.home
       delete p.practice
     }
     Profiles.store.setItem(storage,JSON.stringify(profile))
