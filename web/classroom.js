@@ -57,6 +57,20 @@ const Classroom = (() => {
         typeof p.py === 'string' && p.py.length <= 60 && /^[a-z]{1,40}$/.test(keys(p)))
   }
   let data, people, mode, start, queue, done, typed, chosen, peek, timer, responding, recall = false
+  function playerRoster(raw) {
+    const archive=raw===null?structuredClone(demo):JSON.parse(raw)
+    if(!valid(archive)) throw Error()
+    return {archive,students:archive.people.filter(student)}
+  }
+  function refreshPlayer() {
+    const tab=root.querySelector('.living:not(.visitingHome) [data-room][aria-pressed=true]')
+    const dressing=!!root.querySelector('#wearer')
+    mount()
+    if(tab && root.querySelector('.campusMap')) {
+      life.cottage()
+      root.querySelector('[data-room="'+tab.dataset.room+'"]').click()
+    } else if(dressing) root.querySelector('[data-trip="closet"]')?.click()
+  }
   function saveClass(d) {
     try { Profiles.store.setItem(storage, JSON.stringify(d)); return true }
     catch { $('#saveError').hidden = false; return false }
@@ -73,6 +87,12 @@ const Classroom = (() => {
       return
     }
     people = data.people
+    // Keep one player on the person record so a seat change cannot change who plays.
+    const player=people.find(p=>student(p) && p.resident===true) || people.find(student)
+    for(const p of people) {
+      if(p===player) p.resident=true
+      else delete p.resident
+    }
     const counts = Array(32).fill(0)
     for (const [i,p] of people.entries()) {
       const boy = p.gender === '男' || (p.gender === '未设置' && i%2 === 1)
@@ -323,7 +343,7 @@ const Classroom = (() => {
     draw()
   }
   function key(e) {
-    if (editor.open) return
+    if (editor.open || root.querySelector('.houseLetter[open]')) return
     if (root.querySelector('.campusMap')) return campus.petKey(e)
     if (grading) return grading.key(e)
     const wearer=root.querySelector('#wearer')
@@ -603,5 +623,5 @@ const Classroom = (() => {
       return false
     }
   }
-  return {mount,leave,key,resetProgress,gardenWater,waterPot,nursery,typingCoin}
+  return {mount,leave,key,resetProgress,gardenWater,waterPot,nursery,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
 })()

@@ -1,10 +1,7 @@
 #garden .line{font-size:clamp(12px,1.9vh,18px);gap:.55em;flex-wrap:wrap}
 #garden .line h1{font-size:1.36em}
 #garden .line :is(#openNursery,#useDrops,#water,.switch button){font-size:inherit;padding:.5em .55em;white-space:nowrap}
-#openNursery,.living .roomNote #plantHere,#classGarden{background:#a83c60;color:white}
-.living .roomPage:has(#waterHere) .roomNote #roomTrip{grid-column:auto}
-.living .roomPage:has(#waterHere) .roomNote :is(#community,#plantHere,#roomTrip,#clearView,#waterHere){font-size:.84em;min-height:2.7em}
-.living .roomPage:has(#plantHere):not(:has(#waterHere)) .roomNote{gap:.28em}
+#openNursery,#classGarden{background:#a83c60;color:white}
 .botanical{display:block;width:100%;aspect-ratio:1;background:url(art/nursery.png) no-repeat;background-size:400% 400%;pointer-events:none}
 .inventory .botanical{width:3em}
 dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em 1em;background:linear-gradient(#fffaf0,#fff0d6);font-size:clamp(13px,2.2vh,18px);border-color:#885031;color:#653d25}

@@ -31,7 +31,8 @@ window.Profiles = (() => {
   const selected = requested === guest.id ? guest : gardens.find(p => p.id === requested)
   const current = selected || gardens[0]
   const choosing = !selected && gardens.length > 1
-  const prefix = current.id === original.id ? '' : 'garden.' + current.id + '.'
+  const prefixFor = id => id === original.id ? '' : 'garden.' + id + '.'
+  const prefix = prefixFor(current.id)
   const memory = new Map()
   const store = {
     getItem(key) {
@@ -131,12 +132,13 @@ window.Profiles = (() => {
       }
       button('返回选择',()=>picker())
     } else {
+      if (!choosing && current!==guest) button('设置主角',()=>edit(list.find(p=>p.id===current.id),true))
       button('🎈 游客体验',()=>enter(guest.id)).title = '本次练习不保存'
       button('管理档案',()=>picker(true))
       if (!choosing) button('返回练习',()=>panel.close())
     }
   }
-  function edit(p) {
+  function edit(p,focusPlayer=false) {
     screen(p ? '编辑档案' : '欢迎新朋友')
     const input = document.createElement('input')
     const label=document.createElement('label')
@@ -148,6 +150,28 @@ window.Profiles = (() => {
     input.value = p?.name || ''
     label.append(input)
     panel.append(label)
+    const rosterKey='petalType.classroom.v1'
+    const player=document.createElement('select')
+    player.id='profilePlayer'
+    let raw,roster
+    try {
+      raw=p?localStorage.getItem(prefixFor(p.id)+rosterKey):null
+      roster=Classroom.playerRoster(raw)
+      const field=document.createElement('label')
+      field.textContent='校园主角'
+      const selected=Math.max(0,roster.students.findIndex(q=>q.resident===true))
+      roster.students.forEach((q,i)=>player.add(new Option((i+1)+' · '+q.name,i,false,i===selected)))
+      if(!roster.students.length) {
+        player.add(new Option('请先在快乐校园添加同学'))
+        player.disabled=true
+      }
+      field.append(player)
+      panel.append(field)
+      if(roster.archive.demo) note('当前使用示例名单，添加自己的班级后可重新选择主角。')
+    } catch {
+      note('班级名单无法读取，请在快乐校园恢复备份后再设置主角。')
+    }
+    const initialPlayer=player.value
     const box = grid()
     let avatar = p?.avatar || avatars[list.length % avatars.length]
     function select(value) {
@@ -167,16 +191,32 @@ window.Profiles = (() => {
         return
       }
       if (list.some(item=>item!==p && item.name===name)) return message.textContent = '这个昵称已有档案，请换一个或恢复原档案。'
+      const id=p?.id ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+      const changed=roster && player.value!==initialPlayer
+      const key=prefixFor(id)+rosterKey
+      if(changed) {
+        if(localStorage.getItem(key)!==raw) return message.textContent='班级已更新，请重新打开档案选择主角。'
+        for(const person of roster.archive.people) delete person.resident
+        roster.students[+player.value].resident=true
+        localStorage.setItem(key,JSON.stringify(roster.archive))
+      }
+      try {
+        commit(p?list.map(item=>item===p ? {...p,name,avatar} : item):[...list,{id,name,avatar}])
+      } catch(error) {
+        if(changed) {
+          if(raw===null) localStorage.removeItem(key)
+          else localStorage.setItem(key,raw)
+        }
+        throw error
+      }
       if (p) {
-        commit(list.map(item=>item===p ? {...p,name,avatar} : item))
         if (p.id===current.id) {
           Object.assign(current,{name,avatar})
           badge()
+          if(changed && !choosing && document.body.dataset.page==='classroom') Classroom.refreshPlayer()
         }
         picker()
       } else {
-        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-        commit([...list,{id,name,avatar}])
         enter(id)
       }
     },'primary')
@@ -192,7 +232,8 @@ window.Profiles = (() => {
         else picker(true)
       })
     })
-    input.focus()
+    if(focusPlayer && player.isConnected && !player.disabled) player.focus()
+    else input.focus()
   }
   if (choosing || blocked) panel.setAttribute('closedby','none')
   panel.addEventListener('cancel',e=>{ if (choosing || blocked) e.preventDefault() })

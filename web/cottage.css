@@ -91,11 +91,11 @@ div.roomPiece{pointer-events:none}
 .cottage:not(.living) #roomEdit{padding:.4em 0}
 .living .roomPage{grid-template-columns:minmax(0,1fr) min(75%,104vh);grid-template-rows:auto auto}
 .living .roomTabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.75em .4em}
-.living #roomEdit{grid-column:span 2}
-.living .roomNote{padding:0;gap:.5em;min-width:0}
+.living .roomTabs :is(#roomEdit,#letter){grid-column:span 2;line-height:1.3;padding:.44em .8em}
+.living .roomNote{position:relative;padding:0;gap:.75em;min-width:0;grid-template-columns:minmax(0,1fr)}
 .living .roomNote :is(select,button){width:100%;min-width:0;font:inherit;font-size:.94em;line-height:1.25;color:#73461f;background:#fff9e9;border:1px solid #cd9061;border-radius:.8em;padding:.48em .32em}
 .living .roomNote button{color:white;background:#227663;border-color:#206659}
-.living .roomMessage{left:62%;top:5%;z-index:1300}
+.living .roomMessage{left:62%;top:16%;z-index:1300}
 .living .roomPiece{cursor:pointer;touch-action:auto}
 .living .roomPiece:focus-visible{outline:3px dashed white}
 .myRoom:is(.evening)::after{content:"";position:absolute;inset:0;z-index:1250;background:radial-gradient(circle at 45% 58%,#ffb13d1a,#2d235f85 80%);pointer-events:none}
@@ -103,7 +103,7 @@ div.roomPiece{pointer-events:none}
 .myRoom #resident{left:30%;bottom:8%;width:18%;height:37%;pointer-events:none}
 #resident .figure{width:100%;height:100%;stroke:none;pointer-events:visiblePainted}
 .myRoom #homePet{left:56%;bottom:5%;width:14%;height:24%}
-.myRoom #homeFlower{right:5%;bottom:10%;width:11%;height:22%}
+.myRoom #homeFlower{right:5%;bottom:12%;width:11%;height:22%;transform-origin:bottom center}
 #homeFlower .plant{width:100%;height:100%;stroke:none}
 .myRoom :is(#homePet,#homeFlower,#resident):hover{filter:drop-shadow(0 0 5px white)}
 @media(prefers-reduced-motion:no-preference){
@@ -111,10 +111,6 @@ div.roomPiece{pointer-events:none}
   body:not(.still) #homePet.visiting{transition:left .65s,bottom .65s}
 }
 @keyframes roomWalk{0%,12%,90%,100%{left:56%}35%,50%{left:73%}70%,77%{left:48%}}
-.clearView :is(#resident,#homePet,#homeFlower){display:none}
-.living .roomNote #clearView{background:#fff7df;color:#764322;border-color:#d7a26f}
-.living .roomPage:has(#waterHere) .roomTabs{row-gap:.48em}
-.living .roomPage:has(#waterHere) .roomNote{gap:.32em}
 
 /* Six doors per street, regardless of the roster size. */
 .lifeHub.village{padding:1.2vh 1.5cqw;gap:1.4vh;background:#fff0cd;font-size:min(2cqw,2.35vh);align-items:center}
@@ -132,39 +128,37 @@ div.roomPiece{pointer-events:none}
 .villageMap em{color:#ac2b55;font-style:normal;white-space:nowrap}
 .vacant{backdrop-filter:saturate(.4)}
 .emptyStreet{position:absolute;top:47%;background:#fff8df;padding:.7em 1.3em;border-radius:2em}
-.living .roomNote #community,.living .roomNote #letter{background:#944167;border-color:#803256}
-.living .roomNote #letter{background:#ffebc8;color:#8f3652}
-.living .roomPage:has(#waterHere) .roomNote{grid-template-columns:repeat(2,minmax(0,1fr))}
-.living .roomPage:has(#waterHere) .roomNote :is(select,#community,#roomTrip){grid-column:span 2}
-.living .roomPage:has(#waterHere) .roomNote button{font-size:.86em;padding-inline:0}
-.homeName{position:absolute;top:13%;right:2%;color:#7a3920;background:#fff4d6;border:2px solid #c28353;padding:.36em .75em;border-radius:1em;max-width:45%;pointer-events:none}
-.living .homeName{top:3%}
+.living .roomNote :is(#friends,#community){background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60}
+.visitingHome #residentPicker{background:#fff0ed;border-color:#be7791;color:#8a3454}
+.visitingHome .roomTabs button[aria-pressed=true]{background:#974466;box-shadow:0 3px #73314c}
+.visitingHome .roomTabs #letter{background:#fff0ed;color:#8a3454;box-shadow:0 3px #c27787}
+.visitingHome .visitTools #roomEdit{background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60;padding-inline:0}
+.visitingHome .roomNote #returnHome{background:#974466;border-color:#803256}
+.roomTabs :is(#residentPicker,.homeName){grid-column:1/-1;min-width:0;width:100%;color:#754122;background:#fff9ea;border:1px solid #cd9061;border-radius:.85em;font:inherit;font-size:.94em;padding:.5em .7em;text-overflow:ellipsis}
+.shopHead .homeName{max-width:40%;font-size:.9em}
 .roomMessage:not(:empty){z-index:1400}
 .houseLetter[open]{display:grid;justify-items:center;gap:.7em;padding:1.6em;width:min(95vw,32em);font-size:min(2.45vh,18px);overflow:auto}
 .houseLetter strong{font-size:1.2em;color:#96385c}
 .houseLetter .closeLetter{position:absolute;top:.55em;right:.55em;border-radius:50%;padding:.28em .61em}
 .wishArt{width:12vh}
 .writeWish{width:100%;padding:.65em;background:#fff0ce;border-radius:1em;line-height:1.55}
-.houseLetter #writeCard{display:block;width:100%;background:#fffdf4;color:#905038;font:700 1.35em monospace;overflow-wrap:anywhere;letter-spacing:.05em;margin-top:.4em}
-#writeCard em{color:#197963;font-style:normal}
-#writeCard mark{background:#ffe58c;color:#73451d;border-radius:.18em}
-#writeCard.miss mark{background:#ffd9dd;color:#c12854}
-.visitBar{display:flex;grid-column:1/-1;width:100%;gap:.25em}
-.living .roomNote .visitBar button{padding-inline:0;font-size:.86em}
 .myRoom #houseGuest{position:absolute;left:50%;bottom:9%;width:17%;height:36%;z-index:1071;padding:0;background:transparent}
 #houseGuest .figure{width:100%;height:100%;stroke:none}
-#houseGuest small{position:absolute;bottom:-9%;background:#fff8dd;color:#923b52;border-radius:1em;padding:.12em .7em;white-space:nowrap}
-.clearView #houseGuest{display:none}
+#houseGuest small{position:absolute;bottom:-15%;left:50%;translate:-50% 0;background:#fff8dd;color:#923b52;border-radius:1em;padding:.18em .7em;white-space:nowrap;max-width:190%;overflow:hidden;text-overflow:ellipsis}
 .myRoom:has(#houseGuest) #homePet{left:69%;animation:none}
-.visitPanel .guestRow{display:flex;gap:.5em;max-width:100%}
-.guestRow select{min-width:0}
-.errands{display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:.45em}
-.errands button{flex-direction:column;background:#fff0d4;color:#784029;gap:.25em;padding:.55em .15em}
-.errands button[aria-pressed=true]{background:#197963;color:white}
-.houseLetter #visitKeys{display:block;width:100%;background:white;color:#835032;font:700 1.4em monospace;margin-top:.45em;letter-spacing:.08em}
-#visitKeys em{font-style:normal;color:#168264}
-#visitKeys mark{background:#ffe393}
-#visitKeys.miss mark{background:#ffd1dd;color:#b21645}
+.houseLetter.visitPanel[open]{width:min(94vw,34em);padding:1.3em 1.6em;gap:.85em}
+.visitPair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%;gap:.85em}
+.visitPair>span{color:#c64b68;font-size:1.35em}
+.visitPair>div{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:center;text-align:left;padding:.6em;background:#e5f3e8;border-radius:1em;color:#156d57;column-gap:.45em}
+.visitPair #visitGuest{background:#ffebdf;color:#983f51}
+.visitPair .figure{grid-row:span 2;width:100%;height:4.3em;stroke:none}
+.visitPair b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}
+.visitPair small{align-self:end}
+.visitPanel .guestRow:not([hidden]),.visitActions:not([hidden]){display:flex;justify-content:center;gap:.6em;width:100%}
+.guestRow select{min-width:0;flex:1}
+.visitActions button{color:#784029;background:#fff0d4}
+.houseLetter .classPrompt{width:100%;min-height:6em}
+.houseLetter .spelling{max-width:72%}
 .houseSprite.themed{background-image:url(art/themes.png)}
 .streetBar{gap:.48em}
 .streetBar strong{margin-inline:.2em}
@@ -182,3 +176,24 @@ div.roomPiece{pointer-events:none}
 .classCentre .centreSide button:disabled{opacity:.68;box-shadow:none}
 .nursery.classCentre button[aria-pressed=true]:hover:enabled{background:#12624e;color:white}
 .nursery.classCentre .centreSide>button:hover:enabled{background:#842349;color:white}
+
+.living .roomNote > button,.living .visitTools button{height:2.55em;white-space:nowrap;border-radius:1em}
+.visitTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;width:100%}
+.oldBackdrop{position:absolute;inset:0;pointer-events:none}
+.myRoom .sceneChip,.roomPopup{position:absolute;z-index:1260;color:#713e23;background:#fff8e9f5;border:1px solid #bd8359;border-radius:1em;box-shadow:0 3px 8px #64341733;font:inherit;font-size:.88em;line-height:1.35;padding:.42em .8em}
+.myRoom :is(#waterHere,#plantHere.sceneChip){right:2%;bottom:2%;width:19%;padding-inline:0;background:#197963;color:white;font-variant-numeric:tabular-nums;white-space:nowrap}
+.roomPopup:not([hidden]){display:grid;gap:.6em;padding:.65em;background:#fff5dd}
+#friendMenu{left:calc(100% + .6em);bottom:0;width:92%;z-index:1310}
+#flowerMenu{right:2%;bottom:34%;width:30%}
+#flowerMenu :is(button,select){min-width:0;font:inherit;padding:.45em;border:1px solid #d29564;border-radius:.7em;background:#fffcf1;color:#754122}
+#flowerMenu #plantHere{color:white;background:#197963}
+#dropNote{position:absolute;bottom:35%;right:2%;width:19%;text-align:center;z-index:1270;pointer-events:none;color:#166452;background:#fff7df;border-radius:1em}
+#dropNote:not(:empty){animation:roomNotice 1.4s forwards}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.still) .living .roomTabs button{transition:background-color .2s,color .2s,box-shadow .2s}
+  body:not(.still) .living #resident{transition:left .24s}
+  body:not(.still) #dropNote:not(:empty){animation:roomNotice 1.4s forwards,dropRise 1.4s forwards}
+  body:not(.still) #dropNote:not(:empty)::after{content:"💧";position:absolute;left:50%;top:100%;animation:waterFall .55s forwards}
+}
+@keyframes dropRise{to{translate:0 -1.5em}}
+@keyframes waterFall{to{translate:0 2em;opacity:0}}

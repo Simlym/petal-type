@@ -13,6 +13,7 @@ async function check(browser) {
   const community=async()=>{
     await click('#openLife')
     await click('[data-trip="cottage"]')
+    if(await page.isVisible('#friends')) await click('#friends')
     await click('#community')
   }
   const fits=async()=>assert.ok(await page.evaluate(()=>document.querySelector('#classroom').getBoundingClientRect().bottom<=innerHeight && document.documentElement.scrollWidth<=innerWidth))

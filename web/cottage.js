@@ -219,8 +219,8 @@ const Cottage = (() => {
     draw()
     hall.showModal()
   }
-  function open(options,owner=null,street=0) {
-    const {log,root,header,bind,leave,save,badge,students,esc,begin,day,letters}=options
+  function open(options,owner=null,street=0,room=0) {
+    const {log,root,header,bind,leave,save,badge,students,esc,begin,day}=options
     leave()
     const visit=(p,page)=>open(options,p,page)
     const neighborhood=()=>Community.street({...options,visit,centre:()=>centre(options),publicGarden:()=>Nursery.open({log,students,esc,save,tab:3,done:neighborhood})},street)
@@ -230,7 +230,9 @@ const Cottage = (() => {
     if(owner && !Community.wishes.some(([key])=>key===home.wish)) {
       home.wish=Community.wishes[students.indexOf(owner)%Community.wishes.length][0]
     }
-    let room=0, category=0, editing=false, warehouse=false, selected=null, trial=null
+    let category=room>=4?room+1:room, editing=false, warehouse=false, selected=null, trial=null
+    // The first four rooms share the initial background. Warm up the other four.
+    new Image().src='art/cottage-annex.png'
     const history=[]
     const find=id=>trial?.id===id?trial:home.pieces.find(p=>p.id===id)
     const name=p=>items[types.indexOf(p.type)][0]
@@ -260,8 +262,8 @@ const Cottage = (() => {
           const selected=(home.placed[i]||0)===j
           return `<button data-place="${i}-${j}" aria-pressed="${selected}" ${price>log.coins?'disabled':''}>${title}<small>${price?price+' 币':selected?'使用中':'已拥有'}</small></button>`
         }).join('')}</div>`).join('')}
-        <b>阳台与校园的季节</b>
-        <div class="seasonPicker">${['自动','春','夏','秋','冬'].map((s,i)=>`<button data-season="${i-1}" aria-pressed="${i===0?!seasons[log.season]:log.season===i-1}">${s}</button>`).join('')}</div>
+        ${owner?'<b>赠送装饰将使用我的校园币</b>':`<b>阳台与校园的季节</b>
+        <div class="seasonPicker">${['自动','春','夏','秋','冬'].map((s,i)=>`<button data-season="${i-1}" aria-pressed="${i===0?!seasons[log.season]:log.season===i-1}">${s}</button>`).join('')}</div>`}
       </div>`
       return `<div class="shopGrid">${items.map(([title,price],i)=>{
         if(Math.floor(i/4)!==(category>4?category-1:category)) return ''
@@ -271,7 +273,8 @@ const Cottage = (() => {
       }).join('')}</div>`
     }
     let visitor=null
-    const guest=()=>owner || students.find(p=>p.resident===true) || students[0]
+    const player=students.find(p=>p.resident===true) || students[0]
+    const guest=()=>owner || player
     const outdoors=()=>room===1 || room===6
     const flowers=['learn','song'].flatMap(kind=>book[kind].flatMap((lesson,i)=>
       state.awards[kind+i]?[{kind,i,key:kind+i,title:lesson.prize}]:[]))
@@ -287,21 +290,34 @@ const Cottage = (() => {
     function residents() {
       const p=guest(), f=outdoors() && flower()
       return `${p?`<button id="resident" style="left:${residentLeft()}%" data-motion="idle" aria-label="和${esc(p.name)}打招呼">${Characters.draw(p,true)}</button>`:''}
-        ${visitor?`<button id="houseGuest" data-motion="wave" aria-label="和${esc(visitor.name)}做委托">${Characters.draw(visitor,true)}<small>${esc(visitor.name)}</small></button>`:''}
+        ${visitor?`<button id="houseGuest" data-motion="wave">${Characters.draw(visitor,true)}<small></small></button>`:''}
         <button id="homePet" aria-label="摸摸${Outings.companionInfo(log).name}">${Outings.companion(log)}</button>
-        ${f?`<button id="homeFlower" aria-label="浇水 · ${f.title}" title="点击浇水">${plant(f.kind,f.i,true,drops(f))}</button>`:''}`
+        ${f?`<button id="homeFlower" aria-label="管理鲜花 · ${f.title}" title="换花或进入种植园" ${owner?'':'aria-controls="flowerMenu" aria-expanded="false"'}>${plant(f.kind,f.i,true,drops(f))}</button>`:''}
+        ${sceneControls(f)}`
     }
     const trips=['打字闯关','我的花园','校园萌宠','收藏册','校园词语','复习易错词','我的花园','音乐小屋']
-    function controls() {
-      const p=guest(), f=outdoors() && flower()
-      return `<div class="visitBar"><button id="community">成长社区</button>${!owner && students.length>1?`<button id="invite">${visitor?'做委托':'邀同学'}</button>`:''}</div>
-        ${owner?`<button id="letter">✉ ${esc(owner.name)} · ♥ ${Community.points(owner)}</button>`:p?`<select id="residentPicker" aria-label="选择入住同学">${students.map((q,i)=>
-        `<option value="${i}" ${p===q?'selected':''}>${i+1} · ${esc(q.name)}</option>`).join('')}</select>`:''}
-        ${f && !owner?`<select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
+    function residentLabel() {
+      if(editing && owner) return `<strong class="homeName">${students.indexOf(owner)+1} 号 · ${esc(owner.name)}家</strong>`
+      const p=guest()
+      if(!p) return ''
+      return `<select id="residentPicker" aria-label="选择要查看的小屋" title="选择同学去串门，选择（我）回家">${students.map((q,i)=>
+        `<option value="${i}" ${p===q?'selected':''}>${i+1} · ${esc(q.name)}${player===q?'（我）':''}</option>`).join('')}</select>`
+    }
+    function sceneControls(f) {
+      if(owner || !outdoors()) return ''
+      return f?`<div id="flowerMenu" class="roomPopup" hidden>
+          <select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
           `<option value="${a.key}" ${a===f?'selected':''}>${a.title} · ${drops(a)} 滴</option>`).join('')}</select>
-          <button id="waterHere">浇花 · 💧${log.drops}</button>`:''}
-        ${outdoors() && !owner?'<button id="plantHere">种植园</button>':''}
-        <button id="clearView" aria-pressed="false">只看布置</button>
+          <button id="plantHere">种植园</button></div>
+          <button class="sceneChip" id="waterHere">浇花 · 💧${log.drops}</button>
+          <span id="dropNote" aria-live="polite"></span>`:'<button class="sceneChip" id="plantHere">种植园</button>'
+    }
+    function controls() {
+      const community='<button id="community">成长社区</button>'
+      if(owner) return `<div class="visitTools"><button id="roomEdit">帮忙布置</button>${community}</div>
+        <button id="returnHome">‹ 回到我家</button>`
+      return `${students.length>1?`<button id="friends" aria-controls="friendMenu" aria-expanded="false">好友</button>
+          <div id="friendMenu" class="roomPopup" hidden>${community}<button id="invite">${visitor?'管理来客':'邀同学'}</button></div>`:community}
         <button id="roomTrip">${trips[room]} ›</button>`
     }
     function garden(tab=0) {
@@ -319,29 +335,53 @@ const Cottage = (() => {
         for(const a of el.getAnimations()) a.currentTime=0
       }
       const p=guest(), pet=get('homePet'), pal=Outings.companionInfo(log)
+      const page=root.querySelector('.roomPage')
+      const toggles=page.querySelectorAll('[aria-controls]')
+      function closeMenus(except) {
+        for(const button of toggles) {
+          const menu=get(button.getAttribute('aria-controls'))
+          if(!menu || button===except || menu.contains(except)) continue
+          menu.hidden=true
+          button.setAttribute('aria-expanded','false')
+        }
+      }
+      page.onclick=e=>closeMenus(e.target.closest('button,select'))
+      page.onkeydown=e=>{
+        if(e.key!=='Escape') return
+        page.querySelector('[aria-expanded=true]')?.focus()
+        closeMenus()
+      }
+      for(const button of toggles) button.onclick=e=>{
+        // The global typing shortcut handler blurs focus after button clicks.
+        e.stopPropagation()
+        closeMenus(button)
+        const menu=get(button.getAttribute('aria-controls'))
+        menu.hidden=!menu.hidden
+        button.setAttribute('aria-expanded',String(!menu.hidden))
+        if(!menu.hidden) menu.querySelector('select,button').focus({preventScroll:true})
+      }
       const trip=[()=>showPage('learn'),()=>showPage('garden',flower()?.kind),()=>begin(14),()=>get('wallet').click(),
         ()=>begin(8),()=>begin(11),()=>showPage('garden',flower()?.kind),()=>showPage('library')]
-      get('roomTrip').onclick=trip[room]
+      if(owner) get('returnHome').onclick=()=>open(options,null,street,room)
+      else get('roomTrip').onclick=trip[room]
       if(get('plantHere')) get('plantHere').onclick=()=>garden()
-      get('clearView').onclick=e=>{
-        const clear=root.querySelector('.myRoom').classList.toggle('clearView')
-        e.currentTarget.setAttribute('aria-pressed',String(clear))
-        e.currentTarget.textContent=clear?'显示伙伴和花':'只看布置'
-      }
       get('community').onclick=neighborhood
       if(get('invite')) {
-        const host=()=>Community.host({root,log,students,resident:p,visitor,room,rooms,esc,day,save,render,
-          invite(next,id) {
+        get('invite').onclick=()=>Community.host({root,students,resident:p,visitor,esc,
+          invite(next) {
             visitor=next
-            room=id
-            category=id>=4?id+1:id
-            render(next?'欢迎'+esc(next.name)+'来做客！':'下次再一起玩吧！')
-            if(next) host()
+            render(next?'欢迎'+esc(next.name)+'！点来客一起做任务':'下次再一起玩吧！')
           }})
-        get('invite').onclick=host
-        if(visitor) get('houseGuest').onclick=host
+        if(visitor) {
+          const guestButton=get('houseGuest')
+          guestButton.querySelector('small').textContent=visitor.name+' · '+Community.taskName(log,room,day)
+          guestButton.onclick=()=>{
+            if(log.visits?.[room]===day()) return note('今天已完成，换个房间再试试吧！')
+            Community.task({root,log,visitor,room,esc,day,save,render})
+          }
+        }
       }
-      if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,letters,esc,log,save,items,types,sprite,flowers,
+      if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,esc,log,save,items,types,sprite,flowers,
         render:(msg,next)=>{
           if(next!==undefined) {room=next;category=next>=4?next+1:next}
           render(msg)
@@ -353,21 +393,13 @@ const Cottage = (() => {
           root.querySelector('[data-buy="'+i+'"]').click()
         }})
       if(p) {
-        if(!owner) get('residentPicker').onchange=e=>{
+        get('residentPicker').onchange=e=>{
           const next=students[+e.target.value]
-          students.forEach(q=>delete q.resident)
-          next.resident=true
-          if(!save()) {
-            delete next.resident
-            p.resident=true
-            return render('未能保存入住同学')
-          }
-          if(visitor===next) visitor=null
-          render('欢迎回家，'+esc(next.name)+'！')
+          open(options,next===player?null:next,Math.floor(+e.target.value/6),room)
         }
         get('resident').onclick=e=>{
           e.currentTarget.dataset.motion=e.currentTarget.dataset.motion==='wave'?'idle':'wave'
-          note(p.name+'：一起打字赚校园币吧！')
+          note(p.name+(owner?'：欢迎来我家玩！':'：一起打字赚校园币吧！'))
         }
       }
       if(get('homeFlower')) {
@@ -382,10 +414,17 @@ const Cottage = (() => {
           get('homeFlower').title='分享的花苗'
           get('homeFlower').setAttribute('aria-label',f.title+'花苗')
           get('homeFlower').onclick=()=>note('谢谢你送的'+f.title+'！')
-        } else get('homeFlower').onclick=get('waterHere').onclick=()=>{
+        } else get('waterHere').onclick=()=>{
           if(!log.drops) return note('练习按对 10 次或校园拼完 3 项得 1 滴水')
-          if(!Classroom.waterPot(log,f.key,save).success) return render('浇水未保存，水滴已退回')
-          render(f.title+' · 已浇 '+drops(f)+' 滴'+(drops(f)>=4?' · 金星花盆！':''))
+          if(!Classroom.waterPot(log,f.key,save).success) return note('浇水未保存，水滴已退回')
+          const count=drops(f), pot=get('homeFlower'), hint=get('dropNote')
+          pot.innerHTML=plant(f.kind,f.i,true,count)
+          get('waterHere').textContent='浇花 · 💧'+log.drops
+          get('flowerPicker').selectedOptions[0].textContent=f.title+' · '+count+' 滴'
+          hint.textContent=count===4?'金星花盆！':'+1 滴'
+          for(const a of hint.getAnimations({subtree:true})) a.currentTime=0
+          if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+            pot.animate({rotate:['0deg','-6deg','5deg','0deg']},420)
         }
       }
       pet.onclick=()=>{
@@ -401,6 +440,12 @@ const Cottage = (() => {
         sofa:'跳上了沙发',swing:'坐上了秋千',couch:'在沙发上伸懒腰',tea:'来参加下午茶',bench:'坐在长椅上晒太阳'}
       for(const el of root.querySelectorAll('button[data-piece]')) {
         const piece=find(+el.dataset.piece), type=piece.type
+        if(owner && (Object.hasOwn(routes,type) || type.startsWith('theme-') || type.startsWith('bloom-'))) {
+          el.title=owner.name+'的'+name(piece)
+          el.setAttribute('aria-label',el.title)
+          el.onclick=()=>note(el.title)
+          continue
+        }
         if(type.startsWith('theme-')) {
           el.title=name(piece)+' · 主题套装'
           el.onclick=()=>centre(options,1,room,changed=>{if(changed){history.length=0;render()}})
@@ -429,7 +474,7 @@ const Cottage = (() => {
             return note(dim?'晚安，点灯回到白天':'早上好！')
           }
           audio.hit(types.indexOf(type))
-          note(name(piece)+' ♪ 点「音乐小屋」练一首曲子吧')
+          note(name(piece)+(owner?' ♪':' ♪ 点「音乐小屋」练一首曲子吧'))
         }
       }
     }
@@ -446,18 +491,53 @@ const Cottage = (() => {
         ${trial?'':`<button data-edit="undo" ${history.length?'':'disabled'}>撤销</button>`}
       </div>`
     }
+    function currentScene() {
+      return scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,
+        owner?'🌻':badge(),room,editing,trial,selected,editing?'':residents())
+    }
+    function switchRoom() {
+      const stage=root.querySelector('.myRoom')
+      const template=document.createElement('template')
+      template.innerHTML=currentScene()
+      const next=template.content.firstElementChild
+      // Keep the animated characters mounted across rooms.
+      const keep='#resident,#homePet,#houseGuest'
+      const previous=getComputedStyle(stage).background
+      for(const child of [...stage.children]) if(!child.matches(keep)) child.remove()
+      for(const child of [...next.children]) {
+        if(!child.matches(keep)) stage.append(child)
+        else if(child.id==='resident') stage.querySelector('#resident').style.left=child.style.left
+      }
+      const pet=stage.querySelector('#homePet')
+      pet.classList.remove('visiting')
+      pet.style.removeProperty('left')
+      pet.style.removeProperty('bottom')
+      stage.className=next.className
+      if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const backdrop=document.createElement('div')
+        backdrop.className='oldBackdrop'
+        backdrop.style.background=previous
+        stage.prepend(backdrop)
+        backdrop.animate({opacity:[1,0]},240).onfinish=()=>backdrop.remove()
+      }
+      for(const tab of root.querySelectorAll('[data-room]')) tab.setAttribute('aria-pressed',String(+tab.dataset.room===room))
+      if(!owner) root.querySelector('#roomTrip').textContent=trips[room]+' ›'
+      root.querySelector('.roomMessage').textContent=''
+      living()
+    }
     function render(message='') {
       root.innerHTML=header('','cottage')+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
         <div class="roomPage">
-          <div class="roomTabs">${rooms.map((title,i)=>`<button data-room="${i}" aria-pressed="${room===i}" ${trial?'disabled':''}>${title}</button>`).join('')}
-            <button id="roomEdit" ${trial?'disabled':''}>${editing?'完成':'装修'}</button></div>
-          ${scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,owner?'🌻':badge(),room,editing,trial,selected,editing?'':residents())}
+          <div class="roomTabs">${editing?'':residentLabel()}
+            ${rooms.map((title,i)=>`<button data-room="${i}" aria-pressed="${room===i}" ${trial?'disabled':''}>${title}</button>`).join('')}
+            ${owner && !editing?`<button id="letter" aria-label="查看${esc(owner.name)}的心愿，友情 ${Community.points(owner)}">查看心愿　♥ ${Community.points(owner)}</button>`:
+              `<button id="roomEdit" ${trial?'disabled':''}>${editing?'完成':'装修'}</button>`}</div>
+          ${currentScene()}
           <div class="roomNote">${toolbar()}</div>
-          ${owner?`<strong class="homeName">${students.indexOf(owner)+1} 号 · ${esc(owner.name)}家</strong>`:''}
           <span class="roomMessage" role="status">${message}</span>
         </div>
         ${editing?`<div class="houseShop" ${trial?'inert':''}>
-          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':'我的仓库'}</button>${owner?'':'<button id="themeShop">套装</button>'}<b>🪙 ${log.coins}</b></div>
+          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':owner?'同学仓库':'我的仓库'}</button>${owner?residentLabel():'<button id="themeShop">套装</button>'}<b>${owner?'我的币 ':''}🪙 ${log.coins}</b></div>
           ${warehouse?'':`<div class="shopTabs">${categories.map((s,i)=>`<button data-shelf="${i}" aria-pressed="${category===i}">${s}</button>`).join('')}</div>`}
           ${catalog()}
         </div>`:''}
@@ -465,7 +545,12 @@ const Cottage = (() => {
       bind()
       const actions=(attr,fn)=>root.querySelectorAll('[data-'+attr+']').forEach(b=>b.onclick=()=>fn(b.dataset[attr]))
       root.querySelector('#roomEdit').onclick=()=>{editing=!editing;selected=null;render()}
-      actions('room',id=>{room=+id;category=room>=4?room+1:room;selected=null;render()})
+      actions('room',id=>{
+        if(!editing && room===+id) return
+        room=+id;category=room>=4?room+1:room;selected=null
+        if(editing) render()
+        else switchRoom()
+      })
       if(!editing) return living()
       if(!owner) root.querySelector('#themeShop').onclick=()=>centre(options,1,room,changed=>{
         if(changed) {history.length=0;warehouse=true;render()}
@@ -593,7 +678,7 @@ const Cottage = (() => {
         finish(before)
       }
     }
-    render(owner?'欢迎来我家，点信封看心愿！':'')
+    render(owner?'正在拜访'+esc(owner.name)+'的小屋':'')
   }
   return {open,addBloom,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
 })()

@@ -59,7 +59,7 @@ const Campus = (() => {
     function visit(id) {
       if(id==='closet') {
         if(people.length) leave()
-        return wardrobe(0)
+        return wardrobe(Math.max(0,people.findIndex(p=>p.resident)))
       }
       if(id==='cottage') return life().cottage()
       begin(Number(id))
@@ -238,7 +238,7 @@ const Campus = (() => {
         </div>
         <div class="fittings"><div class="wearRow">
         <button id="prevWearer" aria-label="上一位" aria-keyshortcuts="ArrowLeft" title="上一位（←）">←</button>
-        <select id="wearer" aria-label="给谁换装？">${people.map((q,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1} · ${esc(q.name)}（${q.role}）</option>`).join('')}</select>
+        <select id="wearer" aria-label="给谁换装？">${people.map((q,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1} · ${esc(q.name)}（${q.resident?'我':q.role}）</option>`).join('')}</select>
         <button id="nextWearer" aria-label="下一位" aria-keyshortcuts="ArrowRight" title="下一位（→）">→</button>
         <small>${i+1} / ${people.length}</small>
         <button id="rollLook" ${allLocked?'disabled':''}>${allLocked?'全部已锁':'智能搭配'}</button>
