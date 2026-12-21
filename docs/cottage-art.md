@@ -24,3 +24,7 @@ Single transparent PNG sprite sheet, square format. Exactly 4 columns and 4 rows
 ## 种植园
 
 [种植园图集](../web/art/nursery.png) 由 ImageGen 绘制，透明背景，4 行 4 列。第一行是播种到花苞的四个阶段，第二、三行是八种花，最后一行是班级花园的四件装饰。鲜花图鉴和庭院里的可移动盆栽共用同一组插画。
+
+## 主题家具
+
+[主题家具图集](../web/art/themes.png) 使用 ImageGen 绘制。4 × 4 透明网格，每行四件，依次为森林、星空、海洋和樱花。家具类型编号为 theme-0 至 theme-15。

@@ -23,6 +23,7 @@ const Cottage = (() => {
   const rooms=['卧室','阳台','宠物角','荣誉墙','客厅','书房','庭院','音乐房']
   const categories=['起居','花木','宠物','摆件','装饰','客厅','学习','庭院','乐器']
   // Name, price, width as a percentage of the scene, starter position.
+  const themeNames=['蘑菇椅','树桩桌','橡果灯','绿叶书柜','月牙椅','星空桌','星星灯','云朵书柜','珊瑚沙发','贝壳桌','小鱼缸','鲸鱼书柜','樱花长椅','樱花茶桌','樱花盆景','樱花屏风']
   const items=[
     ['橡木书桌',0,25,[0,80,61]],['藤蔓书架',120,27],['贝壳沙发',150,23],['暖光床头柜',0,17,[0,42,60]],
     ['郁金香',0,18,[1,22,73]],['雏菊水壶',35,12],['藤编秋千',200,32],['柠檬树',95,23],
@@ -32,7 +33,8 @@ const Cottage = (() => {
     ['绿灯书桌',110,25],['小黑板',70,20],['故事书',10,10],['星空望远镜',95,21],
     ['蔷薇长椅',90,27],['向日葵盆栽',15,14],['苹果树',120,27],['小鸟喷泉',85,20],
     ['三角钢琴',180,29],['大提琴',80,19],['乐谱架',35,14],['小鼓',20,13],
-    ...Nursery.plants.map(([,title])=>[title+'花盆',null,15])
+    ...Nursery.plants.map(([,title])=>[title+'花盆',null,15]),
+    ...themeNames.map((name,i)=>[name,null,[24,22,16,24][i%4]])
   ]
   const key=i=>i===14?'3-1':i===15?'3-2':'item-'+i
   const owned=(log,i)=>!items[i][1] || log.furniture.includes(key(i))
@@ -41,7 +43,7 @@ const Cottage = (() => {
     'nest','bowl','tower','basket','cup','medal','globe','clock',
     'couch','tea','floorLamp','radio','study','board','books','scope',
     'bench','sunflower','apple','fountain','piano','cello','score','drum',
-    ...Nursery.plants.map(([id])=>'bloom-'+id)]
+    ...Nursery.plants.map(([id])=>'bloom-'+id),...themeNames.map((_,i)=>'theme-'+i)]
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   function position(piece,room,x,y) {
     const r=items[types.indexOf(piece.type)][2]*piece.size/200
@@ -92,6 +94,7 @@ const Cottage = (() => {
     home.pieces.push(p)
   }
   function sprite(i) {
+    if(i>=40) return `<i class="houseSprite themed" style="background-position:${i%4*100/3}% ${Math.floor((i-40)/4)*100/3}%"></i>`
     if(i>=32) return Nursery.art(4+i-32)
     const cell=i%16
     return `<i class="houseSprite ${i>=16?'moreArt':''}" style="background-position:${i%4*100/3}% ${Math.floor(cell/4)*100/3}%" aria-hidden="true"></i>`
@@ -118,11 +121,109 @@ const Cottage = (() => {
     setup(log)
     return scene(log,badge,0,false)
   }
+  // The centre shares the profile wallet, but public fixtures never enter a private inventory.
+  function centre({log,save,day,esc,badge,students},tab=0,room=0,done=()=>{}) {
+    const hall=document.createElement('dialog')
+    hall.className='nursery classCentre'
+    hall.setAttribute('aria-label','班级中心')
+    document.body.append(hall)
+    let project=0,theme=0,page=-1,changed=false
+    const projects=[
+      ['班级图书馆',5,[22,1,20,23]],
+      ['校园音乐厅',7,[31,30,29,28]],
+      ['花园茶会',6,[25,24,17,26]]
+    ]
+    const count=v=>Number.isSafeInteger(v)&&v>0?v:0
+    const records=()=>Array.isArray(log.memories)?log.memories.filter(a=>a&&Number.isInteger(a.room)&&rooms[a.room]&&typeof a.date==='string'&&Array.isArray(a.pieces)):[]
+    const layout=(indices,r)=>indices.map((i,j)=>{
+      const p={id:j,type:types[i],size:100}
+      p.point=position(p,r,...[[68,77],[16,65],[88,56],[41,74]][j])
+      return p
+    })
+    const display=(indices,r)=>scene({...log,pieces:layout(indices,r)},badge(),r,false)
+    function commit(patch,msg) {
+      const before=Object.fromEntries(Object.keys(patch).map(k=>[k,log[k]]))
+      Object.assign(log,patch)
+      if(!save()) {
+        Object.assign(log,before)
+        return draw('保存失败，未修改余额和记录')
+      }
+      changed=true
+      draw(msg)
+    }
+    function draw(message='') {
+      const [name,r,ids]=projects[project]
+      const stage=Math.min(4,count(log.publicRooms?.[project]))
+      const cost=[10,20,30,40][stage]
+      const set=Array.from({length:4},(_,j)=>40+theme*4+j)
+      const missing=set.filter(i=>!log.pieces.some(p=>p.type===types[i]))
+      const price=missing.length*20
+      const album=records()
+      const entry=album[page]
+      const today=day()
+      const totals=Learning.totals()
+      const record=entry || {date:today,room,correct:totals.correct,awards:Object.keys(state.awards).length,
+        hearts:students.reduce((n,p)=>n+Community.points(p),0),level:log.level,season:season(log),
+        pieces:log.pieces.filter(p=>p.point?.room===room),placed:log.placed,furniture:log.furniture,sticker:badge()}
+      const view={...record,level:Math.min(3,count(record.level))}
+      setup(view)
+      const saved=album.some(a=>a.date===today&&a.room===room)
+      const choose=(key,names,active)=>`<div class="centreChoices">${names.map((s,i)=>`<button data-${key}="${i}" aria-pressed="${i===active}">${s}</button>`).join('')}</div>`
+      const action=(id,label,disabled)=>`<button id="${id}" ${disabled?'disabled':''}>${label}</button>`
+      const preview=tab===0?display(ids.slice(0,stage),r):tab===1?display(set,4):
+        scene(view,typeof record.sticker==='string'?esc(record.sticker):'',record.room,false)
+      hall.innerHTML=`<div class="nurseryHead"><strong>班级中心</strong><span>🪙 ${log.coins} 校园币</span><button id="closeCentre">完成</button></div>
+        ${choose('centre',['公共建设','主题套装','成长纪念册'],tab)}
+        <div class="centreBody">${preview}<div class="centreSide">
+        ${tab===0?`${choose('project',projects.map(p=>p[0]),project)}
+          <b>${name} · ${stage} / 4</b>
+          ${stage===4?action('useHall',['练词语','弹乐曲','去花园'][project],false):
+            `<small>下一件 · ${items[ids[stage]][0]}</small>${action('buildHall','建设 · '+cost+' 币',cost>log.coins)}`}`:
+          tab===1?`${choose('theme',['森林童话','星空之夜','海洋之梦','樱花茶会'],theme)}
+          <b>已收藏 ${4-missing.length} / 4</b>
+          ${action('buySet',price?'补齐套装 · '+price+' 币':'已集齐',!price||log.coins<price)}`:
+          `<select id="memoryPage" aria-label="翻阅纪念册"><option value="-1">今天的新一页</option>${album.map((a,i)=>`<option value="${i}" ${i===page?'selected':''}>${esc(a.date)} · ${rooms[a.room]}</option>`).join('')}</select>
+          ${entry?'':`<select id="memoryRoom" aria-label="选择记录房间">${rooms.map((s,i)=>`<option value="${i}" ${room===i?'selected':''}>${s}</option>`).join('')}</select>`}
+          <b>${esc(record.date)} · ${rooms[record.room]}</b>
+          <div>累计按对 ${count(record.correct)} 次<br>奖励花 ${count(record.awards)} 朵<br>友情 ♥ ${count(record.hearts)}</div>
+          ${entry?'':action('saveMemory',saved?'今天已记录':'保存这一页',saved)}`}
+        </div></div>
+        <div role="status">${message||['每次建设添置一件公共家具，建成后开放活动入口。','每件 20 币，购买后在自己小屋的「我的仓库」中摆放。','每天每间房可记录一次，保留最近 30 页。'][tab]}</div>`
+      const get=id=>hall.querySelector('#'+id)
+      const on=(key,fn)=>hall.querySelectorAll('[data-'+key+']').forEach(el=>el.onclick=()=>{fn(+el.dataset[key]);draw()})
+      on('centre',i=>tab=i)
+      on('project',i=>project=i)
+      on('theme',i=>theme=i)
+      get('closeCentre').onclick=()=>hall.close()
+      if(get('buildHall')) get('buildHall').onclick=()=>{
+        if(log.coins<cost) return
+        commit({coins:log.coins-cost,publicRooms:{...log.publicRooms,[project]:stage+1}},name+'添置了'+items[ids[stage]][0])
+      }
+      if(get('useHall')) get('useHall').onclick=()=>{
+        changed=false
+        hall.close()
+        showPage(['vocab','library','garden'][project])
+      }
+      if(get('buySet')) get('buySet').onclick=()=>{
+        if(!price||log.coins<price) return
+        const start=log.pieces.reduce((n,p)=>Math.max(n,p.id+1),16)
+        commit({coins:log.coins-price,pieces:log.pieces.concat(missing.map((i,j)=>({type:types[i],id:start+j,size:100,point:null})))},'已放入我的仓库，快去装修吧！')
+      }
+      if(get('memoryPage')) get('memoryPage').onchange=e=>{page=+e.target.value;draw()}
+      if(get('memoryRoom')) get('memoryRoom').onchange=e=>{room=+e.target.value;draw()}
+      if(get('saveMemory')) get('saveMemory').onclick=()=>{
+        if(!saved) commit({memories:[structuredClone(record),...album].slice(0,30)},'已保存，可从翻阅菜单查看。')
+      }
+    }
+    hall.onclose=()=>{hall.remove();done(changed)}
+    draw()
+    hall.showModal()
+  }
   function open(options,owner=null,street=0) {
     const {log,root,header,bind,leave,save,badge,students,esc,begin,day,letters}=options
     leave()
     const visit=(p,page)=>open(options,p,page)
-    const neighborhood=()=>Community.street({...options,visit,publicGarden:()=>Nursery.open({log,students,esc,save,tab:3,done:neighborhood})},street)
+    const neighborhood=()=>Community.street({...options,visit,centre:()=>centre(options),publicGarden:()=>Nursery.open({log,students,esc,save,tab:3,done:neighborhood})},street)
     if(owner && (!owner.home || typeof owner.home!=='object' || Array.isArray(owner.home))) owner.home={}
     let home=owner?owner.home:log
     setup(home)
@@ -300,6 +401,11 @@ const Cottage = (() => {
         sofa:'跳上了沙发',swing:'坐上了秋千',couch:'在沙发上伸懒腰',tea:'来参加下午茶',bench:'坐在长椅上晒太阳'}
       for(const el of root.querySelectorAll('button[data-piece]')) {
         const piece=find(+el.dataset.piece), type=piece.type
+        if(type.startsWith('theme-')) {
+          el.title=name(piece)+' · 主题套装'
+          el.onclick=()=>centre(options,1,room,changed=>{if(changed){history.length=0;render()}})
+          continue
+        }
         if(type.startsWith('bloom-')) {
           el.title=name(piece)+' · 鲜花图鉴'
           el.onclick=()=>garden(2)
@@ -351,7 +457,7 @@ const Cottage = (() => {
           <span class="roomMessage" role="status">${message}</span>
         </div>
         ${editing?`<div class="houseShop" ${trial?'inert':''}>
-          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':'我的仓库'}</button><b>🪙 ${log.coins} 校园币</b></div>
+          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':'我的仓库'}</button>${owner?'':'<button id="themeShop">套装</button>'}<b>🪙 ${log.coins}</b></div>
           ${warehouse?'':`<div class="shopTabs">${categories.map((s,i)=>`<button data-shelf="${i}" aria-pressed="${category===i}">${s}</button>`).join('')}</div>`}
           ${catalog()}
         </div>`:''}
@@ -361,6 +467,9 @@ const Cottage = (() => {
       root.querySelector('#roomEdit').onclick=()=>{editing=!editing;selected=null;render()}
       actions('room',id=>{room=+id;category=room>=4?room+1:room;selected=null;render()})
       if(!editing) return living()
+      if(!owner) root.querySelector('#themeShop').onclick=()=>centre(options,1,room,changed=>{
+        if(changed) {history.length=0;warehouse=true;render()}
+      })
       root.querySelector('#warehouse').onclick=()=>{warehouse=!warehouse;render()}
       actions('shelf',id=>{category=+id;render()})
       actions('season',id=>{

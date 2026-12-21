@@ -165,3 +165,20 @@ div.roomPiece{pointer-events:none}
 #visitKeys em{font-style:normal;color:#168264}
 #visitKeys mark{background:#ffe393}
 #visitKeys.miss mark{background:#ffd1dd;color:#b21645}
+.houseSprite.themed{background-image:url(art/themes.png)}
+.streetBar{gap:.48em}
+.streetBar strong{margin-inline:.2em}
+.streetBar button,.streetBar select{padding-inline:.65em}
+#classCentre,#themeShop{background:#994766;color:white;border-radius:1em}
+#themeShop{padding:.45em .7em}
+.classCentre .centreChoices{display:flex;gap:.55em;margin:.85em 0}
+.classCentre .centreChoices button{flex:1}
+.classCentre button[aria-pressed=true],.classCentre #closeCentre{background:#19765e;color:white;border-color:#165341;box-shadow:0 3px #165341}
+.centreBody{display:grid;grid-template-columns:68% 1fr;gap:1em;align-items:center}
+.centreSide,.centreSide .centreChoices{display:flex;flex-direction:column;gap:.65em;min-width:0}
+.centreSide .centreChoices{margin:0}
+.centreSide select{background:#fff9ec;padding:.4em;border:1px solid #a57746}
+.centreSide>button:enabled{background:#a13660;color:white}
+.classCentre .centreSide button:disabled{opacity:.68;box-shadow:none}
+.nursery.classCentre button[aria-pressed=true]:hover:enabled{background:#12624e;color:white}
+.nursery.classCentre .centreSide>button:hover:enabled{background:#842349;color:white}

@@ -464,7 +464,7 @@ const Classroom = (() => {
         delete draft.stars
         delete draft.decor
         const personal={}
-        for(const key of ['coins','drops','pots','dropProgress','furniture','placed','layout','pieces','nursery','windowFlower','season','stickers','badge'])
+        for(const key of ['coins','drops','pots','dropProgress','furniture','placed','layout','pieces','memories','nursery','windowFlower','season','stickers','badge'])
           if(draft.life?.[key]!==undefined) personal[key]=draft.life[key]
         draft.life=personal
       }

@@ -14,7 +14,7 @@ const Community = (() => {
     const start=page*6
     root.innerHTML=header('','cottage')+`<div class="lifeHub village">
       <div class="streetBar">
-        <button id="ownHome">‹ 我的小屋</button><strong>成长社区</strong><button id="classGarden">班级花园</button>
+        <button id="ownHome">‹ 我的小屋</button><strong>成长社区</strong><button id="classCentre">班级中心</button><button id="classGarden">班级花园</button>
         <button id="prevStreet" ${page?'':'disabled'} aria-label="上一条街">‹</button>
         <select id="streetNo" aria-label="选择街道">${Array.from({length:total},(_,i)=>
           `<option value="${i}" ${page===i?'selected':''}>第 ${i+1} 街${students.length?` · ${i*6+1}–${Math.min(i*6+6,students.length)} 号`:""}</option>`).join('')}</select>
@@ -31,6 +31,7 @@ const Community = (() => {
     </div>`
     bind()
     const get=id=>root.querySelector('#'+id)
+    get('classCentre').onclick=options.centre
     get('classGarden').onclick=options.publicGarden
     get('ownHome').onclick=()=>visit(null,page)
     if(!students.length) get('addNeighbors').onclick=manage
