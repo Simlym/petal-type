@@ -114,5 +114,75 @@ const Community = (() => {
       render('心愿卡写好啦 · 校园币 +5 · 友情 +1')
     }
   }
-  return {street,letter,points,wishes}
+  const errands=[
+    ['整理书桌','把铅笔放回笔盒','铅笔','qianbi','笔盒','bihe'],
+    ['照料花草','给阳台的花浇水','水壶','shuihu','鲜花','xianhua'],
+    ['喂小伙伴','准备宠物的小餐盘','食物','shiwu','餐盘','canpan'],
+    ['擦亮荣誉墙','把奖牌挂回墙上','奖牌','jiangpai','荣誉','rongyu'],
+    ['准备茶会','给朋友端上水果','苹果','pingguo','茶杯','chabei'],
+    ['整理书架','把故事书放回原处','故事','gushi','书架','shujia'],
+    ['种一棵树','给小树苗培土','树苗','shumiao','泥土','nitu'],
+    ['合奏小曲','一起练习新乐曲','钢琴','gangqin','乐谱','yuepu']
+  ]
+  function host({root,log,students,resident,visitor,room,rooms,esc,day,save,render,invite}) {
+    const panel=document.createElement('dialog')
+    panel.className='houseLetter visitPanel'
+    root.append(panel)
+    const close=()=>panel.close()
+    panel.onclose=()=>panel.remove()
+    const [title,hint,a,first,b,second]=errands[room]
+    const done=i=>log.visits?.[i]===day()
+    panel.innerHTML=`<button class="closeLetter" aria-label="关闭">×</button>
+      <strong>邀请同学来做客</strong>
+      <div class="guestRow"><select aria-label="选择来客">${students.map((p,i)=>p===resident?'':`<option value="${i}" ${p===visitor?'selected':''}>${i+1} · ${esc(p.name)}　♥ ${points(p)}</option>`).join('')}</select>
+      <button id="inviteFriend">${visitor?'换位同学':'邀请来玩'}</button>
+      ${visitor?'<button id="endVisit">送客</button>':''}</div>
+      <div class="errands">${rooms.map((name,i)=>`<button data-errand="${i}" aria-pressed="${i===room}">${name}<small>${done(i)?'✓ 已完成':errands[i][0]}</small></button>`).join('')}</div>
+      <div class="writeWish">${visitor?`和${esc(visitor.name)}一起${hint}。${done(room)?'今天已完成，换间房继续吧！':`<br>${a} · ${b}<button id="visitKeys" aria-label="拼写委托词语"><em></em><mark></mark><span></span></button>`}`:'先邀请一位同学，再一起拼写房间里的词语。'}</div>
+      <small>每间房每天首次完成得 5 币、1 滴水和 1 点友情。换同学不重复发奖。</small>`
+    panel.querySelector('.closeLetter').onclick=close
+    const select=panel.querySelector('select')
+    panel.querySelector('#inviteFriend').onclick=()=>{close();invite(students[+select.value],room)}
+    if(visitor) panel.querySelector('#endVisit').onclick=()=>{close();invite(null,room)}
+    panel.querySelectorAll('[data-errand]').forEach(el=>el.onclick=()=>{close();invite(visitor || students[+select.value],+el.dataset.errand)})
+    panel.showModal()
+    const line=panel.querySelector('#visitKeys')
+    if(!line) return
+    const keys=first+second, attempt={}
+    let pos=0
+    function paint() {
+      line.firstChild.textContent=keys.slice(0,pos)
+      line.querySelector('mark').textContent=keys.charAt(pos)
+      line.lastChild.textContent=keys.slice(pos+1)
+    }
+    paint()
+    line.focus()
+    Learning.cue()
+    panel.onkeydown=e=>{
+      if(e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.target===select || !/^[a-z]$/i.test(e.key) || pos>=keys.length) return
+      e.preventDefault()
+      const actual=e.key.toUpperCase(),target=keys[pos].toUpperCase()
+      Learning.press({module:'campus',course:'visit',campus:true,actual,target,pos,attempt,hinted:true})
+      line.classList.toggle('miss',actual!==target)
+      if(actual!==target) return
+      pos++
+      paint()
+      if(pos!==keys.length) return
+      close()
+      const old=log.visits, home=visitor.home
+      log.visits={...old,[room]:day()}
+      visitor.home={...home,hearts:points(visitor)+1}
+      log.coins+=5
+      log.drops++
+      if(!save()) {
+        log.visits=old
+        visitor.home=home
+        log.coins-=5
+        log.drops--
+        return render('未能保存，请再试一次')
+      }
+      render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
+    }
+  }
+  return {street,letter,points,wishes,host}
 })()

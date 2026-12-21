@@ -169,6 +169,7 @@ const Cottage = (() => {
           <small>${cost>log.coins?'差 '+(cost-log.coins)+' 币':cost+' 币试摆'}</small></button>`
       }).join('')}</div>`
     }
+    let visitor=null
     const guest=()=>owner || students.find(p=>p.resident===true) || students[0]
     const outdoors=()=>room===1 || room===6
     const flowers=['learn','song'].flatMap(kind=>book[kind].flatMap((lesson,i)=>
@@ -185,13 +186,14 @@ const Cottage = (() => {
     function residents() {
       const p=guest(), f=outdoors() && flower()
       return `${p?`<button id="resident" style="left:${residentLeft()}%" data-motion="idle" aria-label="和${esc(p.name)}打招呼">${Characters.draw(p,true)}</button>`:''}
+        ${visitor?`<button id="houseGuest" data-motion="wave" aria-label="和${esc(visitor.name)}做委托">${Characters.draw(visitor,true)}<small>${esc(visitor.name)}</small></button>`:''}
         <button id="homePet" aria-label="摸摸${Outings.companionInfo(log).name}">${Outings.companion(log)}</button>
         ${f?`<button id="homeFlower" aria-label="浇水 · ${f.title}" title="点击浇水">${plant(f.kind,f.i,true,drops(f))}</button>`:''}`
     }
     const trips=['打字闯关','我的花园','校园萌宠','收藏册','校园词语','复习易错词','我的花园','音乐小屋']
     function controls() {
       const p=guest(), f=outdoors() && flower()
-      return `<button id="community">成长社区</button>
+      return `<div class="visitBar"><button id="community">成长社区</button>${!owner && students.length>1?`<button id="invite">${visitor?'做委托':'邀同学'}</button>`:''}</div>
         ${owner?`<button id="letter">✉ ${esc(owner.name)} · ♥ ${Community.points(owner)}</button>`:p?`<select id="residentPicker" aria-label="选择入住同学">${students.map((q,i)=>
         `<option value="${i}" ${p===q?'selected':''}>${i+1} · ${esc(q.name)}</option>`).join('')}</select>`:''}
         ${f && !owner?`<select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
@@ -226,6 +228,18 @@ const Cottage = (() => {
         e.currentTarget.textContent=clear?'显示伙伴和花':'只看布置'
       }
       get('community').onclick=neighborhood
+      if(get('invite')) {
+        const host=()=>Community.host({root,log,students,resident:p,visitor,room,rooms,esc,day,save,render,
+          invite(next,id) {
+            visitor=next
+            room=id
+            category=id>=4?id+1:id
+            render(next?'欢迎'+esc(next.name)+'来做客！':'下次再一起玩吧！')
+            if(next) host()
+          }})
+        get('invite').onclick=host
+        if(visitor) get('houseGuest').onclick=host
+      }
       if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,letters,esc,log,save,items,types,sprite,flowers,
         render:(msg,next)=>{
           if(next!==undefined) {room=next;category=next>=4?next+1:next}
@@ -247,6 +261,7 @@ const Cottage = (() => {
             p.resident=true
             return render('未能保存入住同学')
           }
+          if(visitor===next) visitor=null
           render('欢迎回家，'+esc(next.name)+'！')
         }
         get('resident').onclick=e=>{

@@ -149,3 +149,19 @@ div.roomPiece{pointer-events:none}
 #writeCard em{color:#197963;font-style:normal}
 #writeCard mark{background:#ffe58c;color:#73451d;border-radius:.18em}
 #writeCard.miss mark{background:#ffd9dd;color:#c12854}
+.visitBar{display:flex;grid-column:1/-1;width:100%;gap:.25em}
+.living .roomNote .visitBar button{padding-inline:0;font-size:.86em}
+.myRoom #houseGuest{position:absolute;left:50%;bottom:9%;width:17%;height:36%;z-index:1071;padding:0;background:transparent}
+#houseGuest .figure{width:100%;height:100%;stroke:none}
+#houseGuest small{position:absolute;bottom:-9%;background:#fff8dd;color:#923b52;border-radius:1em;padding:.12em .7em;white-space:nowrap}
+.clearView #houseGuest{display:none}
+.myRoom:has(#houseGuest) #homePet{left:69%;animation:none}
+.visitPanel .guestRow{display:flex;gap:.5em;max-width:100%}
+.guestRow select{min-width:0}
+.errands{display:grid;width:100%;grid-template-columns:repeat(4,1fr);gap:.45em}
+.errands button{flex-direction:column;background:#fff0d4;color:#784029;gap:.25em;padding:.55em .15em}
+.errands button[aria-pressed=true]{background:#197963;color:white}
+.houseLetter #visitKeys{display:block;width:100%;background:white;color:#835032;font:700 1.4em monospace;margin-top:.45em;letter-spacing:.08em}
+#visitKeys em{font-style:normal;color:#168264}
+#visitKeys mark{background:#ffe393}
+#visitKeys.miss mark{background:#ffd1dd;color:#b21645}
