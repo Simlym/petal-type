@@ -121,12 +121,12 @@ window.Learning = (() => {
     }
     r.last=now
   }
-  function priority(id) {
+  function priority(id,includeDue=true) {
     const a=data.general.items[id], b=data.campus.items[id]
     if (!a && !b) return 0
     const latest=!a || (b && b.last>a.last)?b:a
     const left=(r,other)=>r ? r.weight-(other?.creditFor===(r.lastMiss||0)?other.credit:0) : 0
-    return Math.max(0,left(a,b),left(b,a))*2 + (latest.due && latest.due<=Date.now()?1:0)
+    return Math.max(0,left(a,b),left(b,a))*2 + (includeDue && latest.due && latest.due<=Date.now()?1:0)
   }
   const keyScore = k => priority(keyId(k))
   function knownPriority(id) {
@@ -274,6 +274,7 @@ window.Learning = (() => {
     flush()
   }
   return {report:n=>PracticeStats.report([data.general,data.campus],n),daily:()=>data.daily,saveDaily,finishClock,totals:()=>PracticeStats.summary([data.general,data.campus]),grade,keyWeight,entries,open,reset,fingerprint,cue,pause,press,question,homework,keyScore,wordScore,prefer,
+    hasMistake:item=>priority(typeof item==='string'?keyId(item):wordId(item),false)>0,
     wordPriority:item=>knownPriority(wordId(item)),
     questionScore:(course,id)=>knownPriority(questionId(course,id))}
 })()

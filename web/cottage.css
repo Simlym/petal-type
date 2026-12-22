@@ -197,3 +197,8 @@ div.roomPiece{pointer-events:none}
 }
 @keyframes dropRise{to{translate:0 -1.5em}}
 @keyframes waterFall{to{translate:0 2em;opacity:0}}
+
+.myRoom .story-shelf {position:absolute;top:42%;left:30%;width:40%;height:12%;display:flex;justify-content:center;align-items:end;
+  border-bottom:.9cqw solid #a65c2d;box-shadow:0 .4cqw #65391d;pointer-events:none}
+.myRoom .story-shelf span {width:16%;height:100%;background:linear-gradient(#ffe891,#c67b27) center bottom/65% 18% no-repeat}
+.myRoom .story-shelf svg.story-art {width:100%;height:87%;display:block;filter:drop-shadow(0 0 .25cqw #fff)}

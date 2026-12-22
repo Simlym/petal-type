@@ -8,7 +8,7 @@ require('../web/story-battle.js')
 const {create} = window.StoryBattle
 
 // An attainable 40 keys/minute strategy for each stage, including the boss.
-for (let n=1;n<=30;n++) {
+for (let n=1;n<=60;n++) {
   const game=create(n,()=>{})
   let result, keys=0, boss=null
   for (let i=0;i<4000 && !result;i++) {
@@ -24,12 +24,29 @@ for (let n=1;n<=30;n++) {
       game.choose(game.choices[0])
       result=null
     }
-    const leader=game.bugs.find(m=>[5,7,9].includes(m.id))
+    const leader=game.bugs.find(m=>[5,7,9,10,11,12].includes(m.id))
     if (leader) boss=leader.id
   }
   assert.equal(result,'won','stage '+n)
-  assert.equal(boss,({10:5,20:7,30:9})[n]??null)
+  assert.equal(boss,({10:5,20:7,30:9,40:10,50:11,60:12})[n]??null)
 }
+const snow=create(31,()=>{},false,[0,2])
+snow.plant(0,1)
+assert.equal(snow.plants.get(0).hp,10)
+for (let i=0;i<161;i++) snow.step()
+assert.equal(snow.plants.get(0).frozen,true)
+snow.type(1,1)
+assert.equal(snow.plants.get(0).frozen,false)
+const lava=create(41,()=>{})
+assert.ok(lava.plant(3,1))
+assert.equal(lava.sun,400)
+const rainbow=create(51,()=>{})
+assert.ok(rainbow.prism(1))
+rainbow.plant(1,0)
+rainbow.plant(0,0)
+for (let i=0;i<110;i++) rainbow.step()
+assert.equal(rainbow.sun,325)
+
 // A completed prompt interrupts the boss, partial spelling does not.
 const bossGame=create(10,()=>{})
 const king={id:5,row:2,x:4,hp:60,charge:8}
@@ -92,6 +109,11 @@ async function check(browser) {
   await click('nav [data-page=arcade]')
   await enter()
   assert.equal(await page.locator('[data-stage]:disabled').count(),9)
+  await click('#story-review')
+  assert.match(await text('.story-tip'),/没有待复习/)
+  await page.evaluate(()=>Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({
+    school:'小学',group:'一年级',people:[],life:{companion:2}
+  })))
   await click('[data-stage="1"]')
   assert.equal(await page.locator('.story-grid button').count(),45)
   const tile=i=>click('.story-grid button:nth-child('+i+')')
@@ -107,6 +129,8 @@ async function check(browser) {
   assert.equal(await page.locator('.pest').count(),0)
   await page.keyboard.press('Escape')
   for (let i=0;i<20;i++) await page.keyboard.press((await text('#story-prompt mark')).toLowerCase())
+  assert.match(await text('#story-pal'),/小兔团团/)
+  assert.equal(await text('#story-sun'),'☀ 310')
   await tile(1)
   await tile(37)
   await page.clock.runFor(22000)
@@ -130,8 +154,27 @@ async function check(browser) {
     })
     assert.match(await text('#story-overlay'),/继续/)
     await click('#story-map')
+    await click('#story-review')
+    await click('#story-go')
+    assert.equal(await text('#story-prompt mark'),target)
+    await click('#story-map')
   }
   await click('[data-subject="letters"]')
+  const weak=await page.evaluate(()=>[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ;'].filter(Learning.hasMistake))
+  await click('#story-review')
+  for (const i of [10,28,19]) await tile(i)
+  await click('#story-go')
+  for (let i=0;i<20;i++) {
+    const key=await text('#story-prompt mark')
+    assert.ok(weak.includes(key))
+    await page.keyboard.press(key.toLowerCase())
+  }
+  await tile(1)
+  await tile(37)
+  await page.clock.runFor(30000)
+  assert.match(await text('#story-overlay'),/复习完成/)
+  await click('#story-map')
+  assert.equal(await page.locator('[data-stage]:disabled').count(),8)
   await click('#story-guide')
   assert.equal(await page.locator('.plant-book article').count(),9)
   await click('#guide-back')
@@ -161,8 +204,16 @@ async function check(browser) {
     assert.equal(storyEndless,scope==='resetAll'?0:2)
     assert.equal(saved[0],scope==='resetAll'?undefined:3)
   }
+  await page.evaluate(()=>{ state.storyStars=Array(60).fill(3); save() })
+  await click('nav [data-page=classroom]')
+  await click('#openLife')
+  await click('[data-trip="cottage"]')
+  await click('[data-room="3"]')
+  assert.equal(await page.locator('.story-shelf span').count(),6)
+  await click('[data-room="0"]')
+  assert.equal(await page.locator('.story-shelf').count(),0)
   assert.deepEqual(errors,[])
-  console.log('Passed 30 stages, upgrades, endless records, loss, planting, pause, stars, reload and vocabulary.')
+  console.log('Passed 60 stages, upgrades, endless records, loss, planting, pause, stars, reload and vocabulary.')
 }
 chromium.launch({executablePath:process.env.CHROMIUM_PATH}).then(async browser=>{
   try {await check(browser)} finally {await browser.close()}

@@ -45,7 +45,13 @@ window.StoryArt = (() => {
       path('M50 7Q3 61 50 80Q97 61 50 7Z','ice')+face(15,48,.7)+shine,
     wings+antenna+oval(50,57,20,29,'honey')+face(15,48,.7),
     wings+oval(50,57,25,32,'ice')+face(10,52,.8)+crown,
-    crab,crab+crown+pair(path('M32 45l9 4'))
+    crab,crab+crown+pair(path('M32 45l9 4')),
+    pair(path('M38 44L15 23L13 4L23 19L30 6L29 24L45 34Z','ice')+
+      oval(19,45,14,10,'sky'))+oval(50,56,33,34,'ice')+face(0,52)+oval(50,67,7,4,'grape')+crown,
+    pair(path('M33 39L5 13L9 53L26 46Z','honey'))+oval(50,54,39,34,'berry')+
+      oval(50,70,25,15,'honey')+pair(oval(40,67,3,4,'wood'))+face(0,46)+crown,
+    pair(path('M50 48Q-15 -13 9 53Q-1 98 48 75Z','berry')+oval(20,41,9,13,'honey')+
+      oval(23,66,11,10,'ice'))+oval(50,57,24,34,'grape')+face(10,53,.8)+crown
   ]
   const defs = '<svg class="defs" aria-hidden="true"><defs>'+Object.entries(paints).map(([id,c])=>
     `<radialGradient id="story-${id}" cx=".36" cy=".22" r=".8"><stop stop-color="${c[0]}"/><stop offset=".67" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`

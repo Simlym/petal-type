@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="stone"><stop stop-color="#ffe2ae"/><stop offset=".5" stop-color="#fffbdc"/><stop offset="1" stop-color="#da98aa"/></linearGradient>
+    <g id="tower" stroke="#845782" stroke-width="3" stroke-linejoin="round">
+      <path fill="url(#stone)" d="M-32 76H32V240H-32Z"/>
+      <path fill="#9275c4" d="M-42 78L0 15L42 78Z"/>
+      <path fill="#c5a4ff" d="M-31 72L0 16L-9 72Z" stroke="none"/>
+      <path d="M0 19V-6L33 3L0 12" fill="#ff739a"/>
+      <path d="M-11 128V103Q0 84 11 103V128Z" fill="#93dcef"/>
+    </g>
+  </defs>
+  <use href="#tower" x="64" y="18"/><use href="#tower" x="139" y="68"/>
+  <use href="#tower" x="305" y="12"/><use href="#tower" x="376" y="40"/>
+  <use href="#tower" x="1070" y="72"/><use href="#tower" x="1150" y="26"/>
+  <path d="M0 234Q85 182 140 222Q290 133 472 221T950 225Q1144 131 1200 215V520H0Z" fill="#ceb5ed"/>
+  <path d="M0 342Q75 417 175 404Q329 500 679 411Q967 346 1200 423V520H0Z" fill="#eedefa"/>
+</svg>

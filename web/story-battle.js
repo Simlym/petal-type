@@ -11,9 +11,9 @@ window.StoryBattle = (() => {
     ['双生玫瑰',200,15,'同时攻击本行和相邻行各一个目标'],
     ['水晶莲',100,21,'水陆两用，发射水珠并修复相邻植物']
   ]
-  const pests = ['毛毛虫','大蜗牛','铁甲虫','跳跳虫','飞行蜂','甲虫王','闪光蛾','飞蛾女王','横行蟹','潮汐蟹王']
-  const bosses = [5,7,9]
-  const chapters = ['阳光草坪','月光花园','荷塘小岛']
+  const pests = ['毛毛虫','大蜗牛','铁甲虫','跳跳虫','飞行蜂','甲虫王','闪光蛾','飞蛾女王','横行蟹','潮汐蟹王','冰晶鹿王','熔岩龙王','彩虹蝶后']
+  const bosses = [5,7,9,10,11,12]
+  const chapters = ['阳光草坪','月光花园','荷塘小岛','冰雪森林','火山山谷','彩虹城堡']
   const upgrades = [
     ['金色晨露','立即获得 180 阳光'],
     ['叶片护盾','所有在场植物回复满血并增加 6 点生命上限'],
@@ -22,7 +22,7 @@ window.StoryBattle = (() => {
     ['丰收','本局每次拼完目标额外获得 5 阳光'],
     ['冰凉微风','本局小虫移动速度降低 15%']
   ]
-  // Each string is a wave in spawn order, indexed into pests.
+  // Hex digits index pests in spawn order. Each string is one wave.
   const levels = [
     ['初见花田','00','000'],
     ['蜗牛小径','001','010'],
@@ -53,14 +53,54 @@ window.StoryBattle = (() => {
     ['碧波竞速','38106','60843','83431','608438'],
     ['小岛集市','82314','43618','84820','688321'],
     ['潮水将至','23486','86123','43618','682431','384268'],
-    ['潮汐蟹王','08241','68321','24836','61842','90318']
+    ['潮汐蟹王','08241','68321','24836','61842','90318'],
+    ['初雪松林','1010','2031','61230','20163'],
+    ['雪花小路','6140','8132','36301','20463'],
+    ['冰湖倒影','80321','21360','46312','02086'],
+    ['雪松哨岗','21631','60843','61263','30218'],
+    ['北风车站','41860','33208','81643','224316'],
+    ['银白山坡','60863','16024','21863','643803'],
+    ['冰凌长廊','21248','63412','48623','216238'],
+    ['极光之夜','43608','82013','23461','60218','321046'],
+    ['鹿角山口','84206','82146','30628','41468','206831'],
+    ['冰晶鹿王','62310','31862','48120','36214','a6103'],
+    ['火山入口','0320','61023','41362','32168'],
+    ['暖石栈道','18603','43128','62103','31846'],
+    ['流火溪谷','41126','68301','22460','36028'],
+    ['赤红高地','31608','12348','46283','130628'],
+    ['灰烬营地','42361','82104','28316','463820'],
+    ['火花瀑布','86601','32186','02483','62481','304218'],
+    ['熔岩迷宫','24168','41236','63823','48123','324168'],
+    ['喷泉石桥','81263','33684','68412','13862','648231'],
+    ['龙鳞洞穴','66281','24318','61846','38142','863124'],
+    ['熔岩龙王','48123','62481','13826','28163','b3106'],
+    ['彩虹阶梯','80431','12603','32804','42068'],
+    ['宝石花园','36184','48601','63182','21486'],
+    ['云朵门廊','18624','34620','28146','346182'],
+    ['星光舞台','42863','68123','14632','81264','431628'],
+    ['七彩喷泉','28163','10468','41682','63218','823461'],
+    ['蝴蝶回廊','41368','48213','21864','64382','224863'],
+    ['水晶塔楼','31628','68142','42836','63128','643821'],
+    ['花冠大厅','32816','64328','46218','13286','486213'],
+    ['云端钟楼','23186','44826','62318','28643','32168','126843'],
+    ['彩虹蝶后','13682','48126','62318','86142','31268','c6184']
   ]
-  function create(level, effect, endless=false) {
+  function create(level, effect, endless=false, ranks=[]) {
     const [, ...waves] = levels[level-1]
     const plants = new Map(), bugs = []
     const chapter=Math.floor((level-1)/10)
     const b = {sun:chapter?400:300, hearts:3, wave:0, total:waves.length, time:0, plants, bugs, level,
       chapter,endless,cleared:0,choices:[],perks:[],water:tile=>chapter===2 && [1,3].includes(Math.floor(tile/9)) && tile%9>=2}
+    // Chapter terrain changes only between waves. Existing plants survive lava.
+    b.lava=tile=>chapter===4 && tile%9===2+(Math.floor(tile/9)+b.wave)%6
+    b.prism=tile=>chapter===5 && tile%9===(Math.floor(tile/9)+b.wave)%5
+    let frostAt=8
+    function freeze(all) {
+      const candidates=[...plants.values()].filter(p=>!p.frozen)
+      if (!candidates.length) return
+      for (const plant of all?candidates:[candidates[Math.floor(b.time)%candidates.length]]) plant.frozen=true
+      effect('snow')
+    }
     let queue, next, boost=0, chill=0, haste=1, bonus=0, speedFactor=1
     function offer() {
       const options=upgrades.map((_,i)=>i).filter(i=>i===0 || (i===2 ? b.hearts<5 : b.perks.filter(k=>k===i).length<3))
@@ -84,9 +124,9 @@ window.StoryBattle = (() => {
       if (endless) {
         const types='00123648'.slice(0,Math.min(8,b.wave+2))
         wave=Array.from({length:Math.min(12,3+Math.floor(b.wave/2))},()=>types[Math.floor(Math.random()*types.length)]).join('')
-        if (b.wave%5===0) wave=bosses[(b.wave/5-1)%3]+wave
+        if (b.wave%5===0) wave=bosses[(b.wave/5-1)%bosses.length].toString(16)+wave
       }
-      queue = [...wave].map((id,i)=>({id:+id,row:(level+2*i+b.wave-1)%5}))
+      queue = [...wave].map((id,i)=>({id:parseInt(id,16),row:(level+2*i+b.wave-1)%5}))
       b.rows = queue.map(q=>q.row)
       next = b.time+1
     }
@@ -100,6 +140,8 @@ window.StoryBattle = (() => {
         return
       }
       if (plants.has(tile)) return '这里已经有植物了'
+      if (b.lava(tile)) return '这里有熔岩，请换一格'
+      const rank=ranks[id]||0
       const [,cost,unlock] = seeds[id]
       if (!endless && level<unlock) return '种子还没解锁'
       if (cost>b.sun) return '打字收集更多阳光吧'
@@ -109,11 +151,11 @@ window.StoryBattle = (() => {
         if (!b.time) return '等小虫靠近再引爆吧'
         const targets=bugs.filter(m=>m.hp>0 && Math.abs(m.row-row)<=1 && Math.abs(m.x-x)<=1.5)
         if (!targets.length) return '请在小虫附近使用'
-        targets.forEach(m=>m.hp-=12)
+        targets.forEach(m=>m.hp-=12+rank*2)
         effect('burst',{x,row})
       } else {
-        const hp=id===2?28:6
-        plants.set(tile,{id,x,row,hp,max:hp,cool:id===0?8:0})
+        const hp=(id===2?28:6)+rank*2
+        plants.set(tile,{id,rank,tile,x,row,hp,max:hp,cool:id===0?8:0})
       }
       b.sun-=cost
     }
@@ -125,6 +167,7 @@ window.StoryBattle = (() => {
       } else if (streak%30===20) chill=b.time+5
       else if (streak%30===10) boost=b.time+5
       if (!length) return
+      for (const p of plants.values()) p.frozen=false
       b.sun+=bonus+10*Math.min(length,10)
       const target=bugs.find(m=>m.hp>0 && m.charge) || bugs.find(m=>m.hp>0)
       if (target) {
@@ -136,16 +179,20 @@ window.StoryBattle = (() => {
     function step() {
       if (b.choices.length) return 'choice'
       b.time+=.05
+      if (chapter===3 && b.time>=frostAt) {
+        freeze(false)
+        frostAt+=9
+      }
       if (queue.length && b.time>=next) {
         const {id,row}=queue.shift()
-        const hp=Math.ceil([6,13,17,8,7,60,9,72,14,92][id]*(endless?1+.09*(b.wave-1):1))
+        const hp=Math.ceil([6,13,17,8,7,60,9,72,14,92,98,108,120][id]*(endless?1+.09*(b.wave-1):1))
         bugs.push({id,row,x:8.95,hp,max:hp,slow:0,attack:0,sleep:0,alarm:b.time+6})
         next=b.time+(endless ? Math.max(.65,2.5-b.wave*.09) : Math.max(1.5,3-level*.15))
       }
       bugs.sort((a,c)=>a.x-c.x)
       for (const p of plants.values()) {
-        if (p.id===2) continue
-        p.cool-=haste*(boost>b.time ? .1 : .05)
+        if (p.id===2 || p.frozen) continue
+        p.cool-=haste*(b.prism(p.tile)?1.6:1)*(boost>b.time ? .1 : .05)
         if (p.cool>0) continue
         if (!p.id) {
           b.sun+=chapter===1 ? 15 : 25
@@ -200,6 +247,14 @@ window.StoryBattle = (() => {
             p.hp-=3
             if (p.hp<=0) plants.delete(tile)
           })
+          if (m.id===10) freeze(true)
+          if (m.id===11) plants.forEach((p,tile)=>{
+            if (p.row===m.row && (p.hp-=6)<=0) plants.delete(tile)
+          })
+          if (m.id===12) {
+            m.hp=Math.min(m.max,m.hp+15)
+            m.row=(m.row+2)%5
+          }
           effect('special',m)
           m.charge=0
         }
@@ -216,7 +271,7 @@ window.StoryBattle = (() => {
             if (p.hp<=0) plants.delete(tile)
           }
         } else {
-          const speed=m.id===6 && m.x<4.5 ? .72 : [.39,.28,.36,.52,.57,.32,.48,.29,.42,.26][m.id]
+          const speed=m.id===6 && m.x<4.5 ? .72 : [.39,.28,.36,.52,.57,.32,.48,.29,.42,.26,.25,.24,.23][m.id]
           m.x-=speed*speedFactor*.05*(Math.max(chill,m.slow)>b.time ? .5 : 1)
         }
         if (m.x<0) {

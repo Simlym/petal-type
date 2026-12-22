@@ -293,6 +293,7 @@ const Cottage = (() => {
         ${visitor?`<button id="houseGuest" data-motion="wave">${Characters.draw(visitor,true)}<small></small></button>`:''}
         <button id="homePet" aria-label="摸摸${Outings.companionInfo(log).name}">${Outings.companion(log)}</button>
         ${f?`<button id="homeFlower" aria-label="管理鲜花 · ${f.title}" title="换花或进入种植园" ${owner?'':'aria-controls="flowerMenu" aria-expanded="false"'}>${plant(f.kind,f.i,true,drops(f))}</button>`:''}
+        ${room===3 && !owner ? GardenStory.trophies() : ''}
         ${sceneControls(f)}`
     }
     const trips=['打字闯关','我的花园','校园萌宠','收藏册','校园词语','复习易错词','我的花园','音乐小屋']

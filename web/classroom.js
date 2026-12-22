@@ -562,6 +562,12 @@ const Classroom = (() => {
     Profiles.store.setItem(storage,JSON.stringify(profile))
   }
   // Always read the active profile, even before the classroom has been mounted.
+  function storyCompanion() {
+    let archive
+    try { archive=JSON.parse(Profiles.store.getItem(storage)) }
+    catch { return Outings.companionInfo({}) }
+    return Outings.companionInfo(valid(archive) && archive.life || {})
+  }
   function gardenWater(bed) {
     let archive
     try { archive=JSON.parse(Profiles.store.getItem(storage)) }
@@ -623,5 +629,5 @@ const Classroom = (() => {
       return false
     }
   }
-  return {mount,leave,key,resetProgress,gardenWater,waterPot,nursery,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
+  return {mount,leave,key,resetProgress,storyCompanion,gardenWater,waterPot,nursery,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
 })()

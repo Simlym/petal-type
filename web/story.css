@@ -130,3 +130,41 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 .story-fx.shot[data-plant="7"] {background:#ff86a7;border-color:#af325b;border-radius:75% 5%}
 .story-fx.shot[data-plant="6"] {background:#cfb1ff;border-color:#7244a6}
 .story-fx.shot[data-plant="5"] {background:#edffa0;border-color:#678825;clip-path:polygon(0 0,100% 50%,0 100%)}
+
+/* Adventure chapters and rewards */
+.story-map.snow,.story-field.snow {
+  background-image:url(art/story-snow.svg),linear-gradient(#b2e6ff55,#e3f9ffc9),url(art/field.png)
+}
+.snow .story-grid {background:linear-gradient(145deg,#b9e8fd,#82bdda);border-color:#effaff;box-shadow:0 0 0 3px #5996b9,0 6px #467797}
+.snow .story-grid button {background:#ffffff52;border-color:#ebfcff8c}
+.snow .story-grid button:nth-child(even) {background:#5a9ad23d}
+.snow .story-grid button:hover {background:#fffbd6}
+.frozen-bud {background:linear-gradient(135deg,#ffffff96,#99edff73);border:3px solid #efffff;border-radius:12%}
+.frozen-bud:after {content:'❄';position:absolute;right:0;top:0;color:white;font-size:1.6em;text-shadow:0 1px 3px #185694}
+.story-map.volcano,.story-field.volcano {background-image:url(art/story-peaks.svg),linear-gradient(#f18b69,#ffdf9f 26%,#754258)}
+.volcano .story-grid {background:linear-gradient(150deg,#ffc66d,#d78551);border-color:#ffd495}
+.volcano .story-grid button {background:#bc58303b;border-color:#ffe6ac80}
+.volcano .story-grid button:nth-child(even) {background:#91412659}
+.volcano .story-grid button.lava-tile {background:linear-gradient(145deg,#903122,#ff7129 33%,#ffe763 47%,#ff9439 58%,#b63c20 80%);box-shadow:inset 0 0 0 4px #8c3726;cursor:not-allowed}
+.volcano .lava-tile:before {content:'×';color:#822e1a;font-size:1.5em}
+.story-map.rainbow,.story-field.rainbow {
+  background-image:radial-gradient(ellipse 58% 115% at 50% 112%,transparent 85%,#aa86eeee 86% 87%,#7dd6ff 88% 89%,#aff38e 90% 91%,#ffe579 92% 93%,#ff9297 94% 95%,transparent 96%),
+    url(art/story-spires.svg),linear-gradient(#ffbfea30,#dcbcff94),url(art/campus-garden.png)
+}
+.rainbow .story-grid {background:linear-gradient(135deg,#eacfff,#caacf0);border-color:#fff6c7;box-shadow:0 0 0 3px #8551a5,0 6px #744992}
+.rainbow .story-grid button {background:#fffaea44;border-color:#fff9}
+.rainbow .story-grid button:nth-child(even) {background:#854eb333}
+.rainbow .story-grid button.prism-tile {background:linear-gradient(135deg,#ffa5bf,#fff1a3,#afffcc,#bfe7ff);box-shadow:inset 0 0 0 3px white}
+.prism-tile:after {content:'✦';color:white;text-shadow:0 0 5px #af6431;font-size:1.4em}
+.rare-bud .story-art {filter:hue-rotate(85deg) drop-shadow(0 0 3px #ffdd56)}
+.story-unit.rare-bud:before {content:'✦';position:absolute;top:0;left:4%;color:#ffdf43;text-shadow:0 1px 2px #8d4e2e}
+#story-pal {display:flex;align-items:center;gap:.35em;font-weight:bold;color:#755132}
+#story-pal .petPal {height:5.6vh;width:5.6vh}
+#story-review {background:#aa4e60;box-shadow:0 3px #783d49}
+.chapter-tabs button {padding:.48em .8em}
+@media(max-width:980px) {
+  .chapter-tabs button {padding:.45em .48em}
+  .story-head button {padding-inline:.58em}
+}
+.rare-bud:is([data-plant="4"],[data-plant="7"]) .story-art {filter:hue-rotate(-50deg) drop-shadow(0 0 3px #ffdd56)}
+.volcano .story-grid button.lava-tile:before {clip-path:none;background:none;position:static;width:auto;height:auto}
