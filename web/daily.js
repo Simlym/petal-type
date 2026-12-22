@@ -40,9 +40,9 @@ window.Daily = (() => {
   }
   function resolve(r,i) {
     const [kind,a,b,...tail]=r.id.split('/')
-    if (kind==='key' && /^[A-Z;,./ ]$/.test(r.id.slice(4))) return lesson(i,r.id.slice(4))
-    if (kind==='en') return word(SchoolEnglish.find(w=>w.keys===a))
-    if (kind==='zh' && a) return word(SchoolChinese.find(w=>w.text===a && w.keys===b))
+    if (kind==='key' && /^[A-Z0-9;,./ ]$/.test(r.id.slice(4))) return lesson(i,r.id.slice(4))
+    if (kind==='en') return word(School.bank('en').find(w=>w.keys===a))
+    if (kind==='zh' && a) return word(School.bank('zh').find(w=>w.text===a && w.keys===b))
     if (kind==='sound') {
       const w=SchoolChinese.find(w=>w.pinyin.split(' ').some(s=>plain(s)===a))
       if (w) return {...word(w),focus:a.toLowerCase()}
@@ -55,7 +55,7 @@ window.Daily = (() => {
       const q=Homework.review(question,Number(b))
       if (q) return {title:q.name,keys:q.answer,course,question}
     } else {
-      const bank=a==='zh'?SchoolChinese:SchoolEnglish
+      const bank=School.bank(a)
       const task=word(bank.find(w=>w.book===b && w.text===question))
       if (task) return {...task,course,question}
     }

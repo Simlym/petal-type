@@ -37,7 +37,7 @@ const Grading = (() => {
     const title={zh:'语文',en:'英语',math:'数学'}[subject]
     const kind={zh:'拼音',en:'单词',math:'答案'}[subject]
     desk.dataset.subject=subject
-    const course=subject+'/'+(mathGrade||School.book())
+    const course=subject+'/'+(mathGrade||Materials.active()?.id||School.book())
     const history=life.homeworkHistory(course)
     const deck=Homework.create({history,course,learning:Learning,grade:mathGrade,words:mathGrade?null:School.pool(),zh,letters,shuffle})
     let book=0, rows, line, fixing, typed, stamp, lastFix, corrected=0

@@ -78,3 +78,11 @@
   #v-keys kbd {font-size:max(15px,2.6vh)}
   #v-shuffle,#v-mode,#v-hint {padding:.41em .84em}
 }
+#v-filters {display:flex;align-items:center;gap:1em}
+#v-filters .school-controls {flex:1;min-width:0}
+#myUnits {padding:.5em .7em;background:#dfefc8;font-size:var(--vfont)}
+#materials textarea,#unitName {font:inherit;background:#fffdf8;border:1px solid #ceba99;border-radius:10px;padding:8px;color:inherit}
+#materials textarea {width:100%;margin-top:10px;resize:vertical;tab-size:8;user-select:text}
+#materials p {font-size:16px;margin:10px 0}
+#myLists,#unitName {max-width:46%}
+#unitStatus {color:#98612d}

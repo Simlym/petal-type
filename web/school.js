@@ -9,12 +9,14 @@ window.School = (() => {
   const term = () => state.term === '下' ? '下' : '上'
   const book = () => grade()+term()
   const identity = () => [subject(),book(),state.group||''].join('/')
-  const pool = () => all().filter(w => w.book === book() && (!state.group || w.unit === state.group))
+  const bank = lang => Materials.lists().filter(l=>l.subject===lang).flatMap(Materials.words)
+    .concat(lang==='zh'?SchoolChinese:SchoolEnglish)
+  const pool = () => Materials.active() ? Materials.words(Materials.active()) : all().filter(w => w.book === book() && (!state.group || w.unit === state.group))
   function controls(box, letters, changed) {
     const language = letters ? mode() : subject()
     const list = (all() || []).filter(w => w.book === book())
     const groups = [...new Set(list.map(w=>w.unit))]
-    if (!groups.includes(state.group)) state.group = ''
+    if (!groups.includes(state.group) && !Materials.active()) state.group = ''
     const options = (items,value) => items.map(([id,name]) =>
       `<option value="${id}" ${id===value?'selected':''}>${name}</option>`).join('')
     const subjects = [['en','英语单词'],['zh','中文拼音']]
@@ -26,6 +28,17 @@ window.School = (() => {
         <select aria-label="学期" name="term">${options([['上','上册'],['下','下册']],term())}</select>
         <select aria-label="词汇分组" name="group">${options([['','全部 · '+list.length+' 词'],...groups.map(g=>[g,g])],state.group)}</select>`}
     </div>`
+    const group=box.querySelector('[name=group]')
+    if (group) for (const l of Materials.lists()) {
+      if (l.subject===subject()) group.add(new Option('我的 · '+l.name,l.id,false,l.id===state.group))
+    }
+    if (box.id==='v-filters') {
+      const add=document.createElement('button')
+      add.id='myUnits'
+      add.textContent='我的词库'
+      add.onclick=()=>Materials.edit(Materials.active())
+      box.append(add)
+    }
     function update() {
       save()
       controls(box,letters,changed)
@@ -51,5 +64,5 @@ window.School = (() => {
       }
     })
   }
-  return { controls, subject, mode, pool, book, identity }
+  return { bank, controls, subject, mode, pool, book, identity }
 })()

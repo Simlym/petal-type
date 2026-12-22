@@ -347,8 +347,10 @@ function finish() {
     (result && review.length ? '<button id="retryKeys">练错键</button>' : '') +
     (more ? '<button class="primary" id="advance">' + (musical() ? '下一首' : '下一关') + '</button>' : '') + '</div>')
   if ($('#retryKeys')) $('#retryKeys').onclick=()=>{
-    dialog.oncancel=null
-    Daily.practice(review.map(k=>({id:'key/'+k})),()=>showPage(page,current))
+    showPage(page,current)
+    popup('')
+    Daily.practice(review.map(k=>({id:'key/'+k})),()=>dialog.close())
+    $('#dailyStop').textContent='返回关卡'
   }
   $('#again').onclick = () => showPage(page, current)
   $('#visit').onclick = () => showPage('garden', page)

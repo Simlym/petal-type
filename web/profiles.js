@@ -76,7 +76,7 @@ window.Profiles = (() => {
     const key = keys.slice(0,3).find(k=>Object.hasOwn(p.data,k))
     if (key) {
       const s = p.data[key]
-      if (!validState(s) || (s.customLists && !School.validLists(s.customLists))) throw Error()
+      if (!validState(s) || (s.customLists && !Materials.validLists(s.customLists))) throw Error()
     }
     if (keys[3] in p.data && !Learning.valid(p.data[keys[3]])) throw Error()
     if (keys[4] in p.data) Classroom.playerRoster(JSON.stringify(p.data[keys[4]]))

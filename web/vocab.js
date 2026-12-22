@@ -36,22 +36,29 @@ window.Vocab = (() => {
     const id = 'course-' + School.identity()
     run = state.wordRounds[id]
     if (!validRun()) {
-      run = state.wordRounds[id] = {fingerprint, bag:[], words:[]}
+      run = state.wordRounds[id] = {fingerprint, ordered:!!Materials.active()?.ordered, bag:[], words:[]}
       start()
-    } else if (run.index === perRound) summary()
+    } else if (run.index === run.words.length) summary()
     else draw()
   }
 
   function validRun() {
     const ids = list => Array.isArray(list) && list.every(n => Number.isInteger(n) && n>=0 && n<pool.length)
-    return run && run.fingerprint === fingerprint && ids(run.bag) && ids(run.words) &&
-      run.words.length === perRound && ids(run.tricky) && Number.isInteger(run.index) &&
-      run.index>=0 && run.index<=perRound && Number.isInteger(run.pos) &&
-      run.pos>=0 && (run.index === perRound || run.pos < current().keys.length)
+    return run && !!run.ordered===!!Materials.active()?.ordered &&
+      (!run.ordered || (Number.isInteger(run.cursor) && run.cursor>=0 && run.cursor<pool.length)) &&
+      run.fingerprint === fingerprint && ids(run.bag) && ids(run.words) &&
+      run.words.length>0 && run.words.length<=perRound && ids(run.tricky) && Number.isInteger(run.index) &&
+      run.index>=0 && run.index<=run.words.length && Number.isInteger(run.pos) &&
+      run.pos>=0 && (run.index === run.words.length || run.pos < current().keys.length)
   }
 
   function nextWords() {
     const words = []
+    if (run.ordered) {
+      const start=(run.cursor||0)%pool.length
+      run.cursor=start+perRound>=pool.length?0:start+perRound
+      return Array.from({length:Math.min(perRound,pool.length-start)},(_,i)=>start+i)
+    }
     run.bag = Learning.prefer(run.bag,i=>Learning.wordScore(pool[i]),2)
     while (words.length < perRound) {
       if (!run.bag.length) run.bag = Learning.prefer(shuffled(pool.map((_,i) => i)),i=>Learning.wordScore(pool[i]),2)
@@ -111,7 +118,7 @@ window.Vocab = (() => {
     const item = current()
     el('meaning').textContent = item.text
     el('meaning').classList.toggle('v-long', item.text.length > 7)
-    el('count').textContent = '第 ' + (run.index + 1) + ' / ' + perRound + ' 词'
+    el('count').textContent = '第 ' + (run.index + 1) + ' / ' + run.words.length + ' 词'
     el('progress').innerHTML = run.words.map((_,i) =>
       i < run.index ? '<img src="icon.svg" alt="">' : '<span' + (i === run.index ? ' class="here"' : '') + '></span>'
     ).join('')
@@ -149,7 +156,7 @@ window.Vocab = (() => {
   }
 
   function key(char) {
-    if (!pool.length || run.index >= perRound) return
+    if (!pool.length || run.index >= run.words.length) return
     const word = current()
     const target = word.keys[run.pos]
     Learning.press({module:'vocab',course:School.identity(),target,actual:char,item:word,pos:run.pos,
@@ -174,7 +181,7 @@ window.Vocab = (() => {
     } else {
       run.pos = 0
       run.attempt = {}
-      if (++run.index < perRound) {
+      if (++run.index < run.words.length) {
         prompt()
         signal('拼对了！下一个词是「' + current().text + '」。')
       } else {
@@ -187,10 +194,10 @@ window.Vocab = (() => {
   }
 
   function summary() {
-    signal(consecutive && consecutive%3 === 0 ? '完成三轮了，休息一下，看看远处吧。' : '五个词都拼好啦，读一读你刚写的词吧！')
+    signal(consecutive && consecutive%3 === 0 ? '完成三轮了，休息一下，看看远处吧。' : '这一组都拼好啦，读一读你刚写的词吧！')
     el('content').innerHTML = `
       <div class="v-finish">
-        <h2><img src="icon.svg" alt="">五个词，全都拼好啦！</h2>
+        <h2><img src="icon.svg" alt="">${run.words.length===5?'五个词':'这一组'}，全都拼好啦！</h2>
         <div class="v-results">${run.words.map(i => '<div class="' + (run.tricky.includes(i) ? 'v-review' : '') +
           '"><b></b><span></span></div>').join('')}</div>
         <p>${run.tricky.length ? '橙色的词可以再练一遍。' : '每个字母都按对了！'}</p>
@@ -206,7 +213,7 @@ window.Vocab = (() => {
       card.querySelector('b').textContent = word.text
       card.querySelector('span').textContent = reading(word)
     })
-    el('repeat').onclick = () => start(shuffled(run.words))
+    el('repeat').onclick = () => start(run.ordered?run.words:shuffled(run.words))
     if (run.tricky.length) el('review').onclick = () => {
       const focus = shuffled(run.tricky)
       start(Array.from({length:perRound}, (_,i) => focus[i % focus.length]))
