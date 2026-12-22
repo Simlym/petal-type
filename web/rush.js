@@ -27,10 +27,11 @@ window.Rush = (() => {
   const pauseIcon = '<svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg>'
   let game, frame
 
+  const cover = () => StoryArt.defs + StoryArt.sprite(0) + StoryArt.sprite(8)
   function cards(d) {
     const art = [
       sprite('kart-rabbit','tiny-rival') + sprite('kart-cat','main-racer'),
-      sprite('blossom','flower-hero') + sprite('beetle','bug-guest')
+      cover()
     ]
     return '<div class="sprints">' + titles.map((title,g) => {
       const best = GameRecords.best(kinds[g],d)
@@ -39,7 +40,7 @@ window.Rush = (() => {
       return `<button data-game="${3+g}">
         <span class="rush-cover ${kinds[g]}">${art[g]}</span>
         <span class="sprint-intro"><b>${title}</b>
-        <small>${g ? '三波来袭' : '30 秒争冠'} · ${paceFor(g,d)} 键/分</small>
+        <small>${g ? '快速挑战 · 绘本冒险' : '30 秒争冠 · '+paceFor(g,d)+' 键/分'}</small>
         <span class="rush-link">${best ? label+' ★ ' + best.speed + ' 键/分' : old ? '历史 '+old+' 键/分' : label+'挑战'} ›</span></span>
       </button>`
     }).join('') + '</div>'
@@ -62,12 +63,12 @@ window.Rush = (() => {
     $('#arcade').innerHTML = `<div id="rush" class="${art}" data-phase="ready">
       <div class="line game-top">
         <button class="pick" id="lobby">‹ 返回</button><h1>${titles[g]}</h1><small>${levels[d]}</small>
-        <span class="rush-best"></span>
+        ${car?'':'<button id="adventure">绘本冒险 ›</button>'}<span class="rush-best"></span>
       </div>
       <div id="rush-book"></div>
       <div class="brief">
         <div class="brief-picture terrain">${car ? sprite('kart-rabbit','tiny-rival')+sprite('kart-cat','main-racer') :
-          sprite('blossom','flower-hero') + sprite('beetle','bug-guest')}</div>
+          cover()}</div>
         <div class="instructions">
           <b>${car ? '冲过黑白终点线' : '守护 3 朵花，挡住 3 波小虫'}</b>
           <p id="brief-goal"></p>
@@ -81,6 +82,10 @@ window.Rush = (() => {
       </div><button class="primary" id="launch">${icon('play')}按空格开始</button></div>
     </div>`
     $('#lobby').onclick = lobby
+    if (g) $('#adventure').onclick = () => {
+      leave()
+      GardenStory.open(() => open(g,d,lobby))
+    }
     $('#launch').onclick = launch
     $('#slower').onclick = () => setPace(-6)
     $('#faster').onclick = () => setPace(6)

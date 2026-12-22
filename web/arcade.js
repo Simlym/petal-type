@@ -134,11 +134,13 @@ window.Arcade = (() => {
     if ($('#harder')) $('#harder').onclick = () => { state.difficulty++; save(); start(index) }
   }
   function leave() {
+    GardenStory.leave()
     Rush.leave()
     cancelAnimationFrame(frame)
     round = null
   }
   function pause() {
+    if (GardenStory.active()) return GardenStory.pause()
     if (Rush.active()) return Rush.pause()
     if (!round || round.paused) return
     cancelAnimationFrame(frame)
@@ -151,6 +153,7 @@ window.Arcade = (() => {
     signal('休息一下吧，按 Esc 或点继续就能回来。')
   }
   function togglePause() {
+    if (GardenStory.active()) return GardenStory.toggle()
     if (Rush.active()) return Rush.togglePause()
     if (!round) return
     if (!round.paused) return pause()
@@ -165,6 +168,7 @@ window.Arcade = (() => {
     if (round.index === 0) fly()
   }
   function key(char) {
+    if (GardenStory.active()) return GardenStory.key(char)
     if (Rush.active()) return Rush.key(char)
     if (!round || round.paused) return
     ;[sky, pond, road][round.index].key(char)
@@ -361,6 +365,6 @@ window.Arcade = (() => {
       if (round.progress < round.goal) this.draw()
     }
   }
-  const theme = () => Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
+  const theme = () => GardenStory.active() ? GardenStory.theme() : Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
   return {mount,key,pause,togglePause,leave,theme}
 })()

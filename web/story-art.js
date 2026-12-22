@@ -1,0 +1,43 @@
+// Shared vector artwork. Each character is drawn on a 100-unit square.
+window.StoryArt = (() => {
+  const repeat = (n, draw) => Array.from({length:n}, (_,i)=>draw(i)).join('')
+  const paints = {
+    leaf:['#e4ff83','#79c73e','#218264'], honey:['#fffda0','#ffca38','#ed7725'],
+    berry:['#ffb5bf','#fa5676','#bf375e'], ice:['#efffff','#76eaff','#4889d3'],
+    cream:['#fff','#fff8df','#ffc998'], wood:['#ffd395','#d88340','#8c4635'],
+    grape:['#ebcaff','#aa81ed','#5952aa'], sky:['#c1f7ff','#4dc2ea','#376da1']
+  }
+  const fill = color => 'url(#story-'+color+')'
+  const oval = (x,y,a,b,c) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${fill(c)}"/>`
+  const path = (d,c) => `<path d="${d}" fill="${c?fill(c):'none'}"/>`
+  const pair = shape => shape+'<g transform="translate(100 0) scale(-1 1)">'+shape+'</g>'
+  const face = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="none">
+    ${pair('<ellipse cx="30" cy="7" rx="7" ry="4" fill="#ff8284" opacity=".78"/><ellipse cx="37" cy="0" rx="4" ry="6" fill="#462d39"/><circle cx="36" cy="-2" r="1.7" fill="white"/>')}
+    <path d="M46 6q4 6 8 0" fill="none" stroke="#5d3433" stroke-width="2.7"/></g>`
+  const sprout = pair(path('M50 91Q13 98 9 69Q38 63 50 91Z','leaf')+path('M49 90l-23-12'))
+  const petals = (color,n) => repeat(n,i=>`<g transform="rotate(${360*i/n} 50 42)">${oval(50,19,12,16,color)}</g>`)
+  const buds = path('M50 87Q37 62 54 43','leaf')+sprout
+  const shine = '<ellipse cx="35" cy="30" rx="9" ry="5" transform="rotate(-25 35 30)" fill="white" opacity=".65" stroke="none"/>'
+  const antenna = pair(path('M39 47Q38 14 23 13')+oval(22,13,5,5,'honey'))
+  const feet = pair(oval(29,82,13,8,'wood'))
+  const crown = path('M26 31L16 6L38 17L50 2L62 17L84 6L74 31Z','honey')+oval(50,20,5,6,'berry')
+  const characters = [
+    buds+petals('cream',9)+oval(50,42,26,25,'honey')+shine+face(10,41,.8),
+    buds+oval(46,43,34,31,'leaf')+path('M65 36Q78 41 86 31V61Q80 54 65 57','leaf')+oval(86,46,9,16,'leaf')+oval(88,46,4,10,'wood')+shine+face(-2,47,.85),
+    sprout+path('M50 8C46 25 10 29 12 63C14 105 87 102 88 63C89 35 57 25 50 8Z','wood')+path('M13 68Q50 80 87 68Q80 95 50 93Q19 94 13 68Z','cream')+face(0,51)+pair(path('M30 39l11 4')),
+    buds+repeat(6,i=>`<g transform="rotate(${i*60} 50 44)">${path('M50 2L65 24L50 49L35 24Z','ice')}</g>`)+oval(50,44,25,24,'sky')+face(10,43,.8),
+    path('M52 37Q42 8 74 7')+path('M50 23Q21 28 21 5Q47 1 50 23Z','leaf')+oval(50,57,37,34,'berry')+face(0,57)+shine+path('M66 12L79 12L85 2L87 14L98 20L84 22L79 31L75 19Z','honey'),
+    sprout+repeat(9,i=>`<g transform="rotate(${i*40} 50 52)">${path('M42 25L50 7L58 25Z','cream')}</g>`)+oval(50,52,34,34,'leaf')+pair(path('M30 27Q15 49 32 75'))+face(0,51)+oval(49,17,14,10,'berry'),
+    feet+oval(78,62,17,19,'leaf')+oval(59,60,21,23,'honey')+antenna+oval(35,54,30,29,'leaf')+face(-10,54,.9),
+    oval(52,78,44,12,'honey')+oval(63,48,32,32,'berry')+path('M40 55C25 23 86 12 83 50S42 70 53 48Q60 36 68 50')+oval(26,62,22,24,'honey')+face(-9,60,.7),
+    feet+antenna+oval(52,57,41,32,'sky')+oval(41,59,31,24,'cream')+face(-4,62,.9)+path('M7 50Q10 12 48 19Q81 20 83 51Z','sky')+path('M33 19L31 48H51L56 19Z','ice'),
+    pair(path('M42 68Q12 32 6 52L25 88H8','leaf'))+antenna+oval(50,54,31,26,'leaf')+face(0,54)+feet,
+    pair(oval(50-24,29,17,24,'ice'))+oval(50,57,40,28,'honey')+path('M59 32Q73 56 59 82L72 79Q85 56 72 36Z','wood')+face(-12,57)+shine,
+    feet+oval(50,57,45,34,'grape')+oval(50,62,33,24,'cream')+face(-10,62,1.2)+pair(path('M27 46l14 6'))+crown
+  ]
+  const defs = '<svg class="defs" aria-hidden="true"><defs>'+Object.entries(paints).map(([id,c])=>
+    `<radialGradient id="story-${id}" cx=".36" cy=".22" r=".8"><stop stop-color="${c[0]}"/><stop offset=".67" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`
+  ).join('')+characters.map((body,i)=>`<symbol id="bud${i}" viewBox="0 0 100 100"><g stroke="#593b36" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${body}</g></symbol>`).join('')+'</defs></svg>'
+  const sprite = i => `<svg class="story-art" aria-hidden="true"><use href="#bud${i}"/></svg>`
+  return {defs,sprite}
+})()
