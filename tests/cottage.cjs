@@ -108,6 +108,7 @@ async function check(browser) {
     const life={coins:250,drops:2,pots:{learn0:3}}
     const archive=JSON.parse(Profiles.store.getItem('petalType.classroom.v1'))
     archive.people.push({...archive.people[0],name:'李明',py:'li ming'})
+    archive.people[0].home={plan:"sea"}
     archive.life=life
     Profiles.store.setItem('petalType.classroom.v1',JSON.stringify(archive))
     state.awards.learn0=true
@@ -124,12 +125,13 @@ async function check(browser) {
   await click('#profiles button:has-text("保存")')
   await click('#profiles button:has-text("返回练习")')
   assert.equal(await page.getAttribute('[data-room="6"]','aria-pressed'),'true')
-  assert.equal(await page.textContent('#residentPicker option:checked'),'2 · 李明（我）')
+  assert.equal(await page.textContent('.homeName'),'1 号 · 李明（我）')
   const beforeVisit=await page.locator('.roomTabs').boundingBox()
-  await page.selectOption('#residentPicker','0')
-  assert.deepEqual(await page.locator('#residentPicker option').allTextContents(),['1 · 李安','2 · 李明（我）'])
-  assert.equal(await page.inputValue('#residentPicker'),'0')
-  assert.equal(await page.getAttribute('[data-room="6"]','aria-pressed'),'true')
+  await click('#friends')
+  await click('#community')
+  await click('[data-visit="0"]')
+  assert.equal(await page.textContent('.homeName'),'4 号 · 李安家')
+  assert.equal(await page.getAttribute('[data-room="0"]','aria-pressed'),'true')
   assert.deepEqual(await page.locator('.roomTabs').boundingBox(),beforeVisit)
   assert.ok(await page.isVisible('#letter'))
   assert.equal(await page.textContent('#roomEdit'),'帮忙布置')
@@ -139,7 +141,7 @@ async function check(browser) {
   assert.equal(await page.locator('#roomTrip').count(),0)
   assert.equal(await page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')).people.find(p=>p.resident).name),'李明')
   await click('#returnHome')
-  assert.equal(await page.inputValue('#residentPicker'),'1')
+  assert.equal(await page.textContent('.homeName'),'1 号 · 李明（我）')
   assert.equal(await page.getAttribute('[data-room="1"]','aria-pressed'),'true')
   assert.equal(await page.textContent('#roomEdit'),'装修')
   assert.ok(await page.isVisible('#roomTrip'))
@@ -158,7 +160,7 @@ async function check(browser) {
   await page.reload()
   await click('#openLife')
   await click('[data-trip="cottage"]')
-  assert.equal(await page.inputValue('#residentPicker'),'0')
+  assert.equal(await page.textContent('.homeName'),'1 号 · 李明（我）')
   assert.match(await page.getAttribute('#resident','aria-label'),/李明/)
   await click('#resident')
   assert.equal(await page.getAttribute('#resident','data-motion'),'wave')
@@ -220,7 +222,7 @@ async function check(browser) {
     }
   }
   await click('[data-room="0"]')
-  assert.ok(await page.isVisible('.roomTabs > #residentPicker'))
+  assert.ok(await page.isVisible('.roomTabs > .homeName'))
   assert.equal(await page.locator('#clearView,.myRoom #residentPicker').count(),0)
   await click('[data-type="lamp"]')
   assert.equal(await page.locator('.myRoom.evening').count(),1)

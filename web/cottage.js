@@ -55,6 +55,7 @@ const Cottage = (() => {
     if(!Array.isArray(log.pieces)) {
       // Original saves used placed[3], then a single layout slot per sprite.
       log.pieces=[]
+      const plan=Community.house(log)
       items.forEach((item,i)=>{
         if(item[1]===null || !owned(log,i)) return
         let point=null
@@ -62,7 +63,7 @@ const Cottage = (() => {
         else if(i>=14 && i===log.placed[3]+13) point={room:0,x:85,y:52}
         else if(item[3]) {
           const [room,x,y]=item[3]
-          point={room,x,y}
+          point={room,x:plan?.[types[i]] ?? x,y}
         }
         log.pieces.push({id:i,type:types[i],point})
       })
@@ -99,10 +100,10 @@ const Cottage = (() => {
     const cell=i%16
     return `<i class="houseSprite ${i>=16?'moreArt':''}" style="background-position:${i%4*100/3}% ${Math.floor(cell/4)*100/3}%" aria-hidden="true"></i>`
   }
-  function scene(log,badge,room,interactive,trial,selected,occupants='') {
+  function scene(log,badge,room,interactive,trial,selected,occupants='',plan=null) {
     const [wall,rug,plant]=furniture.map(([,choices],i)=>choices.findIndex((_,j)=>j===log.placed[i] && log.furniture.includes(i+'-'+j)))
     const pieces=trial?[...log.pieces,trial]:log.pieces
-    return `<div class="myRoom view${room}">
+    return `<div class="myRoom view${room}${room===0 && plan?" houseArt "+plan.id:""}">
       ${room===0?`<div class="wallTint tint${wall}"></div><div class="wovenRug rug${rug}"></div>
         <span class="wallSticker">${badge||'🌷'}</span><span class="potPlant">${['🌿','🌻','🌵'][plant]||'🌿'}</span>`:''}
       ${room===1 || room===6?weather(log):''}
@@ -224,7 +225,7 @@ const Cottage = (() => {
     leave()
     const visit=(p,page)=>open(options,p,page)
     const neighborhood=()=>Community.street({...options,visit,centre:()=>centre(options),publicGarden:()=>Nursery.open({log,students,esc,save,tab:3,done:neighborhood})},street)
-    if(owner && (!owner.home || typeof owner.home!=='object' || Array.isArray(owner.home))) owner.home={}
+    if(owner && (!students.includes(owner) || owner.resident || !Community.house(owner.home))) return neighborhood()
     let home=owner?owner.home:log
     setup(home)
     if(owner && !Community.wishes.some(([key])=>key===home.wish)) {
@@ -274,6 +275,7 @@ const Cottage = (() => {
     }
     let visitor=null
     const player=students.find(p=>p.resident===true) || students[0]
+    const door=Community.address(students,log,owner)
     const guest=()=>owner || player
     const outdoors=()=>room===1 || room===6
     const flowers=['learn','song'].flatMap(kind=>book[kind].flatMap((lesson,i)=>
@@ -298,11 +300,8 @@ const Cottage = (() => {
     }
     const trips=['打字闯关','我的花园','校园萌宠','收藏册','校园词语','复习易错词','我的花园','音乐小屋']
     function residentLabel() {
-      if(editing && owner) return `<strong class="homeName">${students.indexOf(owner)+1} 号 · ${esc(owner.name)}家</strong>`
       const p=guest()
-      if(!p) return ''
-      return `<select id="residentPicker" aria-label="选择要查看的小屋" title="选择同学去串门，选择（我）回家">${students.map((q,i)=>
-        `<option value="${i}" ${p===q?'selected':''}>${i+1} · ${esc(q.name)}${player===q?'（我）':''}</option>`).join('')}</select>`
+      return '<strong class="homeName">'+(p?door+' 号 · '+esc(p.name)+(owner?'家':'（我）'):'我的小屋')+'</strong>'
     }
     function sceneControls(f) {
       if(owner || !outdoors()) return ''
@@ -394,10 +393,6 @@ const Cottage = (() => {
           root.querySelector('[data-buy="'+i+'"]').click()
         }})
       if(p) {
-        get('residentPicker').onchange=e=>{
-          const next=students[+e.target.value]
-          open(options,next===player?null:next,Math.floor(+e.target.value/6),room)
-        }
         get('resident').onclick=e=>{
           e.currentTarget.dataset.motion=e.currentTarget.dataset.motion==='wave'?'idle':'wave'
           note(p.name+(owner?'：欢迎来我家玩！':'：一起打字赚校园币吧！'))
@@ -494,7 +489,7 @@ const Cottage = (() => {
     }
     function currentScene() {
       return scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,
-        owner?'🌻':badge(),room,editing,trial,selected,editing?'':residents())
+        owner?'🌻':badge(),room,editing,trial,selected,editing?'':residents(),owner && Community.house(owner.home))
     }
     function switchRoom() {
       const stage=root.querySelector('.myRoom')

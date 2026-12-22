@@ -40,6 +40,7 @@ async function check(browser) {
     const key='petalType.classroom.v1', a=JSON.parse(Profiles.store.getItem(key))
     Object.assign(a.life,{coins:150,drops:120,pots:{learn0:3}})
     a.people=a.people.slice(0,2)
+    a.life.houseKeys=1
     Profiles.store.setItem(key,JSON.stringify(a))
   })
   await page.reload()
@@ -101,7 +102,8 @@ async function check(browser) {
   await click('#classGarden')
   assert.match(await page.textContent('.gardenRow'),/郁金香 ×1/)
   await click('#leaveGarden')
-  await click('[data-visit="1"]')
+  await click('[data-locked="1"]')
+  await click('#confirmHome')
   await click('[data-room="6"]')
   assert.ok(await page.isVisible('[data-type=bloom-sun]'))
   assert.deepEqual(errors,[])

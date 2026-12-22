@@ -1,6 +1,6 @@
 'use strict'
 // Classmates carry their own home in the roster, just like outfits and practice.
-// Street numbers are for navigation only. They can change when seats change.
+// A plot follows its house. Street order is independent of classroom seats.
 const Community = (() => {
   const wishes=[
     ['sunflower','xiang ri kui pen zai'],['books','gu shi shu'],['drum','xiao gu'],
@@ -8,45 +8,246 @@ const Community = (() => {
   ]
   const points=p=>Number.isSafeInteger(p.home?.hearts) && p.home.hearts>=0?p.home.hearts:0
   const rank=p=>['新邻居','好伙伴','好朋友','知心好友'][[2,5,10].filter(n=>points(p)>=n).length]
-  function street(options,page=0) {
+  const plans=[
+    {id:'forest',name:'森林树屋',desk:17,lamp:86}, {id:'moon',name:'星月阁楼',desk:80,lamp:21},
+    {id:'sea',name:'海湾小屋',desk:19,lamp:74}, {id:'iris',name:'紫藤花园',desk:47,lamp:86},
+    {id:'berry',name:'草莓小屋',desk:18,lamp:81}, {id:'music',name:'琴声小筑',desk:82,lamp:15}
+  ]
+  const house=home=>plans.find(plan=>plan.id===home?.plan)
+  const plotPlan=id=>plans[(id-1)%plans.length]
+  // A class can have 200 students, even if everyone chooses the same style.
+  const validPlot=id=>Number.isInteger(id) && id>0 && id<=200*plans.length
+  function ladder(students,log) {
+    const friends=students.filter(p=>!p.resident)
+    const waiting=friends.filter(p=>!house(p.home))
+    const keys=Number.isSafeInteger(log.houseKeys) && log.houseKeys>0?log.houseKeys:0
+    const pending=new Set(Array.isArray(log.openPlots)?log.openPlots.filter(validPlot):[])
+    const total=friends.length, unlocked=Math.min(total,total-waiting.length+keys+pending.size)
+    const goal=30+Math.round(60*unlocked/Math.max(1,total-1))
+    return {waiting,keys,pending,total,unlocked,goal:unlocked<total?goal:null}
+  }
+  function neighborhood(students,log) {
+    const progress=ladder(students,log)
+    const {pending,total}=progress
+    const occupants=new Map([[0,students.find(p=>p.resident)]])
+    // Preserve existing plots first, then match older saves by bedroom style.
+    const unmatched=[]
+    for(const p of students) {
+      if(p.resident || !house(p.home)) continue
+      const id=p.home.plot
+      if(validPlot(id) && plotPlan(id)===house(p.home) && !occupants.has(id) && !pending.has(id)) occupants.set(id,p)
+      else unmatched.push(p)
+    }
+    for(const p of unmatched) {
+      let id=plans.indexOf(house(p.home))+1
+      while(occupants.has(id) || pending.has(id)) id+=plans.length
+      occupants.set(id,p)
+    }
+    const order=new Set(Array.isArray(log.streetOrder)?log.streetOrder.filter(id=>id===0 || validPlot(id)):[])
+    const needed=new Set([...occupants.keys(),...pending])
+    const size=total?Math.max(6,students.length):students.length
+    for(let id=0;id<size;id++) order.add(id)
+    for(const id of needed) order.add(id)
+    // When the roster shrinks, remove unused plots before occupied ones.
+    for(const id of [...order].reverse()) {
+      if(order.size<=size) break
+      if(!needed.has(id)) order.delete(id)
+    }
+    return {...progress,occupants,order:[...order]}
+  }
+  function address(students,log,owner) {
+    const {occupants,order}=neighborhood(students,log)
+    return order.findIndex(id=>owner?occupants.get(id)===owner:id===0)+1
+  }
+  function saveStreet({log,save},board,order=board.order) {
+    const previous=log.streetOrder
+    log.streetOrder=order
+    const oldPlots=[]
+    for(const [id,p] of board.occupants) if(id) {
+      oldPlots.push([p,p.home.plot])
+      p.home.plot=id
+    }
+    if(save()) return true
+    log.streetOrder=previous
+    for(const [p,plot] of oldPlots) p.home.plot=plot
+    return false
+  }
+  const practice=['花园 hua yuan','小屋 xiao wu','阳光 yang guang','朋友 peng you','星星 xing xing',
+    '树叶 shu ye','窗户 chuang hu','书桌 shu zhuo','海浪 hai lang','月亮 yue liang','鲜花 xian hua','草地 cao di']
+    .map(text=>text.split(' ')).map(([name,...parts])=>({name,py:parts.join(' ')}))
+  function housing(options,page,id,board,won=false) {
+    const {root,students,esc,log,visit,shuffle}=options
+    const {waiting,keys,pending,total,unlocked,goal}=board
+    const plan=plotPlan(id)
+    const preview=`<i class="houseArt ${plan.id}" role="img" aria-label="${plan.name}卧室"></i>`
+    const panel=document.createElement('dialog')
+    panel.className='houseLetter visitPanel housing'
+    panel.setAttribute('aria-label','好友小屋')
+    root.append(panel)
+    let timer
+    const get=selector=>panel.querySelector(selector)
+    function show(content) {
+      clearInterval(timer)
+      panel.onkeydown=null
+      panel.innerHTML='<button class="closeLetter" aria-label="关闭">×</button>'+content
+      get('.closeLetter').onclick=()=>panel.close()
+    }
+    panel.onclose=()=>{clearInterval(timer);panel.remove()}
+    function assign() {
+      show(`<strong>${won?'挑战成功！已解锁':'邀请好友入住'}${plan.name}</strong>${preview}
+        <label>入住好友　<select id="moveIn">${waiting.map(p=>`<option value="${students.indexOf(p)}">${students.indexOf(p)+1} · ${esc(p.name)}</option>`).join('')}</select></label>
+        <button id="confirmHome">确认入住并拜访</button><small role="status">也可以稍后回来分配小屋。</small>`)
+      get('#confirmHome').onclick=()=>{
+        const person=students[+get('#moveIn').value], old=person.home
+        if(!waiting.includes(person) || house(old)) return
+        person.home={...old,plan:plan.id,plot:id}
+        const previous=log.openPlots
+        if(pending.has(id)) log.openPlots=[...pending].filter(plot=>plot!==id)
+        else log.houseKeys-- // Unspent key from a previous version.
+        if(!saveStreet(options,board)) {
+          person.home=old
+          log.openPlots=previous
+          log.houseKeys=keys
+          get('[role=status]').textContent='保存失败，小屋仍可分配，请重试。'
+          return
+        }
+        panel.close()
+        visit(person,page)
+      }
+    }
+    function ready(message='') {
+      show(`<strong>${plan.name} · 第 ${unlocked+1} / ${total} 档</strong>${preview}
+        <b>60 秒内按对 ${goal} 键，解锁这套小屋</b>
+        <div>按提示输入拼音，按错不计数。达标即可入住。</div>
+        <small>每位好友一档 · 起步 30 键/分 · 最高 90 键/分</small>
+        <button id="startHouse">开始计时</button><small role="status">${message}</small>`)
+      get('#startHouse').onclick=start
+    }
+    function start() {
+      show(`<strong>第 ${unlocked+1} 档 · <span id="remaining"></span></strong>
+        <progress max="${goal}" value="0"></progress><b id="correct"></b><div class="classPrompt"></div>`)
+      let correct=0
+      const deadline=performance.now()+60000
+      function tick() {
+        if(!panel.open || !panel.isConnected) {clearInterval(timer);return false}
+        const seconds=Math.ceil((deadline-performance.now())/1000)
+        if(seconds<=0) {
+          ready('本轮按对 '+correct+' 键，还差 '+(goal-correct)+' 键，再试一次吧！')
+          return false
+        }
+        get('#remaining').textContent='剩余 '+seconds+' 秒'
+        return true
+      }
+      function score() {
+        get('progress').value=correct
+        get('#correct').textContent='已按对 '+correct+' / '+goal+' 键'
+      }
+      function win() {
+        const previous=log.openPlots
+        log.openPlots=[...pending,id]
+        if(!saveStreet(options,board)) {
+          log.openPlots=previous
+          show('<strong>挑战成功，保存失败</strong><button id="retryKey">重新保存小屋</button>')
+          get('#retryKey').onclick=win
+          return
+        }
+        panel.close()
+        street(options,page)
+        housing(options,page,id,neighborhood(students,log),true)
+      }
+      get('.closeLetter').focus()
+      score()
+      tick()
+      timer=setInterval(tick,200)
+      const words=[]
+      let length=0
+      while(length<goal) {
+        for(const word of shuffle(practice.slice())) {
+          words.push(word)
+          length+=word.py.replaceAll(' ','').length
+          if(length>=goal) break
+        }
+      }
+      spelling(panel,'community',words,win,()=>{
+        if(!tick()) return true
+        correct++
+        score()
+        if(correct===goal) {win();return true}
+      })
+    }
+    if(pending.has(id) || keys) assign()
+    else ready()
+    panel.showModal()
+  }
+  function street(options,page=0,moving=null,message='') {
     const {root,header,bind,students,esc,visit,day,manage}=options
-    const total=Math.max(1,Math.ceil(students.length/6))
+    const board=neighborhood(students,options.log)
+    const {order,occupants,pending,keys,total:count,unlocked,goal}=board
+    const total=Math.max(1,Math.ceil(order.length/6))
+    page=Math.min(page,total-1)
     const start=page*6
+    const arranging=moving!==null
+    const hint=moving===-1?'先点一套已解锁的小屋':`已选 ${moving+1} 号，点目标门牌互换位置`
+    const progress=!board.waiting.length?'全部好友已入住':keys?'用已有钥匙选房':goal?`选房挑战 · 第 ${unlocked+1} 档 · ${goal} 键/分`:pending.size?'点击小屋分配好友':'全部好友已入住'
     root.innerHTML=header('','cottage')+`<div class="lifeHub village">
       <div class="streetBar">
         <button id="ownHome">‹ 我的小屋</button><strong>成长社区</strong><button id="classCentre">班级中心</button><button id="classGarden">班级花园</button>
         <button id="prevStreet" ${page?'':'disabled'} aria-label="上一条街">‹</button>
         <select id="streetNo" aria-label="选择街道">${Array.from({length:total},(_,i)=>
-          `<option value="${i}" ${page===i?'selected':''}>第 ${i+1} 街${students.length?` · ${i*6+1}–${Math.min(i*6+6,students.length)} 号`:""}</option>`).join('')}</select>
+          `<option value="${i}" ${page===i?'selected':''}>第 ${i+1} 街${students.length?` · ${i*6+1}–${Math.min(i*6+6,order.length)} 号`:""}</option>`).join('')}</select>
         <button id="nextStreet" ${page===total-1?'disabled':''} aria-label="下一条街">›</button>
       </div>
+      ${count?`<div class="housingBar"><b>已解锁　${unlocked} / ${count}</b>
+        <span role="status">${message || (arranging?hint:progress)}</span>
+        ${pending.size || occupants.size>1?`<button id="neighbors">${arranging?'取消换位':'做邻居'}</button>`:''}</div>`:''}
       <div class="villageMap">${Array.from({length:6},(_,i)=>{
-        const n=start+i,p=students[n]
-        if(!p) return '<div class="vacant"><span>空屋</span></div>'
-        if(p.resident) return `<button data-visit="${n}" title="回到我的小屋">
-          ${Characters.draw(p,true)}<span><b>${n+1} · ${esc(p.name)}</b><em>我</em>回家</span></button>`
-        return `<button data-visit="${n}" title="拜访${esc(p.name)} · ${rank(p)}">
-          ${Characters.draw(p,true)}<span><b>${n+1} · ${esc(p.name)}</b><em>♥ ${points(p)}</em>${p.home?.taskDay===day()?'✓':'✉'}</span>
+        const n=start+i,id=order[n],p=occupants.get(id)
+        if(id===undefined || !students.length) return '<div class="vacant"></div>'
+        const plan=plotPlan(id), ready=pending.has(id)
+        const available=p || ready
+        const inactive=!p && (!board.waiting.length || (!ready && !keys && !goal))
+        const action=arranging?`data-swap-home="${n}" ${moving===n?'aria-pressed="true"':''} ${moving===-1 && !available?'disabled':''}`:
+          p?`data-visit="${students.indexOf(p)}"`:inactive?'disabled':`data-${ready?'assign':'locked'}="${id}"`
+        const label=p?.resident?'我的小屋':p?esc(p.name):plan.name
+        const status=arranging?(moving===n?'已选':moving>=0?'换位':''):
+          p?.resident?'回家':p?`♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?'':ready?'分配':keys?'选房':'挑战'
+        return `<button ${action} data-door="${n}" class="facade ${plan?.id || 'own'}">
+          ${p && !p.resident?Characters.draw(p,true):''}
+          <span><b>${n+1} · ${label}</b>${status?`<em>${status}</em>`:''}</span>
         </button>`
       }).join('')}</div>
       ${students.length?'':'<div class="emptyStreet">在「管理名单」中添加同学，就能来这里串门啦。<button id="addNeighbors">管理名单</button></div>'}
     </div>`
     bind()
     const get=id=>root.querySelector('#'+id)
+    if(get('neighbors')) get('neighbors').onclick=()=>street(options,page,arranging?null:-1)
+    root.querySelectorAll('[data-swap-home]').forEach(el=>el.onclick=()=>{
+      const target=+el.dataset.swapHome
+      if(moving===-1 || moving===target) return street(options,page,moving===target?-1:target)
+      const next=order.slice()
+      ;[next[moving],next[target]]=[next[target],next[moving]]
+      if(!saveStreet(options,board,next)) {
+        root.querySelector('.housingBar [role=status]').textContent='换位未保存，请重新选位置'
+        return
+      }
+      street(options,page,null,`${moving+1} 号和 ${target+1} 号已换位`)
+    })
+    root.querySelectorAll('[data-locked],[data-assign]').forEach(el=>el.onclick=()=>
+      housing(options,page,order[+el.dataset.door],board))
     get('classCentre').onclick=options.centre
     get('classGarden').onclick=options.publicGarden
     get('ownHome').onclick=()=>visit(null,page)
     if(!students.length) get('addNeighbors').onclick=manage
-    get('streetNo').onchange=e=>street(options,+e.target.value)
-    get('prevStreet').onclick=()=>street(options,page-1)
-    get('nextStreet').onclick=()=>street(options,page+1)
+    get('streetNo').onchange=e=>street(options,+e.target.value,moving)
+    get('prevStreet').onclick=()=>street(options,page-1,moving)
+    get('nextStreet').onclick=()=>street(options,page+1,moving)
     root.querySelectorAll('[data-visit]').forEach(el=>el.onclick=()=>{
       const person=students[+el.dataset.visit]
       visit(person.resident?null:person,page)
     })
   }
 
-  function spelling(panel,course,entries,finish) {
+  function spelling(panel,course,entries,finish,onCorrect) {
     const words=entries.map(entry=>{
       const parts=Classroom.syllables(entry)
       return {...entry,py:parts.join(' '),keys:parts.join('')}
@@ -74,6 +275,7 @@ const Community = (() => {
       Learning.press({module:'campus',course,campus:true,actual,target,pos:input.length,attempt,hinted:true,
         item:word.personal?null:{text:word.name,keys:word.keys.toUpperCase(),pinyin:word.py}})
       if(actual!==target) return paint('再试一次，下一键是 '+target)
+      if(onCorrect?.()) return
       input+=e.key.toLowerCase()
       audio.hit(input.length)
       if(input!==word.keys) return paint()
@@ -222,5 +424,5 @@ const Community = (() => {
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
     })
   }
-  return {street,letter,points,wishes,host,taskName,task}
+  return {street,letter,points,wishes,host,taskName,task,house,ladder,address}
 })()
