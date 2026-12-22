@@ -85,16 +85,16 @@ h1 {font-size:clamp(22px,3.1vh,31px);font-weight:900}
 #board {margin:calc(2.3 * var(--unit)) auto 0;background:#f2e7d0;padding:2.1% 2.5% 2.65%;border:2px solid #d8c5a8;border-radius:22px;box-shadow:inset 0 3px #e8d8bb}
 #board div {display:flex;gap:1.06%}
 #board div + div {margin-top:calc(1.6 * var(--unit))}
-#board div:nth-child(2) {padding-left:2.28%}
-#board div:nth-child(3) {padding-left:6.96%}
+#board div:nth-child(3) {padding-left:2.28%}
+#board div:nth-child(4) {padding-left:6.96%}
 #board div:last-child {justify-content:center}
 kbd {
   width:8.33%;height:calc(7.15 * var(--unit));color:#5d5146;background:#fffef9;
   font-size:calc(3.25 * var(--unit));border-radius:11px;border:2px solid #ba9f7f;
   box-shadow:0 4px #dfc8a8,0 6px #b29979
 }
-#board div:nth-child(2) kbd {width:8.52%}
-#board div:nth-child(3) kbd {width:8.95%}
+#board div:nth-child(3) kbd {width:8.52%}
+#board div:nth-child(4) kbd {width:8.95%}
 #board div:last-child kbd {height:calc(4.7 * var(--unit));font-size:1.1em;width:44%}
 .home:after {content:"";position:absolute;width:33%;bottom:8%;height:3px;border-radius:5px;background:currentColor}
 kbd.lit {background:#ff7797;color:white;border-color:#aa3e5a;box-shadow:0 4px #da5071,0 6px #aa3e5a,inset 0 3px #ffaabd}
@@ -286,3 +286,9 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 .resetChoices button:hover{background:#ffdfc5}
 .resetChoices small{display:block;font-weight:400;margin-top:.35em;line-height:1.6}
 #resetError{color:#9b392f}
+#board div[hidden]+div {margin-top:0}
+#board:has(div:first-child:not([hidden])) kbd {height:5vh;font-size:2.8vh}
+#board:has(div:first-child:not([hidden])) div+div {margin-top:1.1vh}
+#hintMode,#peek {font-size:.8em;background:#f3ead8;padding:.3em .6em}
+#chapter {margin-bottom:12px}
+#garden .flowers {max-height:54vh;overflow:auto;padding:4px}

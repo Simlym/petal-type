@@ -18,6 +18,110 @@ const lessons = [
   ['拼音小花园', 'HUA CAO XIAO MAO', '花、草、小猫，按字母拼一拼它们的读音！', '三色堇']
 ].map(([title, keys, hint, prize]) => ({title, keys, hint, prize}))
 
+// Append only. The original sixteen indices are used in saves and flower pots.
+const chapters = ['指法启蒙','上下排与空格','字母接力','数字与标点','英语单词','拼音词组','英语短句','古诗跟打','盲打起步','综合挑战']
+function extend(hint, lines) {
+  for (const line of lines.trim().split('\n')) {
+    const [title,...parts]=line.split(' ')
+    const i=lessons.length
+    const prize='春夏秋冬晨暮月星云虹'[Math.floor(i/10)]+['兰','梅','菊','莲','葵','藤','竹','棠','桃','梨'][i%10]
+    lessons.push({title,keys:parts.join(' '),hint,prize})
+  }
+}
+extend('每个单词后按一次空格，最后一个除外。',`
+森林小队 FOX OWL DEER
+池边漫步 DUCK FISH FROG
+七彩画笔 RED BLUE GREEN
+水果拼盘 APPLE PEAR PLUM`)
+extend('用对应的手指敲击，敲完回到基准键。',`
+左手小路 QAZ WSX EDC RFV
+右手小路 UJM IKI OLO PLP
+中间桥梁 TGB YHN BGT NHY
+邻居串门 ASDF GH JKL
+上下楼梯 QA ZA WS XS ED CD
+左右接力 QP WO EI RU TY
+回家路线 FRF FVF JUJ JMJ
+难找的字母 ZEBRA QUIZ BOX
+字母列车 ABCDEFGHIJKLM
+字母终点 NOPQRSTUVWXYZ`)
+extend('手指向上够数字，逗号用右手中指，句号用右手无名指。',`
+左手数数 12345 54321
+右手数数 67890 09876
+数字配对 10 29 38 47 56
+日期卡片 2026/06/01
+小小门牌 A12 B34 C56 D78
+逗号停顿 CAT, DOG, PIG
+句号到站 HI. HELLO. BYE.
+分号桥梁 A;B C;D E;F
+分数蛋糕 1/2 1/3 1/4 1/5
+购物清单 2 PENS, 3 BOOKS.`)
+extend('先读一遍，再按单词的节奏敲键。',`
+一家人 MOM DAD BABY
+文具盒 PEN RULER ERASER
+早餐时间 MILK EGG BREAD
+天气预报 SUNNY RAINY WINDY
+身体部位 HAND ARM FACE
+校园一角 DESK CHAIR BOARD
+玩具屋 BALL KITE TRAIN
+运动会 RUN JUMP SWIM
+动物园 TIGER PANDA LION
+四季 SPRING SUMMER AUTUMN WINTER`)
+extend('按拼音输入，音节间按空格，ü 用 V。',`
+小朋友 XIAO PENG YOU
+绿叶 LV YE
+快乐 KUAI LE
+学校 XUE XIAO
+图书馆 TU SHU GUAN
+小星星 XIAO XING XING
+白云蓝天 BAI YUN LAN TIAN
+山清水秀 SHAN QING SHUI XIU
+鸟语花香 NIAO YU HUA XIANG
+春暖花开 CHUN NUAN HUA KAI`)
+extend('留意句子的空格和标点，不区分大小写。',`
+问候 GOOD MORNING.
+我的名字 I AM LILY.
+去学校 I GO TO SCHOOL.
+好朋友 WE ARE FRIENDS.
+看小猫 LOOK AT THE CAT.
+小鸟飞 A BIRD CAN FLY.
+下雨天 IT IS RAINING.
+一起玩 COME AND PLAY WITH ME.
+说谢谢 THANK YOU, MOM.
+晚安 GOOD NIGHT, LITTLE STAR.`)
+extend('一边读诗，一边按音节输入拼音。',`
+床前明月光 CHUANG QIAN MING YUE GUANG
+疑是地上霜 YI SHI DI SHANG SHUANG
+举头望明月 JU TOU WANG MING YUE
+低头思故乡 DI TOU SI GU XIANG
+春眠不觉晓 CHUN MIAN BU JUE XIAO
+处处闻啼鸟 CHU CHU WEN TI NIAO
+夜来风雨声 YE LAI FENG YU SHENG
+花落知多少 HUA LUO ZHI DUO SHAO
+白日依山尽 BAI RI YI SHAN JIN
+黄河入海流 HUANG HE RU HAI LIU`)
+extend('目光留在题目上，靠 F 和 J 的凸点找到位置。',`
+手指归位 ASDF JKL; FD JK
+听风 WIND RAIN SNOW
+找方向 LEFT RIGHT UP DOWN
+读时钟 07.30 12.00 18.45
+拼音接龙 HUA YUAN YUAN DING
+双写字母 BOOK TREE GREEN
+跳格练习 FOX JUMPS OVER
+小小值日生 CLEAN THE DESK.
+窗外景色 YU HOU CAI HONG
+盲打小测 I CAN TYPE WELL.`)
+extend('保持均匀节奏，先追求准确，再慢慢提速。',`
+开学日 09/01 BACK TO SCHOOL.
+课表 MATH, ART, MUSIC.
+花园来信 DEAR LILY, HELLO.
+种下种子 PLANT A LITTLE SEED.
+浇水时间 WATER IT EVERY DAY.
+雨后春笋 YU HOU CHUN SUN
+百花齐放 BAI HUA QI FANG
+欲穷千里目 YU QIONG QIAN LI MU
+更上一层楼 GENG SHANG YI CENG LOU
+毕业花园 100 FLOWERS IN MY GARDEN.`)
+
 // Keep the first three songs and their original fingerings for saved games.
 // Each beat value gives the length of one note in quarter-note units.
 const starterSongs = [
@@ -92,5 +196,5 @@ const songs = [
 ]
 
 const fingers = ['小指', '无名指', '中指', '食指', '食指', '中指', '无名指', '小指', '拇指']
-const fingerFor = key => ['QAZ', 'WSX', 'EDC', 'RFVTGB', 'YHNUJM', 'IK,', 'OL.', 'P;/', ' ']
+const fingerFor = key => ['QAZ1', 'WSX2', 'EDC3', 'RFVTGB45', 'YHNUJM67', 'IK,8', 'OL.9', 'P;/0', ' ']
   .findIndex(group => group.includes(key))

@@ -172,6 +172,7 @@ window.Learning = (() => {
       for (const id of oldest.slice(0,60)) delete bucket.items[id]
     }
     flush()
+    return duration
   }
   // attempt belongs to one prompt. For resumable exercises it lives on the run.
   function press({module,course,target,actual,correct=target===actual,item,pos=0,attempt,activeMs,
@@ -242,7 +243,7 @@ window.Learning = (() => {
       data.general.coinKeys=count===10 && Classroom.typingCoin()?0:Math.min(9,count)
     }
     attempt.retry=!correct
-    log(bucket,{at:now,module,course,target,actual,correct,first,independent,word,sound,soundPair,pos},activeMs)
+    return log(bucket,{at:now,module,course,target,actual,correct,first,independent,word,sound,soundPair,pos},activeMs)
   }
   function grade(course,q,correct,now=Date.now()) {
     const id=questionId(course,q.id)

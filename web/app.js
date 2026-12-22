@@ -53,7 +53,7 @@ const space = '空格'
 const signal = label => {
   $('#speech').textContent = label
 }
-for (const row of ['QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./', ' ']) {
+for (const row of ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./', ' ']) {
   const line = document.createElement('div')
   board.append(line)
   for (const char of row) {
@@ -78,7 +78,7 @@ function audioSettings() {
 // Reserve half a round for tricky keys and interleave keys the child
 // already met. A successful press gradually retires a tricky key.
 function waterSequence() {
-  const candidates = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ;,./ '].filter(k=>fingerFor(k)>=0 && Learning.keyScore(k))
+  const candidates = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789;,./ '].filter(k=>fingerFor(k)>=0 && Learning.keyScore(k))
   const learned = lessons.filter((_, i) => state.awards['learn'+i]).map(l => l.keys).join('')
   const pool = [...new Set('FJ' + learned + candidates.join(''))]
   const focus = pool.filter(k => Learning.keyScore(k)).sort((a,b) => Learning.keyScore(b) - Learning.keyScore(a))
@@ -122,7 +122,7 @@ function showPage(name, index) {
   id = watering() ? 'water' : page + index
   run = state.runs[id]
   if (watering()) {
-    const keys = /^[A-Z; ]{8}$/.test(run?.keys) ? run.keys : waterSequence()
+    const keys = /^[A-Z0-9;,./ ]{8}$/.test(run?.keys) ? run.keys : waterSequence()
     task = {title:'浇水练习',keys,hint:'帮花园浇浇水，和学过的按键再见个面吧！'}
   } else {
     state[page] = index
@@ -139,6 +139,7 @@ function showPage(name, index) {
   $('#pick').title = watering() ? '回花园' : musical() ? '选择乐曲' : '选择关卡'
   $('#exercise h1').textContent = task.title
   $('#demo').hidden = !musical()
+  board.firstChild.hidden = !/[0-9]/.test(task.keys)
   board.lastChild.hidden = !task.keys.includes(' ')
   $('#exercise').classList.toggle('with-space', !board.lastChild.hidden)
   signal(task.hint)
@@ -180,8 +181,10 @@ function paint(miss = false) {
     }
     return '<div class="tile ' + cls + '">' + face + '</div>'
   }).join('')
+  const reduced = page==='learn' && !state.fullHints && !miss && !run.retry && !run.peek &&
+    (state.learn>=80 || (state.learn>=40 && pos%4!==0 && (run.errors||0)*4<=pos))
   keycaps.forEach((el, char) => {
-    el.classList.toggle('lit', !hide && char === target)
+    el.classList.toggle('lit', !hide && !reduced && char === target)
     el.classList.toggle('tuned', musical() && task.range.includes(char))
   })
   const index = fingerFor(target)
@@ -191,6 +194,17 @@ function paint(miss = false) {
   else if (hide) prompt.innerHTML = '记得下一个音吗？试一试吧！'
   else prompt.innerHTML = hand(index) + '<span>用 <strong>' + hint + '</strong> 按下 <strong>' +
     (target === ' ' ? space : target) + '</strong> 键</span>'
+  if (page==='learn') {
+    if (reduced) {
+      prompt.innerHTML = '<span>试试自己找键位</span><button id="peek">提示这一次</button>'
+      $('#peek').onclick=()=>{run.peek=true; paint()}
+    }
+    const toggle=document.createElement('button')
+    toggle.id='hintMode'
+    toggle.textContent=state.fullHints?'始终提示':'自动提示'
+    toggle.onclick=()=>{state.fullHints=!state.fullHints;save();paint()}
+    prompt.append(toggle)
+  }
   if (musical() && !playing) {
     const selector = document.createElement('select')
     selector.id = 'instrument'
@@ -225,7 +239,14 @@ function hop() {
 }
 function press(char) {
   const target = task.keys[run.pos]
-  Learning.press({module:page,course:id,target,actual:char,pos:run.pos,attempt:run})
+  const elapsed=Learning.press({module:page,course:id,target,actual:char,pos:run.pos,attempt:run,hinted:!!run.peek})
+  if (page==='learn') {
+    run.ms=(run.ms||0)+(elapsed||0)
+    run.streak=char===target?(run.streak||0)+1:0
+    run.longest=Math.max(run.longest||0,run.streak)
+    if (char!==target) run.errors=(run.errors||0)+1
+    delete run.peek
+  }
   // Maintain the v4 field for older clients. Only Learning schedules reviews.
   const weight=Learning.keyWeight(target)
   if (weight!==undefined && (weight || state.weak[target])) state.weak[target]=weight
@@ -304,6 +325,14 @@ function finish() {
   const current = state[page]
   const next = watering() ? 0 : current + 1
   const more = !watering() && next < book[page].length
+  let result=''
+  if (page==='learn') {
+    const accuracy=Math.round(100*run.pos/(run.pos+(run.errors||0)))
+    const speed=run.ms>=1000?' · 每分钟 '+Math.round(run.pos*60000/run.ms)+' 键':''
+    const best=state.lessonBest??={}
+    best[id]=Math.max(best[id]||0,accuracy)
+    result='<p>准确率 '+accuracy+'%'+speed+' · 最长连对 '+run.longest+' 键</p>'
+  }
   if (more) state[page] = next
   save()
   consecutive++
@@ -313,9 +342,14 @@ function finish() {
   const rest = consecutive % 3 === 0 ? '<p>已经完成 3 轮啦，伸伸手，看看远处吧。</p>' : ''
   const heading = watering() ? '已经浇水 ' + state.waterings + ' 次啦！' : fresh ? '种出了' + task.prize + '！' : '又完成了一轮！'
   popup('<div class="reward">' + plant(page, watering() ? state.waterings % lessons.length : current, true) + '</div><h2>' +
-    heading + '</h2><p>' + note + '</p>' + rest +
+    heading + '</h2>' + result + '<p>' + note + '</p>' + rest +
     '<div class="choices"><button id="again">再玩一次</button><button id="visit">去花园</button>' +
+    (result && review.length ? '<button id="retryKeys">练错键</button>' : '') +
     (more ? '<button class="primary" id="advance">' + (musical() ? '下一首' : '下一关') + '</button>' : '') + '</div>')
+  if ($('#retryKeys')) $('#retryKeys').onclick=()=>{
+    dialog.oncancel=null
+    Daily.practice(review.map(k=>({id:'key/'+k})),()=>showPage(page,current))
+  }
   $('#again').onclick = () => showPage(page, current)
   $('#visit').onclick = () => showPage('garden', page)
   if (more) $('#advance').onclick = () => showPage(page, next)
@@ -327,11 +361,21 @@ function finish() {
 
 function picker() {
   if (musical()) return showPage('song')
-  popup('<h2>选择关卡</h2><div class="list">' +
-    book[page].map((lesson, i) => '<button data-i="' + i + '"' +
-      (state[page] === i ? ' class="selected"' : '') + '><em>' + (i+1) + '</em>' +
-      lesson.title + '<small>' + (lesson.range || [...new Set(lesson.keys)].join('').replace(' ', '␣')) +
-      '</small>' + (state.awards[page+i] ? icon('check') : '') + '</button>').join('') + '</div>')
+  popup('<h2>选择关卡</h2><select id="chapter" aria-label="课程章节"></select><div class="list"></div>')
+  const select=$('#chapter')
+  chapters.forEach((name,i)=>select.add(new Option((i*10+1)+'–'+(i*10+10)+' · '+name,i)))
+  select.selectedIndex=Math.floor(state.learn/10)
+  select.onchange=()=>{
+    const start=select.selectedIndex*10
+    $('.list').innerHTML=lessons.slice(start,start+10).map((lesson,n)=>{
+      const i=start+n
+      const score=state.lessonBest?.['learn'+i]
+      return '<button data-i="'+i+'" class="'+(state.learn===i?'selected':'')+'"><em>'+(i+1)+'</em>'+
+        lesson.title+'<small>'+(score?'最佳 '+Number(score)+'%':lesson.keys.length+' 键')+'</small>'+
+        (state.awards['learn'+i]?icon('check'):'')+'</button>'
+    }).join('')
+  }
+  select.onchange()
   $('.list').onclick = event => {
     const btn = event.target.closest('button')
     if (btn) showPage(page, +btn.dataset.i)
@@ -350,7 +394,8 @@ function plant(kind, i, open, drops=0) {
        [38,14,3,11],[95,6,5,8],[203,9,6,10],[330,5,9,10],
        [265,5,7,8],[355,7,7,9],[186,5,4,11],[26,10,4,10],
        [341,8,7,10],[52,16,2,10],[125,6,5,11],[276,5,8,10]]
-  const [tone, petals, width, height] = styles[i]
+  const [base, petals, width, height] = styles[i%styles.length]
+  const tone=base+Math.floor(i/styles.length)*47
   const pale = kind === 'learn' && [1,5,14].includes(i)
   const middle = kind === 'learn' && i === 4 ? '#80432c' : '#ffce46'
   const petalsSVG = Array.from({length:petals}, (_,n) => {
@@ -401,8 +446,10 @@ function drawGarden(kind) {
     if(!btn) return
     if(use.getAttribute('aria-pressed')!=='true') return showPage(kind,+btn.dataset.i)
     const bed=kind+btn.dataset.i
+    const scroll=$('.flowers').scrollTop
     const result=Classroom.gardenWater(bed)
     drawGarden(kind)
+    $('.flowers').scrollTop=scroll
     if(!result.success) return signal('没有浇水，请检查水滴和存档。')
     const flower=$('.flowers [data-i="'+btn.dataset.i+'"]')
     flower.focus({preventScroll:true})
@@ -581,7 +628,7 @@ function confirmReset(all){
   $('#cancelReset').focus()
   $('#confirmReset').onclick=()=>{
     const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
-      waterings:0,records:{},gameRecords:{},storyStars:[],storyEndless:0,wordRounds:{},page:'learn'}
+      waterings:0,records:{},gameRecords:{},storyStars:[],storyEndless:0,lessonBest:{},wordRounds:{},page:'learn'}
     try {
       if (all && unreadable) throw Error()
       const previous=Profiles.store.getItem(storageKey)
@@ -654,7 +701,7 @@ document.addEventListener('keydown', event => {
     return
   }
   if (page === 'arcade' && GardenStory.active() && /^[0-9]$/.test(event.key)) return GardenStory.key(event.key)
-  if (!/^[a-z;,./ ]$/i.test(event.key)) return
+  if (!/^[a-z;,./ ]$/i.test(event.key) && !((page==="learn" || watering()) && /^[0-9]$/.test(event.key))) return
   if (event.key === ' ' && document.activeElement.matches('button,select')) return
   event.preventDefault()
   if (demoIndex >= 0) return
