@@ -630,7 +630,7 @@ function confirmReset(all){
   $('#cancelReset').focus()
   $('#confirmReset').onclick=()=>{
     const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
-      waterings:0,records:{},gameRecords:{},storyStars:[],storyEndless:0,lessonBest:{},wordRounds:{},page:'learn'}
+      waterings:0,records:{},gameRecords:{},storyStars:[],storyEndless:0,lessonBest:{},passages:{},wordRounds:{},page:'learn'}
     try {
       if (all && unreadable) throw Error()
       const previous=Profiles.store.getItem(storageKey)

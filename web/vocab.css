@@ -86,3 +86,20 @@
 #materials p {font-size:16px;margin:10px 0}
 #myLists,#unitName {max-width:46%}
 #unitStatus {color:#98612d}
+.unitActions {justify-self:end;display:grid;gap:4px}
+.unitActions #v-shuffle,#v-passage,#passBack {font-size:var(--vfont);padding:.32em .75em;justify-self:stretch;border-radius:10px}
+#v-passage,#passBack {background:#d6efd0;color:#35633d}
+#unitSheet {max-width:55%}
+#passage {padding:3vh 1% 1vh;text-align:center}
+#passage h1 {max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#passCount {margin-left:auto}
+#passProgress {width:100%;height:1.5vh;accent-color:#69a865;margin:2vh auto}
+#passText {position:relative;overflow:hidden;white-space:nowrap;background:#eff5df;border-radius:20px;font-size:clamp(20px,3.6vh,38px);padding:3vh 0}
+#passText>* {display:inline-block;margin:0 .25em;padding:.25em}
+#passText mark {background:#ffde8c;color:#654618;border-radius:10px}
+#passReading {font-size:clamp(16px,2.75vh,26px);color:#537540;font-weight:bold;margin-top:2vh;overflow-wrap:anywhere}
+#passKeys {display:flex;justify-content:center;gap:1%;margin:4vh auto;font-size:clamp(19px,3.3vh,36px);font-weight:bold}
+#passKeys span {padding:.5em 0;width:7%;background:white;border:2px solid #dfd1b9;border-radius:12px;box-shadow:0 4px #e8decc}
+#passKeys .target {background:#ec6384;color:white;border-color:#b74261;box-shadow:0 4px #b74261}
+#passage .read {color:#688954;background:#dcefc6}
+#passAction {min-height:6vh;font-size:var(--vfont);font-weight:700}

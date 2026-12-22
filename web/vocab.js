@@ -2,7 +2,7 @@
 window.Vocab = (() => {
   'use strict'
   const perRound = 5
-  let root, pool, run, zh, fingerprint
+  let passage, root, pool, run, zh, fingerprint
   const el = name => root.querySelector('#v-' + name)
   const current = () => pool[run.words[run.index]]
   const reading = word => zh ? word.pinyin : (word.word || word.keys.toLowerCase())
@@ -23,6 +23,7 @@ window.Vocab = (() => {
   }
 
   function load() {
+    passage=null
     zh = School.subject() === 'zh'
     pool = School.pool()
     if (!pool.length) {
@@ -96,6 +97,14 @@ window.Vocab = (() => {
       <div id="v-keys" aria-hidden="true">${['QWERTYUIOP','ASDFGHJKL;','ZXCVBNM,./'].map(line =>
         '<div>' + [...line].map(c=>'<kbd class="' + ('FJ'.includes(c)?'home':'') + '">' + c + '</kbd>').join('') + '</div>'
       ).join('')}</div>`
+    const unit=Materials.active()
+    if (unit) {
+      const wrap=document.createElement('div')
+      wrap.className='unitActions'
+      el('shuffle').replaceWith(wrap)
+      wrap.innerHTML='<button id="v-shuffle">换一组</button><button id="v-passage">整篇跟打</button>'
+      el('passage').onclick=()=>{passage=Passage.open(unit,pool,load)}
+    }
     el('shuffle').onclick = () => start()
     el('mode').onclick = () => {
       if (state.wordRecall) run.attempt.guided=true
@@ -156,6 +165,7 @@ window.Vocab = (() => {
   }
 
   function key(char) {
+    if (passage) return passage(char)
     if (!pool.length || run.index >= run.words.length) return
     const word = current()
     const target = word.keys[run.pos]
@@ -217,6 +227,14 @@ window.Vocab = (() => {
     if (run.tricky.length) el('review').onclick = () => {
       const focus = shuffled(run.tricky)
       start(Array.from({length:perRound}, (_,i) => focus[i % focus.length]))
+    }
+    const unit=Materials.active()
+    if (unit) {
+      const btn=document.createElement('button')
+      btn.textContent='整篇跟打'
+      btn.id='v-passage'
+      btn.onclick=()=>{passage=Passage.open(unit,pool,load)}
+      el('next').before(btn)
     }
     el('next').onclick = () => start()
     el('challenge').onclick = () => {

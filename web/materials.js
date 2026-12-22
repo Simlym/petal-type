@@ -127,6 +127,11 @@ window.Materials=(()=>{
     function apply(next,group,subject) {
       try {
         const updated={...state,customLists:next,group,subject}
+        if (item && !group) {
+          updated.passages={...state.passages}
+          delete updated.passages[item.id]
+          updated.wordRounds=Object.fromEntries(Object.entries(state.wordRounds||{}).filter(([id])=>!id.endsWith('/'+item.id)))
+        }
         if (unreadable) throw Error()
         Profiles.store.setItem(storageKey,JSON.stringify(updated))
         Object.assign(state,updated)
