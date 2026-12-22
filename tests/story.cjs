@@ -106,8 +106,26 @@ async function check(browser) {
     await click('[data-game="4"]')
     await click('#adventure')
   }
+  const checkEdges=async selector=>{
+    for (const [width,height] of [[900,610],[1366,768],[1920,1080],[2560,1080]]) {
+      await page.setViewportSize({width,height})
+      const box=await page.locator(selector).boundingBox()
+      assert.equal(box.x,0)
+      assert.equal(box.width,width)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight &&
+        document.documentElement.scrollWidth<=innerWidth))
+      if (selector==='.story-map') assert.ok(await page.evaluate(()=>{
+        const tabs=document.querySelector('.chapter-tabs').getBoundingClientRect()
+        const stages=Array.from(document.querySelectorAll('[data-stage]'),el=>el.getBoundingClientRect())
+        return stages.every((a,i)=>a.top>=tabs.bottom && a.bottom<innerHeight &&
+          stages.every((b,j)=>i===j || a.right<=b.left || a.left>=b.right || a.bottom<=b.top || a.top>=b.bottom))
+      }),'stage overlap at '+width)
+    }
+    await page.setViewportSize({width:900,height:650})
+  }
   await click('nav [data-page=arcade]')
   await enter()
+  await checkEdges('.story-map')
   assert.equal(await page.locator('[data-stage]:disabled').count(),9)
   await click('#story-review')
   assert.match(await text('.story-tip'),/没有待复习/)
@@ -115,6 +133,7 @@ async function check(browser) {
     school:'小学',group:'一年级',people:[],life:{companion:2}
   })))
   await click('[data-stage="1"]')
+  await checkEdges('.story-field')
   assert.equal(await page.locator('.story-grid button').count(),45)
   const tile=i=>click('.story-grid button:nth-child('+i+')')
   await tile(10)
@@ -135,6 +154,8 @@ async function check(browser) {
   await tile(37)
   await page.clock.runFor(22000)
   assert.match(await text('#story-overlay'),/守住花园啦！ ★★★/)
+  assert.equal(await page.locator('.story-chest').count(),1)
+  assert.equal(await page.locator('.story-won h2 span').count(),3)
   await page.reload()
   await enter()
   assert.equal(await page.locator('[data-stage]:disabled').count(),8)
@@ -204,7 +225,22 @@ async function check(browser) {
     assert.equal(storyEndless,scope==='resetAll'?0:2)
     assert.equal(saved[0],scope==='resetAll'?undefined:3)
   }
-  await page.evaluate(()=>{ state.storyStars=Array(60).fill(3); save() })
+  // In a fully unlocked profile all six chapter tracks should be reachable.
+  await page.evaluate(()=>{ state.storyStars=Array(60).fill(3); state.animate=false; state.music=true; save() })
+  await click('nav [data-page=arcade]')
+  await enter()
+  for (let i=0;i<6;i++) {
+    await click('[data-chapter="'+i+'"]')
+    assert.equal(await page.evaluate(()=>Arcade.theme()),'journey'+i)
+  }
+  await click('[data-stage="60"]')
+  await tile(1)
+  assert.equal(await page.locator('.story-unit .story-art').evaluate(el=>getComputedStyle(el).animationName),'none')
+  await click('#story-go')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.evaluate(()=>Arcade.theme()),'paused')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.evaluate(()=>Arcade.theme()),'journey5')
   await click('nav [data-page=classroom]')
   await click('#openLife')
   await click('[data-trip="cottage"]')

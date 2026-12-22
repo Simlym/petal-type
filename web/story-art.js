@@ -12,8 +12,8 @@ window.StoryArt = (() => {
   const path = (d,c) => `<path d="${d}" fill="${c?fill(c):'none'}"/>`
   const pair = shape => shape+'<g transform="translate(100 0) scale(-1 1)">'+shape+'</g>'
   const face = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="none">
-    ${pair('<ellipse cx="30" cy="7" rx="7" ry="4" fill="#ff8284" opacity=".78"/><ellipse cx="37" cy="0" rx="4" ry="6" fill="#462d39"/><circle cx="36" cy="-2" r="1.7" fill="white"/>')}
-    <path d="M46 6q4 6 8 0" fill="none" stroke="#5d3433" stroke-width="2.7"/></g>`
+    ${pair('<ellipse cx="30" cy="7" rx="7" ry="4" fill="#ff8284" opacity=".78"/><g class="bud-eye"><ellipse cx="37" cy="0" rx="4.4" ry="6.4" fill="#462d39"/><circle cx="36" cy="-2" r="1.9" fill="white"/><circle cx="38" cy="3" r=".9" fill="#ffdfbf"/></g>')}
+    <path d="M45 6q5 7 10 0" fill="none" stroke="#5d3433" stroke-width="2.7"/></g>`
   const sprout = pair(path('M50 91Q13 98 9 69Q38 63 50 91Z','leaf')+path('M49 90l-23-12'))
   const petals = (color,n) => repeat(n,i=>`<g transform="rotate(${360*i/n} 50 42)">${oval(50,19,12,16,color)}</g>`)
   const buds = path('M50 87Q37 62 54 43','leaf')+sprout
@@ -57,5 +57,22 @@ window.StoryArt = (() => {
     `<radialGradient id="story-${id}" cx=".36" cy=".22" r=".8"><stop stop-color="${c[0]}"/><stop offset=".67" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`
   ).join('')+characters.map((body,i)=>`<symbol id="bud${i}" viewBox="0 0 100 100"><g stroke="#593b36" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${body}</g></symbol>`).join('')+'</defs></svg>'
   const sprite = i => `<svg class="story-art" aria-hidden="true"><use href="#bud${i}"/></svg>`
-  return {defs,sprite}
+  const chest=`<svg class="story-chest" viewBox="0 0 160 124" aria-hidden="true">
+    <g stroke="#743f2d" stroke-width="4" stroke-linejoin="round">
+      <ellipse fill="#c886402e" stroke="none" cx="80" cy="116" rx="74" ry="7"/>
+      <g class="story-lid">
+        <path fill="#db6837" d="M18 66V31Q18 12 38 12H122Q142 12 142 31V66Z"/>
+        <rect x="26" y="22" width="108" height="38" rx="10" fill="#873b30"/>
+        <path fill="none" stroke="#ffda64" d="M23 58V30Q23 17 37 17H123Q137 17 137 32V58"/>
+      </g>
+      <g class="story-loot" fill="#ffd454" stroke="#c47b20">
+        ${repeat(7,i=>oval(29+i*17,63-Math.sin(i*.52)*12,12,13,'honey'))}
+      </g>
+      <path fill="#d96335" d="M17 62H143L138 111H22Z"/>
+      <path stroke="#ff9e55" d="M25 83H135M26 99H134"/>
+      <path fill="#ffce56" d="M14 59H146V71H134V112H121V71H39V112H26V71H14Z"/>
+      <rect x="64" y="61" width="32" height="31" rx="7" fill="#ffe186"/>
+      <path d="M80 69L88 77L80 85L72 77Z" fill="#37ced0"/>
+    </g></svg>`
+  return {defs,sprite,chest}
 })()

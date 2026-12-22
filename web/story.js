@@ -29,7 +29,7 @@ window.GardenStory = (() => {
     return prizes?defs+`<div class="story-shelf">${prizes}</div>`:''
   }
   const letters='FJDKSLA;GHQWERTYUIOPZXCVBNM'
-  let review,completed,companion
+  let review,completed,companion,lastShot
   function practice() {
     const missed=School.mode()==='letters'
       ? [...letters].filter(Learning.hasMistake).map(keys=>({keys}))
@@ -65,13 +65,14 @@ window.GardenStory = (() => {
       <strong>绘本冒险</strong><b>★ ${totalStars()} / ${levels.length*3}</b>
       <button id="story-guide">植物图鉴</button><button id="story-review">错题保卫战</button><button id="endless">无尽挑战 · 最高 ${best()} 波</button></div>
       <div id="story-book"></div>
-      <div class="story-map ${scenes[chapter]}"><div class="chapter-tabs">${chapters.map((name,i)=>
+      <div class="story-map ${scenes[chapter]}">${StoryScenes.scenery(chapter)}<div class="chapter-tabs">${chapters.map((name,i)=>
         `<button data-chapter="${i}" aria-pressed="${chapter===i}">${i+1}　${name}</button>`).join('')}</div>
-      <div class="story-path">${levels.slice(first,first+10).map(([name],j)=>{
+      <div class="story-path">${StoryScenes.trail()}${levels.slice(first,first+10).map(([name],j)=>{
         const i=first+j, locked=i&&!stars(i-1)
-        return `<button data-stage="${i+1}" ${locked?'disabled':''}>
-        ${sprite(badges[chapter][j])}<b>${i+1} · ${name}</b>
-        <small>${stars(i)?'★'.repeat(stars(i))+'☆'.repeat(3-stars(i)):locked?'待解锁':'开始 ›'}</small></button>`
+        const [x,y]=StoryScenes.stops[j]
+        return `<button style="left:${x}%;top:${y}%" class="${!locked&&!stars(i)?'next-stop':''} ${j===9?'final-stop':''}" data-stage="${i+1}" ${locked?'disabled':''}>
+        <span class="story-medallion">${sprite(badges[chapter][j])}</span><b>${i+1} · ${name}</b>
+        <small>${stars(i)?'★'.repeat(stars(i))+'☆'.repeat(3-stars(i)):locked?'待解锁':'出发 ›'}</small></button>`
       }).join('')}</div></div>
       <div class="story-tip">${first&&!stars(first-1)?'先守住第 '+first+' 关，即可进入'+chapters[chapter]+'。':'打字并守住花园得一星，准确率达到 90% 再得一星，同时剩余至少三颗心得三星。'}</div>`
     School.controls($('#story-book'),true,()=>{})
@@ -112,9 +113,11 @@ window.GardenStory = (() => {
     phase='ready'
     review=missed
     completed=0
+    lastShot=-1
     companion=Classroom.storyCompanion()
     battle=create(level,effect,endless,ranks())
     if (!endless && !review) chapter=battle.chapter
+    audioSettings()
     const cards=endless || level>=11?cardKeys:cardKeys.slice(0,7)
     views=new Map()
     pool=School.mode()==='letters'?[]:School.pool()
@@ -122,7 +125,8 @@ window.GardenStory = (() => {
     word=null
     root().innerHTML=defs+`<div class="story-head"><button id="story-map">‹ 选关</button>
       <strong>${review?'错题保卫战':endless?'无尽挑战':level+' · '+levels[level-1][0]}</strong><span id="story-pal" title="${companion.name}每打对 10 键送 25 阳光">${companion.art}<small></small></span><b id="story-wave"></b><b id="story-hearts"></b><button id="story-pause" disabled>暂停</button></div>
-      <div class="story-field ${scenes[battle.chapter]}"><div id="story-note"></div><div class="story-deck ${cards.length>7?"extended":""}"><strong id="story-sun"></strong>
+      <div class="story-field ${scenes[battle.chapter]}">${StoryScenes.scenery(battle.chapter)}<div id="story-note"></div>
+      <div id="story-leader" hidden><b></b><progress aria-label="首领生命"></progress><span></span></div><div class="story-deck ${cards.length>7?"extended":""}"><strong id="story-sun"></strong>
       ${cards.map((i,k)=>{
         const [name,cost,unlock,tip]=seeds[i]||['铲子',0,1,'开战前全退，开战后退一半']
         const locked=!endless && level<unlock
@@ -136,6 +140,7 @@ window.GardenStory = (() => {
     tiles.forEach((tile,i)=>tile.onclick=()=>{
       if (!['ready','play'].includes(phase)) return
       const error=battle.plant(i,selected)
+      if (!error && selected>=0 && selected!==4) audio.cue('sprout')
       note(error||hint())
       render()
     })
@@ -271,10 +276,11 @@ window.GardenStory = (() => {
     render()
     resume()
   }
-  function overlay(title,detail,label,action) {
+  function overlay(title,detail,label,action,earned=0) {
     const box=$('#story-overlay')
     box.hidden=false
-    box.innerHTML=`<div>${sprite(0)}<h2>${title}</h2><p>${detail}</p><button>${label}</button></div>`
+    const prizes=Array.from({length:earned},(_,i)=>`<span style="--n:${i}">★</span>`).join('')
+    box.innerHTML=`<div class="${earned?'story-won':''}">${earned?StoryArt.chest:sprite(0)}<h2>${title}${earned?' '+prizes:''}</h2><p>${detail}</p><button>${label}</button></div>`
     box.querySelector('button').onclick=action
   }
   function finish(result) {
@@ -291,6 +297,7 @@ window.GardenStory = (() => {
     if (win) {
       state.storyStars=levels.map((_,i)=>i===level-1?Math.max(stars(i),count):stars(i))
       save()
+      audio.cue('treasure')
       audio.win()
     }
     if (win && state.animate) {
@@ -298,17 +305,25 @@ window.GardenStory = (() => {
         {translate:'0 0'},{translate:'0 -20%'},{translate:'0 0'}
       ],{duration:420,iterations:3})
     }
-    const reward=win && level%10===0?' · 荣誉墙已点亮'+levels[level-1][0]+'奖杯':''
+    const reward=win && level%10===0?' · 荣誉墙已点亮'+pests[bosses[level/10-1]]+'奖杯':''
     const unlock=seeds.find(s=>s[2]===level+1)
     const next=win && level<levels.length
-    overlay(win?'守住花园啦！ '+'★'.repeat(count):hearts?'记得打字收集阳光哦':'小虫溜进花园了',
+    overlay(win?'守住花园啦！':hearts?'记得打字收集阳光哦':'小虫溜进花园了',
       `正确 ${correct} 键 · 准确率 ${rate()}%${reward}${next&&unlock?' · 下一关解锁'+unlock[0]:''}`,
-      next?'下一关':'再玩一次',()=>start(next?level+1:level))
+      next?'下一关':'再玩一次',()=>start(next?level+1:level),win?count:0)
   }
   function effect(kind,p,m) {
     if (kind==='wave') return note('新一波来了！阳光 +50，留意右侧箭头')
     if (kind==='leak') return audio.cue('leak')
-    if (kind==='snow') return note('植物冻住了！拼完目标来解冻。')
+    if (kind==='snow') {
+      audio.cue('frost')
+      return note('植物冻住了！拼完目标来解冻。')
+    }
+    if (kind==='burst') audio.cue('blast')
+    if (kind==='shot' && battle.time-lastShot>.23) {
+      audio.cue(p.id===3?'frost':'seedShot')
+      lastShot=battle.time
+    }
     if (kind==='special') {
       const text=['冲撞！','阳光被偷走了！','潮水袭来！','冰雪袭来！快打字解冻！','火焰喷发！','蝶后换行了！'][bosses.indexOf(p.id)]
       note(text)
@@ -318,6 +333,21 @@ window.GardenStory = (() => {
     if (kind==='rain') note('彩虹花瓣雨！')
     if (!state.animate) return
     const grid=$('.story-grid')
+    if (kind==='shot') views.get(p)?.animate([{scale:1},{scale:'.84 1.08',rotate:'-8deg'},{scale:1}],230)
+    if (kind==='burst' || kind==='rain') {
+      for (let i=0;i<16;i++) {
+        const petal=document.createElement('span')
+        petal.className='story-petal'
+        petal.style.left=(p?p.x/9*100:i*6+4)+'%'
+        petal.style.top=(p?(p.row+.5)*20:0)+'%'
+        grid.append(petal)
+        const a=i*Math.PI/8
+        const x=p?Math.cos(a)*12:Math.sin(i)*4
+        const y=p?Math.sin(a)*20:55
+        petal.animate([{transform:'scale(.4)'},{transform:`translate(${x}vw,${y}vh) rotate(380deg)`,opacity:0}],
+          {duration:p?490:930,delay:p?0:i%5*55,easing:'ease-out'}).finished.then(()=>petal.remove())
+      }
+    }
     const el=document.createElement('span')
     el.className='story-fx '+kind
     if (kind==='shot') el.dataset.plant=p.id
@@ -337,11 +367,26 @@ window.GardenStory = (() => {
     set('#story-sun','☀ '+b.sun)
     set('#story-info',phase==='ready'?'按数字选卡':streak+' 连击 · '+rate()+'% '+b.buff)
     const boss=b.bugs.find(m=>bosses.includes(m.id))
-    if (boss && boss.hp>0 && (boss.charge || b.time>=messageUntil)) set('#story-note',pests[boss.id]+' '+boss.hp+' / '+boss.max+(boss.charge?'　'+Math.ceil(boss.charge-b.time)+' 秒内拼完目标，打断技能！':''))
-    else if (b.time>=messageUntil) set('#story-note','打字收阳光并攻击最前方的小虫 · 5 连击多得 15 阳光')
+    const meter=$('#story-leader')
+    const visible=!!boss && boss.hp>0
+    meter.hidden=!visible
+    $('#story-note').hidden=visible
+    if (visible) {
+      set('#story-leader b',pests[boss.id]+'　'+boss.hp+' / '+boss.max)
+      const bar=meter.querySelector('progress')
+      bar.max=boss.max
+      bar.value=boss.hp
+      meter.classList.toggle('danger',!!boss.charge)
+      set('#story-leader span',boss.charge?Math.ceil(boss.charge-b.time)+' 秒内拼完目标，打断技能！':
+        b.time<messageUntil?$('#story-note').textContent:'首领蓄力时拼完目标可打断技能')
+    } else if (b.time>=messageUntil) set('#story-note','打字收阳光并攻击最前方的小虫 · 5 连击多得 15 阳光')
     const live=new Set([...b.plants.values(),...b.bugs])
     for (const [unit,el] of views) if (!live.has(unit)) {
-      el.remove()
+      if (unit.tile===undefined && state.animate && unit.x>=0) {
+        el.classList.add('departing')
+        el.animate([{scale:1},{scale:1.15,offset:.28},{translate:'0 -42%',rotate:'24deg',scale:.1,opacity:0}],340)
+          .finished.then(()=>el.remove())
+      } else el.remove()
       views.delete(unit)
     }
     tiles.forEach((tile,i)=>{
@@ -360,6 +405,9 @@ window.GardenStory = (() => {
         el.innerHTML=(tile?seedArt(u.id):pestArt(u.id))+'<i></i>'
         if (!tile && bosses.includes(u.id)) {
           el.classList.add('story-boss')
+          audio.cue('leader')
+          note(pests[u.id]+'登场！')
+          if (state.animate) meter.animate([{scale:'.9',opacity:.8},{scale:1,opacity:1}],300)
           if (state.animate) el.animate([{scale:0,rotate:'-25deg'},{scale:1.4,offset:.7},{scale:1}],560)
         }
         ;(tile||$('.story-grid')).append(el)
@@ -371,6 +419,7 @@ window.GardenStory = (() => {
         el.style.top=u.row*20+'%'
         el.classList.toggle('charging',!!u.charge)
         el.classList.toggle('sleeping',u.sleep>b.time)
+        el.classList.toggle('frosted',u.slow>b.time || b.buff==='冰冻')
       }
       if (state.animate && Number(el.dataset.hp)>u.hp) el.animate([{filter:'brightness(1.8)'},{filter:'none'}],210)
       if (Number(el.dataset.hp)!==u.hp) el.dataset.hp=u.hp
@@ -380,5 +429,5 @@ window.GardenStory = (() => {
     b.bugs.forEach(m=>draw(m))
   }
   return {open,leave,key,pause,trophies,toggle:()=>phase==='paused'?resume():pause(),
-    active:()=>!!back,theme:()=>phase==='paused'?'paused':'orchard'}
+    active:()=>!!back,theme:()=>phase==='paused'?'paused':'journey'+(battle?.chapter??chapter)}
 })()

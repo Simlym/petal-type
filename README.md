@@ -180,6 +180,10 @@
 
 从「游戏乐园 → 花园保卫战 → 绘本冒险」进入阳光草坪。原来的三路快速挑战仍可按空格开始。
 
+选关地图和战场铺满顶部导航下方的窗口。超宽屏幕两侧延展章节风景，中间保留九列草坪。[查看 2560×1080 实机截图](docs/screenshots/garden-wide.png)。沿小路从第一关走到第十关，绿色路牌指向下一关。
+
+![绘本冒险的章节路线](docs/screenshots/garden-route.png)
+
 ![阳光草坪上的英语单词练习](docs/screenshots/garden-story.png)
 
 - 选择字母、英语单词或中文拼音，点击关卡。共 6 章、60 关、180 颗星。点击「植物图鉴」可查看 9 种植物的能力和解锁条件。
@@ -211,6 +215,16 @@
 - 「错题保卫战」从当前字母或所选词库分组中抽取仍需复习的错键或错词。拼完至少 5 个目标并守住两波小虫即可完成，错题较少时会重复练习。复习更新学习档案，不改变冒险星级和无尽纪录。
 
 ![六章首领奖杯在小屋荣誉墙上的陈列效果](docs/screenshots/garden-trophies.png)
+
+### 首领与通关奖励
+
+首领登场后，草坪上方会显示生命条。蓄力时留意倒计时，拼完当前目标就能打断技能。过关后宝箱会展示这次获得的星星，已有的最高星级不会被覆盖。
+
+| 首领蓄力 | 通关宝箱 |
+| --- | --- |
+| ![甲虫王](docs/screenshots/garden-leader.png) | ![三星通关](docs/screenshots/garden-reward.png) |
+
+开启背景音乐并选择「跟随场景」可听到六章各自的旋律。战斗音效跟随全局音效开关。关闭动画后仍可看到生命条、技能倒计时、星级和奖励。
 
 ## 游戏纪录与按键统计
 
@@ -251,7 +265,7 @@
 | `web/vocab.js`、`web/school.js` | 词语练习与选词筛选。 |
 | `web/audio.js`、`web/studio.js` | 配乐、琴声与乐曲创作。 |
 | `web/arcade.js`、`web/rush.js` | 经典游戏与限时挑战。 |
-| `web/story.js`、`web/story-battle.js`、`web/story-art.js` | 绘本冒险界面、战斗逻辑与矢量角色。 |
+| `web/story.js`、`web/story-battle.js`、`web/story-art.js`、`web/story-scenes.js` | 绘本冒险界面、战斗逻辑、矢量角色与地图。 |
 | `web/classroom.js`、`web/campus.js`、`web/life.js` | 班级、校园地图与校园生活。 |
 | `web/outings.js`、`web/cottage.js` | 小店、食堂、萌宠、侦探、游园会、小屋和天气。 |
 | `web/faces.js`、`web/characters.js` | 分层头像、头像去重与人物形象。 |

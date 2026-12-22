@@ -12,8 +12,33 @@ window.PetalAudio = (() => {
     rally: { bpm: 144, steps: 8, play: rally },
     orchard: { bpm: 108, steps: 8, play: orchard }
   }
+  // Six eight-bar variations for the picture-book chapters. The melody
+  // takes its rhythm from the rests, the bass follows the chord roots.
+  const journeys = [
+    [104,[0,5,7,0,9,5,7,0],[12,16,19,null,16,14,12,null]],
+    [72,[9,5,0,7,9,2,5,7],[16,null,14,12,null,9,null,12]],
+    [94,[5,0,2,7,5,9,7,0],[12,14,16,19,null,21,19,16]],
+    [82,[2,9,5,0,2,5,7,9],[21,null,17,16,14,null,12,14]],
+    [128,[9,9,5,7,9,2,5,7],[9,9,null,12,16,null,14,12]],
+    [116,[0,7,9,5,0,5,7,0],[12,16,19,24,21,19,16,14]]
+  ]
+  journeys.forEach(([bpm,bass,tune],i)=>{
+    themes['journey'+i]={bpm,steps:8,play(bar,step,time) {
+      const root=bass[bar]-24
+      if (step===0 || step===4) play('music',root+(step?7:0),time,1.45,.034,-.16)
+      const pitch=tune[(step+(bar%4)*2)%8]
+      if (pitch!==null) play('music',pitch-(bar%2?12:0),time,.78,.022,.12)
+      if (step===6 && bar%2) play('music',root+12,time,1.2,.025,-.12)
+    }}
+  })
   // One call per event. Notes are [delay, semitones above C4, duration, gain, pitch bend].
   const cues = {
+    sprout: [[0,3,.18,.035,5],[.075,10,.23,.025,3]],
+    seedShot: [[0,9,.08,.012,-6]],
+    frost: [[0,19,.22,.03],[.07,24,.3,.022]],
+    blast: [[0,-10,.29,.06,-15],[.08,-3,.21,.039,-12]],
+    leader: [[0,-15,.44,.05],[.16,-8,.5,.05],[.36,-3,.68,.045]],
+    treasure: [[0,7,.18,.045],[.07,12,.23,.04],[.14,19,.42,.04]],
     flip: [[0, 10, .09, .027, -8], [.045, 15, .11, .025, -12]],
     pen: [[0, 14, .065, .035, -5], [.05, 9, .12, .04, 9]],
     stamp: [[0, -6, .16, .09, -17], [.055, -12, .19, .055, -8]],

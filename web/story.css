@@ -3,38 +3,49 @@
 }
 #adventure:hover,.story-head button:hover,.story-foot button:hover,#story-overlay button:hover {background:#309276}
 .story-open .friend {display:none}
-body.story-open {background:#e7f1dc}
-.story-open main {width:min(97vw,154vh,1510px);padding:1.6vh 0}
-.story-open #arcade {padding:1.3vh 1.2%;font-size:clamp(14px,2.1vh,21px)}
-.story-head,.story-foot {display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:0 .5em;height:6.2vh;min-height:36px;color:#674531}
+body.story-open {background:#fff9e9}
+.story-open main {width:100%;padding:0}
+.story-open #arcade {padding:0;font-size:clamp(14px,2.1vh,21px);border:0;border-radius:0;box-shadow:none;
+  display:flex;flex-direction:column;height:calc(100dvh - var(--header));min-height:486px}
+.story-head,.story-foot {display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:0 2vw;height:7.4vh;flex:none;min-height:36px;color:#674531}
 .story-head strong {font-size:1.35em}
 .story-head b:last-child {color:#a65e16}
 #story-hearts {color:#d83760;font-size:1.35em;letter-spacing:.12em}
-#story-book {padding:1.4vh .6em}
+#story-book {padding:.6vh 2vw 1.2vh;background:#fff7df}
 .story-map,.story-field {
-  background:#aac967 url(art/field.png) center/100% 100% no-repeat;border-radius:22px;border:3px solid #8e5f39;
-  position:relative;overflow:hidden;margin:.8vh 0
+  background:#aac967 url(art/field.png) center/100% 100% no-repeat;flex:1;position:relative;overflow:hidden;isolation:isolate;border-block:3px solid #946536
 }
-.story-map {height:60vh;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}
-.story-map h2,#story-note {margin:0;background:#fffbedf5;border:2px solid #a25a35;border-radius:1.5em;padding:.25em 1em;color:#754528;box-shadow:0 4px #623f2940}
-.story-path {display:grid;grid-template-columns:repeat(5,1fr);width:91%;gap:3vh 2%}
-.story-path button {flex-direction:column;gap:0;background:#fff9dd;border:3px solid #995930;box-shadow:0 5px #d19255,0 8px #77432c;border-radius:22px;padding:.6vh 0}
-.story-path button:hover:not(:disabled) {transform:translateY(-4px);background:#fff}
-.story-path small {color:#a45318}
+.story-map {display:flex;flex-direction:column;align-items:center;padding-top:1.5vh}
+.story-scenery,.story-road {position:absolute;inset:0;width:100%;height:100%;stroke:none;pointer-events:none}
+.story-scenery {z-index:-1}
+.story-road {overflow:visible}
+#story-note {margin:0;background:#fffbedf5;border:2px solid #a25a35;border-radius:1.5em;padding:.25em 1em;color:#754528;box-shadow:0 4px #623f2940}
+.story-path {position:relative;width:min(97%,215vh);flex:1;margin:1vh 0 3vh;align-self:center}
+.story-path button {position:absolute;translate:-50% -50%;flex-direction:column;gap:0;background:none;white-space:nowrap;font-size:clamp(14px,1.95vh,23px)}
+.story-path button:hover:not(:disabled) {transform:translateY(-4px)}
+.story-medallion {width:min(11vw,11.5vh);height:min(11vw,11.5vh);background:linear-gradient(#fffdee,#ffe5ad);border:clamp(3px,.6vh,7px) solid #ffd970;border-radius:50%;
+  box-shadow:0 0 0 3px #985a31,0 .9vh #8d532d,0 1.3vh 0 #54351a4f,inset 0 0 0 3px #fff7df;padding:4%;display:flex}
+.story-path button b {color:#643920;background:#fff8df;border:2px solid #88512b;border-radius:2em;padding:.15em .75em;z-index:1;margin-top:-.8em;box-shadow:0 3px #8d532d}
+.story-path button small {border-radius:0 0 1em 1em;background:#734329;color:#ffdf59;line-height:1.5;padding:.14em .9em 0}
+.story-path button:disabled small {color:#fff7d9}
+.story-path .next-stop b,.story-path .next-stop small {background:#127761;color:white;border-color:#094e43;box-shadow:0 2px #094e43}
+.story-path .next-stop .story-medallion {outline:4px solid #fff7aa;outline-offset:4px}
+.story-path .final-stop .story-medallion {background:linear-gradient(#fff1bf,#ff9387)}
 .story-open button:disabled {cursor:default;filter:saturate(.38);opacity:.9}
 svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);overflow:visible}
-.story-path .story-art {height:10vh}
-.story-tip {text-align:center;color:#795338;font-weight:bold;padding:.5vh 0}
-.story-field {height:68vh;min-height:360px}
-#story-note {position:absolute;top:2%;right:3%;font-weight:bold;max-width:78%;font-size:.94em}
-.story-deck {position:absolute;left:1%;top:1.5%;bottom:1.5%;width:17%;display:grid;grid-template-rows:.73fr repeat(7,1fr);gap:1%;padding:.45%;background:#75412bd9;border:2px solid #80462b;border-radius:18px}
+.story-path .story-art {height:100%;width:100%}
+.story-tip {text-align:center;min-height:4.8vh;display:grid;place-items:center;color:#795338;font-weight:bold;padding:.5vh 0}
+.story-field {min-height:340px}
+#story-note {position:absolute;top:2%;right:calc(var(--inset) + 2%);font-weight:bold;max-width:min(74%,140vh);font-size:.94em}
+.story-field {--inset:max(1%, (100% - 185vh)/2)}
+.story-deck {position:absolute;left:var(--inset);top:1.5%;bottom:1.5%;width:min(17%,29vh);display:grid;grid-template-rows:.73fr repeat(7,1fr);gap:1%;padding:.45%;background:#75412bd9;border:2px solid #80462b;border-radius:18px}
 .story-deck strong {display:grid;place-items:center;background:#ffe082;color:#844210;border-radius:11px;font-size:1.2em}
 .story-deck button {position:relative;min-height:0;justify-content:space-evenly;gap:0;background:linear-gradient(#fffef1,#ffeabc);font-size:.9em;line-height:1.22;border:2px solid #ad7342;border-radius:11px}
 .story-deck small {color:#86512c}
 .story-deck .story-art {width:35%;height:93%}
 .story-deck button[aria-pressed=true] {background:#dcfb98;border-color:#24775a;box-shadow:0 0 0 3px #fff37a;z-index:1}
 .story-deck button:hover {filter:brightness(1.07)}
-.story-grid {position:absolute;top:15%;bottom:4%;left:20%;right:3%;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(5,1fr);
+.story-grid {position:absolute;top:15%;bottom:5%;left:calc(var(--inset) + min(19%,33vh));right:calc(var(--inset) + 2%);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(5,1fr);
   background:radial-gradient(ellipse at 30% 10%,#d8ed81aa,transparent 75%),linear-gradient(#9fcc52db,#94c444db),url(art/field.png) center 74%/210% 440%;border:4px solid #ffeaac;border-radius:15px;box-shadow:0 0 0 3px #926234,0 7px 0 #684e31}
 .story-grid button {border-radius:7px;position:relative;background:#c8ed7659;border:1px solid #f8ffa34d;box-shadow:inset 0 -5px #538f221c}
 .story-grid button:nth-child(even) {background:#41862a42}
@@ -76,7 +87,7 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 .story-foot:has(#story-go[hidden]) #story-prompt {flex:1;text-align:center;font-size:clamp(21px,3.7vh,38px)}
 .story-foot:has(#story-go[hidden]) #story-prompt span {color:#81603d;font-size:.62em}
 
-/* The two later chapters keep the campus skyline behind their own weather. */
+/* Chapter scenery */
 .chapter-tabs {display:flex;gap:.4em;background:#fff9e8;padding:.35em;border:2px solid #976134;border-radius:18px;box-shadow:0 4px #603d3166}
 .chapter-tabs button {padding:.45em 1.3em}
 .chapter-tabs [aria-pressed=true] {background:#237961;color:#fff}
@@ -116,8 +127,8 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 #story-overlay .story-choices button {flex-direction:column;justify-content:flex-start;padding:1em .5em;background:#fffef2;color:#6c482b;border:2px solid #bd824f;box-shadow:0 4px #cd9145}
 #story-overlay .story-choices button:hover {background:#edffcb;transform:translateY(-3px)}
 .story-choices small {font-weight:500}
-.plant-book {display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vh 1%;margin:1.5vh 0}
-.plant-book article {display:flex;align-items:center;gap:5%;padding:4%;height:22vh;min-height:102px;background:linear-gradient(145deg,#fff7da,#f4f9da);border:2px solid #ddbc8d;border-radius:20px}
+.plant-book {display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vh 1%;margin:1.5vh 2vw}
+.plant-book article {display:flex;align-items:center;gap:5%;padding:4%;height:24vh;min-height:102px;background:linear-gradient(145deg,#fff7da,#f4f9da);border:2px solid #ddbc8d;border-radius:20px}
 .plant-book .story-art {width:32%;height:90%}
 .plant-book p {text-wrap:balance;font-size:.91em;margin:.3em 0}
 .plant-book small {color:#277358;font-weight:bold}
@@ -168,3 +179,25 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 }
 .rare-bud:is([data-plant="4"],[data-plant="7"]) .story-art {filter:hue-rotate(-50deg) drop-shadow(0 0 3px #ffdd56)}
 .volcano .story-grid button.lava-tile:before {clip-path:none;background:none;position:static;width:auto;height:auto}
+
+/* The leader strip replaces the ordinary hint, reserving all five lanes. */
+#story-leader {position:absolute;left:calc(var(--inset) + min(19%,33vh));right:calc(var(--inset) + 2%);top:1.6%;height:11%;
+  background:#452a49ed;color:#fff3ce;border:2px solid #ffcf65;border-radius:16px;display:flex;align-items:center;gap:1em;padding:0 1em;font-size:.92em}
+#story-leader progress {min-width:8em;flex:1;appearance:none;height:1em}
+#story-leader progress::-webkit-progress-bar {background:#301831;border-radius:1em;overflow:hidden}
+#story-leader progress::-webkit-progress-value {background:linear-gradient(#ffb193,#ea4a66);border-radius:1em}
+#story-leader span {max-width:47%;line-height:1.25}
+#story-leader.danger {background:#942c45}
+#story-leader.danger span {font-weight:900;color:#ffec88}
+.story-unit.frosted .story-art {filter:drop-shadow(0 0 6px #a4fcff) hue-rotate(125deg)}
+.story-petal {position:absolute;pointer-events:none;width:1.2em;height:.9em;border-radius:80% 5% 75% 30%;background:linear-gradient(45deg,#ff819a,#ffe5c6);z-index:4}
+.story-petal:nth-child(odd) {background:linear-gradient(45deg,#ffa337,#fff190)}
+.bud-eye {animation:story-blink 5s infinite}
+@keyframes story-blink {0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+.story-chest {width:18vh;height:14vh;filter:drop-shadow(0 5px 4px #7847123b);overflow:visible}
+.story-lid {transform-origin:80px 62px;animation:open-lid .64s ease-out both}
+.story-loot {animation:star-rise .5s .2s both;transform-origin:center}
+.story-won h2 span {display:inline-block;color:#ffc133;-webkit-text-stroke:1px #9b5315;animation:star-rise .5s calc(.35s + var(--n)*.14s) both}
+#story-overlay .story-won {background:radial-gradient(ellipse at top,#fff1a7, #fffbed 57%);box-shadow:0 6px 0 #f1ae56,0 12px 30px #38224544}
+@keyframes open-lid {from{transform:scaleY(-1)}70%{transform:scaleY(1.1)}to{transform:scaleY(1)}}
+@keyframes star-rise {from{scale:0;opacity:0}65%{scale:1.5}to{scale:1;opacity:1}}
