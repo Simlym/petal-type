@@ -218,3 +218,15 @@
 @container(max-width:1000px){
   .dressRack button{font-size:.78em}
 }
+
+/* Only the campus home uses the window-sized panorama. The sign positions
+   and pet coordinates stay relative to the original central illustration. */
+body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;padding:0}
+#classroom:has(> .campusVista) {display:flex;flex-direction:column;height:calc(100dvh - var(--header))}
+#classroom:has(> .campusVista) :is(.mapBar,.daily) {border-radius:0;border-inline:0;box-shadow:none;padding-inline:1.5vw}
+.campusVista {flex:1;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;background:#c3e6b0}
+.campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
+.campusVista:before,.campusVista:after {content:'';position:absolute;inset-block:0;width:max(0px,50% - 102.5vh);z-index:-1;
+  background:url(art/campus-garden.png) left center/1050% 100%;transform:scaleX(-1)}
+.campusVista:before {left:0}
+.campusVista:after {right:0;background-position:right center}

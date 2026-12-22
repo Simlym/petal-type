@@ -41,9 +41,12 @@ async function check(browser) {
       return bad
     })
     assert.deepEqual(issues,[],width+' x '+height+': '+issues)
-    const map=await page.locator('.campusMap').boundingBox()
+    const vista=await page.locator('.campusVista').boundingBox()
+    assert.equal(vista.x,0)
+    assert.equal(vista.width,width)
     await openPlace('教学楼')
-    assert.deepEqual(await page.locator('.room').boundingBox(),map,width+' x '+height)
+    const room=await page.locator('.room').boundingBox()
+    assert.ok(room.x>=0 && room.y+room.height<=height)
     await click('#campusHome')
   }
   await page.setViewportSize({width:900,height:610})

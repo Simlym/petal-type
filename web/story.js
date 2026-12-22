@@ -93,6 +93,18 @@ window.GardenStory = (() => {
     $('#guide-back').onclick=map
   }
   const tips=['先选豆豆苗，种在箭头所在行的左侧。开战后打字收阳光。','栗子卫士放前排，给豆豆苗争取时间。','冰晶花可以让蜗牛走得更慢。','铁甲虫很耐打，试试同一行种两株豆豆苗。','爆爆果能炸开周围九格，等小虫靠近再用。','跳跳虫会跳过第一株植物。','飞行蜂只能用针刺球、打字或爆爆果对付。','试试先种雏菊，再用阳光补齐防线。','每 10、20、30 连击分别触发加速、冰冻和花瓣雨。','甲虫王蓄力时拼完目标打断冲撞，别让它越过左侧！']
+  // A clear counts only after the typing goal. The quiet repair period has
+  // no enemies or deadline and preserves the active word and retry state.
+  function goal() {
+    const [low,high]=[[8,20],[20,35],[30,45],[40,55],[50,70],[60,90]][battle.chapter]
+    return Math.round(low+(high-low)*((battle.level-1)%10)/9)
+  }
+  function needsPractice() {
+    return review?completed<5:correct<goal()
+  }
+  function cleared() {
+    return !battle.endless && battle.hearts>0 && battle.cleared===battle.total
+  }
   function hint() {
     if (review) return '拼完 5 个错题目标并守住花园。复习不改变冒险星级。'
     if (battle.endless) return '每两波选一次强化，每五波遇到首领。撑得越久，敌人越强！'
@@ -189,6 +201,7 @@ window.GardenStory = (() => {
     if (!['ready','play','choice'].includes(phase)) return
     if (phase==='choice' && /^[123]$/.test(c)) return pick(battle.choices[+c-1])
     if (phase==='choice') return
+    if (/^[0-9]$/.test(c) && cleared()) return
     if (/^[0-9]$/.test(c)) return select(cardKeys[(+c+9)%10])
     if (phase!=='play') return
     const target=word.keys[pos]
@@ -208,10 +221,11 @@ window.GardenStory = (() => {
       streak++
       audio.hit(streak-1)
       const done=++pos===word.keys.length
+      if (cleared() && !needsPractice()) return finish('won')
       battle.type(streak,done?pos:0)
       if (done) {
         completed++
-        if (review && completed>=5 && battle.cleared===battle.total) return finish('won')
+        if (cleared() && !needsPractice()) return finish('won')
         nextWord()
       } else prompt()
       if (correct%10===0) note(companion.name+'送来 25 阳光！'+(streak%5===0?' 连击再加 15！':''))
@@ -240,15 +254,19 @@ window.GardenStory = (() => {
     if (remainder>=50) {
       while (remainder>=50) {
         remainder-=50
+        if (cleared()) {
+          battle.time+=.05
+          continue
+        }
         const result=battle.step()
         if (battle.endless && correct && battle.cleared>best()) {
           state.storyEndless=battle.cleared
           save()
         }
-        if (review && result==='won' && completed<5) {
-          note('花园守住了！再拼完 '+(5-completed)+' 题就完成复习。')
-          render()
-          return
+        if (result==='won' && needsPractice()) {
+          $('.story-field').classList.add('repairing')
+          root().querySelectorAll('.story-grid button,[data-seed]').forEach(el=>el.disabled=true)
+          continue
         }
         if (result==='choice') return chooseUpgrade()
         if (result) return finish(result)
@@ -284,6 +302,7 @@ window.GardenStory = (() => {
     box.querySelector('button').onclick=action
   }
   function finish(result) {
+    cancelAnimationFrame(frame)
     phase='end'
     $('#story-pause').disabled=true
     render()
@@ -363,6 +382,9 @@ window.GardenStory = (() => {
     const set=(id,text)=>{const el=$(id); if(el.textContent!==text) el.textContent=text}
     set('#story-pal small',companion.name+' · '+(10-correct%10)+' 键 +25')
     set('#story-wave',review?'复习 '+Math.min(completed,5)+' / 5':'第 '+b.wave+' / '+(b.endless?'∞':b.total)+' 波')
+    if (!b.endless && !review) {
+      set('#story-wave',(cleared() && phase!=='end'?'修复花园':b.wave+'/'+b.total+' 波')+' · '+Math.min(correct,goal())+'/'+goal()+' 键')
+    }
     set('#story-hearts','♥'.repeat(b.hearts)+'♡'.repeat(Math.max(0,3-b.hearts)))
     set('#story-sun','☀ '+b.sun)
     set('#story-info',phase==='ready'?'按数字选卡':streak+' 连击 · '+rate()+'% '+b.buff)
@@ -380,6 +402,9 @@ window.GardenStory = (() => {
       set('#story-leader span',boss.charge?Math.ceil(boss.charge-b.time)+' 秒内拼完目标，打断技能！':
         b.time<messageUntil?$('#story-note').textContent:'首领蓄力时拼完目标可打断技能')
     } else if (b.time>=messageUntil) set('#story-note','打字收阳光并攻击最前方的小虫 · 5 连击多得 15 阳光')
+    if (cleared() && phase!=='end') {
+      set('#story-note','守住啦！不限时，再'+(review?'拼完 '+(5-completed)+' 题':'打对 '+(goal()-correct)+' 键')+'就能修复花园。')
+    }
     const live=new Set([...b.plants.values(),...b.bugs])
     for (const [unit,el] of views) if (!live.has(unit)) {
       if (unit.tile===undefined && state.animate && unit.x>=0) {
@@ -392,7 +417,7 @@ window.GardenStory = (() => {
     tiles.forEach((tile,i)=>{
       if (b.chapter===4) tile.classList.toggle('lava-tile',b.lava(i))
       if (b.chapter===5) tile.classList.toggle('prism-tile',b.prism(i))
-      if (i%9===8) tile.classList.toggle('incoming',b.rows.includes(Math.floor(i/9)))
+      if (i%9===8) tile.classList.toggle('incoming',!cleared() && b.rows.includes(Math.floor(i/9)))
     })
     function draw(u,tile) {
       let el=views.get(u)

@@ -201,3 +201,5 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 #story-overlay .story-won {background:radial-gradient(ellipse at top,#fff1a7, #fffbed 57%);box-shadow:0 6px 0 #f1ae56,0 12px 30px #38224544}
 @keyframes open-lid {from{transform:scaleY(-1)}70%{transform:scaleY(1.1)}to{transform:scaleY(1)}}
 @keyframes star-rise {from{scale:0;opacity:0}65%{scale:1.5}to{scale:1;opacity:1}}
+.story-field.repairing .story-grid {box-shadow:0 0 0 3px #b66d28,0 0 30px #ffea6b}
+.story-field.repairing #story-note {background:#fff4bf}

@@ -125,10 +125,10 @@ const Campus = (() => {
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
-        <div class="campusMap">
+        <div class="campusVista"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
-        </div>
+        </div></div>
         <div class="daily"><button id="dayPlan">${trip.label} ›</button><strong>今日任务<small>每项奖励一颗星</small></strong>
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}

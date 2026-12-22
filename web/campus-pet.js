@@ -435,7 +435,7 @@ const CampusPet=(()=>{
       if(!grip.held) {
         // Measure from the last accepted pointer position, before safe() can
         // snap a tiny movement to the opposite side of a landmark label.
-        const threshold=goal?3:Math.max(8,size*.15)
+        const threshold=goal?3:clamp(size*.15,8,10)
         if(Math.hypot(dx,dy)<threshold) return
         grip.px=p.x
         grip.py=p.y
