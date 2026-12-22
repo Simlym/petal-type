@@ -48,7 +48,9 @@ window.Materials=(()=>{
       <p><select id="unitLang"><option value="en">英语</option><option value="zh">中文拼音</option></select>
       <select id="unitMode"><option value="table">词表</option><option value="article">短文 / 古诗</option></select>
       <label><input type="checkbox" id="ordered"> 按原顺序练习</label></p>
-      <p id="unitHelp"></p><input id="unitFile" type="file" accept=".csv,.tsv,.txt">
+      <p id="unitHelp"></p><input id="unitFile" type="file" accept=".xlsx,.csv,.tsv,.txt">
+      <p id="sheetTools" hidden><select id="unitSheet" aria-label="工作表"></select>
+      <label><input type="checkbox" id="unitSkip"> 跳过表头</label></p>
       <textarea id="unitText" rows="7" aria-label="词表内容" spellcheck="false"></textarea>
       <p role="status" id="unitStatus"></p>
       <div class="choices"><button id="unitRemove">删除</button><button id="unitPreview">整理并校对</button>
@@ -65,20 +67,62 @@ window.Materials=(()=>{
     input.value=item?print(item.words):''
     function help() {
       $('#unitHelp').textContent=mode.value==='article'?'粘贴原文，中文按标点分句，英文按单词拆分。':
-        '可粘贴 Excel 两列或导入无表头文本，每行一项，制表符或逗号分隔。'+
+        '可导入 .xlsx 的 A、B 列，粘贴两列或导入无表头文本，每行一项，制表符或逗号分隔。'+
         (lang.value==='zh'?'汉字和拼音，留空自动注音。':'英文单词和中文释义，释义可省略。')
     }
     lang.onchange=help
     mode.onchange=()=>{order.checked=mode.value==='article';help()}
     help()
+    const sheet=$('#unitSheet'),skip=$('#unitSkip'),tools=$('#sheetTools')
+    let request=0
+    function failure(error) {
+      status.textContent=error.name==='Error'?error.message:'读取失败，请检查文件格式或复制两列粘贴。'
+    }
     $('#unitFile').onchange=async e=>{
       const f=e.target.files[0]
       if (!f) return
+      e.target.value=''
+      const token=++request
+      tools.hidden=true
+      status.textContent='正在读取文件…'
+      const title=f.name.replace(/\.[^.]+$/,'').slice(0,24)
       try {
-        if (f.size>256*1024) throw Error()
-        input.value=await f.text()
-        if (!name.value) name.value=f.name.replace(/\.[^.]+$/,'').slice(0,24)
-      } catch { status.textContent='请使用 256 KB 以内的 UTF-8 文本。' }
+        if (!/\.xlsx$/i.test(f.name)) {
+          if (f.size>256*1024) throw Error('请使用 256 KB 以内的 UTF-8 文本。')
+          const source=await f.text()
+          if (request!==token) return
+          input.value=source
+          if (!name.value) name.value=title
+          status.textContent='文本已读取，请校对后保存。'
+          return
+        }
+        const book=await Workbook.open(f)
+        if (request!==token) return
+        sheet.replaceChildren()
+        book.sheets.forEach((s,i)=>sheet.add(new Option(s.name,i)))
+        tools.hidden=false
+        sheet.onchange=async()=>{
+          const id=++request
+          skip.disabled=true
+          try {
+            const rows=await book.rows(sheet.selectedIndex)
+            if (id!==request) return
+            skip.disabled=false
+            skip.checked=/^(单词|英文|英语|英文单词|汉字|词语|中文|word|english|chinese)$/i.test(rows[0][0])
+            skip.onchange=()=>{
+              const lines=rows.slice(+skip.checked)
+              input.value=lines.map(pair=>pair.join('\t').trimEnd()).join('\n')
+              lang.value=/[\u3400-\u9fff]/.test(lines[0]?.[0])?'zh':'en'
+              mode.value='table'
+              help()
+              if (!name.value) name.value=title
+              status.textContent='已读取 A、B 列共 '+lines.length+' 项，请核对语种和表头。'
+            }
+            skip.onchange()
+          } catch (error) {if (id===request) failure(error)}
+        }
+        await sheet.onchange()
+      } catch (error) {if (token===request) failure(error)}
     }
     function apply(next,group,subject) {
       try {

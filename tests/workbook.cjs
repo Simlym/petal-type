@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const path=require('node:path')
+const fs=require('node:fs')
+
+async function check(browser) {
+  const page=await browser.newPage({viewport:{width:900,height:610}})
+  page.setDefaultTimeout(4000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.route('https://test.local/**',r=>r.fulfill({path:path.join(__dirname,'../web',new URL(r.request().url()).pathname)}))
+  await page.goto('https://test.local/index.html')
+  const click=s=>page.click(s)
+  const button=text=>page.getByRole('button',{name:text,exact:true}).click()
+  await click('nav [data-page=vocab]')
+  await click('#myUnits')
+  const file='#unitFile'
+  await page.setInputFiles(file,path.join(__dirname,'fixtures/words.xlsx'))
+  await page.waitForFunction(()=>document.querySelector('#unitText').value.includes('apple'))
+  assert.equal(await page.inputValue('#unitText'),'apple\t苹果\npear\t梨')
+  await page.uncheck('#unitSkip')
+  assert.match(await page.inputValue('#unitText'),/^单词/)
+  await page.selectOption('#unitSheet','1')
+  await page.waitForFunction(()=>document.querySelector('#unitLang').value==='zh')
+  assert.equal(await page.inputValue('#unitText'),'花园\n种子\tzhǒng zi')
+  await page.selectOption('#unitSheet','2')
+  await page.waitForSelector('#unitStatus:text("含公式")')
+  await page.setInputFiles(file,{name:'bad.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from('bad')})
+  await page.waitForSelector('#unitStatus:text("无法读取")')
+  await click('#unitPreview')
+  assert.match(await page.inputValue('#unitText'),/huā yuán/)
+  await click('#unitSave')
+  assert.deepEqual(await page.evaluate(()=>School.pool().map(w=>w.keys)),['HUAYUAN','ZHONGZI'])
+  assert.deepEqual(errors,[])
+  console.log('Passed XLSX import, sheet and header selection, invalid files, formulas and manual readings.')
+}
+;(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  try {await check(browser)} finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
