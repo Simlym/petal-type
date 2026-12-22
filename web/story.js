@@ -1,6 +1,6 @@
 window.GardenStory = (() => {
   'use strict'
-  const {seeds,pests,levels,create}=StoryBattle
+  const {seeds,pests,levels,create,chapters,bosses,upgrades}=StoryBattle
   const {defs,sprite}=StoryArt
   const root=()=>$('#arcade')
   let back, frame, last, remainder, battle, phase, selected, pool, word, pos, attempt
@@ -13,8 +13,20 @@ window.GardenStory = (() => {
     back=battle=views=tiles=null
     phase=''
   }
+  const seedArt=id=>sprite(id<6?id:id+6)
+  const pestArt=id=>sprite(id<6?id+6:id+9)
+  const cardKeys=[0,1,2,3,4,5,-1,6,7,8]
+  const best=()=>Number.isSafeInteger(state.storyEndless) && state.storyEndless>0?state.storyEndless:0
+  const scenes=['day','moon','pond']
+  const badges=[
+    [1,2,3,8,4,9,5,10,7,11],
+    [12,15,3,7,13,10,15,12,13,16],
+    [14,17,7,3,17,15,9,14,13,18]
+  ]
+  let chapter
   function open(exit) {
     back=exit
+    chapter=stars(19)?2:stars(9)?1:0
     document.body.classList.add('story-open')
     map()
   }
@@ -23,44 +35,75 @@ window.GardenStory = (() => {
     phase='map'
     battle=null
     audioSettings()
+    const first=chapter*10
     root().innerHTML=defs+`<div class="story-head"><button id="story-exit">‹ 快速挑战</button>
-      <strong>花园保卫战 · 绘本冒险</strong><b>★ ${levels.reduce((n,_,i)=>n+stars(i),0)} / 30</b></div>
+      <strong>绘本冒险</strong><b>★ ${levels.reduce((n,_,i)=>n+stars(i),0)} / ${levels.length*3}</b>
+      <button id="story-guide">植物图鉴</button><button id="endless">无尽挑战 · 最高 ${best()} 波</button></div>
       <div id="story-book"></div>
-      <div class="story-map"><h2>第一章　阳光草坪</h2>
-      <div class="story-path">${levels.map(([name],i)=>`<button data-stage="${i+1}" ${i&&!stars(i-1)?'disabled':''}>
-        ${sprite([1,2,3,8,4,9,5,10,7,11][i])}<b>${i+1} · ${name}</b>
-        <small>${stars(i)?'★'.repeat(stars(i))+'☆'.repeat(3-stars(i)):i&&!stars(i-1)?'待解锁':'开始 ›'}</small></button>`).join('')}</div></div>
-      <div class="story-tip">打字并守住花园得一星，准确率达到 90% 再得一星，满心且准确率达标得三星。</div>`
+      <div class="story-map ${scenes[chapter]}"><div class="chapter-tabs">${chapters.map((name,i)=>
+        `<button data-chapter="${i}" aria-pressed="${chapter===i}">${i+1}　${name}</button>`).join('')}</div>
+      <div class="story-path">${levels.slice(first,first+10).map(([name],j)=>{
+        const i=first+j, locked=i&&!stars(i-1)
+        return `<button data-stage="${i+1}" ${locked?'disabled':''}>
+        ${sprite(badges[chapter][j])}<b>${i+1} · ${name}</b>
+        <small>${stars(i)?'★'.repeat(stars(i))+'☆'.repeat(3-stars(i)):locked?'待解锁':'开始 ›'}</small></button>`
+      }).join('')}</div></div>
+      <div class="story-tip">${first&&!stars(first-1)?'先守住第 '+first+' 关，即可进入'+chapters[chapter]+'。':'打字并守住花园得一星，准确率达到 90% 再得一星，同时剩余至少三颗心得三星。'}</div>`
     School.controls($('#story-book'),true,()=>{})
     $('#story-exit').onclick=()=>{const exit=back; leave(); exit()}
+    $('#story-guide').onclick=guide
+    $('#endless').onclick=()=>start(1,true)
+    root().querySelectorAll('[data-chapter]').forEach(el=>el.onclick=()=>{chapter=+el.dataset.chapter; map()})
     root().querySelectorAll('[data-stage]').forEach(el=>el.onclick=()=>start(+el.dataset.stage))
   }
+  function guide() {
+    root().innerHTML=defs+`<div class="story-head"><button id="guide-back">‹ 选关</button>
+      <strong>植物图鉴</strong><b>无尽挑战可试种全部植物</b></div>
+      <div class="plant-book">${seeds.map(([name,cost,unlock,tip],id)=>`
+      <article>${seedArt(id)}<div><b>${name}　☀ ${cost}</b><p>${id===0?'每 8 秒产阳光，白天 25，月夜 15':tip}</p>
+      <small>${unlock===1||stars(unlock-2)?'已解锁':'第 '+unlock+' 关解锁'}</small></div></article>`).join('')}</div>`
+    $('#guide-back').onclick=map
+  }
   const tips=['先选豆豆苗，种在箭头所在行的左侧。开战后打字收阳光。','栗子卫士放前排，给豆豆苗争取时间。','冰晶花可以让蜗牛走得更慢。','铁甲虫很耐打，试试同一行种两株豆豆苗。','爆爆果能炸开周围九格，等小虫靠近再用。','跳跳虫会跳过第一株植物。','飞行蜂只能用针刺球、打字或爆爆果对付。','试试先种雏菊，再用阳光补齐防线。','每 10、20、30 连击分别触发加速、冰冻和花瓣雨。','甲虫王蓄力时拼完目标打断冲撞，别让它越过左侧！']
-  function start(level) {
+  function hint() {
+    if (battle.endless) return '每两波选一次强化，每五波遇到首领。撑得越久，敌人越强！'
+    const n=battle.level
+    if (n===20) return '飞蛾女王会偷走 100 阳光，拼完目标打断她！'
+    if (n===30) return '潮汐蟹王会伤害全场植物，拼完目标阻止潮水！'
+    if (n===15) return '双生玫瑰可以同时照顾自己和相邻一行。'
+    if (n===22) return '横行蟹走到中途会换行，小心旁边的防线。'
+    return tips[n-1] || (n<=20?'月夜雏菊只产 15 阳光。闪光蛾会加速，试试瞌睡菇。':'左侧两列是陆地，蓝色水面可以种水晶莲。')
+  }
+  function start(level,endless=false) {
     phase='ready'
-    battle=create(level,effect)
+    battle=create(level,effect,endless)
+    if (!endless) chapter=battle.chapter
+    const cards=endless || level>=11?cardKeys:cardKeys.slice(0,7)
     views=new Map()
     pool=School.mode()==='letters'?[]:School.pool()
     correct=tries=streak=lastKey=remainder=messageUntil=0
     word=null
     root().innerHTML=defs+`<div class="story-head"><button id="story-map">‹ 选关</button>
-      <strong>${level} · ${levels[level-1][0]}</strong><b id="story-wave"></b><b id="story-hearts"></b><button id="story-pause" disabled>暂停</button></div>
-      <div class="story-field"><div id="story-note"></div><div class="story-deck"><strong id="story-sun"></strong>
-      ${[...seeds,['铲子',0,1,'开战前全退，开战后退一半']].map(([name,cost,unlock,tip],i)=>
-        `<button data-seed="${i}" title="${level<unlock?'第 '+unlock+' 关解锁':tip}" ${level<unlock?'disabled':''}>
-        <small>${i+1}</small>${i===6?'♠':sprite(i)}<span>${name}<br>${level<unlock?unlock+' 关':cost||'移除'}</span></button>`).join('')}</div>
-      <div class="story-grid">${Array.from({length:45},(_,i)=>`<button aria-label="第 ${Math.floor(i/9)+1} 行第 ${i%9+1} 列"></button>`).join('')}</div>
+      <strong>${endless?'无尽挑战':level+' · '+levels[level-1][0]}</strong><b id="story-wave"></b><b id="story-hearts"></b><button id="story-pause" disabled>暂停</button></div>
+      <div class="story-field ${scenes[battle.chapter]}"><div id="story-note"></div><div class="story-deck ${cards.length>7?"extended":""}"><strong id="story-sun"></strong>
+      ${cards.map((i,k)=>{
+        const [name,cost,unlock,tip]=seeds[i]||['铲子',0,1,'开战前全退，开战后退一半']
+        const locked=!endless && level<unlock
+        return `<button data-seed="${i}" title="${locked?'第 '+unlock+' 关解锁':i===0&&battle.chapter===1?'每 8 秒产 15 阳光':tip}" ${locked?'disabled':''}>
+        <small>${(k+1)%10}</small>${i===-1?'♠':seedArt(i)}<span>${name}<br>${locked?unlock+' 关':cost||'移除'}</span></button>`
+      }).join('')}</div>
+      <div class="story-grid">${Array.from({length:45},(_,i)=>`<button class="${battle.water(i)?'water-tile':''}" aria-label="第 ${Math.floor(i/9)+1} 行第 ${i%9+1} 列"></button>`).join('')}</div>
       <div id="story-overlay" hidden></div></div>
       <div class="story-foot"><b id="story-prompt"></b><span id="story-info"></span><button id="story-go">开始守卫</button></div>`
     tiles=[...root().querySelectorAll('.story-grid button')]
     tiles.forEach((tile,i)=>tile.onclick=()=>{
       if (!['ready','play'].includes(phase)) return
       const error=battle.plant(i,selected)
-      note(error||tips[level-1])
+      note(error||hint())
       render()
     })
     root().querySelectorAll('[data-seed]').forEach(el=>el.onclick=()=>select(+el.dataset.seed))
-    $('#story-map').onclick=map
+    $('#story-map').onclick=()=>map()
     $('#story-pause').onclick=pause
     $('#story-go').onclick=()=>{
       $('#story-go').hidden=true
@@ -70,7 +113,7 @@ window.GardenStory = (() => {
       resume()
     }
     select(1)
-    note(tips[level-1])
+    note(hint())
     render()
   }
   function select(i) {
@@ -86,7 +129,8 @@ window.GardenStory = (() => {
     messageUntil=battle.time+3
   }
   function nextWord() {
-    const letters='FJDKSLA;GHQWERTYUIOPZXCVBNM'.slice(0,Math.min(27,2+battle.level*3))
+    const difficulty=battle.endless?battle.wave:battle.level
+    const letters='FJDKSLA;GHQWERTYUIOPZXCVBNM'.slice(0,Math.min(27,2+difficulty*3))
     const list=pool.length?pool:[...letters].map(keys=>({keys}))
     const score=w=>pool.length?Learning.wordScore(w):Learning.keyScore(w.keys)
     const other=list.filter(w=>w.keys!==word?.keys)
@@ -101,8 +145,10 @@ window.GardenStory = (() => {
     $('#story-prompt').innerHTML=`<span>${word.text||'收集阳光'} ${word.pinyin||''}</span> <i>${word.keys.slice(0,pos)}</i><mark>${word.keys[pos]}</mark>${word.keys.slice(pos+1)}`
   }
   function key(c) {
-    if (!['ready','play'].includes(phase)) return
-    if (/^[1-7]$/.test(c)) return select(+c-1)
+    if (!['ready','play','choice'].includes(phase)) return
+    if (phase==='choice' && /^[123]$/.test(c)) return pick(battle.choices[+c-1])
+    if (phase==='choice') return
+    if (/^[0-9]$/.test(c)) return select(cardKeys[(+c+9)%10])
     if (phase!=='play') return
     const target=word.keys[pos]
     Learning.press({module:'orchard',course:'story/'+(pool.length?School.identity():'letters'),
@@ -146,11 +192,35 @@ window.GardenStory = (() => {
       while (remainder>=50) {
         remainder-=50
         const result=battle.step()
+        if (battle.endless && correct && battle.cleared>best()) {
+          state.storyEndless=battle.cleared
+          save()
+        }
+        if (result==='choice') return chooseUpgrade()
         if (result) return finish(result)
       }
       render()
     }
     frame=requestAnimationFrame(loop)
+  }
+  function chooseUpgrade() {
+    phase='choice'
+    render()
+    $('#story-pause').disabled=true
+    const box=$('#story-overlay')
+    box.hidden=false
+    box.innerHTML=`<div class="story-choices"><h2>守住第 ${battle.cleared} 波！选一项强化</h2>
+      ${battle.choices.map((id,k)=>`<button data-upgrade="${id}">${seedArt([0,2,8,7,1,3][id])}
+        <b>${k+1} · ${upgrades[id][0]}</b><small>${upgrades[id][1]}</small></button>`).join('')}</div>`
+    box.querySelectorAll('button').forEach(el=>el.onclick=()=>pick(+el.dataset.upgrade))
+  }
+  function pick(id) {
+    if (phase!=='choice') return
+    battle.choose(id)
+    $('#story-pause').disabled=false
+    note('获得'+upgrades[id][0]+'！下一波即将到来。')
+    render()
+    resume()
   }
   function overlay(title,detail,label,action) {
     const box=$('#story-overlay')
@@ -163,12 +233,19 @@ window.GardenStory = (() => {
     $('#story-pause').disabled=true
     render()
     const {level,hearts}=battle
+    if (battle.endless) return overlay('守住了 '+battle.cleared+' 波！',
+      '最高 '+best()+' 波 · '+(correct?'准确率 '+rate()+'%':'打对一个键才能记录成绩'),'再战一局',()=>start(1,true))
     const win=result==='won' && correct>0
-    const count=rate()<90?1:hearts===3?3:2
+    const count=rate()<90?1:hearts>=3?3:2
     if (win) {
       state.storyStars=levels.map((_,i)=>i===level-1?Math.max(stars(i),count):stars(i))
       save()
       audio.win()
+    }
+    if (win && state.animate) {
+      for (const plant of battle.plants.values()) views.get(plant).animate([
+        {translate:'0 0'},{translate:'0 -20%'},{translate:'0 0'}
+      ],{duration:420,iterations:3})
     }
     const unlock=seeds.find(s=>s[2]===level+1)
     const next=win && level<levels.length
@@ -179,27 +256,34 @@ window.GardenStory = (() => {
   function effect(kind,p,m) {
     if (kind==='wave') return note('新一波来了！阳光 +50，留意右侧箭头')
     if (kind==='leak') return audio.cue('leak')
+    if (kind==='special') {
+      const text=['冲撞！','阳光被偷走了！','潮水袭来！'][bosses.indexOf(p.id)]
+      note(text)
+      if (state.animate) $('.story-grid').animate([{filter:'brightness(1.6)'},{filter:'none'}],450)
+      return
+    }
     if (kind==='rain') note('彩虹花瓣雨！')
     if (!state.animate) return
     const grid=$('.story-grid')
     const el=document.createElement('span')
     el.className='story-fx '+kind
-    el.textContent=({sun:'☀ +25',burst:'✹',rain:'✿　✿　✿　✿　✿',hit:'✦',jump:'↑'})[kind]||''
+    if (kind==='shot') el.dataset.plant=p.id
+    el.textContent=({sun:battle.chapter===1?'☀ +15':'☀ +25',burst:'✹',rain:'✿　✿　✿　✿　✿',hit:'✦',jump:'↑'})[kind]||''
     el.style.left=(p?p.x/9*100:50)+'%'
     el.style.top=(p?(p.row+.5)*20:20)+'%'
     grid.append(el)
-    const end=m?{left:m.x/9*100+'%'}:{translate:'0 -32px',opacity:0}
+    const end=m?{left:m.x/9*100+'%',top:(m.row+.5)*20+'%'}:{translate:'0 -32px',opacity:0}
     el.animate([{},end],m?190:580).finished.then(()=>el.remove())
   }
   function render() {
     const b=battle
     const set=(id,text)=>{const el=$(id); if(el.textContent!==text) el.textContent=text}
-    set('#story-wave','第 '+b.wave+' / '+b.total+' 波')
-    set('#story-hearts','♥'.repeat(b.hearts)+'♡'.repeat(3-b.hearts))
+    set('#story-wave','第 '+b.wave+' / '+(b.endless?'∞':b.total)+' 波')
+    set('#story-hearts','♥'.repeat(b.hearts)+'♡'.repeat(Math.max(0,3-b.hearts)))
     set('#story-sun','☀ '+b.sun)
-    set('#story-info',phase==='ready'?'数字 1–7 选卡':streak+' 连击 · '+rate()+'% '+b.buff)
-    const boss=b.bugs.find(m=>m.id===5)
-    if (boss && boss.hp>0) set('#story-note','甲虫王 '+boss.hp+' / '+boss.max+(boss.charge?'　快拼完目标，打断冲撞！':''))
+    set('#story-info',phase==='ready'?'按数字选卡':streak+' 连击 · '+rate()+'% '+b.buff)
+    const boss=b.bugs.find(m=>bosses.includes(m.id))
+    if (boss && boss.hp>0 && (boss.charge || b.time>=messageUntil)) set('#story-note',pests[boss.id]+' '+boss.hp+' / '+boss.max+(boss.charge?'　'+Math.ceil(boss.charge-b.time)+' 秒内拼完目标，打断技能！':''))
     else if (b.time>=messageUntil) set('#story-note','打字收阳光并攻击最前方的小虫 · 5 连击多得 15 阳光')
     const live=new Set([...b.plants.values(),...b.bugs])
     for (const [unit,el] of views) if (!live.has(unit)) {
@@ -215,12 +299,22 @@ window.GardenStory = (() => {
         el=document.createElement('span')
         el.className=tile?'story-unit':'story-unit pest'
         el.title=tile?seeds[u.id][0]:pests[u.id]
-        el.innerHTML=sprite(u.id+(tile?0:6))+'<i></i>'
-        if (!tile) el.style.top=u.row*20+'%'
+        el.innerHTML=(tile?seedArt(u.id):pestArt(u.id))+'<i></i>'
+        if (!tile && bosses.includes(u.id)) {
+          el.classList.add('story-boss')
+          if (state.animate) el.animate([{scale:0,rotate:'-25deg'},{scale:1.4,offset:.7},{scale:1}],560)
+        }
         ;(tile||$('.story-grid')).append(el)
         views.set(u,el)
       }
-      if (!tile) el.style.left=(u.x-.5)/9*100+'%'
+      if (!tile) {
+        el.style.left=(u.x-.5)/9*100+'%'
+        el.style.top=u.row*20+'%'
+        el.classList.toggle('charging',!!u.charge)
+        el.classList.toggle('sleeping',u.sleep>b.time)
+      }
+      if (state.animate && Number(el.dataset.hp)>u.hp) el.animate([{filter:'brightness(1.8)'},{filter:'none'}],210)
+      if (Number(el.dataset.hp)!==u.hp) el.dataset.hp=u.hp
       el.lastChild.style.width=70*Math.max(0,u.hp/u.max)+'%'
     }
     b.plants.forEach((p,i)=>draw(p,tiles[i]))

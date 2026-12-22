@@ -21,6 +21,10 @@ window.StoryArt = (() => {
   const antenna = pair(path('M39 47Q38 14 23 13')+oval(22,13,5,5,'honey'))
   const feet = pair(oval(29,82,13,8,'wood'))
   const crown = path('M26 31L16 6L38 17L50 2L62 17L84 6L74 31Z','honey')+oval(50,20,5,6,'berry')
+  const wings = pair(path('M48 58C-3 95 3 49 18 52C-13 14 24 5 48 44Z','grape')+oval(20,37,7,9,'ice'))
+  const claws = pair(path('M28 73Q3 77 13 47M33 69L9 83M36 78L20 92')+
+    path('M22 54Q-3 51 5 25L14 35L21 22Q35 39 22 54Z','berry'))
+  const crab = claws+oval(50,60,32,24,'berry')+face(0,58)
   const characters = [
     buds+petals('cream',9)+oval(50,42,26,25,'honey')+shine+face(10,41,.8),
     buds+oval(46,43,34,31,'leaf')+path('M65 36Q78 41 86 31V61Q80 54 65 57','leaf')+oval(86,46,9,16,'leaf')+oval(88,46,4,10,'wood')+shine+face(-2,47,.85),
@@ -33,7 +37,15 @@ window.StoryArt = (() => {
     feet+antenna+oval(52,57,41,32,'sky')+oval(41,59,31,24,'cream')+face(-4,62,.9)+path('M7 50Q10 12 48 19Q81 20 83 51Z','sky')+path('M33 19L31 48H51L56 19Z','ice'),
     pair(path('M42 68Q12 32 6 52L25 88H8','leaf'))+antenna+oval(50,54,31,26,'leaf')+face(0,54)+feet,
     pair(oval(50-24,29,17,24,'ice'))+oval(50,57,40,28,'honey')+path('M59 32Q73 56 59 82L72 79Q85 56 72 36Z','wood')+face(-12,57)+shine,
-    feet+oval(50,57,45,34,'grape')+oval(50,62,33,24,'cream')+face(-10,62,1.2)+pair(path('M27 46l14 6'))+crown
+    feet+oval(50,57,45,34,'grape')+oval(50,62,33,24,'cream')+face(-10,62,1.2)+pair(path('M27 46l14 6'))+crown,
+    sprout+oval(50,63,27,27,'cream')+path('M9 49C6 6 80 -22 92 49Q50 64 9 49Z','grape')+
+      oval(35,29,9,8,'cream')+oval(66,34,7,6,'cream')+pair(path('M32 64q5 8 10 0'))+path('M47 74q3 3 6 0'),
+    buds+pair(oval(28,41,24,25,'berry')+path('M8 33Q26 20 46 43M19 38Q27 31 40 36')+face(0,45,.56)),
+    oval(50,81,46,12,'leaf')+pair(path('M49 81Q9 83 5 42Q47 47 49 81Z','ice'))+
+      path('M50 7Q3 61 50 80Q97 61 50 7Z','ice')+face(15,48,.7)+shine,
+    wings+antenna+oval(50,57,20,29,'honey')+face(15,48,.7),
+    wings+oval(50,57,25,32,'ice')+face(10,52,.8)+crown,
+    crab,crab+crown+pair(path('M32 45l9 4'))
   ]
   const defs = '<svg class="defs" aria-hidden="true"><defs>'+Object.entries(paints).map(([id,c])=>
     `<radialGradient id="story-${id}" cx=".36" cy=".22" r=".8"><stop stop-color="${c[0]}"/><stop offset=".67" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`

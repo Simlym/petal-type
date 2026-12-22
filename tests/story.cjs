@@ -8,18 +8,27 @@ require('../web/story-battle.js')
 const {create} = window.StoryBattle
 
 // An attainable 40 keys/minute strategy for each stage, including the boss.
-for (let n=1;n<=10;n++) {
+for (let n=1;n<=30;n++) {
   const game=create(n,()=>{})
-  let result, keys=0, boss=false
+  let result, keys=0, boss=null
   for (let i=0;i<4000 && !result;i++) {
     if (i%30===0) game.type(++keys,1)
     for (const row of [...game.rows,0,1,2,3,4]) if (!game.plants.has(row*9)) game.plant(row*9,1)
     if (n>=7) for (let row=0;row<5;row++) if (!game.plants.has(row*9+1)) game.plant(row*9+1,5)
     result=game.step()
-    if (game.bugs.some(m=>m.id===5)) boss=true
+    if (result==='choice') {
+      assert.equal(new Set(game.choices).size,3)
+      const at=game.time
+      assert.equal(game.step(),'choice')
+      assert.equal(game.time,at)
+      game.choose(game.choices[0])
+      result=null
+    }
+    const leader=game.bugs.find(m=>[5,7,9].includes(m.id))
+    if (leader) boss=leader.id
   }
   assert.equal(result,'won','stage '+n)
-  assert.equal(boss,n===10)
+  assert.equal(boss,({10:5,20:7,30:9})[n]??null)
 }
 // A completed prompt interrupts the boss, partial spelling does not.
 const bossGame=create(10,()=>{})
@@ -35,6 +44,24 @@ assert.equal(bossGame.plant(22,4),undefined)
 assert.equal(king.hp,46)
 assert.equal(bossGame.sun,170)
 
+const moon=create(20,()=>{})
+moon.plant(0,0)
+for (let i=0;i<161;i++) moon.step()
+assert.equal(moon.sun,365)
+moon.bugs.push({id:7,x:8,row:0,hp:60,alarm:100,charge:1})
+moon.step()
+assert.equal(moon.sun,265)
+const queen=moon.bugs.find(m=>m.id===7)
+queen.charge=moon.time+2
+queen.sleep=moon.time+1
+moon.step()
+assert.ok(Math.abs(queen.charge-moon.time-2)<.0001)
+const pond=create(30,()=>{})
+assert.ok(pond.plant(12,1))
+assert.equal(pond.plant(12,8),undefined)
+pond.bugs.push({id:9,x:8,row:0,hp:60,alarm:100,charge:1})
+for (let i=0;i<21;i++) pond.step()
+assert.equal(pond.plants.get(12).hp,3)
 const empty=create(1,()=>{})
 assert.ok(empty.plant(0,5))
 assert.equal(empty.sun,300)
@@ -104,16 +131,38 @@ async function check(browser) {
     assert.match(await text('#story-overlay'),/继续/)
     await click('#story-map')
   }
+  await click('[data-subject="letters"]')
+  await click('#story-guide')
+  assert.equal(await page.locator('.plant-book article').count(),9)
+  await click('#guide-back')
+  await click('[data-chapter="1"]')
+  assert.equal(await page.locator('[data-stage]:disabled').count(),10)
+  await click('#endless')
+  for (const i of [10,28,1]) await tile(i)
+  await click('#story-go')
+  for (let i=0;i<20;i++) await page.keyboard.press((await text('#story-prompt mark')).toLowerCase())
+  await tile(19)
+  await tile(37)
+  await page.clock.runFor(40000)
+  assert.equal(await page.locator('[data-upgrade]').count(),3)
+  await page.keyboard.press('1')
+  assert.equal(await page.locator('#story-overlay').isVisible(),false)
+  await click('#story-map')
+  await page.reload()
+  await enter()
+  assert.match(await text('#endless'),/最高 2 波/)
+  assert.equal(await page.locator('[data-stage]:disabled').count(),8)
   await click('#story-exit')
   await click('#lobby')
   assert.equal(await page.locator('.story-open').count(),0)
   for (const scope of ['resetCampus','resetAll']) {
     for (const id of ['settings','resetProgress',scope,'confirmReset','resetDone']) await click('#'+id)
-    const saved=await page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.v4')).storyStars)
+    const {storyStars:saved,storyEndless}=await page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.v4')))
+    assert.equal(storyEndless,scope==='resetAll'?0:2)
     assert.equal(saved[0],scope==='resetAll'?undefined:3)
   }
   assert.deepEqual(errors,[])
-  console.log('Passed 10 stages, loss, planting, pause, stars, reload and vocabulary.')
+  console.log('Passed 30 stages, upgrades, endless records, loss, planting, pause, stars, reload and vocabulary.')
 }
 chromium.launch({executablePath:process.env.CHROMIUM_PATH}).then(async browser=>{
   try {await check(browser)} finally {await browser.close()}

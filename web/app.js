@@ -576,7 +576,7 @@ function confirmReset(all){
   $('#cancelReset').focus()
   $('#confirmReset').onclick=()=>{
     const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
-      waterings:0,records:{},gameRecords:{},storyStars:[],wordRounds:{},page:'learn'}
+      waterings:0,records:{},gameRecords:{},storyStars:[],storyEndless:0,wordRounds:{},page:'learn'}
     try {
       if (all && unreadable) throw Error()
       const previous=Profiles.store.getItem(storageKey)
@@ -648,7 +648,7 @@ document.addEventListener('keydown', event => {
     signal('请切换到英文输入法，再试一次。')
     return
   }
-  if (page === 'arcade' && GardenStory.active() && /^[1-7]$/.test(event.key)) return GardenStory.key(event.key)
+  if (page === 'arcade' && GardenStory.active() && /^[0-9]$/.test(event.key)) return GardenStory.key(event.key)
   if (!/^[a-z;,./ ]$/i.test(event.key)) return
   if (event.key === ' ' && document.activeElement.matches('button,select')) return
   event.preventDefault()
