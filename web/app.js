@@ -11,15 +11,18 @@ const defaults = {music: false, effects: true, mute: false, animate: true, step:
   learn: 0, song: 0, runs: {}, awards: {}, page: 'learn',
   correct: 0, attempts: 0, weak: {}, waterings: 0, instrument: 'bell',
   difficulty: 0, records: {}, theme:'auto'}
+function validState(saved) {
+  return saved && Number.isInteger(saved.learn) && Number.isInteger(saved.song) &&
+      lessons[saved.learn] && songs[saved.song] && saved.runs && saved.awards &&
+      [saved.correct, saved.attempts, saved.waterings].every(n => Number.isSafeInteger(n) && n >= 0) &&
+      [390,570,780].includes(saved.step) && saved.weak && typeof saved.weak === 'object'
+}
 let state = defaults, unreadable = false
 try {
   const raw = Profiles.store.getItem(storageKey) ??
     Profiles.store.getItem('petalType.v3') ?? Profiles.store.getItem('petalType.v2')
   const saved = JSON.parse(raw)
-  if (saved && Number.isInteger(saved.learn) && Number.isInteger(saved.song) &&
-      lessons[saved.learn] && songs[saved.song] && saved.runs && saved.awards &&
-      [saved.correct, saved.attempts, saved.waterings].every(n => Number.isSafeInteger(n) && n >= 0) &&
-      [390,570,780].includes(saved.step) && saved.weak && typeof saved.weak === 'object') {
+  if (validState(saved)) {
     state = {...defaults, ...saved}
   } else if (raw !== null) throw Error()
 } catch { unreadable = true; $('#saveError').hidden = false }
@@ -477,6 +480,7 @@ function settings() {
     <div class="settingsLinks">
       <button id="todaySettings">今日推荐</button>
       <button id="learningProfile">学习档案</button>
+      <button id="backup">备份恢复</button>
       <button id="parents">家长中心</button>
     </div>
     <div class="settingsFooter">
@@ -507,6 +511,7 @@ function settings() {
       <div class="choices"><button class="primary" id="helpBack">返回设置</button></div>`
     $('#helpBack').onclick = settings
   }
+  $('#backup').onclick = () => { dialog.close(); Profiles.backup() }
   $('#todaySettings').onclick = Daily.open
   $('#parents').onclick = ParentReport.open
   $('#learningProfile').onclick = learningPanel

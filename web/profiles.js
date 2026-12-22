@@ -51,6 +51,117 @@ window.Profiles = (() => {
     }
   }
 
+  const newId = ()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+  const keys = ['petalType.v4','petalType.v3','petalType.v2','petalType.learning.v1','petalType.classroom.v1']
+  function pack(p) {
+    const data = {}
+    for (const key of keys) {
+      const raw = localStorage.getItem(prefixFor(p.id)+key)
+      if (raw !== null) data[key] = JSON.parse(raw)
+    }
+    return {name:p.name,avatar:p.avatar,archived:!!p.archived,data}
+  }
+  function download(items) {
+    const file = {format:'petal-type',version:1,created:new Date().toISOString(),profiles:items.map(pack)}
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}))
+    a.download = '花瓣打字-'+file.created.slice(0,10)+'-'+items.length+'份.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }
+  function validate(p) {
+    if (typeof p.name!=='string' || !p.name.trim() || p.name.length>12 || !avatars.includes(p.avatar) ||
+        typeof p.archived!=='boolean' || !p.data || typeof p.data!=='object' || Array.isArray(p.data) ||
+        Object.keys(p.data).some(k=>!keys.includes(k))) throw Error()
+    const key = keys.slice(0,3).find(k=>Object.hasOwn(p.data,k))
+    if (key) {
+      const s = p.data[key]
+      if (!validState(s) || (s.customLists && !School.validLists(s.customLists))) throw Error()
+    }
+    if (keys[3] in p.data && !Learning.valid(p.data[keys[3]])) throw Error()
+    if (keys[4] in p.data) Classroom.playerRoster(JSON.stringify(p.data[keys[4]]))
+  }
+  function restore(items,replace) {
+    const updated = list.map(p=>replace && p===current ? {...p,archived:true} : p)
+    const written = []
+    let first
+    try {
+      for (const item of items) {
+        const id = newId()
+        let name = item.name
+        for (let n=2;updated.some(p=>p.name===name);n++) name=item.name.slice(0,12-String(n).length-1)+' '+n
+        const archived = items.length>1 && item.archived
+        if (!archived) first ??= id
+        updated.push({id,name,avatar:item.avatar,archived})
+        for (const [k,value] of Object.entries(item.data)) {
+          const key = prefixFor(id)+k
+          localStorage.setItem(key,JSON.stringify(value))
+          written.push(key)
+        }
+      }
+      if (!first) throw Error()
+      commit(updated)
+    } catch (error) {
+      for (const k of written) localStorage.removeItem(k)
+      throw error
+    }
+    enter(first)
+  }
+  function preview(file) {
+    if (file.format!=='petal-type' || file.version!==1 || !Array.isArray(file.profiles) ||
+        !visible(file.profiles).length || !Number.isFinite(Date.parse(file.created))) throw Error()
+    file.profiles.forEach(validate)
+    screen('恢复预览 · '+new Date(file.created).toLocaleDateString())
+    note('同名档案会自动加编号。批量导入会保留归档状态。')
+    const select = document.createElement('select')
+    select.setAttribute('aria-label','选择恢复档案')
+    file.profiles.forEach(({name,avatar,archived,data},i)=>{
+      const s = data[keys[0]] || data[keys[1]] || data[keys[2]]
+      select.add(new Option(avatar+name+(archived?'（已归档）':'')+' · '+Object.keys(s?.awards||{}).length+' 朵花 · '+(data[keys[4]]?.people.length||0)+' 人',i))
+    })
+    panel.append(select)
+    const chosen = ()=>[file.profiles[select.selectedIndex]]
+    button('导入为新档案',()=>restore(chosen(),false),'primary')
+    if (file.profiles.length>1) button('导入全部 '+file.profiles.length+' 份',()=>restore(file.profiles,false))
+    button('替换当前档案',()=>{
+      const items=chosen()
+      screen('改用「'+items[0].name+'」？')
+      note('当前档案「'+current.name+'」将自动归档，可在管理档案中恢复。')
+      button('取消',()=>preview(file))
+      button('归档并替换',()=>restore(items,true),'primary')
+    })
+    button('返回',backup)
+  }
+  function backup() {
+    screen('备份与恢复')
+    if (current===guest) note('请切换到正式档案后再备份或恢复。')
+    else {
+      note('含学习、音乐、游戏、校园和设置。备份可能包含真实姓名，请妥善保管，只恢复可信文件。')
+      button('导出当前档案',()=>download([current]))
+      button('导出全部（含归档）',()=>download(list))
+      const input=document.createElement('input')
+      input.type='file'
+      input.accept='.json'
+      input.hidden=true
+      panel.append(input)
+      button('选择备份文件',()=>input.click(),'primary')
+      input.onchange=async()=>{
+        const file=input.files[0]
+        if (!file) return
+        input.value=''
+        try {
+          if (file.size>32*1024*1024) throw Error()
+          const data=JSON.parse(await file.text(),(k,v)=>{
+            if (['__proto__','constructor','prototype'].includes(k) || /[<"]/.test(k) ||
+                (typeof v==='string' && /<[/!a-z]/i.test(v))) throw Error()
+            return v
+          })
+          if (panel.open && input.isConnected) preview(data)
+        } catch { if (input.isConnected) note('备份无效、版本不兼容或超过 32 MB。原档案未变动。') }
+      }
+    }
+    button('关闭',()=>panel.close())
+  }
   function commit(updated) {
     if (blocked || localStorage.getItem(directory) !== snapshot) throw Error()
     const raw = JSON.stringify(updated)
@@ -191,7 +302,7 @@ window.Profiles = (() => {
         return
       }
       if (list.some(item=>item!==p && item.name===name)) return message.textContent = '这个昵称已有档案，请换一个或恢复原档案。'
-      const id=p?.id ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+      const id=p?.id ?? newId()
       const changed=roster && player.value!==initialPlayer
       const key=prefixFor(id)+rosterKey
       if(changed) {
@@ -242,7 +353,7 @@ window.Profiles = (() => {
     e.stopPropagation()
   })
   if (!choosing && !blocked) badge()
-  return {store, name:()=>current.name, open:()=>picker(), start(run) {
+  return {backup,store, name:()=>current.name, open:()=>picker(), start(run) {
     if (choosing || blocked) picker()
     else run()
   }}

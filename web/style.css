@@ -138,7 +138,7 @@ dialog:has(.settingsPanel) {width:min(510px,94vw);padding:22px 30px 26px}
 .options input:checked {background:var(--leaf)}
 .options input:checked::before {transform:translateX(20px)}
 .options input:focus-visible {outline:3px solid #5287c8;outline-offset:2px}
-.settingsLinks {display:grid;grid-template-columns:repeat(3,1fr);background:#f5efdf;border-radius:14px;margin:14px 0 20px}
+.settingsLinks {display:grid;grid-template-columns:repeat(4,1fr);background:#f5efdf;border-radius:14px;margin:14px 0 20px}
 .settingsLinks button {font-size:16px;min-height:46px;gap:6px}
 .settingsLinks button::after {content:"›";color:#977a55;font-size:19px}
 .settingsLinks button:hover {background:#ede2cb}

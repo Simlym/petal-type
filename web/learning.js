@@ -57,6 +57,12 @@ window.Learning = (() => {
       for (const pair of Array.isArray(h?.weak)?h.weak:[])
         if (typeof pair?.[0]==='string') seed(data.campus,questionId(course,pair[0]),pair[1])
   }
+  function valid(saved) {
+    return !(saved?.version!==1 || ![saved.general,saved.campus].every(b=>
+        Array.isArray(b?.recent) && PracticeStats.valid(b.stats) && b.items && !Array.isArray(b.items) &&
+        typeof b.items==='object' && Object.values(b.items).every(r=>
+          Object.keys(blank()).every(k=>Number.isSafeInteger(r?.[k]) && r[k]>=0))))
+  }
   function open(state) {
     try {
       const raw=Profiles.store.getItem(storage)
@@ -66,10 +72,7 @@ window.Learning = (() => {
         return
       }
       const saved=JSON.parse(raw)
-      if (saved?.version!==1 || ![saved.general,saved.campus].every(b=>
-        Array.isArray(b?.recent) && PracticeStats.valid(b.stats) && b.items && !Array.isArray(b.items) &&
-        typeof b.items==='object' && Object.values(b.items).every(r=>
-          Object.keys(blank()).every(k=>Number.isSafeInteger(r?.[k]) && r[k]>=0)))) throw Error()
+      if (!valid(saved)) throw Error()
       PracticeStats.prepare(saved.general)
       PracticeStats.prepare(saved.campus)
       data=saved
@@ -273,7 +276,7 @@ window.Learning = (() => {
     data.daily=plan
     flush()
   }
-  return {report:n=>PracticeStats.report([data.general,data.campus],n),daily:()=>data.daily,saveDaily,finishClock,totals:()=>PracticeStats.summary([data.general,data.campus]),grade,keyWeight,entries,open,reset,fingerprint,cue,pause,press,question,homework,keyScore,wordScore,prefer,
+  return {valid,report:n=>PracticeStats.report([data.general,data.campus],n),daily:()=>data.daily,saveDaily,finishClock,totals:()=>PracticeStats.summary([data.general,data.campus]),grade,keyWeight,entries,open,reset,fingerprint,cue,pause,press,question,homework,keyScore,wordScore,prefer,
     hasMistake:item=>priority(typeof item==='string'?keyId(item):wordId(item),false)>0,
     wordPriority:item=>knownPriority(wordId(item)),
     questionScore:(course,id)=>knownPriority(questionId(course,id))}
