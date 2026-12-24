@@ -54,7 +54,7 @@ const Cottage = (() => {
   const starter=['oakBed','lamp','desk']
   function recommended(plan,upright=false) {
     // The carriage has a lower wall/floor seam than the other bedrooms.
-    const offset=plan.id==='express'?7:['beacon','dino','voyage','rainbow'].includes(plan.id)?4:0
+    const offset=plan.id==='express'?7:['beacon','dino','voyage','rainbow','paleo','petClinic','rescue','starLab','patisserie','atelier'].includes(plan.id)?4:0
     return [upright?[16,64+offset]:[18,65+offset],[upright?34:41,63+offset],[83,62+offset]]
   }
   function styleStarter(pieces,plan) {
@@ -124,8 +124,8 @@ const Cottage = (() => {
     if(row>=0 && col>=0) {
       if(col===0 && upright) {
         const n=row%6, next=row>=6
-        const file=['beds-front','beds-discovery','beds-wonder'][Math.floor(row/6)]
-        const split=[501,508,497][Math.floor(row/6)]
+        const file=['beds-front','beds-discovery','beds-wonder','beds-career'][Math.floor(row/6)]
+        const split=[501,508,497,501][Math.floor(row/6)]
         const x=next?n%3*512:[31,512,993][n%3], y=n<3?0:split
         return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:100%;height:100%" viewBox="${x} ${y} 512 ${n<3?split:1024-split}"><image width="1536" height="1024" href="art/${file}.png"/></svg></i>`
       }
@@ -133,7 +133,8 @@ const Cottage = (() => {
       const [file,left,right]=[
         ['north',610,960],['autumn',610,960],['sky',610,960],
         ['orbit',660,910],['oasis',647,902],['rail',651,902],
-        ['coast',637,900],['spell',618,900],['sail',644,904]
+        ['coast',637,900],['spell',618,900],['sail',644,904],
+        ['field',620,898],['watch',644,914],['atelier',632,869]
       ][Math.floor(row/2)]
       const [x,w]=[[0,left],[left,right-left],[right,1536-right]][col]
       const ratio=col===1?(100*w/512)+'%':'100%'
@@ -414,7 +415,12 @@ const Cottage = (() => {
       const themes=[{id:'',name:'最初的小屋'},...Community.plans]
       let current=Community.house(log) || themes[0], draft
       panel.innerHTML=`<button class="closeLetter" aria-label="关闭">×</button>
-        <strong>选一套自己的小屋</strong><div class="housePair"></div>
+        <div class="homeFilter"><strong>选一套自己的小屋</strong>
+          <select aria-label="筛选住宅" id="homeGroup">
+            <option value="">全部住宅</option>
+            ${['经典小屋','旅行','探索','奇遇','职业梦想'].map((name,i)=>`<option value="${i}">${name}</option>`).join('')}
+          </select></div>
+        <div class="housePair"></div><small class="jobNote" aria-live="polite"></small>
         <div class="houseOptions">${themes.map(t=>`<button data-home="${t.id}">${Community.thumbnail({plan:t.id})}${t.name}</button>`).join('')}</div>
         <label><input type="checkbox"> 同时换上推荐床、灯柜和书桌，并重排这三件</label>
         <button id="saveHome"></button>`
@@ -428,12 +434,27 @@ const Cottage = (() => {
         setup(draft)
         if(current.modular && match.checked) styleStarter(draft.pieces,current)
         pair.innerHTML=Community.thumbnail(draft)+preview(draft,badge())
+        panel.querySelector('.jobNote').textContent=current.work || ''
         apply.textContent='住进'+current.name
         for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.home===current.id))
       }
       for(const b of buttons) b.onclick=()=>{
         current=themes.find(t=>t.id===b.dataset.home)
         paint()
+      }
+      const group=panel.querySelector('#homeGroup')
+      group.onchange=()=>{
+        const index=Number(group.value)
+        panel.querySelector(".houseOptions").classList.toggle("sixHomes",index>0)
+        buttons.forEach((b,i)=>{
+          const section=i===0?0:Math.floor((i-1)/6)
+          b.hidden=group.value!=='' && section!==index
+        })
+        if(group.value!=='' && buttons[themes.indexOf(current)].hidden) {
+          current=themes[index*6+1]
+          paint()
+        }
+        panel.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
       }
       match.onchange=paint
       apply.onclick=()=>{

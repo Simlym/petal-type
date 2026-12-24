@@ -36,8 +36,14 @@ const Community = (() => {
       ['rocket','星际火箭舱'],['bamboo','熊猫竹舍'],['cookie','糖霜饼屋'],
       ['oasis','绿洲宫殿'],['express','雪山列车'],['toadstool','萤火蘑菇屋'],
       ['beacon','海角灯塔'],['dino','恐龙谷'],['hive','蜂蜜小屋'],
-      ['wizard','魔法书塔'],['rainbow','彩虹城堡'],['voyage','寻宝帆船']]
-      .map(([id,name])=>({id,name,desk:83,lamp:43,modular:true}))
+      ['wizard','魔法书塔'],['rainbow','彩虹城堡'],['voyage','寻宝帆船'],
+      ['paleo','化石研究所','古生物学家从化石里寻找远古生命的线索。'],
+      ['petClinic','动物医院','兽医检查小动物的身体，帮助它们恢复健康。'],
+      ['rescue','消防站','消防员练习救援，也教大家预防火灾。'],
+      ['starLab','星空天文台','天文学家用望远镜观察星空，记录天体的变化。'],
+      ['patisserie','甜品工坊','甜品师称量材料，试出松软可口的配方。'],
+      ['atelier','画家工作室','画家观察光影，调出窗外田野的颜色。']]
+      .map(([id,name,work])=>({id,name,work,desk:83,lamp:43,modular:true}))
   ]
   const modularPlans=plans.filter(p=>p.modular)
   const house=home=>plans.find(plan=>plan.id===home?.plan)

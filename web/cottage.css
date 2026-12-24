@@ -332,3 +332,35 @@ i.houseIcon{display:inline-block;flex:none;width:1.65em;height:1.65em;padding:0;
 #chooseHome{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.25em;padding:.2em .35em}
 #chooseHome span{font-size:.91em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chooseHome .houseIcon{margin:0;width:1.95em;height:1.95em}
+
+/* Career street */
+.facade:is(.paleo,.petClinic,.rescue,.starLab,.patisserie,.atelier){background-image:url(art/village-career.png)}
+.facade.petClinic{background-position:50% 0}
+.facade.rescue{background-position:100% 0}
+.facade.starLab{background-position:0 100%}
+.facade.patisserie{background-position:50% 100%}
+.facade.atelier{background-position:100% 100%}
+.houseArt:is(.paleo,.petClinic){background:url(art/rooms-field.png) 0 0/100% 201%}
+.houseArt:is(.rescue,.starLab){background:url(art/rooms-watch.png) 0 0/100% 201%}
+.houseArt:is(.patisserie,.atelier){background:url(art/rooms-atelier.png) 0 0/100% 202%}
+.houseArt:is(.petClinic,.starLab,.atelier){background-position:0 100%}
+.houseArt.paleo .potPlant{left:59%;top:58%}
+.houseArt.petClinic .potPlant{left:50%;top:52%}
+.houseArt.rescue .potPlant{left:58%;top:56%}
+.houseArt.starLab .potPlant{left:60%;top:54%}
+.houseArt.patisserie .potPlant{left:56%;top:60%}
+.houseArt.atelier .potPlant{left:59%;top:62%}
+.houseArt.paleo .rug-1{filter:saturate(.65)}
+.houseArt.petClinic .rug-1{filter:hue-rotate(112deg) saturate(.55)}
+.houseArt.rescue .rug-1{filter:hue-rotate(-42deg)}
+.houseArt.starLab .rug-1{filter:hue-rotate(195deg) brightness(.79)}
+.houseArt.patisserie .rug-1{filter:hue-rotate(-55deg) saturate(.6)}
+.houseArt.atelier .rug-1{filter:hue-rotate(226deg) saturate(.62)}
+.homeFilter{display:flex;align-items:center;gap:1em}
+.homeFilter #homeGroup{padding:.26em .65em;font-size:.9em}
+.homeChooser .houseOptions button[hidden],.jobNote:empty{display:none}
+.homeChooser:has(.jobNote:not(:empty)) .houseOptions{max-height:26vh}
+.jobNote{color:#166955;font-weight:bold;font-size:.9em}
+.homeChooser .houseOptions.sixHomes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.homeChooser .sixHomes button{min-width:0;font-size:.82em;padding:.4em .15em;white-space:nowrap}
+.homeChooser .sixHomes .houseIcon{width:min(4.8em,100%);height:auto;aspect-ratio:1}

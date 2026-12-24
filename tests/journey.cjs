@@ -30,9 +30,19 @@ async function check(browser) {
   const wonder=['beacon','dino','hive','wizard','rainbow','voyage']
   await page.selectOption('#streetNo','3')
   for(const theme of wonder) assert.equal(await page.locator('[data-locked].'+theme).count(),1)
+  const careers=['paleo','petClinic','rescue','starLab','patisserie','atelier']
+  await page.selectOption('#streetNo','4')
+  for(const theme of careers) assert.equal(await page.locator('[data-locked].'+theme).count(),1)
   await click('#ownHome')
   await click('#chooseHome')
-  assert.equal(await page.locator('[data-home]').count(),25)
+  assert.equal(await page.locator('[data-home]').count(),31)
+  await page.selectOption('#homeGroup','4')
+  assert.equal(await page.locator('[data-home]:visible').count(),6)
+  assert.ok(await page.locator(".houseOptions").evaluate(el=>el.scrollHeight<=el.clientHeight+1))
+  await click('[data-home=starLab]')
+  assert.match(await page.textContent('.jobNote'),/天文学家/)
+  await page.selectOption('#homeGroup','')
+  assert.equal(await page.locator('[data-home]:visible').count(),31)
   await click('[data-home=beacon]')
   await click('.homeChooser .closeLetter')
   assert.ok(await page.isVisible('#chooseHome .own'))
@@ -66,7 +76,7 @@ async function check(browser) {
   assert.match(await page.locator('[data-visit="2"]').getAttribute('class'),/forest/)
   assert.equal(await page.locator('[data-visit="2"] .homeTrim circle').count(),12)
   await click('[data-locked].igloo')
-  assert.equal(await page.locator('#movePlan option').count(),24)
+  assert.equal(await page.locator('#movePlan option').count(),30)
   await page.selectOption('#movePlan','balloon')
   await page.selectOption('#moveIn','0')
   await click('#confirmHome')
@@ -78,7 +88,7 @@ async function check(browser) {
     await click('#changePlan')
     await page.waitForSelector('.myRoom.'+plan)
   }
-  for(const plan of [...wonder,...discovery,'igloo','mill','gardenCourt','pumpkin','balloon','submarine']) {
+  for(const plan of [...careers,...wonder,...discovery,'igloo','mill','gardenCourt','pumpkin','balloon','submarine']) {
     await theme(plan)
     await click('#roomEdit')
     await click('#suitePicker')
@@ -87,7 +97,7 @@ async function check(browser) {
     assert.ok(await page.locator(".suitePreview [data-type=oakBed] svg").evaluate(el=>el.clientWidth>100))
     await page.locator('#upright').check()
     await page.locator('#placeSuite').check()
-    const atlas=wonder.includes(plan)?'wonder':discovery.includes(plan)?'discovery':'front'
+    const atlas=careers.includes(plan)?'career':wonder.includes(plan)?'wonder':discovery.includes(plan)?'discovery':'front'
     assert.equal(await page.locator('.suitePreview image[href="art/beds-'+atlas+'.png"]').count(),1)
     await click('#applySuite')
     assert.equal((await read()).people[0].home.pieces.find(p=>p.type==='oakBed').upright,true)
