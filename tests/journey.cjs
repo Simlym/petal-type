@@ -13,7 +13,6 @@ async function check(browser) {
   const community=async()=>{
     await click('#openLife')
     await click('[data-trip="cottage"]')
-    if(await page.isVisible('#friends')) await click('#friends')
     await click('#community')
   }
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
@@ -28,10 +27,8 @@ async function check(browser) {
   await click('nav [data-page=classroom]')
   await community()
   const wonder=['beacon','dino','hive','wizard','rainbow','voyage']
-  await page.selectOption('#streetNo','3')
   for(const theme of wonder) assert.equal(await page.locator('[data-locked].'+theme).count(),1)
   const careers=['paleo','petClinic','rescue','starLab','patisserie','atelier']
-  await page.selectOption('#streetNo','4')
   for(const theme of careers) assert.equal(await page.locator('[data-locked].'+theme).count(),1)
   await click('#ownHome')
   await click('#chooseHome')
@@ -52,6 +49,12 @@ async function check(browser) {
   assert.equal(await page.locator('.homeChooser .myRoom.dino .suite').count(),3)
   await click('#saveHome')
   await click('#roomEdit')
+  assert.equal(await page.locator('[data-suite]').count(),24)
+  assert.equal(await page.locator('[data-suite] .suite').count(),72)
+  assert.equal(await page.locator('[data-suite]').first().getAttribute('data-suite'),'dino')
+  await click('[data-suite="igloo"]')
+  assert.equal(await page.locator('.suitePreview image[href="art/set-north.png"]').count(),3)
+  await click('#cancelSuite')
   await click('#suitePicker')
   await page.check('#upright')
   await click('#applySuite')
@@ -65,14 +68,11 @@ async function check(browser) {
   assert.ok(await page.isVisible('.albumPreview .myRoom.dino'))
   await click('#visitRoom')
   assert.ok(await page.isVisible('.myRoom.dino image[href="art/beds-wonder.png"]'))
-  await click('#friends')
   assert.ok(await page.isVisible('#community .houseIcon.dino'))
   await click('#community')
   assert.ok(await page.isVisible('.residentHouse.dino'))
   const discovery=['rocket','bamboo','cookie','oasis','express','toadstool']
-  await page.selectOption('#streetNo','2')
   for(const theme of discovery) assert.equal(await page.locator('[data-locked].'+theme).count(),1)
-  await page.selectOption('#streetNo','1')
   assert.match(await page.locator('[data-visit="2"]').getAttribute('class'),/forest/)
   assert.equal(await page.locator('[data-visit="2"] .homeTrim circle').count(),12)
   await click('[data-locked].igloo')

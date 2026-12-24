@@ -50,6 +50,12 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 .story-grid button {border-radius:7px;position:relative;background:#c8ed7659;border:1px solid #f8ffa34d;box-shadow:inset 0 -5px #538f221c}
 .story-grid button:nth-child(even) {background:#41862a42}
 .story-grid button:hover {background:#fff7a9b0;outline:3px solid white;z-index:1}
+#story-cursor {
+  position:absolute;z-index:4;pointer-events:none;visibility:hidden;transform:translate(-50%,-50%);
+  width:clamp(42px,min(6vw,8vh),86px);aspect-ratio:1;filter:drop-shadow(0 0 2px white)
+}
+.story-field:has(#story-overlay[hidden]):has(.story-grid:hover,[data-seed][aria-pressed=true]:hover) #story-cursor:not(:empty) {visibility:visible}
+.story-field:has(#story-overlay[hidden]):has(#story-cursor:not([hidden],:empty)) :is(.story-grid,.story-grid button,[data-seed][aria-pressed=true]) {cursor:none}
 .story-grid .incoming:after {content:"◀";position:absolute;right:-25%;font-size:1.3em;color:#ffdb52;-webkit-text-stroke:1.5px #983c24}
 .story-unit {position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none}
 .story-unit .story-art {height:91%;transform-origin:bottom;animation:story-sway 2s infinite ease-in-out alternate}

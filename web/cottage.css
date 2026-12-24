@@ -86,6 +86,15 @@ div.roomPiece{pointer-events:none}
 .houseSprite.moreArt{background-image:url(art/cottage-more.png)}
 .cottage .shopTabs{display:grid;grid-template-columns:repeat(5,1fr);row-gap:.6em}
 .cottage .shopTabs [data-shelf="4"]{grid-row:span 2;grid-column:5}
+.cottage .shopTabs:has([data-shelf="-1"]) [data-shelf="4"]{grid-area:auto}
+.suiteGallery{flex:1 1 0;height:0;overflow:auto;display:flex;flex-direction:column;gap:.55em;padding:.25em}
+.suiteGallery>b{color:#865336;text-align:center;font-size:.9em}
+.suiteGallery button{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:.2em;padding:.55em;background:#fff1dc;border:1px solid #e4b88d;border-radius:1em;color:#754122}
+.suiteGallery button:first-of-type{background:#e4f6ed;border-color:#29836d}
+.suiteGallery button:hover,.suiteGallery button:focus-visible{outline:2px solid #29836d}
+.suiteGallery strong{grid-column:span 2;text-align:left}
+.suiteGallery small{color:#146955;font-weight:bold}
+.suiteGallery .houseSprite{min-width:0}
 .cottage .shopGrid .houseSprite{width:min(7cqw,9.3vh)}
 .cottage:not(.living) .roomTabs{gap:.25em;font-size:.94em}
 .cottage:not(.living) #roomEdit{padding:.4em 0}
@@ -95,13 +104,15 @@ div.roomPiece{pointer-events:none}
 .living .roomNote{position:relative;padding:0;gap:.75em;min-width:0;grid-template-columns:minmax(0,1fr)}
 .living .roomNote :is(select,button){width:100%;min-width:0;font:inherit;font-size:.94em;line-height:1.25;color:#73461f;background:#fff9e9;border:1px solid #cd9061;border-radius:.8em;padding:.48em .32em}
 .living .roomNote button{color:white;background:#227663;border-color:#206659}
-.living .roomMessage{left:62%;top:16%;z-index:1300}
+.living .roomMessage{position:absolute;left:62%;top:16%;z-index:1300}
 .living .roomPiece{cursor:pointer;touch-action:auto}
 .living .roomPiece:focus-visible{outline:3px dashed white}
 .myRoom:is(.evening)::after{content:"";position:absolute;inset:0;z-index:1250;background:radial-gradient(circle at 45% 58%,#ffb13d1a,#2d235f85 80%);pointer-events:none}
 .myRoom :is(#resident,#homePet,#homeFlower){position:absolute;padding:0;background:transparent;box-shadow:none;z-index:1070;filter:drop-shadow(0 2px 2px #62382044)}
-.myRoom #resident{left:30%;bottom:8%;width:18%;height:37%;pointer-events:none}
-#resident .figure{width:100%;height:100%;stroke:none;pointer-events:visiblePainted}
+.myRoom #resident{left:30%;bottom:8%;width:18%;height:37%;pointer-events:none;touch-action:none;cursor:grab;user-select:none}
+.living #resident:active{cursor:grabbing}
+.living #cottageMusic[aria-pressed=false]{background:#fff8e6;color:#764322;border-color:#cd9061}
+#resident .figure{touch-action:none;width:100%;height:100%;stroke:none;pointer-events:visiblePainted}
 .myRoom #homePet{left:56%;bottom:5%;width:14%;height:24%}
 .myRoom #homeFlower{right:5%;bottom:12%;width:11%;height:22%;transform-origin:bottom center}
 #homeFlower .plant{width:100%;height:100%;stroke:none}
@@ -112,27 +123,33 @@ div.roomPiece{pointer-events:none}
 }
 @keyframes roomWalk{0%,12%,90%,100%{left:56%}35%,50%{left:73%}70%,77%{left:48%}}
 
-/* Six doors per street, regardless of the roster size. */
-.lifeHub.village{padding:1.2vh 1.5cqw;gap:1.4vh;background:#fff0cd;font-size:min(2cqw,2.35vh);align-items:center}
-.streetBar,.giftRow{display:flex;align-items:center;justify-content:center;gap:.7em}
-.streetBar button,.streetBar select,.houseLetter :is(button,select){background:#197963;color:white;font:inherit;font-weight:bold;padding:.45em .85em;border-radius:1em}
-.streetBar select,.houseLetter select{background:#fffdf3;color:#764322;border:1px solid #c88b5c}
-.streetBar strong{font-size:1.35em;color:#7c4027;margin-inline:1em}
-.streetBar button:disabled,.houseLetter button:disabled{opacity:.58}
-.villageMap{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);width:min(100%,108vh);aspect-ratio:16/9;background:#e1b57c;gap:2px;border:3px solid #9e6140;border-radius:1em;overflow:hidden}
-.villageMap>button,.villageMap .vacant{display:flex;position:relative;align-items:center;justify-content:flex-end;flex-direction:column;background:transparent;padding:0 0 .6em;box-shadow:none;min-width:0}
+body[data-page=classroom] main:has(.village){width:96vw}
+.lifeHub.village{padding:1vh .8cqw;gap:1vh;background:#fff0cd;font-size:clamp(13px,1.55cqw,22px);height:76vh;justify-content:flex-start}
+.streetBar,.giftRow,.housingBar{display:flex;align-items:center;justify-content:center;gap:.7em}
+.streetBar{flex-wrap:wrap;gap:.5em}
+.streetBar button,.houseLetter :is(button,select){background:#197963;color:white;font:inherit;font-weight:bold;padding:.45em .75em;border-radius:1em}
+.houseLetter select{background:#fffdf3;color:#764322;border:1px solid #c88b5c}
+.streetBar strong{font-size:1.2em;color:#7c4027;margin-left:.45em}
+.streetBar #classCentre{margin-left:auto}
+.houseLetter button:disabled{opacity:.58}
+.villageMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));grid-auto-rows:max-content;align-content:start;overflow-y:auto;gap:.6cqw;border-radius:.8em}
+@container (max-width:720px){.housingBar{order:1;width:100%}}
+.villageMap [draggable=true]{cursor:grab;user-select:none}
+.villageMap .dragging{opacity:.55}
+.villageMap .dropTarget{outline:4px solid #ffcb4c;outline-offset:-5px}
+.villageMap>button{display:flex;position:relative;align-items:center;justify-content:flex-end;flex-direction:column;aspect-ratio:32/27;width:100%;border:2px solid #9e6140;overflow:hidden;min-width:0}
 .villageMap>button:hover,.villageMap>button:focus-visible{box-shadow:inset 0 0 0 4px #fff6ba}
 .villageMap .figure{position:absolute;height:46%;width:32%;bottom:18%;left:2%;stroke:none;filter:drop-shadow(0 2px 1px #54381870)}
+.villageMap .housePlaque{position:absolute;top:.42em;left:.45em;padding:.22em .65em;border:1px solid #ffdfa2;border-radius:1em;background:#583217eb;color:#fff8de;box-shadow:0 2px 3px #41240966;line-height:1.35;font-size:.95em}
 .villageMap span{position:relative;background:#fffae9;color:#713821;border:2px solid #98582e;box-shadow:0 3px #774124;border-radius:1.2em;padding:.32em .72em;display:flex;align-items:center;gap:.5em;max-width:96%}
 .villageMap b,.cottage #letter,.homeName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .villageMap em{color:#ac2b55;font-style:normal;white-space:nowrap}
-.villageMap .vacant{background:#f5dfb5}
 .emptyStreet{position:absolute;top:47%;background:#fff8df;padding:.7em 1.3em;border-radius:2em}
-.living .roomNote :is(#friends,#community){background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60}
+.living .roomNote #community{background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60}
 .visitingHome .homeName{background:#fff0ed;border-color:#be7791;color:#8a3454}
 .visitingHome .roomTabs button[aria-pressed=true]{background:#974466;box-shadow:0 3px #73314c}
 .visitingHome .roomTabs #letter{background:#fff0ed;color:#8a3454;box-shadow:0 3px #c27787}
-.visitingHome .visitTools #roomEdit{background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60;padding-inline:0}
+.living .visitTools :is(#roomEdit,#invite){background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60;padding-inline:0}
 .visitingHome .roomNote #returnHome{background:#974466;border-color:#803256}
 .roomTabs .homeName{height:2.65em;line-height:1.45;grid-column:1/-1;min-width:0;width:100%;color:#754122;background:#fff9ea;border:1px solid #cd9061;border-radius:.85em;font:inherit;font-size:.94em;padding:.5em .7em;text-overflow:ellipsis}
 .shopHead .homeName{max-width:40%;font-size:.9em}
@@ -147,22 +164,15 @@ div.roomPiece{pointer-events:none}
 #houseGuest small{position:absolute;bottom:-15%;left:50%;translate:-50% 0;background:#fff8dd;color:#923b52;border-radius:1em;padding:.18em .7em;white-space:nowrap;max-width:190%;overflow:hidden;text-overflow:ellipsis}
 .myRoom:has(#houseGuest) #homePet{left:69%;animation:none}
 .houseLetter.visitPanel[open]{width:min(94vw,34em);padding:1.3em 1.6em;gap:.85em}
-.visitPair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%;gap:.85em}
-.visitPair>span{color:#c64b68;font-size:1.35em}
-.visitPair>div{display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:center;text-align:left;padding:.6em;background:#e5f3e8;border-radius:1em;color:#156d57;column-gap:.45em}
-.visitPair #visitGuest{background:#ffebdf;color:#983f51}
-.visitPair .figure{grid-row:span 2;width:100%;height:4.3em;stroke:none}
-.visitPair b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}
-.visitPair small{align-self:end}
-.visitPanel .guestRow:not([hidden]),.visitActions:not([hidden]){display:flex;justify-content:center;gap:.6em;width:100%}
-.guestRow select{min-width:0;flex:1}
+.guestGrid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4em,1fr));width:100%;max-height:55vh;overflow:auto;padding:.3em;gap:.55em}
+.guestGrid button{display:grid;justify-items:center;background:#e5f3e8;color:#156d57;overflow-wrap:anywhere}
+.guestGrid button:is(:hover,:focus-visible){background:#fff0d4;color:#784029}
+.guestGrid .figure,.visitActions .figure{width:3.4em;height:4.3em;stroke:none}
+.visitActions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6em;width:100%}
 .visitActions button{color:#784029;background:#fff0d4}
 .houseLetter .classPrompt{width:100%;min-height:6em}
 .houseLetter .spelling{max-width:72%}
 .houseSprite.themed{background-image:url(art/themes.png)}
-.streetBar{gap:.48em}
-.streetBar strong{margin-inline:.2em}
-.streetBar button,.streetBar select{padding-inline:.65em}
 #classCentre,#themeShop{background:#994766;color:white;border-radius:1em}
 #themeShop{padding:.45em .7em}
 .classCentre .centreChoices{display:flex;gap:.55em;margin:.85em 0}
@@ -183,7 +193,6 @@ div.roomPiece{pointer-events:none}
 .myRoom .sceneChip,.roomPopup{position:absolute;z-index:1260;color:#713e23;background:#fff8e9f5;border:1px solid #bd8359;border-radius:1em;box-shadow:0 3px 8px #64341733;font:inherit;font-size:.88em;line-height:1.35;padding:.42em .8em}
 .myRoom :is(#waterHere,#plantHere.sceneChip){right:2%;bottom:2%;width:19%;padding-inline:0;background:#197963;color:white;font-variant-numeric:tabular-nums;white-space:nowrap}
 .roomPopup:not([hidden]){display:grid;gap:.6em;padding:.65em;background:#fff5dd}
-#friendMenu{left:calc(100% + .6em);bottom:0;width:92%;z-index:1310}
 #flowerMenu{right:2%;bottom:34%;width:30%}
 #flowerMenu :is(button,select){min-width:0;font:inherit;padding:.45em;border:1px solid #d29564;border-radius:.7em;background:#fffcf1;color:#754122}
 #flowerMenu #plantHere{color:white;background:#197963}
@@ -191,7 +200,7 @@ div.roomPiece{pointer-events:none}
 #dropNote:not(:empty){animation:roomNotice 1.4s forwards}
 @media (prefers-reduced-motion:no-preference){
   body:not(.still) .living .roomTabs button{transition:background-color .2s,color .2s,box-shadow .2s}
-  body:not(.still) .living #resident{transition:left .24s}
+  body:not(.still) .living #resident[data-motion=run]{transition:left .65s ease-in-out,bottom .65s ease-in-out}
   body:not(.still) #dropNote:not(:empty){animation:roomNotice 1.4s forwards,dropRise 1.4s forwards}
   body:not(.still) #dropNote:not(:empty)::after{content:"💧";position:absolute;left:50%;top:100%;animation:waterFall .55s forwards}
 }
@@ -211,21 +220,17 @@ div.roomPiece{pointer-events:none}
 .houseArt.moon .potPlant{left:43%;top:37%}
 .houseArt.sea .potPlant{left:9%;top:36%}
 .houseArt.iris .potPlant{left:51%;top:35%}
-.housingBar{display:flex;align-items:center;gap:1em;color:#754122}
-.housingBar button{background:#a33961;color:white;padding:.38em 1em;border-radius:1em}
-.village:has(.housingBar) .villageMap{width:min(100%,98vh)}
+.housingBar button{background:#a33961;color:white}
 i.houseIcon,.villageMap .facade{background:url(art/village-houses.png) 0 0/300% 200%}
-.villageMap .facade{padding-bottom:.35em;font-size:.9em}
+.villageMap .facade{padding-bottom:.35em;font-size:min(.9em,14px)}
 .facade.own{background-image:url(art/neighborhood.png);background-position:100% 100%}
 .facade.moon{background-position:50% 0}
 .facade.sea{background-position:100% 0}
 .facade.iris{background-position:0 100%}
 .facade.berry{background-position:50% 100%}
 .facade.music{background-position:100% 100%}
-.villageMap .facade[aria-pressed=true]{box-shadow:inset 0 0 0 .45em #ffcb4c}
-.villageMap .facade[aria-pressed=true] span,.villageMap [data-assign] span,.facade.residentHouse span{background:#176d59;border-color:#124d41;color:white}
-.villageMap :is([aria-pressed=true],[data-assign],.own) em{color:#fff3b8}
-.villageMap .facade:disabled{filter:saturate(.48);cursor:default}
+.villageMap [data-assign] span,.facade.residentHouse span{background:#176d59;border-color:#124d41;color:white}
+.villageMap :is([data-assign],.residentHouse) em{color:#fff3b8}
 .housingBar span{color:#943956;font-weight:bold}
 
 .houseArt:is(.berry,.music){background:url(art/friend-annex.png) 0 0/100% 200%}

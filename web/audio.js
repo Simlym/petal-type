@@ -49,7 +49,11 @@ window.PetalAudio = (() => {
     pop: [[0, 2, .35, .052, 13]],
     leak: [[0, 4, .51, .042, -7], [.12, -3, .55, .034, -4]]
   }
-  let track = themes.meadow
+  let firstTheme = 'meadow', currentTheme = firstTheme, loopMode = 'single', playlist = []
+  // Keep the music boost separate so loud passages don't duck key sounds.
+  const musicBoost = 8
+  let musicGain, musicLevel = musicBoost
+  let effectsGain, effectsLevel = 1, musicDuck
   // Eight bars, each voiced from bass to treble, with a little answering melody.
   const chords = [
     [-24, -5, 4, 7], [-19, -3, 2, 7], [-15, 0, 4, 7], [-19, -5, 2, 4],
@@ -74,7 +78,7 @@ window.PetalAudio = (() => {
     const out = context.createGain()
     const stereo = context.createStereoPanner()
     stereo.pan.value = pan
-    out.connect(stereo).connect(limiter)
+    out.connect(stereo).connect(group === 'music' ? musicGain : group === 'sfx' ? effectsGain : limiter)
     const sources = []
     const voice = {
       fade() {
@@ -263,9 +267,18 @@ window.PetalAudio = (() => {
     if (music) {
       if (nextBeat < now) nextBeat = now + 0.04
       while (nextBeat < now + 0.15) {
+        const track = themes[currentTheme]
         track.play(Math.floor(musicStep / track.steps), musicStep % track.steps, nextBeat)
         musicStep = (musicStep + 1) % (track.steps * 8)
         nextBeat += 30 / track.bpm
+        if (musicStep === 0 && playlist.length > 1) {
+          if (loopMode === 'list') {
+            currentTheme = playlist[(playlist.indexOf(currentTheme) + 1) % playlist.length]
+          } else if (loopMode === 'shuffle') {
+            const others = playlist.filter(name => name !== currentTheme)
+            currentTheme = others[Math.floor(Math.random() * others.length)]
+          }
+        }
       }
     }
     if (demo && demo.time < now) demo.time = now
@@ -287,6 +300,21 @@ window.PetalAudio = (() => {
       limiter.threshold.value = -16
       limiter.knee.value = 8
       limiter.ratio.value = 8
+      musicGain = context.createGain()
+      musicGain.gain.value = musicLevel
+      const musicLimiter = context.createDynamicsCompressor()
+      musicLimiter.threshold.value = -9
+      musicLimiter.knee.value = 6
+      musicLimiter.ratio.value = 12
+      musicDuck = context.createGain()
+      musicGain.connect(musicLimiter).connect(musicDuck).connect(context.destination)
+      effectsGain = context.createGain()
+      effectsGain.gain.value = effectsLevel
+      const effectsLimiter = context.createDynamicsCompressor()
+      effectsLimiter.threshold.value = -13
+      effectsLimiter.knee.value = 6
+      effectsLimiter.ratio.value = 12
+      effectsGain.connect(effectsLimiter).connect(context.destination)
       const master = context.createGain()
       master.gain.value = 0.48
       limiter.connect(master).connect(context.destination)
@@ -304,14 +332,25 @@ window.PetalAudio = (() => {
 
   return {
     unlock,
-    settings(background, effects, theme = 'meadow') {
-      const selected = Object.hasOwn(themes, theme) ? themes[theme] : themes.meadow
+    volume(level) {
+      musicLevel = musicBoost * level * level
+      if (musicGain) musicGain.gain.setTargetAtTime(musicLevel, context.currentTime, 0.015)
+    },
+    effectsVolume(level) {
+      effectsLevel = 5 * level * level
+      if (effectsGain) effectsGain.gain.setTargetAtTime(effectsLevel, context.currentTime, 0.015)
+    },
+    settings(background, effects, theme = 'meadow', mode = 'single', tracks = []) {
+      const selected = Object.hasOwn(themes, theme) ? theme : 'meadow'
+      playlist = tracks
       music = background
       sfx = effects
-      if (!music || track !== selected) {
+      // Reapplying settings on focus must preserve the playlist position.
+      if (!music || firstTheme !== selected || loopMode !== mode) {
         silence('music')
         nextBeat = musicStep = 0
-        track = selected
+        firstTheme = currentTheme = selected
+        loopMode = mode
       }
       if (!sfx) silence('sfx')
       schedule()
@@ -326,20 +365,29 @@ window.PetalAudio = (() => {
       } else if (context) unlock()
     },
     hit(index) {
-      if (context && sfx) play('sfx', hits[index % hits.length], context.currentTime, 1.05, 0.078)
+      if (!context || paused || !sfx || !effectsLevel) return
+      const now = context.currentTime
+      if (music) {
+        // Each keystroke postpones recovery without restarting the fade.
+        const gain = musicDuck.gain
+        gain.cancelAndHoldAtTime(now)
+        gain.setTargetAtTime(0.55, now, 0.025)
+        gain.setTargetAtTime(1, now + 0.32, 0.25)
+      }
+      play('sfx', hits[index % hits.length], now, 1.05, 0.078)
     },
     cue(name) {
       if (!context || paused || !sfx || !Object.hasOwn(cues, name)) return
       const now = context.currentTime
       for (const [delay, pitch, duration, volume, bend] of cues[name]) {
-        play('sfx', pitch, now + delay, duration, volume, 0, bend)
+        play('sfx', pitch, now + delay, duration, volume * 0.75, 0, bend)
       }
     },
     win() {
       if (!context || !sfx) return
       const start = context.currentTime + 0.14
       ;[4, 7, 12, 16, 19].forEach((pitch, i) => {
-        play('sfx', pitch, start + i * 0.115, i === 4 ? 2.3 : 1.45, 0.078, (i - 2) * 0.12)
+        play('sfx', pitch, start + i * 0.115, i === 4 ? 2.3 : 1.45, 0.05, (i - 2) * 0.12)
       })
     },
     instrument(name) {

@@ -123,6 +123,7 @@ window.GardenStory = (() => {
   }
   function start(level,endless=false,missed=null) {
     phase='ready'
+    selected=null
     review=missed
     completed=0
     lastShot=-1
@@ -142,20 +143,32 @@ window.GardenStory = (() => {
       ${cards.map((i,k)=>{
         const [name,cost,unlock,tip]=seeds[i]||['铲子',0,1,'开战前全退，开战后退一半']
         const locked=!endless && level<unlock
-        return `<button data-seed="${i}" title="${locked?'第 '+unlock+' 关解锁':i===0&&battle.chapter===1?'每 8 秒产 15 阳光':tip}" ${locked?'disabled':''}>
-        <small>${(k+1)%10}</small>${i===-1?'♠':seedArt(i)}<span>${name}<br>${locked?unlock+' 关':cost||'移除'}</span></button>`
+        return `<button data-seed="${i}" aria-pressed="false" title="${locked?'第 '+unlock+' 关解锁':i===0&&battle.chapter===1?'每 8 秒产 15 阳光':tip}" ${locked?'disabled':''}>
+        <small>${(k+1)%10}</small>${i===-1?StoryArt.shovel:seedArt(i)}<span>${name}<br>${locked?unlock+' 关':cost||'移除'}</span></button>`
       }).join('')}</div>
       <div class="story-grid">${Array.from({length:45},(_,i)=>`<button class="${battle.water(i)?'water-tile':''}" aria-label="第 ${Math.floor(i/9)+1} 行第 ${i%9+1} 列"></button>`).join('')}</div>
+      <span id="story-cursor" aria-hidden="true" hidden></span>
       <div id="story-overlay" hidden></div></div>
-      <div class="story-foot"><b id="story-prompt"></b><span id="story-info"></span><button id="story-go">开始守卫</button></div>`
+      <div class="story-foot"><b id="story-prompt">点击左侧卡片选择植物</b><span id="story-info"></span><button id="story-go">开始守卫</button></div>`
     tiles=[...root().querySelectorAll('.story-grid button')]
     tiles.forEach((tile,i)=>tile.onclick=()=>{
       if (!['ready','play'].includes(phase)) return
+      if (selected===null) return note('请先选择植物或铲子')
       const error=battle.plant(i,selected)
       if (!error && selected>=0 && selected!==4) audio.cue('sprout')
       note(error||hint())
       render()
     })
+    const cursor=$('#story-cursor')
+    const field=cursor.parentElement
+    field.onpointermove=e=>{
+      cursor.hidden=e.pointerType==='touch'
+      if (cursor.hidden) return
+      const rect=field.getBoundingClientRect()
+      cursor.style.left=(e.clientX-rect.left-field.clientLeft)+'px'
+      cursor.style.top=(e.clientY-rect.top-field.clientTop)+'px'
+    }
+    field.onpointerleave=()=>{cursor.hidden=true}
     root().querySelectorAll('[data-seed]').forEach(el=>el.onclick=()=>select(+el.dataset.seed))
     $('#story-map').onclick=()=>map()
     $('#story-pause').onclick=pause
@@ -166,7 +179,6 @@ window.GardenStory = (() => {
       note('输入下方高亮字母，收集阳光并攻击小虫。')
       resume()
     }
-    select(1)
     note(hint())
     render()
   }
@@ -174,6 +186,7 @@ window.GardenStory = (() => {
     const button=$('[data-seed="'+i+'"]')
     if (!button || button.disabled) return
     selected=i
+    $('#story-cursor').replaceChildren(button.querySelector('.story-art').cloneNode(true))
     root().querySelectorAll('[data-seed]').forEach(el=>el.setAttribute('aria-pressed',el===button))
     note(button.title)
     if (phase==='ready') $('#story-prompt').textContent=button.title

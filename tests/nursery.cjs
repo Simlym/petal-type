@@ -97,7 +97,6 @@ async function check(browser) {
   if(await page.isVisible('#homeFlower')) await click('#homeFlower')
   await click('#plantHere')
   await click('#leaveGarden')
-  if(await page.isVisible('#friends')) await click('#friends')
   await click('#community')
   await click('#classGarden')
   assert.match(await page.textContent('.gardenRow'),/郁金香 ×1/)

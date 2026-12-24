@@ -10,7 +10,7 @@ const storageKey = 'petalType.v4'
 const defaults = {music: false, effects: true, mute: false, animate: true, step: 570,
   learn: 0, song: 0, runs: {}, awards: {}, page: 'learn',
   correct: 0, attempts: 0, weak: {}, waterings: 0, instrument: 'bell',
-  difficulty: 0, records: {}, theme:'auto'}
+  difficulty: 0, records: {}, theme:'auto', loopMode:'single', musicVolume:100, effectsVolume:80}
 function validState(saved) {
   return saved && Number.isInteger(saved.learn) && Number.isInteger(saved.song) &&
       lessons[saved.learn] && songs[saved.song] && saved.runs && saved.awards &&
@@ -28,7 +28,11 @@ try {
 } catch { unreadable = true; $('#saveError').hidden = false }
 const instruments = {bell: '八音盒', piano: '钢琴', harp: '竖琴', flute: '长笛'}
 const themes = {off:'关闭', auto:'跟随场景', meadow:'花园午后', sky:'晚安星星', pond:'荷叶舞曲', road:'晨光小路', rally:'海风冲刺', orchard:'花园巡逻', campus:'早安校园'}
+const playlist = Object.keys(themes).filter(name => name !== 'off' && name !== 'auto')
 if (!Object.hasOwn(themes, state.theme) || state.theme === 'off') state.theme = 'auto'
+if (!['single','list','shuffle'].includes(state.loopMode)) state.loopMode = 'single'
+if (!Number.isInteger(state.musicVolume) || state.musicVolume < 0 || state.musicVolume > 100) state.musicVolume = 100
+if (!Number.isInteger(state.effectsVolume) || state.effectsVolume < 0 || state.effectsVolume > 100) state.effectsVolume = 80
 if (!Object.hasOwn(instruments, state.instrument)) state.instrument = 'bell'
 if (![0,1,2].includes(state.difficulty)) state.difficulty = 0
 state.records = Object.fromEntries(Object.entries(state.records || {}).filter(([id,n]) =>
@@ -65,11 +69,61 @@ for (const row of ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL;', 'ZXCVBNM,./', ' '])
   }
 }
 
+// The classroom replaces its contents when entering or leaving a house.
+let cottageTrack, lastCottage=null, cottageFailed=false
+const cottageEnabled=()=>state.cottageMusic ?? (state.music && state.theme==='auto')
+function inCottage() {
+  return page==='classroom' && !!$('#classroom > .cottage')
+}
+new MutationObserver(()=>{
+  const current=$('#classroom > .cottage')
+  if(current!==lastCottage) {
+    lastCottage=current
+    audioSettings()
+  }
+}).observe($('#classroom'),{childList:true})
+$('#classroom').addEventListener('click',e=>{
+  if(!e.target.closest('#cottageMusic')) return
+  state.cottageMusic=cottageFailed || !cottageEnabled()
+  cottageFailed=false
+  save()
+  audioSettings()
+})
+function applyMusicVolume() {
+  const level = state.musicVolume / 100
+  audio.volume(level)
+  if (cottageTrack) cottageTrack.volume = level
+}
 function audioSettings() {
   const scene = page === 'arcade' ? Arcade.theme() : page === 'classroom' ? 'campus' : 'meadow'
-  audio.settings(state.music && !['song','library','studio'].includes(page) && scene !== 'paused',
-    state.effects, state.theme === 'auto' ? (scene === 'paused' ? 'meadow' : scene) : state.theme)
-  audio.pause(state.mute || document.hidden || !document.hasFocus())
+  const house=inCottage(), enabled=cottageEnabled()
+  const paused=state.mute || document.hidden || !document.hasFocus()
+  const toggleMusic=$('#cottageMusic')
+  if(toggleMusic) {
+    toggleMusic.setAttribute('aria-pressed',String(enabled))
+    toggleMusic.textContent='♫ 小屋音乐 · '+(enabled?(state.mute?'已静音':'开'):'关')
+  }
+  const playCottage = house && enabled && !paused
+  if (playCottage && !cottageTrack) {
+    cottageTrack=new Audio('cottage.mp3')
+    cottageTrack.loop=true
+  }
+  applyMusicVolume()
+  audio.effectsVolume(state.effectsVolume / 100)
+  if(playCottage) {
+    cottageFailed=false
+    if(cottageTrack.paused) cottageTrack.play().catch(error=>{
+      if(error.name!=='AbortError' && inCottage() && $('#cottageMusic')) {
+        cottageFailed=true
+        $('#cottageMusic').textContent='♫ 点击重试'
+      }
+    })
+  } else cottageTrack?.pause()
+  const fixedTheme=state.theme!=='auto' && state.cottageMusic==null
+  audio.settings((!house || fixedTheme) && state.music && !['song','library','studio'].includes(page) && scene !== 'paused',
+    state.effects, state.theme === 'auto' ? (scene === 'paused' ? 'meadow' : scene) : state.theme,
+    state.loopMode, playlist)
+  audio.pause(paused)
   const toggle = $('#sound')
   toggle.innerHTML = icon(state.mute ? 'mute' : 'speaker')
   toggle.title = state.mute ? '打开声音' : '全部静音'
@@ -520,7 +574,20 @@ function settings() {
       <label>${icon('music')}背景音乐<select name="theme">
         ${Object.entries(themes).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}
       </select></label>
-      <label>${icon('speaker')}按键与过关音效<input type="checkbox" name="effects" ${state.effects?'checked':''}></label>
+      <label>${icon('restart')}循环模式<select name="loopMode">
+        <option value="single">单曲循环</option><option value="list">列表循环</option><option value="shuffle">随机播放</option>
+      </select></label>
+      <label>${icon('speaker')}音乐音量
+        <input type="range" name="musicVolume" aria-label="音乐音量" min="0" max="100" value="${state.musicVolume}">
+        <span id="volumeValue">${state.musicVolume}%</span>
+      </label>
+      <div class="effectsRow">
+        <label>${icon('speaker')}按键与过关
+          <input type="range" name="effectsVolume" aria-label="按键与过关音量" min="0" max="100" value="${state.effectsVolume}" ${state.effects?'':'disabled'}>
+          <span id="effectsValue">${state.effectsVolume}%</span>
+        </label>
+        <input type="checkbox" name="effects" aria-label="按键与过关音效" ${state.effects?'checked':''}>
+      </div>
       <label>${icon('leaf')}小猫与按键动画<input type="checkbox" name="animate" ${state.animate?'checked':''}></label>
       <label>${icon('play')}乐曲示范速度<select name="step">
         <option value="780">慢慢听</option><option value="570">正常</option><option value="390">轻快</option>
@@ -540,12 +607,32 @@ function settings() {
   </div>`)
   $('.options select[name="step"]').value = state.step
   $('.options select[name="theme"]').value = state.music ? state.theme : 'off'
+  $('.options select[name="loopMode"]').value = state.loopMode
+  const effectsSlider = $('.options input[name="effectsVolume"]')
+  effectsSlider.oninput = () => {
+    state.effectsVolume = effectsSlider.valueAsNumber
+    $('#effectsValue').textContent = state.effectsVolume + '%'
+    audio.effectsVolume(state.effectsVolume / 100)
+  }
+  $('.options input[name="musicVolume"]').oninput = event => {
+    state.musicVolume = event.target.valueAsNumber
+    $('#volumeValue').textContent = state.musicVolume + '%'
+    applyMusicVolume()
+  }
   $('.options').onchange = event => {
     const el = event.target
+    if (el.name === 'musicVolume') return save()
+    if (el === effectsSlider) {
+      audio.hit(0)
+      return save()
+    }
+    if (el.name === 'effects') effectsSlider.disabled = !el.checked
     if (el.name === 'theme') {
+      delete state.cottageMusic
       state.music = el.value !== 'off'
       if (state.music) state.theme = el.value
-    } else state[el.name] = el.type === 'checkbox' ? el.checked : +el.value
+    } else if (el.name === 'loopMode') state.loopMode = el.value
+    else state[el.name] = el.type === 'checkbox' ? el.checked : +el.value
     document.body.classList.toggle('still', !state.animate)
     Huahua.reset()
     audioSettings()
@@ -555,7 +642,8 @@ function settings() {
   $('#settingsHelp').onclick = () => {
     $('article').innerHTML = `<h2>使用帮助</h2>
       <p>用实体键盘练习时，请切到英文输入法，无需按 Shift。</p>
-      <p>背景音乐用于闯关和游戏，乐曲的琴声单独播放。</p>
+      <p>列表循环和随机播放从所选曲目或当前场景配乐开始，之后轮播七首背景音乐。成长小屋的专属配乐始终单曲循环。</p>
+      <p>音乐音量也控制小屋配乐。调整按键与过关音量可试听按键声。打字时背景音乐会暂时降低，停止输入后自动恢复。乐曲示范音量独立。</p>
       <p>点主界面右上角的喇叭可全部静音。</p>
       <div class="choices"><button class="primary" id="helpBack">返回设置</button></div>`
     $('#helpBack').onclick = settings

@@ -13,7 +13,6 @@ async function check(browser) {
   const community=async()=>{
     await click('#openLife')
     await click('[data-trip="cottage"]')
-    if(await page.isVisible('#friends')) await click('#friends')
     await click('#community')
   }
   const fits=async()=>assert.ok(await page.evaluate(()=>document.querySelector('#classroom').getBoundingClientRect().bottom<=innerHeight && document.documentElement.scrollWidth<=innerWidth))
@@ -36,7 +35,7 @@ async function check(browser) {
   await click('#buildHall')
   assert.equal((await read()).life.coins,200)
   for(let i=0;i<4;i++) await click('#buildHall')
-  assert.ok(await page.isVisible('#useHall'))
+  assert.ok(await page.isVisible('.hallComplete'))
   await click('[data-centre="1"]')
   await click('[data-theme="2"]')
   await click('#buySet')
@@ -56,7 +55,7 @@ async function check(browser) {
   await page.reload()
   await community()
   await click('#classCentre')
-  assert.ok(await page.isVisible('#useHall'))
+  assert.ok(await page.isVisible('.hallComplete'))
   await click('[data-centre="2"]')
   await page.selectOption('#memoryPage','0')
   assert.ok(await page.isVisible('.classCentre [data-type="theme-8"]'))

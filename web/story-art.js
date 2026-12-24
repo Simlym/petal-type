@@ -74,5 +74,14 @@ window.StoryArt = (() => {
       <rect x="64" y="61" width="32" height="31" rx="7" fill="#ffe186"/>
       <path d="M80 69L88 77L80 85L72 77Z" fill="#37ced0"/>
     </g></svg>`
-  return {defs,sprite,chest}
+  const shovel=`<svg class="story-art" viewBox="0 0 100 100" aria-hidden="true">
+    <g transform="rotate(40 50 50)" stroke="#593b36" stroke-width="3.2" stroke-linejoin="round">
+      ${path('M44 18H56V66H44Z','wood')}
+      <path fill-rule="evenodd" fill="${fill('berry')}" d="M35 1H65Q69 1 68 7Q66 27 50 27Q34 27 32 7Q31 1 35 1ZM41 9H59Q57 19 50 19Q43 19 41 9Z"/>
+      ${path('M44 49H56L59 57L75 59Q76 88 50 101Q24 88 25 59L41 57Z','ice')}
+      <path d="M50 61V89Q65 80 68 65Z" fill="#42699a" opacity=".4" stroke="none"/>
+      <path d="M32 66Q33 75 39 81" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      ${oval(50,56,3,3,'honey')}
+    </g></svg>`
+  return {defs,sprite,chest,shovel}
 })()
