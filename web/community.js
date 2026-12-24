@@ -34,11 +34,16 @@ const Community = (() => {
     ...[['igloo','极光冰屋'],['mill','向日葵风车'],['gardenCourt','江南小院'],
       ['pumpkin','南瓜暖屋'],['balloon','云端气球'],['submarine','珊瑚潜艇'],
       ['rocket','星际火箭舱'],['bamboo','熊猫竹舍'],['cookie','糖霜饼屋'],
-      ['oasis','绿洲宫殿'],['express','雪山列车'],['toadstool','萤火蘑菇屋']]
+      ['oasis','绿洲宫殿'],['express','雪山列车'],['toadstool','萤火蘑菇屋'],
+      ['beacon','海角灯塔'],['dino','恐龙谷'],['hive','蜂蜜小屋'],
+      ['wizard','魔法书塔'],['rainbow','彩虹城堡'],['voyage','寻宝帆船']]
       .map(([id,name])=>({id,name,desk:83,lamp:43,modular:true}))
   ]
   const modularPlans=plans.filter(p=>p.modular)
   const house=home=>plans.find(plan=>plan.id===home?.plan)
+  function thumbnail(home) {
+    return `<i aria-hidden="true" class="facade houseIcon ${house(home)?.id || 'own'}"></i>`
+  }
   const planChoices=current=>plans.map(plan=>
     `<option value="${plan.id}" ${plan===current?'selected':''}>${plan.name}</option>`).join('')
   // Each atlas reserves six styles × 200 plots. Keep older IDs stable even
@@ -114,7 +119,7 @@ const Community = (() => {
     const {root,students,esc,log,visit,shuffle}=options
     const {waiting,keys,pending,total,unlocked,goal}=board
     const plan=plotPlan(id)
-    const preview=`<i class="houseArt ${plan.id}" role="img" aria-label="${plan.name}卧室"></i>`
+    const preview=`<div class="housePair">${thumbnail({plan:plan.id})}<i class="houseArt ${plan.id}" role="img" aria-label="${plan.name}卧室"></i></div>`
     const panel=document.createElement('dialog')
     panel.className='houseLetter visitPanel housing'
     panel.setAttribute('aria-label','好友小屋')
@@ -134,6 +139,7 @@ const Community = (() => {
         <button id="confirmHome">确认入住并拜访</button><small role="status">也可以稍后回来分配小屋。</small>`)
       get('#movePlan').onchange=e=>{
         const chosen=house({plan:e.target.value})
+        get('.houseIcon').className='facade houseIcon '+chosen.id
         get('.houseArt').className='houseArt '+chosen.id
         get('.houseArt').setAttribute('aria-label',chosen.name+'卧室')
       }
@@ -243,7 +249,7 @@ const Community = (() => {
       <div class="villageMap">${Array.from({length:6},(_,i)=>{
         const n=start+i,id=order[n],p=occupants.get(id)
         if(id===undefined || !students.length) return '<div class="vacant"></div>'
-        const plan=id && p?house(p.home):plotPlan(id), ready=pending.has(id)
+        const plan=id===0?house(options.log):p?house(p.home):plotPlan(id), ready=pending.has(id)
         const available=p || ready
         const inactive=!p && (!board.waiting.length || (!ready && !keys && !goal))
         const action=arranging?`data-swap-home="${n}" ${moving===n?'aria-pressed="true"':''} ${moving===-1 && !available?'disabled':''}`:
@@ -251,7 +257,7 @@ const Community = (() => {
         const label=p?.resident?'我的小屋':p?esc(p.name):plan.name
         const status=arranging?(moving===n?'已选':moving>=0?'换位':''):
           p?.resident?'回家':p?`Lv.${level(p)+1} ♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?'':ready?'分配':keys?'选房':'挑战'
-        return `<button ${action} data-door="${n}" class="facade ${plan?.id || 'own'}">
+        return `<button ${action} data-door="${n}" class="facade ${plan?.id || 'own'}${id===0?' residentHouse':''}" title="${plan?.name || '我的小屋'}">
           ${p && !p.resident?decorations(p)+Characters.draw(p,true):''}
           <span><b>${n+1} · ${label}</b>${status?`<em>${status}</em>`:''}</span>
         </button>`
@@ -472,5 +478,5 @@ const Community = (() => {
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
     })
   }
-  return {street,letter,modularPlans,decorations,points,wishes,host,taskName,task,house,ladder,address}
+  return {street,letter,plans,thumbnail,modularPlans,decorations,points,wishes,host,taskName,task,house,ladder,address}
 })()

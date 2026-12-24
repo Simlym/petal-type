@@ -23,7 +23,8 @@ async function check(browser) {
     save()
     const people=Array.from({length:41},(_,i)=>({name:['小雨','小雨','乐乐','明明','可可','小兰'][i%6],gender:'未设置',role:i===40?'老师':'同学',py:'xiao yu',lit:false}))
     people[1].resident=true
-    Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'一班',people,life:{coins:60}}))
+    // Preserve the original six-style street order when opening a legacy classroom.
+    Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'一班',people,life:{coins:60,streetOrder:Array.from({length:40},(_,i)=>i)}}))
   })
   await click('nav [data-page=classroom]')
   await community()

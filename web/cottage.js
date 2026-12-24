@@ -54,7 +54,7 @@ const Cottage = (() => {
   const starter=['oakBed','lamp','desk']
   function recommended(plan,upright=false) {
     // The carriage has a lower wall/floor seam than the other bedrooms.
-    const offset=plan.id==='express'?7:0
+    const offset=plan.id==='express'?7:['beacon','dino','voyage','rainbow'].includes(plan.id)?4:0
     return [upright?[16,64+offset]:[18,65+offset],[upright?34:41,63+offset],[83,62+offset]]
   }
   function styleStarter(pieces,plan) {
@@ -124,15 +124,16 @@ const Cottage = (() => {
     if(row>=0 && col>=0) {
       if(col===0 && upright) {
         const n=row%6, next=row>=6
-        const file=next?'beds-discovery':'beds-front'
-        const split=next?508:501
+        const file=['beds-front','beds-discovery','beds-wonder'][Math.floor(row/6)]
+        const split=[501,508,497][Math.floor(row/6)]
         const x=next?n%3*512:[31,512,993][n%3], y=n<3?0:split
         return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:100%;height:100%" viewBox="${x} ${y} 512 ${n<3?split:1024-split}"><image width="1536" height="1024" href="art/${file}.png"/></svg></i>`
       }
       // Atlas columns have different widths to fit the bed and narrow lamp.
       const [file,left,right]=[
         ['north',610,960],['autumn',610,960],['sky',610,960],
-        ['orbit',660,910],['oasis',647,902],['rail',651,902]
+        ['orbit',660,910],['oasis',647,902],['rail',651,902],
+        ['coast',637,900],['spell',618,900],['sail',644,904]
       ][Math.floor(row/2)]
       const [x,w]=[[0,left],[left,right-left],[right,1536-right]][col]
       const ratio=col===1?(100*w/512)+'%':'100%'
@@ -165,7 +166,7 @@ const Cottage = (() => {
   }
   function preview(log,badge) {
     setup(log)
-    return scene(log,badge,0,false)
+    return scene(log,badge,0,false,null,null,'',Community.house(log))
   }
   // The centre shares the profile wallet, but public fixtures never enter a private inventory.
   function centre({log,save,day,esc,badge,students},tab=0,room=0,done=()=>{}) {
@@ -208,7 +209,7 @@ const Cottage = (() => {
       const entry=album[page]
       const today=day()
       const totals=Learning.totals()
-      const record=entry || {date:today,room,correct:totals.correct,awards:Object.keys(state.awards).length,
+      const record=entry || {date:today,plan:log.plan,room,correct:totals.correct,awards:Object.keys(state.awards).length,
         hearts:students.reduce((n,p)=>n+Community.points(p),0),level:log.level,season:season(log),
         pieces:log.pieces.filter(p=>p.point?.room===room),placed:log.placed,furniture:log.furniture,sticker:badge()}
       const view={...record,level:Math.min(3,count(record.level))}
@@ -217,7 +218,7 @@ const Cottage = (() => {
       const choose=(key,names,active)=>`<div class="centreChoices">${names.map((s,i)=>`<button data-${key}="${i}" aria-pressed="${i===active}">${s}</button>`).join('')}</div>`
       const action=(id,label,disabled)=>`<button id="${id}" ${disabled?'disabled':''}>${label}</button>`
       const preview=tab===0?display(ids.slice(0,stage),r):tab===1?display(set,4):
-        scene(view,typeof record.sticker==='string'?esc(record.sticker):'',record.room,false)
+        scene(view,typeof record.sticker==='string'?esc(record.sticker):'',record.room,false,null,null,'',Community.house(view))
       hall.innerHTML=`<div class="nurseryHead"><strong>班级中心</strong><span>🪙 ${log.coins} 校园币</span><button id="closeCentre">完成</button></div>
         ${choose('centre',['公共建设','主题套装','成长纪念册'],tab)}
         <div class="centreBody">${preview}<div class="centreSide">
@@ -402,7 +403,58 @@ const Cottage = (() => {
     const trips=['打字闯关','我的花园','校园萌宠','收藏册','校园词语','复习易错词','我的花园','音乐小屋']
     function residentLabel() {
       const p=guest()
-      return '<strong class="homeName">'+(p?door+' 号 · '+esc(p.name)+(owner?'家':'（我）'):'我的小屋')+'</strong>'
+      const title=p?door+' 号 · '+esc(p.name)+(owner?'家':'（我）'):'我的小屋'
+      return owner?`<strong class="homeName">${title}</strong>`:
+        `<button class="homeName" id="chooseHome" title="选择我的住宅主题" aria-label="${title} · 换房">${Community.thumbnail(log)}<span>${title}</span></button>`
+    }
+    function chooseHome() {
+      const panel=document.createElement('dialog')
+      panel.className='houseLetter homeChooser'
+      panel.setAttribute('aria-label','我的住宅主题')
+      const themes=[{id:'',name:'最初的小屋'},...Community.plans]
+      let current=Community.house(log) || themes[0], draft
+      panel.innerHTML=`<button class="closeLetter" aria-label="关闭">×</button>
+        <strong>选一套自己的小屋</strong><div class="housePair"></div>
+        <div class="houseOptions">${themes.map(t=>`<button data-home="${t.id}">${Community.thumbnail({plan:t.id})}${t.name}</button>`).join('')}</div>
+        <label><input type="checkbox"> 同时换上推荐床、灯柜和书桌，并重排这三件</label>
+        <button id="saveHome"></button>`
+      root.append(panel)
+      const pair=panel.querySelector('.housePair'), match=panel.querySelector('input')
+      const apply=panel.querySelector('#saveHome')
+      const buttons=panel.querySelectorAll('[data-home]')
+      function paint() {
+        match.disabled=!current.modular
+        draft={...log,plan:current.id,pieces:snapshot()}
+        setup(draft)
+        if(current.modular && match.checked) styleStarter(draft.pieces,current)
+        pair.innerHTML=Community.thumbnail(draft)+preview(draft,badge())
+        apply.textContent='住进'+current.name
+        for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.home===current.id))
+      }
+      for(const b of buttons) b.onclick=()=>{
+        current=themes.find(t=>t.id===b.dataset.home)
+        paint()
+      }
+      match.onchange=paint
+      apply.onclick=()=>{
+        panel.close()
+        const old=log.plan, pieces=log.pieces
+        log.plan=draft.plan
+        log.pieces=draft.pieces
+        if(!save()) {
+          log.plan=old
+          log.pieces=pieces
+          return render('主题未保存，已恢复原来的布置')
+        }
+        history.length=0
+        room=category=0
+        render(current.modular && draft.pieces.some(p=>p.type==='oakBed' && !p.point)?'新床在我的仓库里，可在装修时摆放':'已入住'+current.name)
+      }
+      panel.querySelector('.closeLetter').onclick=()=>panel.close()
+      panel.onclose=()=>panel.remove()
+      paint()
+      panel.showModal()
+      panel.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
     }
     function sceneControls(f) {
       if(owner || !outdoors()) return ''
@@ -414,7 +466,7 @@ const Cottage = (() => {
           <span id="dropNote" aria-live="polite"></span>`:'<button class="sceneChip" id="plantHere">种植园</button>'
     }
     function controls() {
-      const community='<button id="community">成长社区</button>'
+      const community=`<button id="community">${Community.thumbnail(log)}成长社区</button>`
       if(owner) return `<div class="visitTools"><button id="roomEdit">帮忙布置</button>${community}</div>
         <button id="returnHome">‹ 回到我家</button>`
       return `${students.length>1?`<button id="friends" aria-controls="friendMenu" aria-expanded="false">好友</button>
@@ -482,6 +534,7 @@ const Cottage = (() => {
           }
         }
       }
+      if(!owner) get('chooseHome').onclick=chooseHome
       if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,esc,log,save,items,types,sprite,flowers,
         changeTheme:plan=>{
           const old=home.plan, before=snapshot()
@@ -551,8 +604,8 @@ const Cottage = (() => {
         sofa:'跳上了沙发',swing:'坐上了秋千',couch:'在沙发上伸懒腰',tea:'来参加下午茶',bench:'坐在长椅上晒太阳'}
       for(const el of root.querySelectorAll('button[data-piece]')) {
         const piece=find(+el.dataset.piece), type=piece.type
-        if(owner && (type==='oakBed' || Object.hasOwn(routes,type) || type.startsWith('theme-') || type.startsWith('bloom-'))) {
-          el.title=owner.name+'的'+name(piece)
+        if(type==='oakBed' || (owner && (Object.hasOwn(routes,type) || type.startsWith('theme-') || type.startsWith('bloom-')))) {
+          el.title=(owner?owner.name+'的':'')+name(piece)
           el.setAttribute('aria-label',el.title)
           el.onclick=()=>note(el.title)
           continue
@@ -604,7 +657,7 @@ const Cottage = (() => {
     }
     function currentScene() {
       return scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,
-        owner?'🌻':badge(),room,editing,trial,selected,editing?'':(owner && !room?Community.decorations(owner):'')+residents(),owner && Community.house(owner.home))
+        owner?'🌻':badge(),room,editing,trial,selected,editing?'':(owner && !room?Community.decorations(owner):'')+residents(),Community.house(home))
     }
     function switchRoom() {
       const stage=root.querySelector('.myRoom')
@@ -648,7 +701,7 @@ const Cottage = (() => {
           <span class="roomMessage" role="status">${message}</span>
         </div>
         ${editing?`<div class="houseShop" ${trial?'inert':''}>
-          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':owner?'同学仓库':'我的仓库'}</button>${owner?(room===0 && Community.house(home).modular?'<button id="suitePicker">推荐搭配</button>':residentLabel()):'<button id="themeShop">套装</button>'}<b>${owner?'我的币 ':''}🪙 ${log.coins}</b></div>
+          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':owner?'同学仓库':'我的仓库'}</button>${room===0 && Community.house(home)?.modular?'<button id="suitePicker">推荐搭配</button>':owner?residentLabel():''}${owner?'':'<button id="themeShop">套装</button>'}<b>${owner?'我的币 ':''}🪙 ${log.coins}</b></div>
           ${warehouse?'':`<div class="shopTabs">${categories.map((s,i)=>`<button data-shelf="${i}" aria-pressed="${category===i}">${s}</button>`).join('')}</div>`}
           ${catalog()}
         </div>`:''}

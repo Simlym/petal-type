@@ -67,7 +67,7 @@ const Campus = (() => {
     function choices(ids) {
       return ids.map(id=>{
         const [title,hint,icon]=activity(id)
-        return `<button data-trip="${id}" title="${hint}"><i aria-hidden="true">${icon}</i>${title}</button>`
+        return `<button data-trip="${id}" title="${hint}">${id==='cottage'?Community.thumbnail(data.life):`<i aria-hidden="true">${icon}</i>`}${title}</button>`
       }).join('')
     }
     function landmarks() {
@@ -75,7 +75,7 @@ const Campus = (() => {
         const style=`--x:${x}%;--y:${y}%;--area:${color}`
         const first=ids[0]
         return `<button class="landmark${first===0?' school':''}" data-trip="${first}" style="${style}">
-          <span>${name}</span></button>`
+          <span>${ids.includes('cottage')?Community.thumbnail(data.life):''}${name}</span></button>`
       }).join('')
     }
     function directory() {
