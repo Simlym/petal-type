@@ -134,7 +134,7 @@ div.roomPiece{pointer-events:none}
 .visitingHome .roomTabs #letter{background:#fff0ed;color:#8a3454;box-shadow:0 3px #c27787}
 .visitingHome .visitTools #roomEdit{background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60;padding-inline:0}
 .visitingHome .roomNote #returnHome{background:#974466;border-color:#803256}
-.roomTabs .homeName{grid-column:1/-1;min-width:0;width:100%;color:#754122;background:#fff9ea;border:1px solid #cd9061;border-radius:.85em;font:inherit;font-size:.94em;padding:.5em .7em;text-overflow:ellipsis}
+.roomTabs .homeName{height:2.65em;line-height:1.45;grid-column:1/-1;min-width:0;width:100%;color:#754122;background:#fff9ea;border:1px solid #cd9061;border-radius:.85em;font:inherit;font-size:.94em;padding:.5em .7em;text-overflow:ellipsis}
 .shopHead .homeName{max-width:40%;font-size:.9em}
 .roomMessage:not(:empty){z-index:1400}
 .houseLetter[open]{display:grid;justify-items:center;gap:.7em;padding:1.6em;width:min(95vw,32em);font-size:min(2.45vh,18px);overflow:auto}
@@ -329,6 +329,6 @@ i.houseIcon{display:inline-block;flex:none;width:1.65em;height:1.65em;padding:0;
 .houseOptions .houseIcon{width:4em;height:4em;border-radius:.5em}
 .homeChooser label{display:flex;align-items:center;gap:.45em;font-size:.9em}
 .homeChooser label:has(input:disabled){visibility:hidden}
-#chooseHome{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.35em;padding:.25em .45em}
-#chooseHome span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chooseHome .houseIcon{margin:0;width:2.15em;height:2.15em}
+#chooseHome{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.25em;padding:.2em .35em}
+#chooseHome span{font-size:.91em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chooseHome .houseIcon{margin:0;width:1.95em;height:1.95em}
