@@ -268,3 +268,26 @@ div.roomPiece{pointer-events:none}
 .suiteLayout{display:flex;gap:1em;align-items:center}
 .suiteLayout label{display:flex;align-items:center;gap:.3em}
 .suiteLayout label:has(input:disabled){opacity:.55}
+
+/* Discovery street */
+.villageMap .facade:is(.rocket,.bamboo,.cookie,.oasis,.express,.toadstool){background-image:url(art/village-discovery.png)}
+.facade.bamboo{background-position:50% 0}
+.facade.cookie{background-position:100% 0}
+.facade.oasis{background-position:0 100%}
+.facade.express{background-position:50% 100%}
+.facade.toadstool{background-position:100% 100%}
+.houseArt:is(.rocket,.bamboo){background:url(art/rooms-orbit.png) 0 0/100% 201%}
+.houseArt:is(.cookie,.oasis){background:url(art/rooms-oasis.png) 0 0/100% 201%}
+.houseArt:is(.express,.toadstool){background:url(art/rooms-rail.png) 0 0/100% 201%}
+.houseArt:is(.bamboo,.oasis,.toadstool){background-position:0 100%}
+.houseArt.rocket .potPlant{left:60%;top:53%}
+.houseArt.bamboo .potPlant{left:54%;top:57%}
+.houseArt.cookie .potPlant{left:57%;top:60%}
+.houseArt.oasis .potPlant{left:59%;top:60%}
+.houseArt.express .potPlant{left:60%;top:57%}
+.houseArt.toadstool .potPlant{left:51%;top:62%}
+.houseArt.rocket .rug-1{filter:hue-rotate(207deg) saturate(.7)}
+.houseArt:is(.bamboo,.toadstool) .rug-1{filter:hue-rotate(50deg) saturate(.65)}
+.houseArt.cookie .rug-1{filter:hue-rotate(-65deg) saturate(.7)}
+.houseArt.oasis .rug-1{filter:hue-rotate(130deg)}
+.houseArt.express .rug-1{filter:hue-rotate(-38deg) brightness(.8)}

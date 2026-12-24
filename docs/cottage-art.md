@@ -40,3 +40,9 @@ Single transparent PNG sprite sheet, square format. Exactly 4 columns and 4 rows
 set-north、set-autumn、set-sky 与背景顺序一致，透明图集每行按床、灯柜、书桌排列。样式使用家具实例的 skin 字段保存。测试见 tests/journey.cjs。
 
 主题床有横摆与床头靠墙竖摆两种透视。后者使用 beds-front.png，方向保存在床的 upright 字段。基础款橡木床只提供横摆。
+
+## 探索主题住宅
+
+第三组街道包含星际火箭舱、熊猫竹舍、糖霜饼屋、绿洲宫殿、雪山列车和萤火蘑菇屋。外观使用 village-discovery.png，空房与配套家具使用 rooms- 和 set- 开头的 orbit、oasis、rail 图集，竖床使用 beds-discovery.png。原始 PNG 直接嵌入桌面程序。
+
+每组六款预留 1200 个地块编号，新增一组时按顺序追加，保留旧地块、已入住的房型和已有街道顺序。小班或已排满的街道也可以在确认入住或「查看心愿」中选择全部主题。切换住宅时保留家具；选择「帮忙布置 → 推荐搭配 → 整套推荐」后，可单独调整床、灯柜、书桌，再确认保存。

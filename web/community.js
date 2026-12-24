@@ -32,16 +32,23 @@ const Community = (() => {
     {id:'sea',name:'海湾小屋',desk:19,lamp:74}, {id:'iris',name:'紫藤花园',desk:47,lamp:86},
     {id:'berry',name:'草莓小屋',desk:18,lamp:81}, {id:'music',name:'琴声小筑',desk:82,lamp:15},
     ...[['igloo','极光冰屋'],['mill','向日葵风车'],['gardenCourt','江南小院'],
-      ['pumpkin','南瓜暖屋'],['balloon','云端气球'],['submarine','珊瑚潜艇']]
+      ['pumpkin','南瓜暖屋'],['balloon','云端气球'],['submarine','珊瑚潜艇'],
+      ['rocket','星际火箭舱'],['bamboo','熊猫竹舍'],['cookie','糖霜饼屋'],
+      ['oasis','绿洲宫殿'],['express','雪山列车'],['toadstool','萤火蘑菇屋']]
       .map(([id,name])=>({id,name,desk:83,lamp:43,modular:true}))
   ]
   const modularPlans=plans.filter(p=>p.modular)
   const house=home=>plans.find(plan=>plan.id===home?.plan)
   const planChoices=current=>plans.map(plan=>
     `<option value="${plan.id}" ${plan===current?'selected':''}>${plan.name}</option>`).join('')
-  // IDs 1–1200 include unassigned unlocks from the original six designs.
-  const plotPlan=id=>id?plans[(id>1200?6:0)+(id-1)%6]:null
-  const defaultPlot=id=>id%12>=6?1200+id+1:id
+  // Each atlas reserves six styles × 200 plots. Keep older IDs stable even
+  // when a pending unlock was saved before the next atlas existed.
+  const block=6*200
+  const plotPlan=id=>id?plans[6*Math.floor((id-1)/block)+(id-1)%6]:null
+  function defaultPlot(id) {
+    const atlas=Math.floor(id/6)%(plans.length/6)
+    return atlas?atlas*block+id+1:id
+  }
   // A class can have 200 students, even if everyone chooses the same style.
   const validPlot=id=>Number.isInteger(id) && id>0 && id<=200*plans.length
   function ladder(students,log) {
@@ -67,7 +74,7 @@ const Community = (() => {
     }
     for(const p of unmatched) {
       const index=plans.indexOf(house(p.home))
-      let id=(index>=6?1200:0)+index%6+1
+      let id=Math.floor(index/6)*block+index%6+1
       while(occupants.has(id) || pending.has(id)) id+=6
       occupants.set(id,p)
     }

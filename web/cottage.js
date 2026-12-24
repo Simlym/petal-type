@@ -52,13 +52,18 @@ const Cottage = (() => {
   }
   // Styles belong to the three starter pieces. Changing a style never adds a duplicate.
   const starter=['oakBed','lamp','desk']
-  const recommended=[[18,65],[41,63],[83,62]]
+  function recommended(plan,upright=false) {
+    // The carriage has a lower wall/floor seam than the other bedrooms.
+    const offset=plan.id==='express'?7:0
+    return [upright?[16,64+offset]:[18,65+offset],[upright?34:41,63+offset],[83,62+offset]]
+  }
   function styleStarter(pieces,plan) {
+    const layout=recommended(plan)
     starter.forEach((type,index)=>{
       const p=pieces.find(item=>item.type===type)
       if(!p) return
       p.skin=plan.id
-      p.point=position(p,0,...recommended[index])
+      p.point=position(p,0,...layout[index])
     })
   }
   function setup(log) {
@@ -118,13 +123,19 @@ const Cottage = (() => {
     const row=skin?Community.modularPlans.findIndex(p=>p.id===skin):-1
     if(row>=0 && col>=0) {
       if(col===0 && upright) {
-        const x=[31,512,993][row%3], y=row<3?0:501
-        return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:100%;height:100%" viewBox="${x} ${y} 512 ${row<3?501:523}"><image width="1536" height="1024" href="art/beds-front.png"/></svg></i>`
+        const n=row%6, next=row>=6
+        const file=next?'beds-discovery':'beds-front'
+        const split=next?508:501
+        const x=next?n%3*512:[31,512,993][n%3], y=n<3?0:split
+        return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:100%;height:100%" viewBox="${x} ${y} 512 ${n<3?split:1024-split}"><image width="1536" height="1024" href="art/${file}.png"/></svg></i>`
       }
       // Atlas columns have different widths to fit the bed and narrow lamp.
-      const file=['north','autumn','sky'][Math.floor(row/2)]
-      const [x,w]=[[0,610],[610,350],[960,576]][col]
-      const ratio=col===1?'68%':'100%'
+      const [file,left,right]=[
+        ['north',610,960],['autumn',610,960],['sky',610,960],
+        ['orbit',660,910],['oasis',647,902],['rail',651,902]
+      ][Math.floor(row/2)]
+      const [x,w]=[[0,left],[left,right-left],[right,1536-right]][col]
+      const ratio=col===1?(100*w/512)+'%':'100%'
       const height=col===1?'100%':(51200/w)+'%'
       return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:${ratio};height:${height}" viewBox="${x} ${row%2*512} ${w} 512" preserveAspectRatio="none"><image width="1536" height="1024" href="art/set-${file}.png"/></svg></i>`
     }
@@ -310,7 +321,7 @@ const Cottage = (() => {
       const preview=()=>{
         upright.disabled=!selects[0].value
         if(upright.disabled) upright.checked=false
-        const layout=upright.checked?[[16,64],[34,63],[83,62]]:recommended
+        const layout=recommended(plan,upright.checked)
         pieces.forEach((p,i)=>{
           if(!p) return
           p.skin=selects[i].value

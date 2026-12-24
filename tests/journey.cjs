@@ -27,11 +27,14 @@ async function check(browser) {
   })
   await click('nav [data-page=classroom]')
   await community()
+  const discovery=['rocket','bamboo','cookie','oasis','express','toadstool']
+  await page.selectOption('#streetNo','2')
+  for(const theme of discovery) assert.equal(await page.locator('[data-locked].'+theme).count(),1)
   await page.selectOption('#streetNo','1')
   assert.match(await page.locator('[data-visit="2"]').getAttribute('class'),/forest/)
   assert.equal(await page.locator('[data-visit="2"] .homeTrim circle').count(),12)
   await click('[data-locked].igloo')
-  assert.equal(await page.locator('#movePlan option').count(),12)
+  assert.equal(await page.locator('#movePlan option').count(),18)
   await page.selectOption('#movePlan','balloon')
   await page.selectOption('#moveIn','0')
   await click('#confirmHome')
@@ -43,7 +46,7 @@ async function check(browser) {
     await click('#changePlan')
     await page.waitForSelector('.myRoom.'+plan)
   }
-  for(const plan of ['igloo','mill','gardenCourt','pumpkin','balloon','submarine']) {
+  for(const plan of [...discovery,'igloo','mill','gardenCourt','pumpkin','balloon','submarine']) {
     await theme(plan)
     await click('#roomEdit')
     await click('#suitePicker')
@@ -52,7 +55,8 @@ async function check(browser) {
     assert.ok(await page.locator(".suitePreview [data-type=oakBed] svg").evaluate(el=>el.clientWidth>100))
     await page.locator('#upright').check()
     await page.locator('#placeSuite').check()
-    assert.equal(await page.locator('.suitePreview image[href="art/beds-front.png"]').count(),1)
+    const atlas=discovery.includes(plan)?'discovery':'front'
+    assert.equal(await page.locator('.suitePreview image[href="art/beds-'+atlas+'.png"]').count(),1)
     await click('#applySuite')
     assert.equal((await read()).people[0].home.pieces.find(p=>p.type==='oakBed').upright,true)
     assert.equal((await read()).people[0].home.pieces.find(p=>p.type==='desk').skin,plan)
