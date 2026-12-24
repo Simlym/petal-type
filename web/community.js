@@ -266,20 +266,22 @@ const Community = (() => {
   }
   const groups=['经典小屋','旅行','探索','奇遇','职业梦想']
   function street(options,view) {
-    const {root,header,bind,students,esc,visit,day,manage}=options
+    const {header,bind,students,esc,visit,day,manage}=options
+    const root=view.host || options.root
     const board=neighborhood(students,options.log)
     const {occupants,pending,keys,total:count,unlocked,goal}=board
     const {order}=board
     const progress=keys?'可用钥匙选房':goal?`挑战 ${goal} 键/分`:pending.size?'点小屋分配好友':''
-    root.innerHTML=header('','cottage')+`<div class="lifeHub village">
+    root.innerHTML=(view.host?'':header('成长社区'))+`<div class="${view.host?'townStreet':'lifeHub village'}">
+
       <div class="streetBar">
-        <button id="ownHome">‹ 我的小屋</button>
-        <strong>成长社区</strong>
+        ${view.host?'<button id="backSchool">‹ 回学校</button>':'<button id="ownHome">‹ 我的小屋</button>'}
+        ${view.host?'<strong>成长社区</strong>':''}
         ${students.length?`<div class="housingBar"><span role="status">${count?`已解锁 ${unlocked}/${count}　${board.waiting.length?progress:''}`:''}</span></div>`:
           '<button id="addNeighbors">添加同学</button>'}
         <button id="classCentre">班级中心</button><button id="classGarden">班级花园</button>
       </div>
-      <div class="villageMap">${order.map((id,n)=>{
+      <div class="villageMap" aria-label="社区门牌">${order.map((id,n)=>{
         const p=occupants.get(id)
         const plan=id===0?house(options.log):p?house(p.home):plotPlan(id), ready=pending.has(id)
         const available=p || ready
@@ -288,18 +290,22 @@ const Community = (() => {
         const houseName=plan?.name || '最初的小屋'
         const label=p?.resident?'我的小屋':p?esc(p.name):houseName
         const status=p?.resident?'回家':p?`Lv.${level(p)+1} ♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?(occupants.size>1?'换房':'预览'):ready?'分配':keys?'选房':'挑战'
-        return `<button ${action} ${available?'draggable="true"':''} data-door="${n}" class="facade ${plan?.id || 'own'}${id===0?' residentHouse':''}" title="${houseName}">
-          ${p && !p.resident?decorations(p)+Characters.draw(p,true):''}
-          ${p?`<b class="housePlaque">${n+1} · ${houseName}</b>`:''}
-          <span><b>${p?label:`${n+1} · ${label}`}</b>${status?`<em>${status}</em>`:''}</span>
+        const art=`facade ${plan?.id || 'own'}`
+        const figure=p && !p.resident?decorations(p)+Characters.draw(p,true):''
+        const plaque=`${n+1} · ${houseName}`
+        const actionName=view.host && !available && !inactive?'建房':status
+        return `<button ${action} ${available?'draggable="true"':''} data-door="${n}" class="${view.host?'townPlot':art}${id===0?' residentHouse':''}" title="${houseName}">
+          ${view.host?`<i class="${art}">${figure}</i>`:figure}
+          ${p?`<b class="housePlaque">${plaque}</b>`:''}
+          <span><b>${p?label:plaque}</b><em>${actionName}</em></span>
         </button>`
       }).join('')}</div>
     </div>`
-    bind()
+    if(!view.host) bind()
     const get=id=>root.querySelector('#'+id)
     const map=root.querySelector('.villageMap')
     map.scrollTop=view.scrollTop || 0
-    root.querySelector('.village').addEventListener('click',()=>{
+    map.parentElement.addEventListener('click',()=>{
       view.scrollTop=map.scrollTop
     },true)
     function swap(moving,target) {
@@ -352,7 +358,8 @@ const Community = (() => {
     })
     get('classCentre').onclick=options.centre
     get('classGarden').onclick=options.publicGarden
-    get('ownHome').onclick=()=>visit(null)
+    if(view.host) get('backSchool').onclick=view.back
+    else get('ownHome').onclick=()=>visit(null)
     if(!students.length) get('addNeighbors').onclick=manage
     root.querySelectorAll('[data-visit]').forEach(el=>el.onclick=()=>{
       const person=students[+el.dataset.visit]

@@ -3,6 +3,7 @@
 .campusBar:has(#openLife){gap:.48em}
 .campusBar:has(#openLife) button{padding-inline:.78em}
 .lifeBar #wallet{margin-left:auto;background:#ffebae;color:#814b1a}
+.lifeBar strong:has(.houseIcon){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .album.lifeHub{padding:2vh 3%;min-height:76vh}
 .albumBody{display:grid;grid-template-columns:min(40%,52vh) 1fr;gap:2cqw;align-items:stretch}
 .albumPreview{align-self:center;border-radius:1.3em;background:#fffdf1;box-shadow:0 5px #946744}

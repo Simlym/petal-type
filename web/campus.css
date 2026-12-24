@@ -224,9 +224,46 @@
 body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;padding:0}
 #classroom:has(> .campusVista) {display:flex;flex-direction:column;height:calc(100dvh - var(--header))}
 #classroom:has(> .campusVista) :is(.mapBar,.daily) {border-radius:0;border-inline:0;box-shadow:none;padding-inline:1.5vw}
-.campusVista {flex:1;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;background:#c3e6b0}
-.campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
-.campusVista:before,.campusVista:after {content:'';position:absolute;inset-block:0;width:max(0px,50% - 102.5vh);z-index:-1;
-  background:url(art/campus-garden.png) left center/1050% 100%;transform:scaleX(-1)}
-.campusVista:before {left:0}
-.campusVista:after {right:0;background-position:right center}
+.campusVista {flex:1;min-height:0;display:flex;overflow:hidden;background:#c3e6b0;
+  --gutter:max(0px,50cqw - 102.5vh);--mapFooter:clamp(56px,8.5vh,80px)}
+@container (max-width:720px){.campusVista {--mapFooter:82px}}
+.campusVista.panning,.campusVista.panning * {cursor:grabbing;user-select:none}
+.schoolSide,.district {flex:0 0 100%;min-width:0;position:relative;isolation:isolate;overflow:hidden}
+.schoolSide {display:grid;grid-template-rows:minmax(0,1fr) var(--mapFooter)}
+.campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0 auto;border:0;border-radius:0;box-shadow:none}
+.schoolSide:before {content:'';position:absolute;inset:0 auto var(--mapFooter) 0;width:var(--gutter);z-index:-1;
+  background:url(art/campus-garden.png) left center/205vh 100%;transform:scaleX(-1)}
+/* Start the landscape at the actual illustration edge, including any wide-screen margin. */
+.district {overflow:visible}
+.districtHost {height:100%;overflow:hidden}
+.townStreet {height:100%;display:flex;flex-direction:column;user-select:none}
+.districtLawn,.district:before,.district:after {position:absolute;top:0;left:calc(-1 * var(--gutter));
+  width:calc(100% + var(--gutter));height:calc(100% - var(--mapFooter));z-index:-1;pointer-events:none}
+.districtLawn {stroke:none;z-index:-2}
+#grassPatch {width:256px;height:60px}
+/* Continue the skyline and reflect the edge of the school onto the lawn. */
+.district:before,.district:after {content:'';background:url(art/campus-garden.png) right center/100% 100%;transform:scaleX(-1)}
+.district:before {mask-image:linear-gradient(black 9%,transparent 16%)}
+.district:after {background-size:min(100cqw,205vh) 100%;background-repeat:no-repeat;
+  mask-image:linear-gradient(to left,black,transparent 4cqw)}
+.townStreet .streetBar {order:1;flex:0 0 var(--mapFooter);padding:0 1.5vw;background:#fffcf0;
+  border-block:2px solid #966b4b;font-size:clamp(13px,1.4cqw,20px)}
+.schoolSide .daily {grid-template-columns:auto .8fr repeat(4,1fr) auto;gap:.5em;font-size:min(1.6cqw,2.2vh,21px)}
+.schoolSide .daily [data-trip] {padding-inline:.25em}
+.campusVista :is(#returnDistrict,#backSchool) {white-space:nowrap;font-size:clamp(13px,1.4cqw,20px);
+  background:#197963;color:white;font-weight:bold;border-radius:1em;padding:.45em .75em}
+.campusVista :is(#returnDistrict,#backSchool):hover,.townStreet .streetBar button:hover {background:#125442}
+.townStreet .villageMap {flex:1;min-height:0;border-radius:0;padding:1.7cqw 2.1cqw;gap:1.5cqw 1.8cqw;
+  grid-template-columns:repeat(auto-fill,minmax(max(154px,12cqw),1fr));
+  overscroll-behavior:contain;scrollbar-color:#648e48 #e1efae}
+.townStreet .villageMap>.townPlot {justify-content:flex-start;aspect-ratio:1;border:0;padding:0;
+  overflow:visible;background:none;box-shadow:none;font-size:clamp(13px,1.06cqw,19px);border-radius:1em}
+.townPlot .facade {position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16%;
+  border:3px solid #fff5d5;box-shadow:0 3px 0 #86613c,0 6px 10px #34551b66}
+.townPlot:is(:hover,:focus-visible,.dropTarget) .facade {border-color:#ffdd61;outline:3px solid #ba6b28}
+.townPlot.residentHouse .facade {border-color:#ffe478}
+.townStreet .townPlot.residentHouse span {background:#176d59;color:white;border-color:#124d41}
+.townStreet .townPlot .facade {font-size:inherit}
+.townStreet .townPlot .figure {bottom:calc(5% + 2.35em);height:38%;left:0}
+.townStreet .townPlot .housePlaque {top:5%;left:6%;font-size:.88em;max-width:88%;background:#50351ad9}
+.townStreet .townPlot span {position:absolute;bottom:5%;max-width:94%;padding:.28em .5em;line-height:1.3}

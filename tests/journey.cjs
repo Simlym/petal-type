@@ -60,7 +60,7 @@ async function check(browser) {
   await click('#applySuite')
   await click('#roomEdit')
   await page.reload()
-  assert.ok(await page.isVisible('.landmark .houseIcon.dino'))
+  assert.equal(await page.locator('.landmark .houseIcon').count(),0)
   await click('#openLife')
   assert.ok(await page.isVisible('[data-trip="cottage"] .houseIcon.dino'))
   await click('[data-trip="cottage"]')
@@ -68,7 +68,7 @@ async function check(browser) {
   assert.ok(await page.isVisible('.albumPreview .myRoom.dino'))
   await click('#visitRoom')
   assert.ok(await page.isVisible('.myRoom.dino image[href="art/beds-wonder.png"]'))
-  assert.ok(await page.isVisible('#community .houseIcon.dino'))
+  assert.ok(await page.isVisible('.lifeBar .houseIcon.dino'))
   await click('#community')
   assert.ok(await page.isVisible('.residentHouse.dino'))
   const discovery=['rocket','bamboo','cookie','oasis','express','toadstool']

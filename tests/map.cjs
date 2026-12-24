@@ -12,7 +12,7 @@ async function check(browser) {
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   await click('nav [data-page=classroom]')
   const groups={'教学楼':[0],'图书馆':[8,10,15,11],'操场':[5,6,16],'校门口':[4,9,7],
-    '生活小屋':['closet',14,'cottage'],'食堂':[13,12]}
+    '生活小屋':['closet',14],'食堂':[13,12]}
   const openPlace=name=>page.locator('.landmark').filter({hasText:name}).click()
   const places={0:'.seats',4:'.morning',5:'.playtime',6:'.runner',7:'.parcel',8:'.scene8',9:'.scene9',
     10:'[data-chapter]',11:'.scene11',12:'.shopSlip',13:'.tray',14:'.outingChoices .petPal',15:'.outingChoices',
@@ -69,10 +69,13 @@ async function check(browser) {
   await click('#campusHome')
   await click('#openLife')
   assert.deepEqual((await ids('.directory [data-trip]')).sort(),expected)
-  for(const [name,group] of Object.entries(groups)){
+  for(const [name,group] of Object.entries({...groups,'成长社区':['cottage']})){
     const row=page.locator('.directoryRow').filter({hasText:name})
     assert.deepEqual(await row.locator('button').evaluateAll(bs=>bs.map(b=>b.dataset.trip)),group.map(String))
   }
+  await click('[data-trip="cottage"]')
+  assert.equal((await page.textContent('.lifeBar strong')).trim(),'我的成长小屋')
+  assert.equal(await page.locator('.sceneTabs').count(),0)
   await click('#campusHome')
   for(const [name,group] of Object.entries(groups)) {
     await openPlace(name)

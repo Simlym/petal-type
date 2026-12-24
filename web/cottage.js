@@ -262,10 +262,10 @@ const Cottage = (() => {
     draw()
     hall.showModal()
   }
-  function open(options,owner=null,street={scrollTop:0},room=0) {
-    const {log,root,header,bind,leave,save,badge,students,esc,day}=options
-    leave()
-    const visit=p=>open(options,p,street)
+  function neighborhood(options,view) {
+    const {log,students,esc,save}=options
+    // A visit replaces the entire map. Keep only the street position for the indoor shortcut.
+    const visit=p=>open(options,p,{scrollTop:view.scrollTop,fromDistrict:!!view.host || view.fromDistrict})
     function changeHouse(person,plan,match) {
       const previous=person.home
       person.home={...structuredClone(previous),plan:plan.id}
@@ -275,8 +275,25 @@ const Cottage = (() => {
       person.home=previous
       return false
     }
-    const neighborhood=()=>Community.street({...options,visit,preview,changeHouse,centre:()=>centre(options),publicGarden:()=>Nursery.open({log,students,esc,save,tab:3,done:neighborhood})},street)
-    if(owner && (!students.includes(owner) || owner.resident || !Community.house(owner.home))) return neighborhood()
+    function refresh() {
+      view.updateBalance?.()
+      neighborhood(options,view)
+    }
+    function centreFromStreet() {
+      if(view.host) setup(log)
+      centre(options,0,0,changed=>{if(view.host && changed) refresh()})
+    }
+    function publicGarden() {
+      if(view.host) setup(log)
+      Nursery.open({log,students,esc,save,tab:3,done:refresh})
+    }
+    Community.street({...options,visit,preview,changeHouse,centre:centreFromStreet,publicGarden},view)
+  }
+  function open(options,owner=null,street={scrollTop:0},room=0) {
+    const {log,root,header,bind,leave,save,badge,students,esc,day}=options
+    leave()
+    const showStreet=()=>neighborhood(options,street)
+    if(owner && (!students.includes(owner) || owner.resident || !Community.house(owner.home))) return showStreet()
     let home=owner?owner.home:log
     setup(home)
     if(owner && !Community.wishes.some(([key])=>key===home.wish)) {
@@ -548,7 +565,7 @@ const Cottage = (() => {
       }
       if(owner) get('returnHome').onclick=()=>open(options,null,street,room)
       if(get('plantHere')) get('plantHere').onclick=()=>garden()
-      get('community').onclick=neighborhood
+      get('community').onclick=showStreet
       if(get('invite')) {
         get('invite').onclick=()=>Community.host({root,students,resident:p,visitor,esc,
           invite(next) {
@@ -762,7 +779,8 @@ const Cottage = (() => {
       living()
     }
     function render(message='') {
-      root.innerHTML=header('','cottage')+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
+      const title=owner?esc(owner.name)+'的成长小屋':'我的成长小屋'
+      root.innerHTML=header(Community.thumbnail(home)+' '+title)+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
         <div class="roomPage">
           <div class="roomTabs">${editing?'':residentLabel()}
             ${rooms.map((title,i)=>`<button data-room="${i}" aria-pressed="${room===i}" ${trial?'disabled':''}>${title}</button>`).join('')}
@@ -779,6 +797,11 @@ const Cottage = (() => {
         </div>`:''}
       </div>`
       bind()
+      if(street.fromDistrict) {
+        const back=root.querySelector('#campusHome')
+        back.textContent='‹ 回社区'
+        back.onclick=()=>options.returnDistrict(street.scrollTop ?? 0)
+      }
       const actions=(attr,fn)=>root.querySelectorAll('[data-'+attr+']').forEach(b=>b.onclick=()=>fn(b.dataset[attr]))
       root.querySelector('#roomEdit').onclick=()=>{
         editing=!editing
@@ -925,5 +948,5 @@ const Cottage = (() => {
     }
     render(owner?'正在拜访'+esc(owner.name)+'的小屋':'')
   }
-  return {open,addBloom,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
+  return {open,neighborhood,addBloom,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
 })()

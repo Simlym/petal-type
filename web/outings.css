@@ -1,6 +1,7 @@
-.activityGrid{padding:2.2vh 3%;gap:1.8vh}
-.directory{display:grid;gap:1.25vh}
-.directoryRow{display:grid;align-items:center;grid-template-columns:14% repeat(4,1fr);gap:.6em;border-radius:1em;padding:.45em .65em;background:#fffcf3f7;box-shadow:0 3px #ae7545}
+.activityGrid{padding:1.6vh 3%;gap:1.3vh}
+.directory{display:grid;gap:1vh}
+.directoryRow{display:grid;align-items:center;grid-template-columns:14% repeat(4,1fr);gap:.6em;border-radius:1em;padding:min(.45em, .72vh) .65em;background:#fffcf3f7;box-shadow:0 3px #ae7545}
+@media(max-height:650px){.directoryRow button{padding-block:.32em}}
 .directoryRow strong{color:var(--area);text-align:center;border-right:2px solid #eadac0;font-size:1.06em}
 .directoryRow button{background:#f8ecd5}
 .scene12{background:linear-gradient(#ffe4ae35,#ffdda559),url(art/campus.png) center/cover}

@@ -12,7 +12,7 @@ const Campus = (() => {
     {name:'图书馆',color:'#704888',ids:[8,10,15,11],x:21.5,y:38},
     {name:'操场',color:'#24629d',ids:[5,6,16],x:82,y:52},
     {name:'校门口',color:'#a34b26',ids:[4,9,7],x:16,y:87},
-    {name:'生活小屋',color:'#a13b66',ids:['closet',14,'cottage'],x:48,y:88},
+    {name:'生活小屋',color:'#a13b66',ids:['closet',14],x:48,y:88},
     {name:'食堂',color:'#99591e',ids:[13,12],x:81,y:86}
   ]
   const specials={
@@ -52,6 +52,22 @@ const Campus = (() => {
     const n=index(data.decor,themes)
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
+  // Mirror the grass below the school path in both directions to hide tile edges.
+  function lawn() {
+    return `<svg class="districtLawn" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <svg id="grassPatch" width="256" height="60" viewBox="411 226 138 32" preserveAspectRatio="none" overflow="hidden">
+          <image href="art/campus-garden.png" width="900" height="452" preserveAspectRatio="none"/>
+        </svg>
+        <pattern id="campusGrass" width="512" height="120" patternUnits="userSpaceOnUse">
+          <use href="#grassPatch"/><use href="#grassPatch" transform="translate(512 0) scale(-1 1)"/>
+          <use href="#grassPatch" transform="translate(0 120) scale(1 -1)"/>
+          <use href="#grassPatch" transform="translate(512 120) scale(-1 -1)"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#campusGrass)"/>
+    </svg>`
+  }
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     const people=data.people
     const save=()=>saveClass(data)
@@ -75,11 +91,12 @@ const Campus = (() => {
         const style=`--x:${x}%;--y:${y}%;--area:${color}`
         const first=ids[0]
         return `<button class="landmark${first===0?' school':''}" data-trip="${first}" style="${style}">
-          <span>${ids.includes('cottage')?Community.thumbnail(data.life):''}${name}</span></button>`
+          <span>${name}</span></button>`
       }).join('')
     }
     function directory() {
-      return areas.map(({name,color,ids})=>`<div class="directoryRow" style="--area:${color}">
+      const groups=[...areas,{name:'成长社区',color:'#176d59',ids:['cottage']}]
+      return groups.map(({name,color,ids})=>`<div class="directoryRow" style="--area:${color}">
         <strong>${name}</strong>${choices(ids)}</div>`).join('')
     }
     function bindTrips() {
@@ -109,12 +126,69 @@ const Campus = (() => {
       $('#campusHome').onclick=map
       $('#manage').onclick=()=>edit(data)
     }
-    let pet
+    let pet,viewportObserver
     function stopPet() {
+      viewportObserver?.disconnect()
       pet?.stop()
       pet=null
     }
-    function map() {
+    function connectDistrict(streetTop) {
+      const vista=root.querySelector('.campusVista')
+      const district=vista.querySelector('.districtHost')
+      const returnDistrict=vista.querySelector('#returnDistrict')
+      const back=()=>{
+        vista.scrollLeft=0
+        returnDistrict.focus({preventScroll:true})
+      }
+      const updateBalance=()=>$('#mapAlbum').textContent='🪙 '+number(data.life.coins)+' · 收藏册'
+      const load=()=>{
+        if(!district.firstElementChild) life().district({host:district,back,updateBalance})
+      }
+      returnDistrict.onclick=()=>{
+        load()
+        vista.scrollLeft=vista.clientWidth
+        district.querySelector('#backSchool').focus({preventScroll:true})
+      }
+      let fraction=streetTop==null?0:1,drag=null
+      if(streetTop!=null) {
+        returnDistrict.onclick()
+        district.querySelector('.villageMap').scrollTop=streetTop
+      }
+      viewportObserver=new ResizeObserver(()=>{
+        vista.scrollLeft=Math.round(fraction*vista.clientWidth)
+      })
+      viewportObserver.observe(vista)
+      vista.onscroll=()=>{
+        if(!vista.clientWidth) return
+        fraction=vista.scrollLeft/vista.clientWidth
+        if(fraction>0) load()
+      }
+      vista.oncontextmenu=e=>e.preventDefault()
+      vista.onpointerdown=e=>{
+        if(e.button!==2 || e.buttons!==2) return
+        e.preventDefault()
+        load()
+        vista.setPointerCapture(e.pointerId)
+        vista.classList.add('panning')
+        drag={id:e.pointerId,x:e.clientX+vista.scrollLeft}
+      }
+      vista.onpointermove=e=>{
+        if(e.pointerId!==drag?.id) return
+        if(!(e.buttons&2)) return end(e)
+        vista.scrollLeft=drag.x-e.clientX
+      }
+      function end(e) {
+        if(e.pointerId!==drag?.id) return
+        drag=null
+        const width=vista.clientWidth
+        if(vista.scrollLeft<width*.15) vista.scrollLeft=0
+        else if(vista.scrollLeft>width*.85) vista.scrollLeft=width
+        vista.classList.remove('panning')
+        if(vista.hasPointerCapture(e.pointerId)) vista.releasePointerCapture(e.pointerId)
+      }
+      vista.onpointerup=vista.onpointercancel=vista.onlostpointercapture=end
+    }
+    function map({streetTop}={}) {
       leave()
       const stats=daily(data)
       const trip=life().itinerary()
@@ -125,15 +199,18 @@ const Campus = (() => {
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
-        <div class="campusVista"><div class="campusMap">
+        <div class="campusVista"><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
-        </div></div>
+        </div>
         <div class="daily"><button id="dayPlan">${trip.label} ›</button><strong>今日任务<small>每项奖励一颗星</small></strong>
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
-          <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}</div>`
+          <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
+          <button id="returnDistrict">回社区 ›</button></div></div>
+        <section class="district" aria-label="成长社区">${lawn()}<div class="districtHost"></div></section></div>`
       pet=CampusPet.mount(root.querySelector('.campusMap'),data.life,save,()=>visit(14))
+      connectDistrict(streetTop)
       bindTrips()
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
@@ -392,7 +469,11 @@ const Campus = (() => {
         arrange(start,first)
       })
     }
-    return {map,stopPet,petKey:e=>pet?.key(e),arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
+    function petKey(e) {
+      const vista=root.querySelector('.campusVista')
+      if(vista && vista.scrollLeft<vista.clientWidth/2) return pet?.key(e)
+    }
+    return {map,stopPet,petKey,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }
   return {open,record,decor}
 })()

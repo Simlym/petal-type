@@ -247,9 +247,10 @@ const SchoolLife = (() => {
       bind()
       campus.bindTrips()
     }
-    function cottage() {
-      Cottage.open({log,shuffle,root,header,bind,leave,save,badge,students,esc,begin,letters,day,manage:campus.manage})
-    }
+    const homeOptions={log,shuffle,root,header,bind,leave,save,badge,students,esc,begin,letters,day,manage:campus.manage,
+      returnDistrict:streetTop=>campus.map({streetTop})}
+    const cottage=()=>Cottage.open(homeOptions)
+    const district=view=>Cottage.neighborhood(homeOptions,view)
     function report() {
       leave()
       stop()
@@ -435,7 +436,7 @@ const SchoolLife = (() => {
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {homeworkHistory,save,hub,report,schedule,itinerary,album,cottage,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop}
+    return {homeworkHistory,save,hub,report,schedule,itinerary,album,cottage,district,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop}
   }
   return {open}
 })()
