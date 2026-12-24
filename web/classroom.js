@@ -105,7 +105,7 @@ const Classroom = (() => {
     if(Faces.separate(people)) saveClass(data)
     campus=Campus.open({root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
-    if(home) campus.map()
+    if(home) campus.map({garden:home==='garden'})
     else begin(0)
   }
   function leave() {
@@ -484,7 +484,7 @@ const Classroom = (() => {
         delete draft.stars
         delete draft.decor
         const personal={}
-        for(const key of ['coins','drops','pots','dropProgress','furniture','placed','layout','pieces','memories','nursery','windowFlower','season','stickers','badge'])
+        for(const key of ['coins','drops','dropProgress','furniture','placed','layout','pieces','memories','nursery','season','stickers','badge'])
           if(draft.life?.[key]!==undefined) personal[key]=draft.life[key]
         draft.life=personal
       }
@@ -568,37 +568,14 @@ const Classroom = (() => {
     catch { return Outings.companionInfo({}) }
     return Outings.companionInfo(valid(archive) && archive.life || {})
   }
-  function gardenWater(bed) {
-    let archive
-    try { archive=JSON.parse(Profiles.store.getItem(storage)) }
-    catch { return {drops:0,pots:{}} }
-    if(!valid(archive)) return {drops:0,pots:{}}
-    return waterPot(archive.life,bed,()=>saveClass(archive))
-  }
-  // The cottage keeps a live classroom object. Update it and the archive together.
-  function waterPot(log,bed,save) {
-    const drops=Number.isSafeInteger(log?.drops) && log.drops>0?log.drops:0
-    const pots=log?.pots && typeof log.pots==='object' && !Array.isArray(log.pots)?log.pots:{}
-    if(!bed || !drops) return {drops,pots}
-    const count=Number.isSafeInteger(pots[bed]) && pots[bed]>0?pots[bed]:0
-    log.pots={...pots,[bed]:count+1}
-    log.drops--
-    if(save()) return {drops:log.drops,pots:log.pots,success:true}
-    log.drops=drops
-    log.pots=pots
-    return {drops,pots}
-  }
-  function nursery(done) {
+  function grantSeeds(seeds) {
     try {
-      const raw=Profiles.store.getItem(storage)
-      const archive=raw===null?structuredClone(demo):JSON.parse(raw)
+      const archive=JSON.parse(Profiles.store.getItem(storage)) ?? structuredClone(demo)
       if(!valid(archive)) throw Error()
-      const log=archive.life ??= {}
-      if(typeof log!=='object' || Array.isArray(log)) throw Error()
-      Nursery.open({log,students:archive.people.filter(student),esc,save:()=>saveClass(archive),done})
-    } catch {
-      $('#saveError').hidden=false
-    }
+      Nursery.grant(archive.life??={},seeds)
+      if(saveClass(archive)) return seeds
+    } catch { $('#saveError').hidden=false }
+    return []
   }
   let coinTimer
   function typingCoin() {
@@ -629,5 +606,5 @@ const Classroom = (() => {
       return false
     }
   }
-  return {mount,leave,key,resetProgress,storyCompanion,gardenWater,waterPot,nursery,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
+  return {mount,leave,key,resetProgress,storyCompanion,grantSeeds,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
 })()

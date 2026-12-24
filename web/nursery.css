@@ -1,7 +1,4 @@
-#garden .line{font-size:clamp(12px,1.9vh,18px);gap:.55em;flex-wrap:wrap}
-#garden .line h1{font-size:1.36em}
-#garden .line :is(#openNursery,#useDrops,#water,.switch button){font-size:inherit;padding:.5em .55em;white-space:nowrap}
-#openNursery,#classGarden{background:#a83c60;color:white}
+#classGarden{background:#a83c60;color:white}
 .botanical{display:block;width:100%;aspect-ratio:1;background:url(art/nursery.png) no-repeat;background-size:400% 400%;pointer-events:none}
 .inventory .botanical{width:3em}
 dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em 1em;background:linear-gradient(#fffaf0,#fff0d6);font-size:clamp(13px,2.2vh,18px);border-color:#885031;color:#653d25}
@@ -40,3 +37,30 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
   .gardenRow .botanical{width:100%}
   .nursery [role=status]{margin-top:.8em}
 }
+.reward .botanical{width:min(16vh,128px);margin:auto;animation:grow .48s ease-out}
+.gardenSide{flex:0 0 100%;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;
+  background:#b4d57b url(meadow.png) center/cover;color:#603918;font-size:clamp(12px,min(1.8vw,2.25vh),21px);padding:1vh 3%}
+.gardenSide>*{flex:none;width:min(96%,133vh);max-width:1280px}
+.gardenSide .nurseryHead{background:#fff8e7f5;border:2px solid #9d6739;border-radius:1.2em;padding:.38em .8em;box-shadow:0 3px #90532e}
+.gardenSide .gardenTabs{margin:.8em 0}
+.gardenSide .classBorder{align-self:center;display:flex;gap:.5em;width:auto;max-width:98%;min-height:7vh;align-items:center;background:#fff9ddf5;border:2px solid #9c6237}
+.gardenSide .classBorder .botanical{width:min(4vw,6vh)}
+.gardenSide .beds{margin:auto;gap:1vh 2vw;width:min(86%,108vh)}
+.gardenSide .beds button:is(.emptyBed,.ripe,[data-tend]){position:relative;background:transparent;box-shadow:none;border:0;padding:0;gap:0;outline:none}
+.gardenSide .beds button:focus-visible b,.gardenSide .beds button:hover:enabled b{outline:2px solid #19765e}
+.gardenSide .beds button .botanical{opacity:1}
+.gardenSide .beds button.ripe progress{display:none}
+.gardenSide .beds .botanical{width:min(16vw,13.2vh);filter:drop-shadow(0 .5vh .2vh #51380e55)}
+.gardenSide .beds button:hover:enabled .botanical{transform:translateY(-4%)}
+.gardenSide .beds b,.gardenSide .beds small{background:#fffae5;color:#634422;border-radius:1em;padding:.14em .8em}
+.gardenSide .beds small{color:#15633e}
+.gardenSide .beds progress{height:.55em;width:48%}
+.gardenSide .beds .ripe b{background:#ffe378}
+.gardenSide [role=status]{margin-top:auto;background:#fff8e4ed;padding:.38em 1.2em;border-radius:2em;width:auto;text-align:center}
+.gardenSide .seedGrid,.gardenSide .classBed{margin:auto 0}
+.gardenSide .seedGrid .botanical{width:min(11vw,10.6vh)}
+.gardenSide .seedGrid button{padding:.4em}
+.gardenSide .classBed{gap:5vh}
+.gardenSide .classBed .botanical{width:min(8vw,12vh)}
+.gardenSide .flowerSend{margin:.65em auto}
+.gardenSide #water{background:#d7f3ff;color:#225878}

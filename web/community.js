@@ -407,12 +407,11 @@ const Community = (() => {
     }
   }
 
-  function letter({root,owner,changeTheme,log,day,esc,save,render,flowers,items,types,sprite,buy}) {
+  function letter({root,owner,changeTheme,log,day,esc,save,render,sendFlowers,items,types,sprite,buy}) {
     const home=owner.home, i=types.indexOf(home.wish)
     const [title,cost]=items[i]
     const complete=home.taskDay===day()
     const sent=home.pieces.some(p=>p.type===home.wish)
-    const choices=flowers.filter(f=>f.key!==home.windowFlower)
     const card=document.createElement('dialog')
     card.className='houseLetter'
     card.innerHTML=`<button class="closeLetter" aria-label="关闭">×</button>
@@ -423,9 +422,7 @@ const Community = (() => {
       <button id="wishBuy" ${sent||cost>log.coins?'disabled':''}>${sent?'心愿已实现':cost>log.coins?'还差 '+(cost-log.coins)+' 币':'试摆并送出 · '+cost+' 币'}</button>
       ${complete?'<div class="writeWish">今天的心愿卡已写好，明天再来吧！</div>':`<div class="classPrompt" id="writeCard"></div>
         <small>写好心愿卡可得 5 校园币和 1 点友情</small>`}
-      <div class="giftRow">${choices.length?`<select aria-label="送花">${choices.map(f=>`<option value="${f.key}">${f.title}</option>`).join('')}</select>
-        <button id="giveFlower">分享花苗</button>`:flowers.length?'已经收到你的花苗啦':'闯关或弹完一首乐曲，就能分享花苗。'}</div>
-      <small>花苗会出现在同学的庭院，原花留在你的花园。</small>
+      <div class="giftRow"><button id="giveFlower">从鲜花图鉴送花</button></div>
       <div class="giftRow"><select id="newPlan" aria-label="住宅主题">${planChoices(house(home))}</select>
         <button id="changePlan">更换主题</button></div>`
     root.append(card)
@@ -438,18 +435,7 @@ const Community = (() => {
       changeTheme(next)
     }
     card.querySelector('#wishBuy').onclick=()=>{close();buy(i)}
-    if(choices.length) card.querySelector('#giveFlower').onclick=()=>{
-      const old=home.windowFlower, hearts=points(owner)
-      home.windowFlower=card.querySelector('[aria-label=送花]').value
-      if(!old) home.hearts=hearts+1
-      close()
-      if(!save()) {
-        home.windowFlower=old
-        home.hearts=hearts
-        return render('花苗未能保存')
-      }
-      render(old?'庭院换上新花啦！':'收到第一株花苗 · 友情 +1',6)
-    }
+    card.querySelector('#giveFlower').onclick=()=>{close();sendFlowers()}
     card.showModal()
     if(complete) return
     const py=wishes.find(w=>w[0]===home.wish)[1]

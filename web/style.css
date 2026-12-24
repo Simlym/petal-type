@@ -112,12 +112,6 @@ kbd.lit {background:#ff7797;color:white;border-color:#aa3e5a;box-shadow:0 4px #d
 #memory {position:absolute;right:0}
 #demo:hover,#memory:hover {background:#e1ceff}
 .tuned:not(.lit) {background:#efebff;border-color:#a590c0}
-#garden .line {margin:0 0 2vh}
-#garden .line span {color:var(--leaf);font-weight:bold;margin-right:auto}
-.flowers {display:grid;grid-template-columns:repeat(5,1fr);gap:calc(1.5 * var(--unit))}
-.flowers button {display:flex;flex-direction:column;background:#f2f4db;border:2px solid #e6e8cc;gap:4px;padding:.55em 0;color:#586339}
-.flowers button:hover {background:#e5f7c9;border-color:#92b766}
-.plant {width:calc(7.5 * var(--unit));height:calc(9.3 * var(--unit));stroke-width:1.6}
 dialog {color:inherit;width:min(650px,93vw);max-height:89vh;padding:38px 30px;text-align:center}
 dialog::backdrop {background:#29251961;backdrop-filter:blur(3px)}
 #dismiss {position:absolute;right:20px;top:20px;width:36px;height:36px}
@@ -173,7 +167,6 @@ select {padding:5px 10px;background:#f3ead8;font-size:16px}
 .choices button,.primary,.progressActions button {padding:.72em 1.28em}
 .primary,.choices .primary {background:#bdeb8b;color:#39592e;border-color:#548242;box-shadow:0 3px #639545}
 .primary:hover,.choices .primary:hover {background:#d5f7a8}
-.reward .plant {width:110px;height:134px;animation:grow .48s ease-out}
 @keyframes glint {50% {transform:scale(.6)}}
 @keyframes point {50% {transform:translateY(-4px)}}
 @keyframes breathe {50% {transform:scaleY(.97)}}
@@ -189,7 +182,6 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
   .line {gap:12px}
   #letters {margin-top:5vh}
   .tile,kbd {border-radius:10px}
-  .flowers button {padding:4px 0}
 }
 @media (max-width:940px) {
   nav button {padding:0 10px}
@@ -215,20 +207,6 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
   .list {grid-template-columns:1fr}
 }
 /* Keep the entire garden and spacebar visible on laptop screens. */
-.flowers button {font-size:clamp(14px,1.9vh,19px);padding:.2em 0;height:calc(11.7 * var(--unit))}
-.flowers .plant {height:calc(7.2 * var(--unit))}
-#useDrops{background:#daeffc;color:#285778;padding:.6em .8em;white-space:nowrap}
-#useDrops[aria-pressed=true]{background:#2776a8;color:white}
-.flowers button{position:relative}
-.flowers button:has(.potDrops){background:linear-gradient(145deg,#faffea,#dbf4ef)}
-.flowers button:has(.potGold){border-color:#e7b653;background:linear-gradient(145deg,#fffbee,#ffedb0)}
-.flowers button:has(.potDrops):hover{background:#e5f7c9}
-.potDrops{position:absolute;right:4%;top:5%;font-size:.8em;color:#245f85}
-#garden:has(#useDrops[aria-pressed=true]) .flowers button{background:#e3f6fc;border-color:#7dbed8}
-#garden:has(#useDrops[aria-pressed=true]) .flowers button:hover{background:#c7eef9;border-color:#3d88ae}
-#water {background:#dcf3fa;color:#285778;border-color:#b4d9e6}
-#water:hover {background:#bee9f7}
-#water svg {height:calc(6.6 * var(--unit));width:calc(6.6 * var(--unit))}
 .with-space #board {margin-top:1.6vh}
 .with-space #board kbd {height:calc(6.4 * var(--unit))}
 .with-space #letters {margin-bottom:1.6vh}
@@ -248,7 +226,6 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
   #speech {font-size:15px}
   #board div + div {margin-top:10px}
   .sheet {padding:2vh 3.5%}
-  #garden .line {margin-bottom:1.5vh}
   #board {padding-top:1.3%;padding-bottom:1.8%}
   #letters {margin-top:4.9vh;margin-bottom:2vh}
   .options label {min-height:50px}
@@ -298,4 +275,3 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 #board:has(div:first-child:not([hidden])) div+div {margin-top:1.1vh}
 #hintMode,#peek {font-size:.8em;background:#f3ead8;padding:.3em .6em}
 #chapter {margin-bottom:12px}
-#garden .flowers {max-height:54vh;overflow:auto;padding:4px}

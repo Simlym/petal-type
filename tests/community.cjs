@@ -23,7 +23,7 @@ async function check(browser) {
     const people=Array.from({length:41},(_,i)=>({name:['小雨','小雨','乐乐','明明','可可','小兰'][i%6],gender:'未设置',role:i===40?'老师':'同学',py:'xiao yu',lit:false}))
     people[1].resident=true
     // Preserve the original six-style street order when opening a legacy classroom.
-    Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'一班',people,life:{coins:60,streetOrder:Array.from({length:40},(_,i)=>i)}}))
+    Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'一班',people,life:{coins:60,nursery:{harvest:{sun:1},stock:{sun:1}},streetOrder:Array.from({length:40},(_,i)=>i)}}))
   })
   await click('nav [data-page=classroom]')
   await community()
@@ -108,7 +108,10 @@ async function check(browser) {
   await click('#letter')
   assert.equal(await page.locator('#writeCard').count(),0)
   await click('#giveFlower')
-  assert.equal(await page.locator('#homeFlower').count(),1)
+  await click('#sendBloom')
+  await click('#leaveGarden')
+  assert.equal((await read()).life.nursery.stock.sun,0)
+  assert.ok((await read()).people[0].home.pieces.some(p=>p.type==='bloom-sun'))
   await click('#letter')
   await click('#wishBuy')
   await click('[data-edit="cancel"]')

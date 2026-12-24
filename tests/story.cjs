@@ -184,6 +184,7 @@ async function check(browser) {
   await tile(37)
   await page.clock.runFor(22000)
   assert.match(await text('#story-overlay'),/守住花园啦！ ★★★/)
+  assert.match(await text('#story-overlay'),/获得(百合|绣球花|樱花树)种子/)
   assert.equal(await page.locator('.story-chest').count(),1)
   assert.equal(await page.locator('.story-won h2 span').count(),3)
   await page.reload()

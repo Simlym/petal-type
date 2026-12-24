@@ -25,7 +25,13 @@ async function check(browser) {
   const text = s => page.locator(s).textContent()
   const count = async n => assert.equal(await text('#total b'), String(n))
   const garden = () => click('nav [data-page="garden"]')
-  const flower = (kind, i) => `#garden [data-kind="${kind}"][data-i="${i}"]`
+  const packetCount=()=>page.evaluate(()=>Object.values(JSON.parse(Profiles.store.getItem('petalType.classroom.v1')).life.nursery.seeds).reduce((a,b)=>a+b,0))
+  const firstLesson=async()=>{
+    await click('nav [data-page=learn]')
+    await click('#pick')
+    await page.selectOption('#chapter','0')
+    await click('.list [data-i="0"]')
+  }
   const {lessons, songs} = await page.evaluate(() => ({lessons, songs}))
   assert.equal(lessons.length, 100)
   assert.equal(songs.length, 12)
@@ -75,10 +81,7 @@ async function check(browser) {
   assert.equal(await text('#exercise h1'), lessons[1].title)
   assert.equal(await page.getAttribute('#sound', 'title'), '打开声音')
   await garden()
-  assert.match(await text('#garden'), /\b2\s*\/\s*112\b/)
-  assert((await text(flower('learn', 0))).includes(lessons[0].prize))
-  await click('#musicFlowers')
-  assert((await text(flower('song', 0))).includes(songs[0].prize))
+  assert.equal(await page.evaluate(()=>Object.keys(state.awards).length),2)
   await page.evaluate(() => localStorage.clear())
   await page.reload()
 
@@ -114,18 +117,14 @@ async function check(browser) {
         assert.equal(await text('#letters .current'), key)
         await page.keyboard.press(char.toLowerCase())
       }
-      assert((await text('dialog[open] h2')).includes(item.prize))
+      assert.match(await text('dialog[open] h2'),/获得.+种子/)
       await click(i + 1 < list.length ? '#advance' : '#visit')
     }
   }
   await click('#hintMode')
   await complete(lessons)
-  const beds = await page.locator('#garden [data-kind="learn"]:visible').evaluateAll(nodes => {
-    const distinct = prop => new Set(nodes.map(n => n[prop])).size
-    return [nodes.length, distinct('offsetLeft'), distinct('offsetTop')]
-  })
-  assert.deepEqual(beds, [100, 4, 25])
-  await click(flower('learn', 0))
+  assert.equal(await packetCount(),100)
+  await firstLesson()
   await page.keyboard.type(lessons[0].keys.toLowerCase())
   await click('#again')
   await count(0)
@@ -151,8 +150,8 @@ async function check(browser) {
   await complete(songs)
   await page.reload()
   await garden()
-  assert.match(await text('#garden'), /112\s*\/\s*112/)
-  await click(flower('learn', 0))
+  assert.equal(await packetCount(),112)
+  await firstLesson()
   await page.keyboard.press('x')
   await garden()
   await click('#water')
@@ -164,15 +163,11 @@ async function check(browser) {
   await count(1)
   assert.equal(await page.evaluate(() => task.keys), review)
   await page.keyboard.type(review.slice(1).toLowerCase())
-  assert.match(await text('dialog[open] h2'), /浇水 1 次/)
+  assert.match(await text('dialog[open] h2'), /浇水练习 1 次/)
   await click('#visit')
-  assert.match(await text('#garden'), /112\s*\/\s*112/)
-  await click('#musicFlowers')
-  assert.equal(await page.locator('#garden [data-kind="song"]:visible').count(), songs.length)
-  for (const [i, song] of songs.entries()) {
-    assert((await text(flower('song', i))).includes(song.prize), song.title)
-  }
-  await click(flower('song', 0))
+  assert.equal(await packetCount(),112)
+  await click('nav [data-page=song]')
+  await click('#library [data-song="0"]')
   assert.equal(await text('#exercise h1'), songs[0].title)
   await click('#sound')
   await click('#demo')

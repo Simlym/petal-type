@@ -105,7 +105,7 @@ async function check(browser) {
   await click('#saveClass')
   assert.equal((await read()).coins,1)
   await page.evaluate(()=>{
-    const life={coins:250,drops:2,pots:{learn0:3}}
+    const life={coins:250,drops:2}
     const archive=JSON.parse(Profiles.store.getItem('petalType.classroom.v1'))
     archive.people.push({...archive.people[0],name:'李明',py:'li ming'})
     archive.people[0].home={plan:"sea"}
@@ -192,29 +192,17 @@ async function check(browser) {
   const resident=await page.$('#resident')
   await click('[data-room="1"]')
   assert.deepEqual(await layout(),bedroom)
-  await click('#homeFlower')
-  assert.ok(await page.isVisible('#flowerPicker'))
-  await page.keyboard.press('Escape')
-  assert.ok(await page.isHidden('#flowerPicker'))
+  assert.ok(await page.isVisible('#plantHere'))
   await click('[data-room="6"]')
   assert.deepEqual(await layout(),bedroom)
   assert.ok(await resident.evaluate(el=>el===document.querySelector('#resident')))
-  const water=await page.$('#waterHere')
-  await page.evaluate(()=>{
-    const write=Profiles.store.setItem
-    Profiles.store.setItem=()=>{Profiles.store.setItem=write;throw Error('quota')}
-  })
-  await click('#waterHere')
-  assert.match(await page.textContent('.roomMessage'),/退回/)
-  assert.equal((await read()).drops,2)
-  await click('#waterHere')
-  assert.equal((await read()).pots.learn0,4)
+  await click('#plantHere')
+  await click('[data-sow="0"]')
+  await click('[data-seed="0"]')
+  await click('[data-tend="0"]')
+  assert.equal((await read()).nursery.beds[0].water,1)
   assert.equal((await read()).drops,1)
-  assert.equal(await page.textContent('#homeFlower text'),'★')
-  assert.deepEqual(await layout(),bedroom)
-  assert.ok(await water.evaluate(el=>el===document.querySelector('#waterHere')))
-  assert.match(await page.textContent('#waterHere'),/1$/)
-  assert.match(await page.textContent('#flowerPicker option:checked'),/4 滴/)
+  await click('#leaveGarden')
   await click('#roomEdit')
   await click('[data-buy="25"]')
   await click('[data-edit="pay"]')

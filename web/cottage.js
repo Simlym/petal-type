@@ -233,7 +233,7 @@ const Cottage = (() => {
           `<select id="memoryPage" aria-label="翻阅纪念册"><option value="-1">今天的新一页</option>${album.map((a,i)=>`<option value="${i}" ${i===page?'selected':''}>${esc(a.date)} · ${rooms[a.room]}</option>`).join('')}</select>
           ${entry?'':`<select id="memoryRoom" aria-label="选择记录房间">${rooms.map((s,i)=>`<option value="${i}" ${room===i?'selected':''}>${s}</option>`).join('')}</select>`}
           <b>${esc(record.date)} · ${rooms[record.room]}</b>
-          <div>累计按对 ${count(record.correct)} 次<br>奖励花 ${count(record.awards)} 朵<br>友情 ♥ ${count(record.hearts)}</div>
+          <div>累计按对 ${count(record.correct)} 次<br>通关 ${count(record.awards)} 项<br>友情 ♥ ${count(record.hearts)}</div>
           ${entry?'':action('saveMemory',saved?'今天已记录':'保存这一页',saved)}`}
         </div></div>
         <div role="status">${message||['每次建设添置一件公共家具，集齐四件即可建成。','每件 20 币，购买后在自己小屋的「我的仓库」中摆放。','每天每间房可记录一次，保留最近 30 页。'][tab]}</div>`
@@ -410,10 +410,6 @@ const Cottage = (() => {
     const door=Community.address(students,log,owner)
     const guest=()=>owner || player
     const outdoors=()=>room===1 || room===6
-    const flowers=['learn','song'].flatMap(kind=>book[kind].flatMap((lesson,i)=>
-      state.awards[kind+i]?[{kind,i,key:kind+i,title:lesson.prize}]:[]))
-    const flower=()=>flowers.find(f=>f.key===home.windowFlower) || (!owner && flowers[0])
-    const drops=f=>Number.isSafeInteger(log.pots?.[f.key]) && log.pots[f.key]>0?log.pots[f.key]:0
     const positions=new Map()
     function residentLeft() {
       const objects=home.pieces.filter(p=>p.point?.room===room)
@@ -423,13 +419,12 @@ const Cottage = (() => {
       return (spots.find(x=>space(x)>10) ?? spots.sort((a,b)=>space(b)-space(a))[0])-9
     }
     function residents() {
-      const p=guest(), f=outdoors() && flower()
+      const p=guest()
       return `${p?`<button id="resident" style="left:${positions.get(room)?.left ?? residentLeft()}%;bottom:${positions.get(room)?.bottom ?? 8}%" data-motion="idle" title="拖动人物，或点地板移动" aria-label="和${esc(p.name)}打招呼，方向键移动">${Characters.draw(p,true)}</button>`:''}
         ${visitor?`<button id="houseGuest" data-motion="wave">${Characters.draw(visitor,true)}<small></small></button>`:''}
         <button id="homePet" aria-label="摸摸${Outings.companionInfo(log).name}">${Outings.companion(log)}</button>
-        ${f?`<button id="homeFlower" aria-label="管理鲜花 · ${f.title}" title="换花或进入种植园" ${owner?'':'aria-controls="flowerMenu" aria-expanded="false"'}>${plant(f.kind,f.i,true,drops(f))}</button>`:''}
         ${room===3 && !owner ? GardenStory.trophies() : ''}
-        ${sceneControls(f)}`
+        ${sceneControls()}`
     }
     function residentLabel() {
       const p=guest()
@@ -506,14 +501,9 @@ const Cottage = (() => {
       panel.showModal()
       panel.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})
     }
-    function sceneControls(f) {
+    function sceneControls() {
       if(owner || !outdoors()) return ''
-      return f?`<div id="flowerMenu" class="roomPopup" hidden>
-          <select id="flowerPicker" aria-label="选择展示鲜花">${flowers.map(a=>
-          `<option value="${a.key}" ${a===f?'selected':''}>${a.title} · ${drops(a)} 滴</option>`).join('')}</select>
-          <button id="plantHere">种植园</button></div>
-          <button class="sceneChip" id="waterHere">浇花 · 💧${log.drops}</button>
-          <span id="dropNote" aria-live="polite"></span>`:'<button class="sceneChip" id="plantHere">种植园</button>'
+      return '<button class="sceneChip" id="plantHere">种植园</button>'
     }
     function controls() {
       const canInvite=!owner && students.length>1
@@ -524,8 +514,12 @@ const Cottage = (() => {
         <button id="cottageMusic" aria-pressed="false">♫ 小屋音乐</button>`
     }
     function garden(tab=0) {
-      Nursery.open({log,students,esc,save,tab,done:()=>{
-        if(owner) home=owner.home
+      Nursery.open({log,students,esc,save,tab,target:owner,done:()=>{
+        if(owner && home!==owner.home) {
+          home=owner.home
+          room=6
+          category=7
+        }
         history.length=0
         render()
       }})
@@ -582,7 +576,7 @@ const Cottage = (() => {
         }
       }
       if(!owner) get('chooseHome').onclick=chooseHome
-      if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,esc,log,save,items,types,sprite,flowers,
+      if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,esc,log,save,items,types,sprite,sendFlowers:()=>garden(2),
         changeTheme:plan=>{
           const old=home.plan, before=snapshot()
           home.plan=plan
@@ -652,31 +646,6 @@ const Cottage = (() => {
           if(moved && e.detail) return
           e.currentTarget.dataset.motion=e.currentTarget.dataset.motion==='wave'?'idle':'wave'
           note(p.name+(owner?'：欢迎来我家玩！':'：点地板，我就走过去！'))
-        }
-      }
-      if(get('homeFlower')) {
-        const f=flower()
-        if(!owner) get('flowerPicker').onchange=e=>{
-          const old=home.windowFlower
-          home.windowFlower=e.target.value
-          if(!save()) {home.windowFlower=old;return render('鲜花未保存')}
-          render()
-        }
-        if(owner) {
-          get('homeFlower').title='分享的花苗'
-          get('homeFlower').setAttribute('aria-label',f.title+'花苗')
-          get('homeFlower').onclick=()=>note('谢谢你送的'+f.title+'！')
-        } else get('waterHere').onclick=()=>{
-          if(!log.drops) return note('练习按对 10 次或校园拼完 3 项得 1 滴水')
-          if(!Classroom.waterPot(log,f.key,save).success) return note('浇水未保存，水滴已退回')
-          const count=drops(f), pot=get('homeFlower'), hint=get('dropNote')
-          pot.innerHTML=plant(f.kind,f.i,true,count)
-          get('waterHere').textContent='浇花 · 💧'+log.drops
-          get('flowerPicker').selectedOptions[0].textContent=f.title+' · '+count+' 滴'
-          hint.textContent=count===4?'金星花盆！':'+1 滴'
-          for(const a of hint.getAnimations({subtree:true})) a.currentTime=0
-          if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-            pot.animate({rotate:['0deg','-6deg','5deg','0deg']},420)
         }
       }
       pet.onclick=()=>{
@@ -899,7 +868,7 @@ const Cottage = (() => {
       const slots=[[16,74],[78,61],[50,52],[35,65],[68,77],[50,80]]
       const reserved=[[63,82]]
       if(guest()) reserved.push([residentLeft()+9,75])
-      if(outdoors() && flower()) reserved.push([89,80])
+
       const score=([x,y])=>Math.min(...reserved.map(([a,b])=>Math.hypot(x-a,(y-b)/1.5)-8),
         ...home.pieces.map(({point:p,type,size})=>p?.room===room?
         Math.hypot(x-p.x,(y-p.y)/1.5)-items[types.indexOf(type)][2]*size/200:Infinity))

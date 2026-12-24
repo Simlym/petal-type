@@ -326,6 +326,10 @@ window.GardenStory = (() => {
       '最高 '+best()+' 波 · '+(correct?'准确率 '+rate()+'%':'打对一个键才能记录成绩'),'再战一局',()=>start(1,true))
     const win=result==='won' && correct>0
     const count=rate()<90?1:hearts>=3?3:2
+    const prizes=[]
+    if(win && count===3 && stars(level-1)<3) prizes.push(4+Math.floor(Math.random()*3))
+    if(win && level%10===0 && !stars(level-1)) prizes.push(7)
+    const seedsWon=prizes.length ? Classroom.grantSeeds(prizes) : []
     if (win) {
       state.storyStars=levels.map((_,i)=>i===level-1?Math.max(stars(i),count):stars(i))
       save()
@@ -341,7 +345,7 @@ window.GardenStory = (() => {
     const unlock=seeds.find(s=>s[2]===level+1)
     const next=win && level<levels.length
     overlay(win?'守住花园啦！':hearts?'记得打字收集阳光哦':'小虫溜进花园了',
-      `正确 ${correct} 键 · 准确率 ${rate()}%${reward}${next&&unlock?' · 下一关解锁'+unlock[0]:''}`,
+      `正确 ${correct} 键 · 准确率 ${rate()}%${seedsWon.map(i=>' · 获得'+Nursery.plants[i][1]+'种子').join('')}${reward}${next&&unlock?' · 下一关解锁'+unlock[0]:''}`,
       next?'下一关':'再玩一次',()=>start(next?level+1:level),win?count:0)
   }
   function effect(kind,p,m) {

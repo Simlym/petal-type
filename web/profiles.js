@@ -117,7 +117,7 @@ window.Profiles = (() => {
     select.setAttribute('aria-label','选择恢复档案')
     file.profiles.forEach(({name,avatar,archived,data},i)=>{
       const s = data[keys[0]] || data[keys[1]] || data[keys[2]]
-      select.add(new Option(avatar+name+(archived?'（已归档）':'')+' · '+Object.keys(s?.awards||{}).length+' 朵花 · '+(data[keys[4]]?.people.length||0)+' 人',i))
+      select.add(new Option(avatar+name+(archived?'（已归档）':'')+' · '+Object.keys(s?.awards||{}).length+' 项通关 · '+(data[keys[4]]?.people.length||0)+' 人',i))
     })
     panel.append(select)
     const chosen = ()=>[file.profiles[select.selectedIndex]]

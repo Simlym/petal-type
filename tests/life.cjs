@@ -75,14 +75,15 @@ async function check(browser) {
   const {drops,coins}=(await read()).life
   assert.equal(drops,9)
   await click('nav [data-page=garden]')
+  await click('[data-sow="0"]')
+  await click('[data-seed="0"]')
   for(let n=1;n<=4;n++) {
-    await click('#useDrops')
-    await click('.flowers [data-i="0"]')
-    assert.equal((await read()).life.pots.learn0,n)
+    await click('[data-tend="0"]')
+    assert.equal((await read()).life.nursery.beds[0].water,n)
   }
   assert.equal((await read()).life.coins,coins)
   assert.equal((await read()).life.drops,drops-4)
-  assert.match(await txt('.flowers [data-i="0"]'),/★/)
+  assert.match(await txt('[data-tend="0"]'),/收获鲜花/)
   await click('nav [data-page=classroom]')
   await click('#openLife')
   await mode(10)

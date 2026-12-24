@@ -248,11 +248,11 @@ body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;paddin
   mask-image:linear-gradient(to left,black,transparent 4cqw)}
 .townStreet .streetBar {order:1;flex:0 0 var(--mapFooter);padding:0 1.5vw;background:#fffcf0;
   border-block:2px solid #966b4b;font-size:clamp(13px,1.4cqw,20px)}
-.schoolSide .daily {grid-template-columns:auto .8fr repeat(4,1fr) auto;gap:.5em;font-size:min(1.6cqw,2.2vh,21px)}
+.schoolSide .daily {grid-template-columns:auto auto .8fr repeat(4,1fr) auto;gap:.38em;font-size:min(1.44cqw,2.2vh,21px)}
 .schoolSide .daily [data-trip] {padding-inline:.25em}
-.campusVista :is(#returnDistrict,#backSchool) {white-space:nowrap;font-size:clamp(13px,1.4cqw,20px);
+.campusVista :is(#toGarden,#returnDistrict,#backSchool) {white-space:nowrap;font-size:clamp(13px,1.4cqw,20px);
   background:#197963;color:white;font-weight:bold;border-radius:1em;padding:.45em .75em}
-.campusVista :is(#returnDistrict,#backSchool):hover,.townStreet .streetBar button:hover {background:#125442}
+.campusVista :is(#toGarden,#returnDistrict,#backSchool):hover,.townStreet .streetBar button:hover {background:#125442}
 .townStreet .villageMap {flex:1;min-height:0;border-radius:0;padding:1.7cqw 2.1cqw;gap:1.5cqw 1.8cqw;
   grid-template-columns:repeat(auto-fill,minmax(max(154px,12cqw),1fr));
   overscroll-behavior:contain;scrollbar-color:#648e48 #e1efae}

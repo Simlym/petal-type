@@ -147,10 +147,12 @@ function showPage(name, index) {
   if (page === 'arcade') Arcade.leave()
   if (page === 'studio') Studio.stop()
   if (dialog.open) dialog.close()
+  const garden = name === 'garden'
+  if (garden) name = 'classroom'
   page = name === 'song' && index == null ? 'library' : name
   memory = false
   const exercise = ['learn','water','song'].includes(page)
-  const nav = {water:'garden', library:'song', studio:'song'}[page] || page
+  const nav = garden ? 'garden' : {water:'garden', library:'song', studio:'song'}[page] || page
   for (const panel of document.querySelectorAll('main > section')) {
     panel.hidden = panel.id !== (exercise ? 'exercise' : page)
   }
@@ -158,16 +160,15 @@ function showPage(name, index) {
     tab.setAttribute('aria-pressed', String(tab.dataset.page === nav))
   }
   document.body.dataset.page = page
-  $('#today').hidden=!['learn','vocab','garden','water'].includes(page)
+  $('#today').hidden=!['learn','vocab','water'].includes(page)
   document.body.classList.toggle('still', !state.animate)
   Huahua.reset()
   audioSettings()
-  if (page === 'garden') return drawGarden(index === 'song' ? 'song' : 'learn')
   state.page = page
   if (!exercise) {
     save()
     if (page === 'library') return library()
-    if (page === 'classroom') return Classroom.mount()
+    if (page === 'classroom') return Classroom.mount(garden ? 'garden' : true)
     if (page === 'vocab') return Vocab.mount()
     if (page === 'studio') return Studio.mount()
     if (page === 'arcade') return Arcade.mount()
@@ -330,7 +331,7 @@ function press(char) {
   }
   paint()
   signal(run.pos === task.keys.length / 2 ? '已经一半啦，手指放松，慢慢来。' :
-    run.pos === task.keys.length - 1 ? '还差最后一下，花儿就开啦！' :
+    run.pos === task.keys.length - 1 ? '还差最后一下，马上完成啦！' :
     memory ? '听听看，下一个音在哪里？' : task.hint)
   save()
 }
@@ -394,8 +395,10 @@ function finish() {
   const review = run.review.filter(c => typeof c === 'string' && c.length === 1 && task.keys.includes(c)).slice(0,3)
   const note = review.length ? '你找到了 ' + review.map(c => c === ' ' ? space : c).join('、') + '，坚持试一试就能做到！' : '每一下都按对了，真棒！'
   const rest = consecutive % 3 === 0 ? '<p>已经完成 3 轮啦，伸伸手，看看远处吧。</p>' : ''
-  const heading = watering() ? '已经浇水 ' + state.waterings + ' 次啦！' : fresh ? '种出了' + task.prize + '！' : '又完成了一轮！'
-  popup('<div class="reward">' + plant(page, watering() ? state.waterings % lessons.length : current, true) + '</div><h2>' +
+  const seed = !watering() && fresh ? Classroom.grantSeeds([Math.floor(Math.random()*4)])[0] : null
+  const heading = watering() ? '完成浇水练习 ' + state.waterings + ' 次啦！' :
+    seed != null ? '获得' + Nursery.plants[seed][1] + '种子！' : '又完成了一轮！'
+  popup('<div class="reward">' + (seed != null ? Nursery.art(seed+4) : '<img src="icon.svg" width="86" alt="">') + '</div><h2>' +
     heading + '</h2>' + result + '<p>' + note + '</p>' + rest +
     '<div class="choices"><button id="again">再玩一次</button><button id="visit">去花园</button>' +
     (result && review.length ? '<button id="retryKeys">练错键</button>' : '') +
@@ -437,81 +440,6 @@ function picker() {
     if (btn) showPage(page, +btn.dataset.i)
   }
   $('.selected').scrollIntoView({block:'nearest'})
-}
-
-function plant(kind, i, open, drops=0) {
-  const pot=['#e98c57','#72badc','#ae91de','#f48795','#eeb244'][Math.min(4,drops)]
-  // Each prize uses its own petal count, profile and colour.
-  const styles = kind === 'song'
-    ? [[279,5,8,10],[193,7,6,11],[42,5,4,11],[348,8,6,9],
-       [205,5,4,10],[320,6,5,11],[26,6,6,10],[225,8,5,9],
-       [4,5,8,9],[62,9,4,10],[186,7,6,8],[285,8,5,11]]
-    : [[345,5,8,10],[48,12,3,10],[225,5,6,10],[6,5,7,10],
-       [38,14,3,11],[95,6,5,8],[203,9,6,10],[330,5,9,10],
-       [265,5,7,8],[355,7,7,9],[186,5,4,11],[26,10,4,10],
-       [341,8,7,10],[52,16,2,10],[125,6,5,11],[276,5,8,10]]
-  const [base, petals, width, height] = styles[i%styles.length]
-  const tone=base+Math.floor(i/styles.length)*47
-  const pale = kind === 'learn' && [1,5,14].includes(i)
-  const middle = kind === 'learn' && i === 4 ? '#80432c' : '#ffce46'
-  const petalsSVG = Array.from({length:petals}, (_,n) => {
-    const colour = kind === 'song' && i === 11 ? n*45 : kind === 'learn' && i === 15 && (n===2 || n===3) ? 40 : tone
-    const light = pale ? 98 : 74 + (n%2)*4
-    return '<ellipse cx="25" cy="10" rx="' + width + '" ry="' + height +
-      '" transform="rotate(' + 360*n/petals + ' 25 18)" fill="hsl(' + colour + ',92%,' + light +
-      '%)" stroke="hsl(' + colour + ',63%,' + (pale ? 66 : 50) + '%)"/>'
-  }).join('')
-  const top = open ? petalsSVG + '<circle cx="25" cy="18" r="6" fill="' + middle +
-    '" stroke="#b86a2a"/><path d="M22 17h2" stroke="#fff7bb" stroke-width="2"/>' : ''
-  return '<svg class="plant" viewBox="0 -3 50 64" aria-hidden="true"><path stroke="#538851" fill="#9ed162" d="M25 50V' +
-    (open ? 18 : 36) + 'V42Q8 41 7 28Q23 28 25 42Q27 28 43 28Q42 41 25 42Z"/>' +
-    top + '<path d="M12 43h26l-3 15H15z" stroke="#965631" fill="'+pot+'"/><path d="M10 41h30v6H10z" stroke="#965631" fill="#ffb47e"/>' +
-    (drops?'<text x="25" y="56" text-anchor="middle" font-size="9" fill="#fff9cf">'+(drops>=4?'★':'♥')+'</text>':'')+'</svg>'
-}
-function drawGarden(kind) {
-  const water=Classroom.gardenWater()
-  const earned = Object.keys(state.awards).length
-  signal(earned ? '你已经种出了 ' + earned + ' 朵花，来看看它们吧！' : '完成一关或一首曲子，就能种下一朵花。')
-  $('#garden').innerHTML = '<div class="line"><h1>我的花园</h1><span>开花 ' + earned + ' / ' + (lessons.length+songs.length) +
-    '</span><button id="openNursery">种植园</button><div class="switch"><button id="learnFlowers" aria-pressed="' + (kind === 'learn') + '">闯关花田</button>' +
-    '<button id="musicFlowers" aria-pressed="' + (kind === 'song') + '">音乐花田</button></div>' +
-    '<button id="useDrops" aria-pressed="false" title="练习按对 10 次得 1 滴，校园每拼完 3 项得 1 滴，每轮再得 1 滴">💧 浇花 × '+water.drops+'</button>' +
-    '<button id="water" title="优先练习按错过的键"><svg viewBox="0 0 40 40"><path d="M20 3Q16 9 9 19a13 13 0 1 0 22 0Z" fill="#72ceff" stroke="#307499"/><path d="M12 23q-1 6 5 8" stroke="white"/></svg>浇水练习 · ' + state.waterings + '</button></div><div class="flowers">' +
-    book[kind].map((lesson,i) => {
-      const open = state.awards[kind+i]
-      const num = kind === 'learn' ? '第 ' + (i+1) + ' 关' : '乐曲 ' + (i+1)
-      const n=water.pots[kind+i]
-      const count=Number.isSafeInteger(n)&&n>0?n:0
-      return '<button data-kind="' + kind + '" data-i="' + i + '" title="' + num + ' · ' + lesson.title + ' · 已浇 '+count+' 滴">' +
-        (count?'<small class="potDrops'+(count>=4?' potGold':'')+'">💧'+count+'</small>':'')+plant(kind,i,open,count) + (open ? lesson.prize : num) + '</button>'
-    }).join('') + '</div>'
-  $('#openNursery').onclick=()=>Classroom.nursery(()=>drawGarden(kind))
-  const use=$('#useDrops')
-  use.onclick=()=>{
-    if(!water.drops) return signal('练习按对 10 次得 1 滴水，校园每拼完 3 项得 1 滴，每轮再得 1 滴。')
-    const on=use.getAttribute('aria-pressed')!=='true'
-    use.setAttribute('aria-pressed',String(on))
-    use.textContent=on?'取消浇花':'💧 浇花 × '+water.drops
-    signal(on?'点一盆花用掉 1 滴水，浇满 4 滴换上金星花盆！':'点击花盆，继续练习。')
-  }
-  $('#water').onclick = () => showPage('water')
-  $('#learnFlowers').onclick = () => drawGarden('learn')
-  $('#musicFlowers').onclick = () => drawGarden('song')
-  $('.flowers').onclick = event => {
-    const btn = event.target.closest('button')
-    if(!btn) return
-    if(use.getAttribute('aria-pressed')!=='true') return showPage(kind,+btn.dataset.i)
-    const bed=kind+btn.dataset.i
-    const scroll=$('.flowers').scrollTop
-    const result=Classroom.gardenWater(bed)
-    drawGarden(kind)
-    $('.flowers').scrollTop=scroll
-    if(!result.success) return signal('没有浇水，请检查水滴和存档。')
-    const flower=$('.flowers [data-i="'+btn.dataset.i+'"]')
-    flower.focus({preventScroll:true})
-    if(state.animate) flower.querySelector('.plant').animate([{transform:'scale(.8)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],500)
-    signal('浇好啦！这盆已浇 '+result.pots[bed]+' 滴，'+(result.pots[bed]>=4?'金星花盆闪闪发光！':'再浇 '+(4-result.pots[bed])+' 滴换金星花盆。'))
-  }
 }
 
 // Hand-drawn miniature album covers. Each motif is keyed to the score's position.
@@ -778,7 +706,7 @@ document.addEventListener('keydown', event => {
   if (event.repeat && !(page==='classroom' && ['ArrowLeft','ArrowRight'].includes(event.key) && $('#wearer'))) return
   audio.unlock()
   if (dialog.open) return Daily.key(event)
-  if (['garden','library'].includes(page)) return
+  if (page === 'library') return
   if (page === 'classroom') return Classroom.key(event)
   if (event.key === 'Escape') {
     if (page === 'arcade') return Arcade.togglePause()

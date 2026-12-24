@@ -108,15 +108,13 @@ div.roomPiece{pointer-events:none}
 .living .roomPiece{cursor:pointer;touch-action:auto}
 .living .roomPiece:focus-visible{outline:3px dashed white}
 .myRoom:is(.evening)::after{content:"";position:absolute;inset:0;z-index:1250;background:radial-gradient(circle at 45% 58%,#ffb13d1a,#2d235f85 80%);pointer-events:none}
-.myRoom :is(#resident,#homePet,#homeFlower){position:absolute;padding:0;background:transparent;box-shadow:none;z-index:1070;filter:drop-shadow(0 2px 2px #62382044)}
+.myRoom :is(#resident,#homePet){position:absolute;padding:0;background:transparent;box-shadow:none;z-index:1070;filter:drop-shadow(0 2px 2px #62382044)}
 .myRoom #resident{left:30%;bottom:8%;width:18%;height:37%;pointer-events:none;touch-action:none;cursor:grab;user-select:none}
 .living #resident:active{cursor:grabbing}
 .living #cottageMusic[aria-pressed=false]{background:#fff8e6;color:#764322;border-color:#cd9061}
 #resident .figure{touch-action:none;width:100%;height:100%;stroke:none;pointer-events:visiblePainted}
 .myRoom #homePet{left:56%;bottom:5%;width:14%;height:24%}
-.myRoom #homeFlower{right:5%;bottom:12%;width:11%;height:22%;transform-origin:bottom center}
-#homeFlower .plant{width:100%;height:100%;stroke:none}
-.myRoom :is(#homePet,#homeFlower,#resident):hover{filter:drop-shadow(0 0 5px white)}
+.myRoom :is(#homePet,#resident):hover{filter:drop-shadow(0 0 5px white)}
 @media(prefers-reduced-motion:no-preference){
   body:not(.still) #homePet:not(.visiting):not(:hover):not(:focus-visible){animation:roomWalk 16s ease-in-out infinite}
   body:not(.still) #homePet.visiting{transition:left .65s,bottom .65s}
@@ -191,18 +189,11 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .visitTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;width:100%}
 .oldBackdrop{position:absolute;inset:0;pointer-events:none}
 .myRoom .sceneChip,.roomPopup{position:absolute;z-index:1260;color:#713e23;background:#fff8e9f5;border:1px solid #bd8359;border-radius:1em;box-shadow:0 3px 8px #64341733;font:inherit;font-size:.88em;line-height:1.35;padding:.42em .8em}
-.myRoom :is(#waterHere,#plantHere.sceneChip){right:2%;bottom:2%;width:19%;padding-inline:0;background:#197963;color:white;font-variant-numeric:tabular-nums;white-space:nowrap}
+.myRoom #plantHere.sceneChip{right:2%;bottom:2%;width:19%;padding-inline:0;background:#197963;color:white;font-variant-numeric:tabular-nums;white-space:nowrap}
 .roomPopup:not([hidden]){display:grid;gap:.6em;padding:.65em;background:#fff5dd}
-#flowerMenu{right:2%;bottom:34%;width:30%}
-#flowerMenu :is(button,select){min-width:0;font:inherit;padding:.45em;border:1px solid #d29564;border-radius:.7em;background:#fffcf1;color:#754122}
-#flowerMenu #plantHere{color:white;background:#197963}
-#dropNote{position:absolute;bottom:35%;right:2%;width:19%;text-align:center;z-index:1270;pointer-events:none;color:#166452;background:#fff7df;border-radius:1em}
-#dropNote:not(:empty){animation:roomNotice 1.4s forwards}
 @media (prefers-reduced-motion:no-preference){
   body:not(.still) .living .roomTabs button{transition:background-color .2s,color .2s,box-shadow .2s}
   body:not(.still) .living #resident[data-motion=run]{transition:left .65s ease-in-out,bottom .65s ease-in-out}
-  body:not(.still) #dropNote:not(:empty){animation:roomNotice 1.4s forwards,dropRise 1.4s forwards}
-  body:not(.still) #dropNote:not(:empty)::after{content:"💧";position:absolute;left:50%;top:100%;animation:waterFall .55s forwards}
 }
 @keyframes dropRise{to{translate:0 -1.5em}}
 @keyframes waterFall{to{translate:0 2em;opacity:0}}

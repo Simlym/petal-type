@@ -11,7 +11,6 @@ async function check(browser) {
   const read=()=>page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const garden=async()=>{
     await click('nav [data-page=garden]')
-    await click('#openNursery')
   }
   const fail=()=>page.evaluate(()=>{
     const write=Profiles.store.setItem
@@ -38,7 +37,7 @@ async function check(browser) {
   await click('#leaveGarden')
   await page.evaluate(()=>{
     const key='petalType.classroom.v1', a=JSON.parse(Profiles.store.getItem(key))
-    Object.assign(a.life,{coins:150,drops:120,pots:{learn0:3}})
+    Object.assign(a.life,{coins:150,drops:120})
     a.people=a.people.slice(0,2)
     a.life.houseKeys=1
     Profiles.store.setItem(key,JSON.stringify(a))
@@ -79,7 +78,6 @@ async function check(browser) {
   await page.selectOption('.flowerSend select','class')
   await click('#sendBloom')
   assert.equal((await read()).life.nursery.shared.tulips,1)
-  assert.equal((await read()).life.pots.learn0,3)
   assert.equal((await read()).life.drops,60)
   for(const [width,height] of [[800,550],[900,610],[1280,720]]) {
     await page.setViewportSize({width,height})
@@ -94,7 +92,6 @@ async function check(browser) {
   await click('[data-trip=cottage]')
   await click('[data-room="6"]')
   assert.ok(await page.isVisible('[data-type=bloom-daisy]'))
-  if(await page.isVisible('#homeFlower')) await click('#homeFlower')
   await click('#plantHere')
   await click('#leaveGarden')
   await click('#community')
@@ -105,6 +102,18 @@ async function check(browser) {
   await click('#confirmHome')
   await click('[data-room="6"]')
   assert.ok(await page.isVisible('[data-type=bloom-sun]'))
+  await page.evaluate(()=>Classroom.grantSeeds([7]))
+  await garden()
+  const coins=(await read()).life.coins
+  await click('[data-sow="1"]')
+  await fail()
+  await click('[data-seed="7"]')
+  assert.equal((await read()).life.nursery.seeds.rainbow,1)
+  await click('[data-sow="1"]')
+  await click('[data-seed="7"]')
+  assert.equal((await read()).life.nursery.seeds.rainbow,0)
+  assert.equal((await read()).life.coins,coins)
+  assert.equal((await read()).life.nursery.beds[1].id,'rainbow')
   assert.deepEqual(errors,[])
   console.log('Passed nursery, rewards, collection, rollback, gifting, class garden and layouts.')
 }

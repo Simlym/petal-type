@@ -21,8 +21,6 @@ nav [data-page=arcade] svg {color:#cf6937}
 .switch {display:inline-flex;gap:4px;padding:4px;background:#eee6d6;border-radius:15px}
 .switch button {padding:.46em .9em;font-size:clamp(14px,1.9vh,19px);color:#735e48;border-radius:12px}
 .switch button[aria-pressed=true] {background:#fffef9;color:#416e33;box-shadow:0 2px 3px #734f2633}
-#garden .flowers {grid-template-columns:repeat(4,1fr)}
-#garden #water {height:auto;font-size:clamp(14px,1.9vh,19px);padding:.49em .8em;border:2px solid #a7d6e3;box-shadow:0 2px #8fb8d2}
 #water svg {width:1.35em;height:1.35em}
 @media(max-width:1120px){
   nav button {padding-inline:10px}
