@@ -234,3 +234,37 @@ div.roomPiece{pointer-events:none}
 .housing progress{width:85%;accent-color:#197963}
 
 .houseArt .wallSticker{display:none}
+
+/* Journey homes have bare walls and a separate movable bed. */
+.villageMap .facade:is(.igloo,.mill,.gardenCourt,.pumpkin,.balloon,.submarine){background-image:url(art/village-journey.png)}
+.facade.mill{background-position:50% 0}
+.facade.gardenCourt{background-position:100% 0}
+.facade.pumpkin{background-position:0 100%}
+.facade.balloon{background-position:50% 100%}
+.facade.submarine{background-position:100% 100%}
+.houseArt:is(.igloo,.mill){background:url(art/rooms-north.png) 0 0/100% 201%}
+.houseArt:is(.gardenCourt,.pumpkin){background:url(art/rooms-autumn.png) 0 0/100% 201%}
+.houseArt:is(.balloon,.submarine){background:url(art/rooms-sky.png) 0 0/100% 201%}
+.houseArt:is(.mill,.pumpkin,.submarine){background-position:0 100%}
+.houseArt:is(.igloo,.mill,.gardenCourt,.pumpkin,.balloon,.submarine) .potPlant{left:59%;top:51%}
+.houseArt.gardenCourt .potPlant{left:56%;top:56%}
+.houseArt.pumpkin .potPlant{left:55%;top:54%}
+.houseArt.balloon .potPlant{top:49%}
+.houseArt.submarine .potPlant{left:53%;top:58%}
+.houseSprite.oakBed{background:url(art/oak-bed.png) center/contain no-repeat}
+.homeTrim{height:auto;position:absolute;inset:0 0 auto;width:100%;pointer-events:none;filter:drop-shadow(0 2px 1px #612b2144)}
+.homeTrim circle{filter:drop-shadow(0 0 5px #ffb638)}
+.houseSprite.suite{display:grid;place-items:center;background:none}
+.houseSprite.suite svg{display:block;overflow:hidden}
+.suitePicker[open]{width:min(94vw,77vh);gap:.5em;padding:1em}
+.suitePreview{width:100%}
+.suiteChoices{display:flex;gap:.5em;width:100%}
+.suiteChoices label{display:grid;flex:1;min-width:0;text-align:center;gap:.2em}
+.suiteChoices select{width:100%;padding:.25em;font-size:.9em}
+.suitePicker #cancelSuite{background:#865336}
+.houseArt:is(.igloo,.submarine) .rug-1{filter:hue-rotate(155deg)}
+.houseArt.gardenCourt .rug-1{filter:hue-rotate(93deg) saturate(.55)}
+.houseArt.balloon .rug-1{filter:hue-rotate(-35deg)}
+.suiteLayout{display:flex;gap:1em;align-items:center}
+.suiteLayout label{display:flex;align-items:center;gap:.3em}
+.suiteLayout label:has(input:disabled){opacity:.55}

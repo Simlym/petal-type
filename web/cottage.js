@@ -34,7 +34,8 @@ const Cottage = (() => {
     ['蔷薇长椅',90,27],['向日葵盆栽',15,14],['苹果树',120,27],['小鸟喷泉',85,20],
     ['三角钢琴',180,29],['大提琴',80,19],['乐谱架',35,14],['小鼓',20,13],
     ...Nursery.plants.map(([,title])=>[title+'花盆',null,15]),
-    ...themeNames.map((name,i)=>[name,null,[24,22,16,24][i%4]])
+    ...themeNames.map((name,i)=>[name,null,[24,22,16,24][i%4]]),
+    ['星格橡木床',null,32]
   ]
   const key=i=>i===14?'3-1':i===15?'3-2':'item-'+i
   const owned=(log,i)=>!items[i][1] || log.furniture.includes(key(i))
@@ -43,16 +44,28 @@ const Cottage = (() => {
     'nest','bowl','tower','basket','cup','medal','globe','clock',
     'couch','tea','floorLamp','radio','study','board','books','scope',
     'bench','sunflower','apple','fountain','piano','cello','score','drum',
-    ...Nursery.plants.map(([id])=>'bloom-'+id),...themeNames.map((_,i)=>'theme-'+i)]
+    ...Nursery.plants.map(([id])=>'bloom-'+id),...themeNames.map((_,i)=>'theme-'+i),'oakBed']
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   function position(piece,room,x,y) {
     const r=items[types.indexOf(piece.type)][2]*piece.size/200
     return {room,x:clamp(x,r,100-r),y:clamp(y,r*1.5,100-r*1.5)}
   }
+  // Styles belong to the three starter pieces. Changing a style never adds a duplicate.
+  const starter=['oakBed','lamp','desk']
+  const recommended=[[18,65],[41,63],[83,62]]
+  function styleStarter(pieces,plan) {
+    starter.forEach((type,index)=>{
+      const p=pieces.find(item=>item.type===type)
+      if(!p) return
+      p.skin=plan.id
+      p.point=position(p,0,...recommended[index])
+    })
+  }
   function setup(log) {
     if(!Array.isArray(log.furniture)) log.furniture=[]
     if(!Array.isArray(log.placed)) log.placed=[]
-    if(!Array.isArray(log.pieces)) {
+    const fresh=!Array.isArray(log.pieces)
+    if(fresh) {
       // Original saves used placed[3], then a single layout slot per sprite.
       log.pieces=[]
       const plan=Community.house(log)
@@ -65,9 +78,15 @@ const Cottage = (() => {
           const [room,x,y]=item[3]
           point={room,x:plan?.[types[i]] ?? x,y}
         }
-        log.pieces.push({id:i,type:types[i],point})
+        log.pieces.push({id:i,type:types[i],point,size:100})
       })
     }
+    if(Community.house(log)?.modular && !log.pieces.some(p=>p?.type==='oakBed')) {
+      // Keep custom layouts clear when converting an already furnished home.
+      const id=log.pieces.reduce((n,p)=>Number.isSafeInteger(p?.id)?Math.max(n,p.id+1):n,16)
+      log.pieces.push({id,type:'oakBed',size:100,point:null,skin:log.plan})
+    }
+    if(fresh && Community.house(log)?.modular) styleStarter(log.pieces,Community.house(log))
     const ids=new Set()
     log.pieces=log.pieces.filter(p=>{
       if(!types.includes(p?.type) || !Number.isSafeInteger(p.id) || p.id<0 || ids.has(p.id)) return false
@@ -94,7 +113,22 @@ const Cottage = (() => {
     p.point=position(p,6,...slots.sort((a,b)=>distance(b)-distance(a))[0])
     home.pieces.push(p)
   }
-  function sprite(i) {
+  function sprite(i,skin,upright=false) {
+    const col=starter.indexOf(types[i])
+    const row=skin?Community.modularPlans.findIndex(p=>p.id===skin):-1
+    if(row>=0 && col>=0) {
+      if(col===0 && upright) {
+        const x=[31,512,993][row%3], y=row<3?0:501
+        return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:100%;height:100%" viewBox="${x} ${y} 512 ${row<3?501:523}"><image width="1536" height="1024" href="art/beds-front.png"/></svg></i>`
+      }
+      // Atlas columns have different widths to fit the bed and narrow lamp.
+      const file=['north','autumn','sky'][Math.floor(row/2)]
+      const [x,w]=[[0,610],[610,350],[960,576]][col]
+      const ratio=col===1?'68%':'100%'
+      const height=col===1?'100%':(51200/w)+'%'
+      return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:${ratio};height:${height}" viewBox="${x} ${row%2*512} ${w} 512" preserveAspectRatio="none"><image width="1536" height="1024" href="art/set-${file}.png"/></svg></i>`
+    }
+    if(types[i]==='oakBed') return '<i class="houseSprite oakBed"></i>'
     if(i>=40) return `<i class="houseSprite themed" style="background-position:${i%4*100/3}% ${Math.floor((i-40)/4)*100/3}%"></i>`
     if(i>=32) return Nursery.art(4+i-32)
     const cell=i%16
@@ -112,9 +146,9 @@ const Cottage = (() => {
       ${room===3?`<div class="honors"><b>我的荣誉墙</b><small>故事 ${log.level} / 3 章</small>
         <strong>${'★'.repeat(log.level)}${'☆'.repeat(3-log.level)}</strong></div>`:''}
       ${pieces.map(p=>{
-        if(p.point?.room!==room) return ''
+        if(p.point?.room!==room || (p.type==='oakBed' && !plan?.modular)) return ''
         const i=types.indexOf(p.type), tag=(occupants || (interactive && (!trial || trial===p)))?'button':'div'
-        return `<${tag} class="roomPiece ${selected===p.id?'selected':''}" data-piece="${p.id}" data-type="${p.type}" aria-label="${items[i][0]}" style="${style(p)}">${sprite(i)}</${tag}>`
+        return `<${tag} class="roomPiece ${selected===p.id?'selected':''}" data-piece="${p.id}" data-type="${p.type}" aria-label="${items[i][0]}" style="${style(p)}">${sprite(i,p.skin,p.upright)}</${tag}>`
       }).join('')}
     </div>`
   }
@@ -236,7 +270,10 @@ const Cottage = (() => {
     new Image().src='art/cottage-annex.png'
     const history=[]
     const find=id=>trial?.id===id?trial:home.pieces.find(p=>p.id===id)
-    const name=p=>items[types.indexOf(p.type)][0]
+    const name=p=>{
+      const plan=Community.modularPlans.find(item=>item.id===p.skin)
+      return plan && starter.includes(p.type)?plan.name+['床','灯柜','书桌'][starter.indexOf(p.type)]:items[types.indexOf(p.type)][0]
+    }
     const snapshot=()=>structuredClone(home.pieces)
     function commit(before,message,undo=false) {
       if(!save()) {
@@ -251,10 +288,63 @@ const Cottage = (() => {
       }
       render(message)
     }
+    function recommend() {
+      const plan=Community.house(home)
+      const draft=snapshot()
+      const pieces=starter.map(type=>draft.find(p=>p.type===type))
+      const panel=document.createElement('dialog')
+      panel.className='houseLetter suitePicker'
+      panel.innerHTML=`<strong>${plan.name} · 推荐搭配</strong><div class="suitePreview"></div>
+        <div class="suiteChoices">${['床','灯柜','书桌'].map((label,i)=>`
+          <label>${label}<select data-style="${i}"><option value="">基础款</option>
+          ${Community.modularPlans.map(p=>`<option value="${p.id}">${p.name}${p===plan?' ★':''}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="suiteLayout"><label><input id="upright" type="checkbox"> 床头靠墙竖摆</label>
+          <label><input id="placeSuite" type="checkbox"> 搬回推荐位置</label></div>
+        <div class="giftRow"><button id="matchSuite">整套推荐</button><button id="cancelSuite">取消</button><button id="applySuite">确认搭配</button></div>`
+      root.append(panel)
+      const place=panel.querySelector('#placeSuite')
+      const upright=panel.querySelector('#upright')
+      upright.checked=!!pieces[0]?.upright
+      upright.onchange=()=>preview()
+      const selects=[...panel.querySelectorAll('select')]
+      const preview=()=>{
+        upright.disabled=!selects[0].value
+        if(upright.disabled) upright.checked=false
+        const layout=upright.checked?[[16,64],[34,63],[83,62]]:recommended
+        pieces.forEach((p,i)=>{
+          if(!p) return
+          p.skin=selects[i].value
+          if(i===0) p.upright=upright.checked
+          p.point=place.checked?position(p,0,...layout[i]):home.pieces.find(q=>q.id===p.id).point
+        })
+        panel.querySelector('.suitePreview').innerHTML=scene({...home,pieces:draft},'',0,false,null,null,'',plan)
+      }
+      selects.forEach((el,i)=>{
+        el.disabled=!pieces[i]
+        el.value=pieces[i]?.skin || ''
+        el.onchange=preview
+      })
+      place.onchange=preview
+      panel.querySelector('#matchSuite').onclick=()=>{
+        selects.forEach(el=>el.value=plan.id)
+        preview()
+      }
+      panel.querySelector('#cancelSuite').onclick=()=>panel.close()
+      panel.querySelector('#applySuite').onclick=()=>{
+        panel.close()
+        const before=snapshot()
+        home.pieces=draft
+        selected=null
+        commit(before,'搭配已保存 · 可撤销')
+      }
+      panel.onclose=()=>panel.remove()
+      preview()
+      panel.showModal()
+    }
     function catalog() {
-      if(warehouse) return `<div class="inventory">${home.pieces.map(p=>{
+      if(warehouse) return `<div class="inventory">${home.pieces.filter(p=>p.type!=='oakBed' || Community.house(home)?.modular).map(p=>{
         const here=p.point?.room===room
-        return `<button data-move="${p.id}">${sprite(types.indexOf(p.type))}<strong>${name(p)}</strong>
+        return `<button data-move="${p.id}">${sprite(types.indexOf(p.type),p.skin,p.upright)}<strong>${name(p)}</strong>
           <small>${here?'收起':p.point?'从'+rooms[p.point.room]+'搬来':'摆放'}</small></button>`
       }).join('')}</div>`
       if(category===4) return `<div class="roomTools">
@@ -382,6 +472,20 @@ const Cottage = (() => {
         }
       }
       if(owner) get('letter').onclick=()=>Community.letter({root,owner,day,esc,log,save,items,types,sprite,flowers,
+        changeTheme:plan=>{
+          const old=home.plan, before=snapshot()
+          home.plan=plan
+          setup(home)
+          if(!save()) {
+            home.plan=old
+            home.pieces=before
+            return render('主题未保存，请重试')
+          }
+          history.length=0
+          room=category=0
+          const stored=Community.house(home).modular && home.pieces.some(p=>p.type==='oakBed' && !p.point)
+          render('换上了'+Community.house(home).name+(stored?' · 橡木床在同学仓库里':' · 家具位置保留'))
+        },
         render:(msg,next)=>{
           if(next!==undefined) {room=next;category=next>=4?next+1:next}
           render(msg)
@@ -436,7 +540,7 @@ const Cottage = (() => {
         sofa:'跳上了沙发',swing:'坐上了秋千',couch:'在沙发上伸懒腰',tea:'来参加下午茶',bench:'坐在长椅上晒太阳'}
       for(const el of root.querySelectorAll('button[data-piece]')) {
         const piece=find(+el.dataset.piece), type=piece.type
-        if(owner && (Object.hasOwn(routes,type) || type.startsWith('theme-') || type.startsWith('bloom-'))) {
+        if(owner && (type==='oakBed' || Object.hasOwn(routes,type) || type.startsWith('theme-') || type.startsWith('bloom-'))) {
           el.title=owner.name+'的'+name(piece)
           el.setAttribute('aria-label',el.title)
           el.onclick=()=>note(el.title)
@@ -489,7 +593,7 @@ const Cottage = (() => {
     }
     function currentScene() {
       return scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,
-        owner?'🌻':badge(),room,editing,trial,selected,editing?'':residents(),owner && Community.house(owner.home))
+        owner?'🌻':badge(),room,editing,trial,selected,editing?'':(owner && !room?Community.decorations(owner):'')+residents(),owner && Community.house(owner.home))
     }
     function switchRoom() {
       const stage=root.querySelector('.myRoom')
@@ -533,7 +637,7 @@ const Cottage = (() => {
           <span class="roomMessage" role="status">${message}</span>
         </div>
         ${editing?`<div class="houseShop" ${trial?'inert':''}>
-          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':owner?'同学仓库':'我的仓库'}</button>${owner?residentLabel():'<button id="themeShop">套装</button>'}<b>${owner?'我的币 ':''}🪙 ${log.coins}</b></div>
+          <div class="shopHead"><button id="warehouse">${warehouse?'回家具铺':owner?'同学仓库':'我的仓库'}</button>${owner?(room===0 && Community.house(home).modular?'<button id="suitePicker">推荐搭配</button>':residentLabel()):'<button id="themeShop">套装</button>'}<b>${owner?'我的币 ':''}🪙 ${log.coins}</b></div>
           ${warehouse?'':`<div class="shopTabs">${categories.map((s,i)=>`<button data-shelf="${i}" aria-pressed="${category===i}">${s}</button>`).join('')}</div>`}
           ${catalog()}
         </div>`:''}
@@ -548,6 +652,8 @@ const Cottage = (() => {
         else switchRoom()
       })
       if(!editing) return living()
+      const picker=root.querySelector('#suitePicker')
+      if(picker) picker.onclick=recommend
       if(!owner) root.querySelector('#themeShop').onclick=()=>centre(options,1,room,changed=>{
         if(changed) {history.length=0;warehouse=true;render()}
       })

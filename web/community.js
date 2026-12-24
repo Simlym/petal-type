@@ -7,14 +7,41 @@ const Community = (() => {
     ['scope','xing kong wang yuan jing'],['bowl','xiao yu shi wan'],['can','chu ju shui hu']
   ]
   const points=p=>Number.isSafeInteger(p.home?.hearts) && p.home.hearts>=0?p.home.hearts:0
-  const rank=p=>['新邻居','好伙伴','好朋友','知心好友'][[2,5,10].filter(n=>points(p)>=n).length]
+  const stages=['入住','彩旗','暖灯','金星']
+  const thresholds=[2,5,10]
+  const level=p=>thresholds.filter(n=>points(p)>=n).length
+  const rank=p=>['新邻居','好伙伴','好朋友','知心好友'][level(p)]
+  function progress(p) {
+    const n=level(p)
+    return '小屋 Lv.'+(n+1)+' · '+(n===thresholds.length?'金星小屋已满级':'再得 '+(thresholds[n]-points(p))+' 点友情解锁'+stages[n+1])
+  }
+  function decorations(p) {
+    const n=level(p)
+    if(!n) return ''
+    const flags=Array.from({length:12},(_,i)=>{
+      const x=25+i*50,y=4+32*x*(600-x)/360000
+      return `<g transform="translate(${x} ${y})">
+        <path d="M-13 0H13L0 23Z" fill="${['#ed7259','#ffcc5b','#63c8b8'][i%3]}" stroke="#fff1cc" stroke-width="2"/>
+        ${n>=2?'<circle cx="25" cy="5" r="6" fill="#fffcba" stroke="#ffbc50" stroke-width="2"/>':''}</g>`
+    }).join('')
+    return `<svg class="homeTrim" aria-hidden="true" viewBox="0 0 600 58"><path d="M0 4Q300 20 600 4" fill="none" stroke="#855330" stroke-width="4"/>${flags}
+      ${n>=3?'<path d="M300 3l8 16 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2Z" fill="#ffcb46" stroke="#fff5cc" stroke-width="4"/>':''}</svg>`
+  }
   const plans=[
     {id:'forest',name:'森林树屋',desk:17,lamp:86}, {id:'moon',name:'星月阁楼',desk:80,lamp:21},
     {id:'sea',name:'海湾小屋',desk:19,lamp:74}, {id:'iris',name:'紫藤花园',desk:47,lamp:86},
-    {id:'berry',name:'草莓小屋',desk:18,lamp:81}, {id:'music',name:'琴声小筑',desk:82,lamp:15}
+    {id:'berry',name:'草莓小屋',desk:18,lamp:81}, {id:'music',name:'琴声小筑',desk:82,lamp:15},
+    ...[['igloo','极光冰屋'],['mill','向日葵风车'],['gardenCourt','江南小院'],
+      ['pumpkin','南瓜暖屋'],['balloon','云端气球'],['submarine','珊瑚潜艇']]
+      .map(([id,name])=>({id,name,desk:83,lamp:43,modular:true}))
   ]
+  const modularPlans=plans.filter(p=>p.modular)
   const house=home=>plans.find(plan=>plan.id===home?.plan)
-  const plotPlan=id=>plans[(id-1)%plans.length]
+  const planChoices=current=>plans.map(plan=>
+    `<option value="${plan.id}" ${plan===current?'selected':''}>${plan.name}</option>`).join('')
+  // IDs 1–1200 include unassigned unlocks from the original six designs.
+  const plotPlan=id=>id?plans[(id>1200?6:0)+(id-1)%6]:null
+  const defaultPlot=id=>id%12>=6?1200+id+1:id
   // A class can have 200 students, even if everyone chooses the same style.
   const validPlot=id=>Number.isInteger(id) && id>0 && id<=200*plans.length
   function ladder(students,log) {
@@ -35,18 +62,19 @@ const Community = (() => {
     for(const p of students) {
       if(p.resident || !house(p.home)) continue
       const id=p.home.plot
-      if(validPlot(id) && plotPlan(id)===house(p.home) && !occupants.has(id) && !pending.has(id)) occupants.set(id,p)
+      if(validPlot(id) && !occupants.has(id) && !pending.has(id)) occupants.set(id,p)
       else unmatched.push(p)
     }
     for(const p of unmatched) {
-      let id=plans.indexOf(house(p.home))+1
-      while(occupants.has(id) || pending.has(id)) id+=plans.length
+      const index=plans.indexOf(house(p.home))
+      let id=(index>=6?1200:0)+index%6+1
+      while(occupants.has(id) || pending.has(id)) id+=6
       occupants.set(id,p)
     }
     const order=new Set(Array.isArray(log.streetOrder)?log.streetOrder.filter(id=>id===0 || validPlot(id)):[])
     const needed=new Set([...occupants.keys(),...pending])
     const size=total?Math.max(6,students.length):students.length
-    for(let id=0;id<size;id++) order.add(id)
+    for(let id=0;id<size;id++) order.add(needed.has(id)?id:defaultPlot(id))
     for(const id of needed) order.add(id)
     // When the roster shrinks, remove unused plots before occupied ones.
     for(const id of [...order].reverse()) {
@@ -94,13 +122,18 @@ const Community = (() => {
     }
     panel.onclose=()=>{clearInterval(timer);panel.remove()}
     function assign() {
-      show(`<strong>${won?'挑战成功！已解锁':'邀请好友入住'}${plan.name}</strong>${preview}
+      show(`<strong>${won?'挑战成功！':'邀请好友入住'} <select id="movePlan" aria-label="住宅主题">${planChoices(plan)}</select></strong>${preview}
         <label>入住好友　<select id="moveIn">${waiting.map(p=>`<option value="${students.indexOf(p)}">${students.indexOf(p)+1} · ${esc(p.name)}</option>`).join('')}</select></label>
         <button id="confirmHome">确认入住并拜访</button><small role="status">也可以稍后回来分配小屋。</small>`)
+      get('#movePlan').onchange=e=>{
+        const chosen=house({plan:e.target.value})
+        get('.houseArt').className='houseArt '+chosen.id
+        get('.houseArt').setAttribute('aria-label',chosen.name+'卧室')
+      }
       get('#confirmHome').onclick=()=>{
         const person=students[+get('#moveIn').value], old=person.home
         if(!waiting.includes(person) || house(old)) return
-        person.home={...old,plan:plan.id,plot:id}
+        person.home={...old,plan:get('#movePlan').value,plot:id}
         const previous=log.openPlots
         if(pending.has(id)) log.openPlots=[...pending].filter(plot=>plot!==id)
         else log.houseKeys-- // Unspent key from a previous version.
@@ -203,16 +236,16 @@ const Community = (() => {
       <div class="villageMap">${Array.from({length:6},(_,i)=>{
         const n=start+i,id=order[n],p=occupants.get(id)
         if(id===undefined || !students.length) return '<div class="vacant"></div>'
-        const plan=plotPlan(id), ready=pending.has(id)
+        const plan=id && p?house(p.home):plotPlan(id), ready=pending.has(id)
         const available=p || ready
         const inactive=!p && (!board.waiting.length || (!ready && !keys && !goal))
         const action=arranging?`data-swap-home="${n}" ${moving===n?'aria-pressed="true"':''} ${moving===-1 && !available?'disabled':''}`:
           p?`data-visit="${students.indexOf(p)}"`:inactive?'disabled':`data-${ready?'assign':'locked'}="${id}"`
         const label=p?.resident?'我的小屋':p?esc(p.name):plan.name
         const status=arranging?(moving===n?'已选':moving>=0?'换位':''):
-          p?.resident?'回家':p?`♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?'':ready?'分配':keys?'选房':'挑战'
+          p?.resident?'回家':p?`Lv.${level(p)+1} ♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?'':ready?'分配':keys?'选房':'挑战'
         return `<button ${action} data-door="${n}" class="facade ${plan?.id || 'own'}">
-          ${p && !p.resident?Characters.draw(p,true):''}
+          ${p && !p.resident?decorations(p)+Characters.draw(p,true):''}
           <span><b>${n+1} · ${label}</b>${status?`<em>${status}</em>`:''}</span>
         </button>`
       }).join('')}</div>
@@ -287,7 +320,7 @@ const Community = (() => {
     }
   }
 
-  function letter({root,owner,log,day,esc,save,render,flowers,items,types,sprite,buy}) {
+  function letter({root,owner,changeTheme,log,day,esc,save,render,flowers,items,types,sprite,buy}) {
     const home=owner.home, i=types.indexOf(home.wish)
     const [title,cost]=items[i]
     const complete=home.taskDay===day()
@@ -297,6 +330,7 @@ const Community = (() => {
     card.className='houseLetter'
     card.innerHTML=`<button class="closeLetter" aria-label="关闭">×</button>
       <strong>${esc(owner.name)}的心愿 · ${rank(owner)} ♥ ${points(owner)}</strong>
+      <small>${progress(owner)}</small>
       <div class="wishArt">${sprite(i)}</div>
       <b>${sent?'谢谢你送我的':'我想要'}${title}！</b>
       <button id="wishBuy" ${sent||cost>log.coins?'disabled':''}>${sent?'心愿已实现':cost>log.coins?'还差 '+(cost-log.coins)+' 币':'试摆并送出 · '+cost+' 币'}</button>
@@ -304,15 +338,22 @@ const Community = (() => {
         <small>写好心愿卡可得 5 校园币和 1 点友情</small>`}
       <div class="giftRow">${choices.length?`<select aria-label="送花">${choices.map(f=>`<option value="${f.key}">${f.title}</option>`).join('')}</select>
         <button id="giveFlower">分享花苗</button>`:flowers.length?'已经收到你的花苗啦':'闯关或弹完一首乐曲，就能分享花苗。'}</div>
-      <small>花苗会出现在同学的庭院，原花留在你的花园。</small>`
+      <small>花苗会出现在同学的庭院，原花留在你的花园。</small>
+      <div class="giftRow"><select id="newPlan" aria-label="住宅主题">${planChoices(house(home))}</select>
+        <button id="changePlan">更换主题</button></div>`
     root.append(card)
     const close=()=>card.close()
     card.onclose=()=>card.remove()
     card.querySelector('.closeLetter').onclick=close
+    card.querySelector('#changePlan').onclick=()=>{
+      const next=card.querySelector('#newPlan').value
+      close()
+      changeTheme(next)
+    }
     card.querySelector('#wishBuy').onclick=()=>{close();buy(i)}
     if(choices.length) card.querySelector('#giveFlower').onclick=()=>{
       const old=home.windowFlower, hearts=points(owner)
-      home.windowFlower=card.querySelector('select').value
+      home.windowFlower=card.querySelector('[aria-label=送花]').value
       if(!old) home.hearts=hearts+1
       close()
       if(!save()) {
@@ -424,5 +465,5 @@ const Community = (() => {
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
     })
   }
-  return {street,letter,points,wishes,host,taskName,task,house,ladder,address}
+  return {street,letter,modularPlans,decorations,points,wishes,host,taskName,task,house,ladder,address}
 })()
