@@ -7,6 +7,7 @@ const Nursery=(()=>{
   ]
   const stages=['播种','发芽','长叶','花苞','开花']
   const prizes=['爱心花牌','小风车','小鸟屋','金水壶']
+  const landmarks=[[10,'🦋','蝴蝶花丛'],[20,'⛲','小喷泉'],[30,'🐦','小鸟乐园'],[50,'🫖','花园茶会'],[80,'🌈','彩虹拱门'],[100,'🏰','梦想城堡']]
   const tabs=['我的花圃','种子商店','鲜花图鉴','班级花园']
   const art=i=>`<i class="botanical" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`
   const num=v=>Number.isSafeInteger(v) && v>0?v:0
@@ -130,6 +131,7 @@ const Nursery=(()=>{
       const level=1+Math.floor((g.beds.length-6)/2)
       const limit=level*2
       const total=Object.values(g.shared).reduce((a,b)=>a+b,0)
+      const next=landmarks.find(([n])=>n>total)
       const free=!kinds && !g.beds.some(Boolean)
       const packet=i=>g.seeds[plants[i][0]]
       const price=i=>(packet(i) || (free && i===0))?0:plants[i][2]
@@ -165,6 +167,7 @@ const Nursery=(()=>{
           <button id="sendBloom" ${g.stock[plants[chosen][0]]?'':'disabled'}>送出 1 盆${plants[chosen][1]}</button></div>`
         return `<div class="classBed"><div class="gardenPrizes">${prizes.map((name,i)=>
           `<span class="${total>=2*i+1?'':'undiscovered'}">${art(i+12)}${total>=2*i+1?name:2*i+1+' 盆解锁'}</span>`).join('')}</div>
+          <div class="gardenMilestones">${landmarks.map(([n,icon,label])=>`<span class="${total<n?'locked':''}"><i>${icon}</i>${total<n?n+' 盆':label}</span>`).join('')}</div>
           <div class="gardenRow">${plants.map(([id,name],i)=>`<span class="${g.shared[id]?'':'undiscovered'}">${art(i+4)}${name} ×${g.shared[id]}</span>`).join('')}</div></div>`
       }
       const packets=Object.values(g.seeds).reduce((a,b)=>a+b,0)
@@ -199,7 +202,7 @@ const Nursery=(()=>{
             !drops&&growing.length&&host?'点缺水的花盆开始练习，完成后自动浇 1 滴水。':'练习按对 10 次得 1 滴水，离开后植物不会枯萎。',
             empty<0?'花盆已满，先收获开花的植物吧。':'优先使用奖励种子，选中后播进 '+(slot+1)+' 号花盆。',
             '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
-            '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。',
+            '全班已种下 '+total+' 盆花 · '+(next?'再送 '+(next[0]-total)+' 盆解锁'+next[2]:'所有装饰都已解锁！'),
             '点字母或数字练习。空盆表示没练过，橙色标记提醒复习，分天巩固可以开花。'
           ][tab]}</div>`
       }
@@ -208,6 +211,11 @@ const Nursery=(()=>{
         field.dataset.count=g.beds.length
         if(host) {
           if(g.layout || g.beds.length>6) GardenLayout.arrange(field,g.layout||GardenLayout.defaults(g.beds.length))
+          const task=document.createElement('button')
+          task.id='petMission'
+          task.textContent='宠物小任务'
+          task.onclick=GardenStudy.mission
+          modal.querySelector('[role=status]').append(task)
           modal.querySelector('#editGarden').onclick=()=>GardenLayout.edit(modal,g,layout=>{
             g.layout=layout
             commit(g,'花盆的位置保存好啦！')
@@ -293,10 +301,10 @@ const Nursery=(()=>{
             if(recipient==='class') {
               g.shared[id]++
               tab=3
-              commit(g,'班级花园多了一盆'+name+'！')
+              commit(g,'班级花园多了一盆'+name+'！'+(next && next[0]===total+1?'解锁了'+next[2]+'！':''))
             } else {
               const person=students[+recipient]
-              commit(g,person?'已送到'+esc(person.name)+'的庭院 · 友情 +1':'已放入我的庭院，可在装修模式移动或收起。',{person,bloom:chosen})
+              commit(g,person?'已送到'+esc(person.name)+'的庭院 · 友情 +1 · “谢谢你的'+name+'！”':'已放入我的庭院，可在装修模式移动或收起。',{person,bloom:chosen})
             }
           })
         }

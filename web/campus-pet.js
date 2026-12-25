@@ -358,9 +358,40 @@ const CampusPet=(()=>{
     }
     get('.visitPets').onclick=visit
     get('.throwToy').onclick=e=>{if(!e.detail) pat.focus(); play()}
+    function gardenKey(e) {
+      const host=sides.garden.querySelector('.gardenHost[data-view="0"]:not(.arranging)')
+      if(!host) {typed='';return}
+      if(e.key==='Escape') {typed='';return rest()}
+      if(!/^[a-z]$/i.test(e.key)&&!(typed&&e.key==='Backspace')) return
+      e.preventDefault()
+      typed=e.key==='Backspace'?typed.slice(0,-1):typed+e.key.toUpperCase()
+      if(!typed) return rest()
+      const word=Object.keys(GardenStudy.commands).find(w=>w.startsWith(typed))
+      if(!word) {
+        typed=''
+        return respond('hello','试试 FLOWER，一起闻花香！')
+      }
+      if(word!==typed) {
+        stop()
+        pose('idle')
+        say(typed+' ·'.repeat(word.length-typed))
+        return later(()=>{typed='';rest()},7000)
+      }
+      typed=''
+      const [action,text]=GardenStudy.commands[word]
+      respond(action,text,3000)
+      if(word==='BUTTERFLY') move(point(.925,y>h*.7 ? .55 : .93),true,()=>respond('jump',text))
+      if(word==='WATER' && !still()) {
+        for(const el of host.querySelectorAll('[data-tend]:not(.ripe) .botanical')) {
+          el.animate([{transform:'rotate(-7deg)'},{transform:'rotate(7deg)'},{transform:'rotate(0)'}],{duration:500,iterations:2})
+        }
+      }
+    }
     function key(e) {
-      if(area!=='school'||grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
+      if(grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
         e.target.closest('input,textarea,select,[contenteditable]')) return
+      if(area==='garden') return gardenKey(e)
+      if(area!=='school') return
       if(e.key==='Escape') {
         if(!book.hidden||!menu.hidden) pat.focus()
         typed=''

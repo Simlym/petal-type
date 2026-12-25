@@ -41,10 +41,24 @@ const GardenStudy=(()=>{
     $('#flowerPY').onclick=()=>spell(py.normalize('NFD').replace(/[\u0300-\u036f ]/g,''),name+' · '+py)
     $('#flowerEN').onclick=()=>spell(en,name+' · '+en)
   }
+  const commands={
+    WATER:['wave','💧 练习打字，收集水滴！'],FLOWER:['garden','好香呀，我闻到花香啦！'],
+    BUTTERFLY:['jump','小蝴蝶，等等我！'],SLEEP:['sleep','在花香里打个盹……'],
+    DIG:['fish','找种子，去看看今日任务！'],DANCE:['dance','一起跳支花园舞吧！']
+  }
+  function mission() {
+    const words=Object.keys(commands)
+    const word=words[Math.floor(Math.random()*words.length)]
+    popup(`<div class="flowerLesson"><h2>宠物小任务</h2><p>回到花圃可以直接敲口令。今天试试 <b>${word}</b>！</p>
+      <p>WATER 挥手打水 · FLOWER 闻花<br>BUTTERFLY 追蝴蝶 · SLEEP 睡觉<br>DIG 找种子 · DANCE 跳舞</p>
+      <div class="choices"><button id="skipMission">下次再玩</button><button id="tryMission" class="primary">练习 ${word}</button></div></div>`)
+    $('#skipMission').onclick=()=>dialog.close()
+    $('#tryMission').onclick=()=>practice({id:'garden/'+word,garden:{keys:word,title:'宠物口令 · '+word,course:'garden'}},0)
+  }
   function bind(root) {
     root.querySelectorAll('[data-letter]').forEach(el=>{
       el.onclick=()=>practice({id:'key/'+el.dataset.letter},4)
     })
   }
-  return {field,bind,card}
+  return {field,bind,card,commands,mission}
 })()

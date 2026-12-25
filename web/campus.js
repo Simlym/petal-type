@@ -227,7 +227,7 @@ const Campus = (() => {
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
         <div class="campusVista"><section class="gardenSide" aria-label="梦幻花园">
-          ${lawn('garden')}<div class="gardenHost"></div>
+          ${lawn('garden')}<div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
         </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
@@ -500,7 +500,7 @@ const Campus = (() => {
     }
     function petKey(e) {
       const vista=root.querySelector('.campusVista')
-      if(vista && Math.abs(vista.scrollLeft-vista.clientWidth)<=vista.clientWidth/2) return pet?.key(e)
+      if(vista && vista.scrollLeft<=1.5*vista.clientWidth) return pet?.key(e)
     }
     return {map,stopPet,petKey,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }
