@@ -1,0 +1,50 @@
+'use strict'
+const GardenStudy=(()=>{
+  const notes=[
+    ['chú jú','daisy','雏菊中间的黄色圆盘，其实由许多小花组成。'],
+    ['xiàng rì kuí','sunflower','幼小的向日葵会跟着太阳转，成熟的花盘大多朝东。'],
+    ['yù jīn xiāng','tulip','郁金香可以从地下的鳞茎长出新芽。'],
+    ['méi gui','rose','玫瑰的茎上有皮刺，观察时要保护好小手。'],
+    ['bǎi hé','lily','百合花有六片花被，花药上常有醒目的花粉。'],
+    ['xiù qiú huā','hydrangea','有些绣球花会因土壤酸碱度和铝元素的变化而改变颜色。'],
+    ['yīng huā shù','cherry tree','樱花树的花常在春天成簇开放，谢花时花瓣会飘落。'],
+    ['cǎi hóng huā','rainbow flower','这是花园里的幻想花。试着找一找花瓣上有哪些颜色！']
+  ]
+  const labels=['没练过','发芽','长叶','花苞','开花']
+  function field() {
+    const records=new Map(Learning.entries().map(r=>[r.id,r]))
+    const tile=k=>{
+      const r=records.get('key/'+k)
+      const stage=!r?0:r.streak>=3?4:r.streak>=2?3:r.independent>=3?2:1
+      const hint=labels[stage]+(r?.score?' · 待复习':'')
+      return `<button data-letter="${k}" class="${r?.score?'reviewKey':''}" title="${hint}" aria-label="${k} · ${hint}">${Nursery.art(stage)}<b>${k}</b></button>`
+    }
+    return '<div class="keyGarden">'+['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=>
+      '<div>'+[...row].map(tile).join('')+'</div>').join('')+'</div>'
+  }
+  function practice(entry,tab,chosen) {
+    popup('')
+    // Targeted practice can earn water. Reopen the archive before editing it again.
+    dialog.onclose=()=>{
+      dialog.onclose=null
+      showPage('garden')
+      document.querySelector('.gardenHost [data-nursery="'+tab+'"]').click()
+      if(tab===2) document.querySelector('.gardenHost [data-bloom="'+chosen+'"]').click()
+    }
+    Daily.practice([entry],()=>dialog.close(),'回花园')
+  }
+  function card(i) {
+    const name=Nursery.plants[i][1], [py,en,fact]=notes[i]
+    popup(`<div class="flowerLesson">${Nursery.art(i+4)}<h2>${name}</h2><b>${py} · ${en}</b><p>${fact}</p>
+      <div class="choices"><button id="flowerPY">练拼音</button><button id="flowerEN">练英文</button></div></div>`)
+    const spell=(keys,title)=>practice({id:'garden/'+i,garden:{keys:keys.toUpperCase(),title,course:'garden'}},2,i)
+    $('#flowerPY').onclick=()=>spell(py.normalize('NFD').replace(/[\u0300-\u036f ]/g,''),name+' · '+py)
+    $('#flowerEN').onclick=()=>spell(en,name+' · '+en)
+  }
+  function bind(root) {
+    root.querySelectorAll('[data-letter]').forEach(el=>{
+      el.onclick=()=>practice({id:'key/'+el.dataset.letter},4)
+    })
+  }
+  return {field,bind,card}
+})()

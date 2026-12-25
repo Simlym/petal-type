@@ -160,7 +160,7 @@ window.Daily = (() => {
       start(p)
     }
   }
-  function practice(entries,back) {
+  function practice(entries,back,backLabel) {
     const tasks=[]
     // Alternate both directions of a confusion, away from the saved daily plan.
     const letters=entries.map(r=>r.id.startsWith('key/')?r.id.slice(4):'')
@@ -177,7 +177,7 @@ window.Daily = (() => {
         for (const w of mix(examples).slice(0,2)) tasks.push({...word(w),focus:r.final.toLowerCase(),reason:'weak'})
         continue
       }
-      let t=resolve(r,tasks.length)
+      let t=r.garden || resolve(r,tasks.length)
       const raw=r.id.slice(r.id.indexOf('/')+1)
       if (r.id.startsWith('key/') && /^[0-9]$/.test(raw)) t={title:'数字键 '+raw,keys:raw.repeat(3),course:'numbers'}
       if (r.id.startsWith('zh//')) t={title:'拼音跟打',keys:r.id.slice(4),course:'sound',item:{text:'',keys:r.id.slice(4),pinyin:r.id.slice(4)}}
@@ -194,7 +194,7 @@ window.Daily = (() => {
         tasks.push({...tasks[0],keys:i%2?[...keys].reverse().join(''):keys})
       }
     }
-    start({tasks,index:0,pos:0,clean:0,attempt:{},back})
+    start({tasks,index:0,pos:0,clean:0,attempt:{},back,backLabel})
     return true
   }
   function start(p) {
@@ -202,7 +202,7 @@ window.Daily = (() => {
       $('article').innerHTML='<div id="dailyRun" class="dailyPanel" tabindex="-1"><h2>今日推荐练习</h2><div class="dailyTrack"></div><p id="dailyReason"></p><strong id="dailyTitle"></strong><div id="dailyKeys"></div><p role="status" id="dailyTip"></p><div class="choices"><button id="dailyStop">稍后继续</button><button id="dailyHint">看一眼</button></div></div>'
       if (group) {
         $('#dailyRun h2').textContent='针对练习'
-        $('#dailyStop').textContent='返回报告'
+        $('#dailyStop').textContent=p.backLabel||'返回报告'
       }
       $('#dailyStop').onclick=p.back || (()=>dialog.close())
       $('#dailyHint').onclick=()=>{
@@ -263,6 +263,7 @@ window.Daily = (() => {
       if (group) {
         group=null
         popup('<div class="dailyPanel"><h2>这组练完啦！</h2><p>完成 '+p.index+' 题，'+p.clean+' 题一次打对。</p><button class="primary" id="returnReport">返回家长中心</button></div>')
+        if(p.backLabel) $('#returnReport').textContent=p.backLabel
         $('#returnReport').onclick=p.back
         return
       }

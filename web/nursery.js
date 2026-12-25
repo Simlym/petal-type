@@ -152,6 +152,7 @@ const Nursery=(()=>{
           <small>${ready?'收获鲜花':dry?(host?'练习浇水':'去花园练习赚水滴'):'浇 1 滴 · '+b.water+' / '+need}</small></button>${fill?`<button data-fill="${j}" aria-label="浇满${name}，用 ${need-b.water} 滴">浇满 · ${need-b.water} 滴</button></div>`:''}`
       }
       const body=()=>{
+        if(tab===4) return GardenStudy.field()
         if(tab===0) return `<div class="beds">${g.beds.map(pot).join('')}</div>`
         if(tab===1) return `<div class="seedGrid">${plants.map(([,name,,need],i)=>
           `<button data-seed="${i}" ${empty<0||coins<price(i)||!unlocked(i)?'disabled':''}>${art(4+i)}
@@ -159,7 +160,7 @@ const Nursery=(()=>{
         if(tab===2) return `<div class="seedGrid">${plants.map(([id,name],i)=>
           `<button data-bloom="${i}" aria-pressed="${chosen===i}" class="${g.harvest[id]?'':'undiscovered'}">${art(i+4)}<b>${name}</b>
           <small>${g.harvest[id]?'收获 '+g.harvest[id]+' · 剩 '+g.stock[id]:'尚未收获'}</small></button>`).join('')}</div>
-          <div class="flowerSend"><select aria-label="鲜花去向"><option value="yard">我的庭院</option><option value="class">班级花园</option>
+          <div class="flowerSend">${host?'<button id="flowerInfo">花朵知识</button>':''}<select aria-label="鲜花去向"><option value="yard">我的庭院</option><option value="class">班级花园</option>
           ${students.map((p,i)=>p.resident?'':`<option value="${i}">送给 ${i+1} · ${esc(p.name)}</option>`).join('')}</select>
           <button id="sendBloom" ${g.stock[plants[chosen][0]]?'':'disabled'}>送出 1 盆${plants[chosen][1]}</button></div>`
         return `<div class="classBed"><div class="gardenPrizes">${prizes.map((name,i)=>
@@ -190,7 +191,7 @@ const Nursery=(()=>{
         modal.dataset.view=tab
         modal.innerHTML=`<div class="nurseryHead"><strong>${host?'梦幻花园 · Lv.'+level:'种植园'}</strong><span>${balance}</span>
           ${host?'<button id="water">💧 浇水练习</button>':''}<button id="leaveGarden">${host?'回校园 ›':'完成'}</button></div>
-          <div class="gardenTabs">${tabs.map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
+          <div class="gardenTabs">${(host?[...tabs,'键盘花田']:tabs).map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
           ${host && !tab?`<div class="gardenTools">
             ${tools}
           </div>`:''}
@@ -198,7 +199,8 @@ const Nursery=(()=>{
             !drops&&growing.length&&host?'点缺水的花盆开始练习，完成后自动浇 1 滴水。':'练习按对 10 次得 1 滴水，离开后植物不会枯萎。',
             empty<0?'花盆已满，先收获开花的植物吧。':'优先使用奖励种子，选中后播进 '+(slot+1)+' 号花盆。',
             '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
-            '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。'
+            '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。',
+            '点字母或数字练习。空盆表示没练过，橙色标记提醒复习，分天巩固可以开花。'
           ][tab]}</div>`
       }
       if(tab===0) {
@@ -277,7 +279,9 @@ const Nursery=(()=>{
         }
       }
       on('bloom',i=>{chosen=i;draw()})
+      if(tab===4) GardenStudy.bind(modal)
       if(tab===2) {
+        if(host) modal.querySelector('#flowerInfo').onclick=()=>GardenStudy.card(chosen)
         const select=modal.querySelector('select')
         select.value=recipient
         select.onchange=()=>recipient=select.value
