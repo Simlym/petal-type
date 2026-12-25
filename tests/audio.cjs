@@ -4,6 +4,7 @@ const path=require('node:path')
 
 async function check(browser) {
   const page=await browser.newPage()
+  await page.addScriptTag({path:path.resolve(__dirname,'../web/interaction-samples.js')})
   // Render through the actual mixer without depending on an audio device.
   async function render(names,settings={}) {
     await page.addScriptTag({path:path.resolve(__dirname,'../web/audio.js')})
@@ -23,7 +24,8 @@ async function check(browser) {
       return samples.reduce((sum,v)=>sum+v*v,0)
     },{names,settings})
   }
-  for(const name of ['step','settle','nap','toss','catch','nibble','water','dance','win']) {
+  for(const name of ['step','settle','nap','toss','catch','nibble','water','dance','win',
+    'puppy','bunny','rub','landing','paws','leaves','turn','switch','discover']) {
     assert.ok(await render([name])>0,name)
   }
   const pat=await render(['pat'])

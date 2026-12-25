@@ -320,7 +320,7 @@ const Community = (() => {
         root.querySelector('.housingBar [role=status]').textContent='换位未保存，请重新拖动'
         return
       }
-      audio.cue('flip')
+      audio.cue('turn')
       street(options,view)
     }
     let source,highlight

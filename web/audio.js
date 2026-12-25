@@ -1,4 +1,4 @@
-// Original music and instruments. Everything is synthesized locally.
+// Original music, instruments and offline interaction samples.
 window.PetalAudio = (() => {
   'use strict'
   const scale = [0, 2, 4, 5, 7, 9, 11, 12]
@@ -36,13 +36,6 @@ window.PetalAudio = (() => {
     // Leave room for the last keystroke before answering it.
     step: [[.085,12,.24,.059],[.155,16,.33,.048]],
     settle: [[0,7,.35,.055],[.16,4,.43,.05],[.32,0,.62,.048]],
-    pat: [[0,3,.21,.056,7],[.115,10,.32,.049,-3]],
-    nap: [[0,4,.44,.046,-2],[.24,0,.64,.04,-3]],
-    toss: [[0,-3,.17,.052,13]],
-    catch: [[0,7,.12,.058,-9],[.09,12,.22,.047,-5]],
-    nibble: [[0,0,.11,.055,-9],[.105,4,.12,.048,-9],[.23,12,.24,.046,2]],
-    water: [[0,5,.16,.052,7],[.095,0,.19,.05,7],[.21,9,.28,.047,7]],
-    dance: [[0,4,.19,.05],[.105,12,.2,.048],[.26,9,.16,.05],[.36,16,.29,.044]],
     pickSeed: [[0,6,.085,.023,9]],
     scuttle: [[0,-14,.065,.015,-7],[.082,-9,.05,.009,-5]],
     chomp: [[0,-5,.09,.035,-14],[.065,3,.065,.018,-16]],
@@ -63,7 +56,71 @@ window.PetalAudio = (() => {
     pop: [[0, 2, .35, .052, 13]],
     leak: [[0, 4, .51, .042, -7], [.12, -3, .55, .034, -4]]
   }
+  // Interaction sounds are small, locally rendered layers. Each layer has
+  // start and length (seconds), initial and final Hz, level, attack time and optional pulse rate.
+  // A negative frequency denotes the cutoff of a filtered rustle.
+  const gestures = {
+    rub: [[0,.67,-660,-310,.042,.09],[.02,.61,123,107,.026,.08,24],[.04,.43,247,218,.009,.075,24]],
+    nap: [[0,.74,-740,-210,.049,.18],[.05,.68,173,109,.012,.16]],
+    toss: [[0,.26,-460,-1750,.055,.115],[.04,.19,210,387,.012,.08]],
+    catch: [[0,.17,218,99,.068,.005],[0,.115,-1350,-420,.058,.005],[.115,.13,246,139,.03,.004]],
+    landing: [[0,.13,-930,-360,.066,.009],[0,.16,173,98,.046,.006],[.066,.12,193,112,.023,.008]],
+    paws: [[0,.09,-900,-355,.064,.008],[.08,.09,-1050,-370,.055,.008],[.19,.115,-720,-300,.055,.008]],
+    leaves: [[0,.25,-1750,-530,.056,.053],[.095,.31,-930,-1730,.037,.077],[.095,.19,320,394,.018,.012]],
+    turn: [[0,.21,-770,-2090,.045,.08],[.077,.18,-1750,-590,.045,.022]],
+    dance: [[0,.17,235,189,.045,.008],[.094,.15,-1290,-560,.048,.009],[.215,.18,350,284,.034,.008],[.31,.16,-1350,-420,.044,.01]],
+    discover: [[0,.32,-1150,-450,.035,.07],[.04,.37,392,392,.02,.022],[.15,.45,587,587,.015,.026]],
+    switch: [[0,.065,610,296,.029,.003],[.008,.086,-1390,-400,.046,.004]]
+  }
+  const samples = window.PetalSamples || {}
+  const buffers = new Map()
   let nextPat = 0
+
+  function gestureBuffer(name) {
+    if (buffers.has(name)) return buffers.get(name)
+    if (Object.hasOwn(samples, name)) {
+      const bytes = atob(samples[name])
+      const buffer = context.createBuffer(1, bytes.length / 2, 24000)
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) {
+        const pcm = bytes.charCodeAt(i * 2) | (bytes.charCodeAt(i * 2 + 1) << 8)
+        data[i] = (pcm << 16 >> 16) / 32768
+      }
+      buffers.set(name, buffer)
+      return buffer
+    }
+    const layers = gestures[name]
+    const rate = context.sampleRate
+    const length = Math.max(...layers.map(([start, duration]) => start + duration))
+    const buffer = context.createBuffer(1, Math.ceil(rate * length), rate)
+    const data = buffer.getChannelData(0)
+    // Repeatable noise keeps the texture and volume consistent across devices.
+    let seed = 17
+    for (const [start, duration, from, to, gain, attack, pulse] of layers) {
+      const offset = Math.floor(start * rate)
+      let phase = 0, filtered = 0
+      for (let i = 0; i < duration * rate; i++) {
+        const t = i / rate, progress = t / duration
+        const hz = from + (to - from) * progress
+        let sample
+        if (from < 0) {
+          seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+          const alpha = 1 - Math.exp(2 * Math.PI * hz / rate)
+          filtered += alpha * (seed / 2147483648 - 1 - filtered)
+          sample = filtered
+        } else {
+          phase += 2 * Math.PI * hz / rate
+          sample = Math.sin(phase)
+          if (pulse) sample *= .64 + .36 * Math.sin(2 * Math.PI * pulse * (start + t))
+        }
+        const envelope = t < attack ? Math.sin(Math.PI * .5 * t / attack) ** 2 :
+          ((duration - t) / (duration - attack)) ** 3
+        data[offset + i] += gain * envelope * sample
+      }
+    }
+    buffers.set(name, buffer)
+    return buffer
+  }
   let firstTheme = 'meadow', currentTheme = firstTheme, loopMode = 'single', playlist = []
   // Keep the music boost separate so loud passages don't duck key sounds.
   const musicBoost = 8
@@ -86,8 +143,7 @@ window.PetalAudio = (() => {
     for (const voice of groups[group]) voice.fade()
   }
 
-  function play(group, semitones, time, duration, volume, pan = 0, bend = 0) {
-    if (!context || paused || !Number.isFinite(semitones)) return
+  function createVoice(group, pan) {
     const voices = groups[group]
     if (voices.size >= 10) voices.values().next().value.fade()
     const out = context.createGain()
@@ -104,7 +160,31 @@ window.PetalAudio = (() => {
       }
     }
     voices.add(voice)
+    function cleanup() {
+      voices.delete(voice)
+      out.disconnect()
+      stereo.disconnect()
+    }
+    return {sources, out, cleanup}
+  }
 
+  function gesture(name, now) {
+    if (['pat','puppy','bunny','rub'].includes(name)) {
+      if (now < nextPat) return
+      nextPat = now + (name === 'rub' ? .65 : 1.1)
+    }
+    const source = context.createBufferSource()
+    source.buffer = gestureBuffer(name)
+    const {sources, out, cleanup} = createVoice('sfx', 0)
+    source.connect(out)
+    sources.push(source)
+    source.onended = cleanup
+    source.start(now)
+  }
+
+  function play(group, semitones, time, duration, volume, pan = 0, bend = 0) {
+    if (!context || paused || !Number.isFinite(semitones)) return
+    const {sources, out, cleanup} = createVoice(group, pan)
     const hz = 261.625565 * 2 ** (semitones / 12)
     function partial(ratio, level, attack, length, sustain = 0) {
       const osc = context.createOscillator()
@@ -158,11 +238,7 @@ window.PetalAudio = (() => {
       partial(2.004, 0.09, 0.085, 1, hold)
       partial(3, 0.06, 0.05, 1, hold)
     }
-    sources[0].onended = () => {
-      voices.delete(voice)
-      out.disconnect()
-      stereo.disconnect()
-    }
+    sources[0].onended = cleanup
   }
 
   function playNote(group, pitch, time, interval = 0.48) {
@@ -392,12 +468,10 @@ window.PetalAudio = (() => {
       play('sfx', hits[index % hits.length], now, 1.05, 0.078)
     },
     cue(name) {
-      if (!context || paused || !sfx || !effectsLevel || !Object.hasOwn(cues, name)) return
+      if (!context || paused || !sfx || !effectsLevel) return
       const now = context.currentTime
-      if (name === 'pat') {
-        if (now < nextPat) return
-        nextPat = now + .48
-      }
+      if (Object.hasOwn(samples, name) || Object.hasOwn(gestures, name)) return gesture(name, now)
+      if (!Object.hasOwn(cues, name)) return
       for (const [delay, pitch, duration, volume, bend] of cues[name]) {
         play('sfx', pitch, now + delay, duration, volume * 0.75, 0, bend)
       }

@@ -100,7 +100,7 @@ const Nursery=(()=>{
       const b=g.beds[j], [,name,,need]=plants.find(([id])=>id===b.id)
       b.water+=amount
       const note=b.water===need?'开花啦！再点一下收获。':'还要 '+(need-b.water)+' 滴水就会开花。'
-      commit(g,name+note,{drops:amount,changed:[j],cue:b.water>=need?'sprout':'water'})
+      commit(g,name+note,{drops:amount,changed:[j],cue:'water'})
     }
     // Spend and grant in one profile write. The editor and garden may share this object.
     function commit(next,message,{coins=0,drops=0,person=null,bloom=-1,changed=[],cue='treasure'}={}) {
@@ -282,13 +282,13 @@ const Nursery=(()=>{
             g.stock[b]--
             g.beds[slot]={id,water:0}
             tab=0
-            commit(g,name+'播种成功，浇水看看它的样子吧！',{cue:'sprout'})
+            commit(g,name+'播种成功，浇水看看它的样子吧！',{cue:'leaves'})
           })
         }
         if(packet(i) && !(free && i===0)) g.seeds[plants[i][0]]--
         g.beds[slot]={id,water:0}
         tab=0
-        commit(g,name+(drops?'种好了，点花盆浇水吧！':host?'种好了，点花盆练习赚水滴吧！':'种好了，去花园练习赚水滴吧！'),{coins:cost,cue:'sprout'})
+        commit(g,name+(drops?'种好了，点花盆浇水吧！':host?'种好了，点花盆练习赚水滴吧！':'种好了，去花园练习赚水滴吧！'),{coins:cost,cue:'leaves'})
       })
       on('tend',j=>{
         const b=g.beds[j], i=plants.findIndex(([id])=>id===b.id)

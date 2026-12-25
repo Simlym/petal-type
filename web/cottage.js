@@ -652,7 +652,7 @@ const Cottage = (() => {
         }
       }
       pet.onclick=()=>{
-        audio.cue('pat')
+        audio.cue(pal.patSound)
         pet.classList.remove('visiting')
         pet.style.removeProperty('left')
         pet.style.removeProperty('bottom')
@@ -687,14 +687,14 @@ const Cottage = (() => {
           if(!action) return note(name(piece))
           if(Object.hasOwn(petActions,type)) {
             const {x,y}=piece.point
-            audio.cue(({nest:'nap',bowl:'nibble',basket:'catch',tea:'water',couch:'nap',bench:'nap'})[type] || 'hop')
+            audio.cue(({nest:'nap',bowl:'nibble',basket:'catch',tea:'water',couch:'nap',bench:'nap'})[type] || 'landing')
             pet.classList.add('visiting')
             pet.style.left=clamp(x-7,0,86)+'%'
             pet.style.bottom=clamp(97-y,1,71)+'%'
             return note(pal.name+petActions[type]+'，点它回来')
           }
           if(type==='lamp' || type==='floorLamp') {
-            audio.cue('pickSeed')
+            audio.cue('switch')
             const dim=el.parentElement.classList.toggle('evening')
             return note(dim?'晚安，点灯回到白天':'早上好！')
           }
@@ -804,7 +804,7 @@ const Cottage = (() => {
         const old=log.season
         log.season=+id
         if(!save()) {log.season=old;return render('季节未保存')}
-        audio.cue('sprout')
+        audio.cue('leaves')
         room=1;selected=null;render('阳台和校园 · '+seasons[season(log)][0])
       })
       actions('place',id=>{
@@ -819,7 +819,7 @@ const Cottage = (() => {
           home.placed=old
           return render('装饰未保存，未扣币')
         }
-        audio.cue(cost?'treasure':'flip')
+        audio.cue(cost?'treasure':'turn')
         room=0;selected=null;render('卧室换上了'+furniture[i][1][j])
       })
       actions('buy',id=>{

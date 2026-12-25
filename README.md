@@ -385,4 +385,4 @@ node tests/capture-readme.cjs
 | [Tux Typing](https://github.com/tux4kids/tuxtype/blob/master/README#L26-L51) | 用可见的角色反馈和奖励增加练习动力。 |
 | [GCompris 键盘活动](https://github.com/KDE/gcompris/blob/master/src/activities/keyboard_training/ActivityInfo.qml#L16-L23) 与 [节奏活动](https://github.com/KDE/gcompris/blob/master/src/activities/play_rhythm/ActivityInfo.qml#L28-L37) | 单键目标、示范、调速和逐步收起提示。 |
 
-以上项目仅作为产品设计参考，没有复制其程序、角色或音乐。三首经典曲使用公版旋律的简短改编；人物与部分背景由图像生成工具创作，其余角色、花朵和按键图形使用 SVG 或 CSS 绘制，成长小屋专属配乐由 Sound 生成，其余声音由 Web Audio 合成。
+以上项目仅作为产品设计参考，没有复制其程序、角色或音乐。三首经典曲使用公版旋律的简短改编。人物与部分背景由图像生成工具创作，其余角色、花朵和按键图形使用 SVG 或 CSS 绘制。成长小屋专属配乐、三种宠物的回应声、咀嚼声和浇水声由 Sound 生成，其余声音由 Web Audio 合成。

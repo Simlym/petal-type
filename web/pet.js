@@ -232,7 +232,7 @@ const Huahua = (() => {
   document.addEventListener('pointerup', event => {
     if (event.pointerId !== grip?.id) return
     const held = grip.cat
-    if (held) audio.cue(grip.moved ? 'hop' : 'pat')
+    if (held) audio.cue(grip.moved ? 'landing' : 'pat')
     grip = null
     if (held || yarn.hidden) rest()
   })

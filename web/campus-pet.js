@@ -18,9 +18,9 @@ const CampusPet=(()=>{
   const words={...tricks,...campusWords}
   const keys=Object.keys(words)
   const sounds={
-    JUMP:'hop',HELLO:'pat',RUN:'scuttle',SLEEP:'nap',DANCE:'dance',SPIN:'pop',LOVE:'pat',PLAY:'toss',
-    FISH:'water',BALL:'catch',FOOD:'nibble',BOOK:'flip',FLOWER:'sprout',GATE:'pat',BELL:'go',
-    WATER:'water',BUTTERFLY:'hop',DIG:'scuttle'
+    JUMP:'landing',RUN:'paws',SLEEP:'nap',DANCE:'dance',SPIN:'toss',PLAY:'toss',
+    FISH:'water',BALL:'catch',FOOD:'nibble',BOOK:'turn',FLOWER:'leaves',BELL:'go',
+    WATER:'water',BUTTERFLY:'leaves',DIG:'paws'
   }
   const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
   const pick=list=>list[Math.floor(Math.random()*list.length)]
@@ -34,7 +34,7 @@ const CampusPet=(()=>{
     district:['哇！这里藏着一座小镇！','猜猜谁住在这里？','一起去串门吧！']
   }
   function mount(map,log,save,visit) {
-    const {name,food,foodIcon,icon,toy,greeting,art}=Outings.companionInfo(log,true)
+    const {name,food,foodIcon,icon,toy,greeting,art,patSound}=Outings.companionInfo(log,true)
     const found=new Set(keys.filter(k=>Array.isArray(log.petWords)&&log.petWords.includes(k)))
     map.insertAdjacentHTML('beforeend',`
       <div class="mapPal">
@@ -250,7 +250,7 @@ const CampusPet=(()=>{
     }
     let visits=0
     function explore(place,reward,fromDrop=false) {
-      if(fromDrop || reward!==undefined) audio.cue(sounds[place.word])
+      if(fromDrop || reward!==undefined) audio.cue(sounds[place.word] || patSound)
       stop()
       const lines=pick(place.lines.filter(line=>line!==previous.get(place)))
       previous.set(place,lines)
@@ -314,8 +314,8 @@ const CampusPet=(()=>{
       const target=point(x<w/2?.66:.335,.63)
       const reward=fresh?' 🐾 '+found.size+'/'+keys.length:''
       const place=destinations.get(word)
-      if(fresh) audio.cue('treasure')
-      if(!place) audio.cue(sounds[word] || 'toss')
+      if(fresh) audio.cue('discover')
+      if(!place) audio.cue(word ? sounds[word] || patSound : 'toss')
       if(place) {
         say('')
         const dest=point(...place.at)
@@ -348,7 +348,7 @@ const CampusPet=(()=>{
     }
     for(const tab of book.querySelectorAll('[data-page-words]')) tab.onclick=()=>showPage(tab.dataset.pageWords)
     function openBook(e) {
-      audio.cue('flip')
+      audio.cue('turn')
       stop()
       pose('idle')
       say('')
@@ -449,7 +449,7 @@ const CampusPet=(()=>{
       return {x:e.clientX-rect.left-map.clientLeft,y:e.clientY-rect.top-map.clientTop}
     }
     function pet() {
-      audio.cue('pat')
+      audio.cue(patSound)
       const open=menu.hidden&&book.hidden
       close()
       respond('happy',greeting+' '+pick(['好舒服呀！','再摸摸我吧！','喜欢你 ♥']))
@@ -461,7 +461,7 @@ const CampusPet=(()=>{
     }
     pat.onclick=e=>{
       if(area!=='school') {
-        audio.cue('pat')
+        audio.cue(patSound)
         return respond('happy',pick(outings[area].slice(1)))
       }
       if(!e.detail&&!grip) {typed='';pet()}
@@ -495,7 +495,7 @@ const CampusPet=(()=>{
           rubbing+=Math.min(12,Math.abs(e.movementX)+Math.abs(e.movementY))
           if(rubbing>size*1.4) {
             rubbing=0
-            audio.cue('pat')
+            audio.cue('rub')
             respond('love',greeting+' 好舒服呀 ♥')
           }
         } else rubbing=0
@@ -535,7 +535,7 @@ const CampusPet=(()=>{
           return move(dest,true,()=>explore(site,undefined,true))
         }
         place(safe({x,y}))
-        audio.cue('hop')
+        audio.cue('landing')
         respond('jump',pick(['落地啦！','这里风景真好！','再飞一次！']))
       } else if(!goal) {
         audio.cue('catch')
@@ -593,7 +593,7 @@ const CampusPet=(()=>{
       const id=Profiles.name()+'/'+area
       if(discovered.has(id)) return rest()
       discovered.add(id)
-      audio.cue('treasure')
+      audio.cue('discover')
       respond('jump',outings[area][0],3500)
     }
     measure()

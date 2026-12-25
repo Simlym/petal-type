@@ -373,7 +373,7 @@ const Campus = (() => {
         const copy=people.slice()
         copy[i]=updated
         if(!saveClass({...data,people:copy})) return
-        audio.cue('flip')
+        audio.cue('turn')
         if(changes.dress===0&&Stylist.styles[styleIndex]?.dressOnly)styleIndex=-1
         if(changes.dress&&styleIndex===2)styleIndex=-1
         Object.assign(p,changes)

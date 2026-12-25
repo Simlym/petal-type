@@ -72,6 +72,7 @@ const Outings = (() => {
       result:()=>'午餐配好啦！累计送出 '+log.meals+' 份'
     }
   }
+  const petSounds=['pat','puppy','bunny']
   const pets=[
     ['小猫咪咪','小鱼','🐟','毛线球','🧶'],
     ['小狗豆豆','狗粮','🥣','飞盘','🥏'],
@@ -132,7 +133,7 @@ const Outings = (() => {
         const pet=scene.querySelector('.petStage')
         pet.onclick=()=>{
           if(scene.classList.contains('lifeDone')) return
-          audio.cue('pat')
+          audio.cue(petSounds[choice])
           pet.classList.remove('petted')
           void pet.offsetWidth
           pet.classList.add('petted')
@@ -276,7 +277,7 @@ const Outings = (() => {
   function companionInfo(log,outside=false) {
     const i=Number.isInteger(log.companion) && pets[log.companion]?log.companion:0
     const [name,food,foodIcon,toy,icon]=pets[i]
-    return {name,food,foodIcon,toy,icon,greeting:['喵～','汪汪！','蹭蹭～'][i],
+    return {name,food,foodIcon,toy,icon,patSound:petSounds[i],greeting:['喵～','汪汪！','蹭蹭～'][i],
       art:petArt(i,Number.isSafeInteger(log.bonds?.[i])?log.bonds[i]:0,outside)}
   }
   return {list,companionInfo,companion:log=>companionInfo(log).art}
