@@ -311,6 +311,7 @@ window.Arcade = (() => {
       round.steps++
       if (to === round.flower) {
         good(30 + Math.max(0, 30-(round.steps-round.min)*5))
+        if (round.progress+1<round.goal) audio.cue('water')
         sparkle($('.bloom'))
         round.progress++
         this.target()
@@ -359,6 +360,7 @@ window.Arcade = (() => {
         round.mistakes = 0
         round.progress++
         round.offset = 0
+        if (round.progress<round.goal) audio.cue('step')
         sparkle($('.postcard strong'))
         signal('信送到啦！我们再出发吧。')
       }

@@ -17,6 +17,11 @@ const CampusPet=(()=>{
   const campusWords={BALL:'球',FISH:'鱼',FOOD:'食物',BOOK:'书',FLOWER:'花',GATE:'大门',BELL:'铃铛'}
   const words={...tricks,...campusWords}
   const keys=Object.keys(words)
+  const sounds={
+    JUMP:'hop',HELLO:'pat',RUN:'scuttle',SLEEP:'nap',DANCE:'dance',SPIN:'pop',LOVE:'pat',PLAY:'toss',
+    FISH:'water',BALL:'catch',FOOD:'nibble',BOOK:'flip',FLOWER:'sprout',GATE:'pat',BELL:'go',
+    WATER:'water',BUTTERFLY:'hop',DIG:'scuttle'
+  }
   const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
   const pick=list=>list[Math.floor(Math.random()*list.length)]
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -63,7 +68,8 @@ const CampusPet=(()=>{
     let w,h,size,x,y,obstacles,grip,frame,timer,goal,typed='',turn=0,rubbing=0
     const vista=map.closest('.campusVista')
     const sides={garden:vista.querySelector('.gardenSide'),district:vista.querySelector('.district')}
-    let area='school',schoolPoint
+    let area='school',schoolPoint,progress=1
+    const stops={garden:[.925,.82],district:[.25,.99]}
     const near=()=>pat.matches(':hover')||!menu.hidden||!book.hidden
     const point=(u,v)=>({x:w*u,y:h*v})
     function measure() {
@@ -72,7 +78,7 @@ const CampusPet=(()=>{
         h=map.clientHeight
         size=pat.offsetHeight
         obstacles=[]
-        place(safe(area==='garden'?point(.925,.82):point(.25,.99)))
+        place(safe(point(...stops[area])))
         return
       }
       const u=w?x/w:.335,v=h?y/h:.63
@@ -243,7 +249,8 @@ const CampusPet=(()=>{
       return '敲 '+word+'，'+place.invite+'！'
     }
     let visits=0
-    function explore(place,reward) {
+    function explore(place,reward,fromDrop=false) {
+      if(fromDrop || reward!==undefined) audio.cue(sounds[place.word])
       stop()
       const lines=pick(place.lines.filter(line=>line!==previous.get(place)))
       previous.set(place,lines)
@@ -296,6 +303,7 @@ const CampusPet=(()=>{
       say('')
       move(target,true,()=>{
         if(grip) return later(()=>pose('happy'),140)
+        audio.cue('catch')
         respond('jump',message)
       },roam)
     }
@@ -306,6 +314,8 @@ const CampusPet=(()=>{
       const target=point(x<w/2?.66:.335,.63)
       const reward=fresh?' 🐾 '+found.size+'/'+keys.length:''
       const place=destinations.get(word)
+      if(fresh) audio.cue('treasure')
+      if(!place) audio.cue(sounds[word] || 'toss')
       if(place) {
         say('')
         const dest=point(...place.at)
@@ -338,6 +348,7 @@ const CampusPet=(()=>{
     }
     for(const tab of book.querySelectorAll('[data-page-words]')) tab.onclick=()=>showPage(tab.dataset.pageWords)
     function openBook(e) {
+      audio.cue('flip')
       stop()
       pose('idle')
       say('')
@@ -371,6 +382,7 @@ const CampusPet=(()=>{
         typed=''
         return respond('hello','试试 FLOWER，一起闻花香！')
       }
+      if(e.key!=='Backspace') audio.hit(typed.length-1)
       if(word!==typed) {
         stop()
         pose('idle')
@@ -378,6 +390,7 @@ const CampusPet=(()=>{
         return later(()=>{typed='';rest()},7000)
       }
       typed=''
+      audio.cue(sounds[word])
       const [action,text]=GardenStudy.commands[word]
       respond(action,text,3000)
       if(word==='BUTTERFLY') move(point(.925,y>h*.7 ? .55 : .93),true,()=>respond('jump',text))
@@ -388,7 +401,7 @@ const CampusPet=(()=>{
       }
     }
     function key(e) {
-      if(grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
+      if(area==='travel'||grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
         e.target.closest('input,textarea,select,[contenteditable]')) return
       if(area==='garden') return gardenKey(e)
       if(area!=='school') return
@@ -416,6 +429,7 @@ const CampusPet=(()=>{
         typed=''
         return respond('hello','再试试 '+hint+' · '+words[hint],5000,hint)
       }
+      if(e.key!=='Backspace') audio.hit(typed.length-1)
       if(typed===match) {
         const fresh=!found.has(match)
         if(fresh) {
@@ -435,6 +449,7 @@ const CampusPet=(()=>{
       return {x:e.clientX-rect.left-map.clientLeft,y:e.clientY-rect.top-map.clientTop}
     }
     function pet() {
+      audio.cue('pat')
       const open=menu.hidden&&book.hidden
       close()
       respond('happy',greeting+' '+pick(['好舒服呀！','再摸摸我吧！','喜欢你 ♥']))
@@ -445,7 +460,10 @@ const CampusPet=(()=>{
       }
     }
     pat.onclick=e=>{
-      if(area!=='school') return respond('happy',pick(outings[area].slice(1)))
+      if(area!=='school') {
+        audio.cue('pat')
+        return respond('happy',pick(outings[area].slice(1)))
+      }
       if(!e.detail&&!grip) {typed='';pet()}
     }
     map.onpointerdown=e=>{
@@ -465,6 +483,7 @@ const CampusPet=(()=>{
         say('')
       } else {
         close()
+        audio.cue('toss')
         chase(p)
       }
     }
@@ -476,6 +495,7 @@ const CampusPet=(()=>{
           rubbing+=Math.min(12,Math.abs(e.movementX)+Math.abs(e.movementY))
           if(rubbing>size*1.4) {
             rubbing=0
+            audio.cue('pat')
             respond('love',greeting+' 好舒服呀 ♥')
           }
         } else rubbing=0
@@ -512,11 +532,15 @@ const CampusPet=(()=>{
         if(site) {
           const dest=point(...site.at)
           // Land at the drop point, then take the last few steps to the activity.
-          return move(dest,true,()=>explore(site))
+          return move(dest,true,()=>explore(site,undefined,true))
         }
         place(safe({x,y}))
+        audio.cue('hop')
         respond('jump',pick(['落地啦！','这里风景真好！','再飞一次！']))
-      } else if(!goal) respond('jump','接住啦！♥')
+      } else if(!goal) {
+        audio.cue('catch')
+        respond('jump','接住啦！♥')
+      }
     }
     map.onlostpointercapture=map.onpointercancel=e=>{
       if(e.pointerId!==grip?.id) return
@@ -525,30 +549,56 @@ const CampusPet=(()=>{
       place(safe({x,y}))
       rest()
     }
-    function follow(next) {
-      if(next===area) return
-      stop()
-      close()
-      typed=''
-      grip=null
-      if(area==='school') schoolPoint=[x/w,y/h]
+    function follow(fraction) {
+      const next=fraction===1?'school':fraction===0?'garden':fraction===2?'district':'travel'
+      if(next===area&&area!=='travel') return
+      if(area!=='travel') {
+        stop()
+        close()
+        typed=''
+        grip=null
+        say('')
+        if(area==='school') schoolPoint=[x/w,y/h]
+        else stops[area]=[x/w,y/h]
+      }
+      const left=fraction<progress
+      progress=fraction
       area=next
+      if(area==='travel') {
+        // Move in viewport coordinates while the three maps scroll underneath.
+        if(pal.parentNode!==vista) vista.append(pal)
+        if(!still()) {
+          if(pal.dataset.pose!=='run') pose('run')
+          later(()=>pose('idle'),150)
+        } else pose('idle')
+        const t=Math.abs(fraction-1)
+        const width=vista.clientWidth,height=map.clientHeight
+        const [u,v]=stops[fraction<1?'garden':'district']
+        const start=(width-map.clientWidth)/2+schoolPoint[0]*map.clientWidth
+        const end=clamp(u*width,size*.55,width-size*.55)
+        const bottom=clamp(v*height,size+6,height-6)
+        pal.classList.toggle('left',left)
+        pal.style.left=(vista.scrollLeft+start*(1-t)+end*t)+'px'
+        pal.style.top=(height*schoolPoint[1]*(1-t)+bottom*t)+'px'
+        return
+      }
       if(area==='school') {
         map.insertBefore(pal,ball)
         measure()
         place(safe(point(...schoolPoint)))
-        rest()
-        return
+        return rest()
       }
       sides[area].append(pal)
       measure()
       const id=Profiles.name()+'/'+area
       if(discovered.has(id)) return rest()
       discovered.add(id)
+      audio.cue('treasure')
       respond('jump',outings[area][0],3500)
     }
     measure()
     const resize=new ResizeObserver(()=>{
+      if(area==='travel') return follow(progress)
       const surface=area==='school'?map:sides[area]
       if(w===surface.clientWidth&&h===map.clientHeight) return
       stop()

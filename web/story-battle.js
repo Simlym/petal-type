@@ -225,6 +225,7 @@ window.StoryBattle = (() => {
       }
       for (const m of bugs) {
         if (m.hp<=0) continue
+        m.prevX=m.x
         if (m.sleep>b.time) {
           if (m.charge) m.charge+=.05
           m.alarm+=.05
@@ -267,6 +268,7 @@ window.StoryBattle = (() => {
             effect('jump',m)
           } else if (b.time>=m.attack) {
             p.hp-=bosses.includes(m.id)?5:2
+            effect('bite',m)
             m.attack=b.time+.9
             if (p.hp<=0) plants.delete(tile)
           }

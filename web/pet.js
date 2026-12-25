@@ -156,6 +156,7 @@ const Huahua = (() => {
     const began = performance.now()
     const height = Math.min(15, Math.max(0,(Math.min(start.y,goal.y)-area.top)*72/area.size + 5))
     pose('pounce')
+    if (!grip) audio.cue('catch')
     function play(now) {
       const t = now-began
       if (t < 300) {
@@ -197,6 +198,7 @@ const Huahua = (() => {
 
   cat.onclick = event => {
     if (!event.detail || still()) {
+      audio.cue('pat')
       reset()
       rest()
     }
@@ -214,7 +216,10 @@ const Huahua = (() => {
     grip = {owner:owner || event.target,id:event.pointerId,cat:!!owner,x:event.clientX,y:event.clientY,start:position}
     grip.owner.setPointerCapture(grip.id)
     if (owner) pose('held')
-    else chase(event)
+    else {
+      audio.cue('toss')
+      chase(event)
+    }
   })
   document.addEventListener('pointermove', event => {
     if (event.pointerId !== grip?.id) return
@@ -227,6 +232,7 @@ const Huahua = (() => {
   document.addEventListener('pointerup', event => {
     if (event.pointerId !== grip?.id) return
     const held = grip.cat
+    if (held) audio.cue(grip.moved ? 'hop' : 'pat')
     grip = null
     if (held || yarn.hidden) rest()
   })

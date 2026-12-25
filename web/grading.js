@@ -131,6 +131,7 @@ const Grading = (() => {
       const pos=e?[e.clientX-rect.left-page.clientLeft,e.clientY-rect.top-page.clientTop]:[rect.width*.78,rect.height*.88]
       page.insertAdjacentHTML('beforeend',`<b class="gradeSeal" style="--x:${pos[0]}px;--y:${pos[1]}px;rotate:${Math.random()*24-12}deg">${stamps[stamp]}</b>`)
       audio.cue('stamp')
+      if(last()) audio.win()
       const reward=finish(pupils[book],lastFix,last())
       desk.querySelector('.gradeBubble').textContent=replies[stamp]
       desk.querySelector('.gradeStudent').classList.add('happy')

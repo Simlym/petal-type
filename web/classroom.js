@@ -304,7 +304,8 @@ const Classroom = (() => {
       prompt()
       life.success(done)
       root.querySelectorAll('.classActions button').forEach(b=>b.disabled=true)
-      audio.win()
+      if(done===queue.length-1) audio.win()
+      else if(mode!==14) audio.cue(mode===6?'boost':'step')
       timer=setTimeout(advance,900)
       return
     }
@@ -328,7 +329,8 @@ const Classroom = (() => {
     }
     panel.querySelector('.spelling small').textContent = (prize || '★ '+p.name+' 已点亮')+'　'+coins
     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
-    audio.win()
+    if(!free() && done===queue.length-1) audio.win()
+    else audio.cue(prize?'treasure':mode===2?'flip':'step')
     timer = setTimeout(advance,1100)
   }
   function advance() {

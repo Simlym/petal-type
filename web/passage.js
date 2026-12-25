@@ -98,6 +98,7 @@ window.Passage=(()=>{
         audio.hit(run.pos)
         if (++run.pos===parts[run.index].length) {
           run.index++
+          if (run.index<parts.length) audio.cue('step')
           run.pos=0
           run.attempt={}
         }

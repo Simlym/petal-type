@@ -192,6 +192,7 @@ window.Vocab = (() => {
       run.pos = 0
       run.attempt = {}
       if (++run.index < run.words.length) {
+        audio.cue('step')
         prompt()
         signal('拼对了！下一个词是「' + current().text + '」。')
       } else {

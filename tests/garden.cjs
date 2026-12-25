@@ -60,7 +60,8 @@ async function check(browser) {
   for(let n=0;n<4;n++) await page.keyboard.type((await page.textContent('#dailyKeys')).toLowerCase())
   assert.equal(await page.textContent('#returnReport'),'回花园')
   await click('#returnReport')
-  await page.waitForSelector('[data-letter="Q"]')
+  // The old key garden remains visible until the dialog close event redraws it.
+  await page.waitForSelector('[data-letter="Q"]:not([title="没练过"])')
   assert.notEqual(await page.getAttribute('[data-letter="Q"]','title'),'没练过')
   await click('[data-nursery="2"]')
   await click('[data-bloom="1"]')

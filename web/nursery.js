@@ -100,10 +100,10 @@ const Nursery=(()=>{
       const b=g.beds[j], [,name,,need]=plants.find(([id])=>id===b.id)
       b.water+=amount
       const note=b.water===need?'开花啦！再点一下收获。':'还要 '+(need-b.water)+' 滴水就会开花。'
-      commit(g,name+note,{drops:amount,changed:[j]})
+      commit(g,name+note,{drops:amount,changed:[j],cue:b.water>=need?'sprout':'water'})
     }
     // Spend and grant in one profile write. The editor and garden may share this object.
-    function commit(next,message,{coins=0,drops=0,person=null,bloom=-1,changed=[]}={}) {
+    function commit(next,message,{coins=0,drops=0,person=null,bloom=-1,changed=[],cue='treasure'}={}) {
       const old={coins:log.coins,drops:log.drops,nursery:log.nursery,pieces:log.pieces}
       const previous=person?.home
       log.coins=num(log.coins)-coins
@@ -122,6 +122,7 @@ const Nursery=(()=>{
         if(person) person.home=previous
         return draw('保存失败，已恢复原来的花圃和余额')
       }
+      audio.cue(cue)
       draw(message,changed)
       for(const j of changed) {
         const button=modal.querySelector('[data-tend="'+j+'"],[data-sow="'+j+'"]')
@@ -208,8 +209,9 @@ const Nursery=(()=>{
       } else {
         modal.dataset.view=tab
         modal.innerHTML=`<div class="nurseryHead"><strong>${host?'梦幻花园 · Lv.'+level:'种植园'}</strong><span>${balance}</span>
-          ${host?'<button id="water">💧 浇水练习</button>':''}<button id="leaveGarden">${host?'回校园 ›':'完成'}</button></div>
-          <div class="gardenTabs">${(host?[...tabs,'键盘花田']:tabs).map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
+          ${host?'<button id="water">💧 浇水练习</button>':'<button id="leaveGarden">完成</button>'}</div>
+          <div class="gardenTabs">${(host?[...tabs,'键盘花田']:tabs).map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}
+          ${host?'<button id="leaveGarden">回校园 ›</button>':''}</div>
           ${host && !tab?`<div class="gardenTools">
             ${tools}
           </div>`:''}
@@ -233,7 +235,7 @@ const Nursery=(()=>{
           modal.querySelector('[role=status]').append(task)
           modal.querySelector('#editGarden').onclick=()=>GardenLayout.edit(modal,g,layout=>{
             g.layout=layout
-            commit(g,'花盆的位置保存好啦！')
+            commit(g,'花盆的位置保存好啦！',{cue:'step'})
           },()=>draw())
           modal.querySelector('#viewGarden').onclick=()=>{
             modal.classList.add('panorama')
@@ -260,7 +262,7 @@ const Nursery=(()=>{
       if(waterAll) waterAll.onclick=()=>{
         if(drops<growing.length) return
         growing.forEach(j=>g.beds[j].water++)
-        commit(g,'浇好了 '+growing.length+' 盆花，开花的可以收获啦！',{drops:growing.length,changed:growing})
+        commit(g,'浇好了 '+growing.length+' 盆花，开花的可以收获啦！',{drops:growing.length,changed:growing,cue:'water'})
       }
       if(harvestAll) harvestAll.onclick=()=>{
         ripe.forEach(j=>harvest(g,j))
@@ -280,13 +282,13 @@ const Nursery=(()=>{
             g.stock[b]--
             g.beds[slot]={id,water:0}
             tab=0
-            commit(g,name+'播种成功，浇水看看它的样子吧！')
+            commit(g,name+'播种成功，浇水看看它的样子吧！',{cue:'sprout'})
           })
         }
         if(packet(i) && !(free && i===0)) g.seeds[plants[i][0]]--
         g.beds[slot]={id,water:0}
         tab=0
-        commit(g,name+(drops?'种好了，点花盆浇水吧！':host?'种好了，点花盆练习赚水滴吧！':'种好了，去花园练习赚水滴吧！'),{coins:cost})
+        commit(g,name+(drops?'种好了，点花盆浇水吧！':host?'种好了，点花盆练习赚水滴吧！':'种好了，去花园练习赚水滴吧！'),{coins:cost,cue:'sprout'})
       })
       on('tend',j=>{
         const b=g.beds[j], i=plants.findIndex(([id])=>id===b.id)

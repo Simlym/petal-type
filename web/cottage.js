@@ -197,6 +197,7 @@ const Cottage = (() => {
         Object.assign(log,before)
         return draw('保存失败，未修改余额和记录')
       }
+      audio.cue('treasure')
       changed=true
       draw(msg)
     }
@@ -645,11 +646,13 @@ const Cottage = (() => {
         }
         person.onclick=e=>{
           if(moved && e.detail) return
+          audio.cue('step')
           e.currentTarget.dataset.motion=e.currentTarget.dataset.motion==='wave'?'idle':'wave'
           note(p.name+(owner?'：欢迎来我家玩！':'：点地板，我就走过去！'))
         }
       }
       pet.onclick=()=>{
+        audio.cue('pat')
         pet.classList.remove('visiting')
         pet.style.removeProperty('left')
         pet.style.removeProperty('bottom')
@@ -684,12 +687,14 @@ const Cottage = (() => {
           if(!action) return note(name(piece))
           if(Object.hasOwn(petActions,type)) {
             const {x,y}=piece.point
+            audio.cue(({nest:'nap',bowl:'nibble',basket:'catch',tea:'water',couch:'nap',bench:'nap'})[type] || 'hop')
             pet.classList.add('visiting')
             pet.style.left=clamp(x-7,0,86)+'%'
             pet.style.bottom=clamp(97-y,1,71)+'%'
             return note(pal.name+petActions[type]+'，点它回来')
           }
           if(type==='lamp' || type==='floorLamp') {
+            audio.cue('pickSeed')
             const dim=el.parentElement.classList.toggle('evening')
             return note(dim?'晚安，点灯回到白天':'早上好！')
           }
@@ -799,6 +804,7 @@ const Cottage = (() => {
         const old=log.season
         log.season=+id
         if(!save()) {log.season=old;return render('季节未保存')}
+        audio.cue('sprout')
         room=1;selected=null;render('阳台和校园 · '+seasons[season(log)][0])
       })
       actions('place',id=>{
@@ -813,6 +819,7 @@ const Cottage = (() => {
           home.placed=old
           return render('装饰未保存，未扣币')
         }
+        audio.cue(cost?'treasure':'flip')
         room=0;selected=null;render('卧室换上了'+furniture[i][1][j])
       })
       actions('buy',id=>{
@@ -845,6 +852,7 @@ const Cottage = (() => {
             if(wish) home.hearts=hearts
             return render('保存失败，未扣币')
           }
+          audio.cue('treasure')
           trial=null
           history.length=0
           return render((owner?'已送出':'已买下')+name(p)+' · −'+cost+' 币'+(wish?' · 友情 +2':''))

@@ -114,8 +114,9 @@
 @keyframes palGreeting{from{rotate:-18deg}to{rotate:18deg}}
 @media(prefers-reduced-motion:reduce){.palProp,.palProp:before,.palProp:after{animation:none!important}}
 
-/* Leave a path below the houses and keep the garden pet beside the pots. */
-.townStreet .villageMap {margin-bottom:9vh}
-:is(.gardenSide,.district)>.mapPal {width:min(7cqw,8vh);z-index:2}
+/* Leave room for the pet after the last row without clipping the street. */
+.townStreet .villageMap {padding-bottom:9vh}
+.campusVista>.mapPal,:is(.gardenSide,.district)>.mapPal {width:min(8.8cqw,18.04vh,calc(18cqh - var(--mapFooter) * .18));z-index:2}
+.campusVista>.mapPal[data-pose] {pointer-events:none;z-index:3}
 :is(.gardenSide,.district)>.mapPal .patPal {cursor:pointer}
 .gardenSide:has(.gardenHost:not([data-view="0"]))>.mapPal {visibility:hidden}

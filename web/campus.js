@@ -55,22 +55,6 @@ const Campus = (() => {
     const n=index(data.decor,themes)
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
-  // Mirror the grass below the school path in both directions to hide tile edges.
-  function lawn(side) {
-    return `<svg class="mapLawn ${side}Lawn" width="100%" height="100%" aria-hidden="true">
-      <defs>
-        <svg id="${side}Patch" width="256" height="60" viewBox="411 226 138 32" preserveAspectRatio="none" overflow="hidden">
-          <image href="art/campus-garden.png" width="900" height="452" preserveAspectRatio="none"/>
-        </svg>
-        <pattern id="${side}Grass" width="512" height="120" patternUnits="userSpaceOnUse">
-          <use href="#${side}Patch"/><use href="#${side}Patch" transform="translate(512 0) scale(-1 1)"/>
-          <use href="#${side}Patch" transform="translate(0 120) scale(1 -1)"/>
-          <use href="#${side}Patch" transform="translate(512 120) scale(-1 -1)"/>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#${side}Grass)"/>
-    </svg>`
-  }
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     const people=data.people
     const save=()=>saveClass(data)
@@ -140,8 +124,10 @@ const Campus = (() => {
       const district=vista.querySelector('.districtHost')
       const returnDistrict=vista.querySelector('#returnDistrict')
       const west=vista.querySelector('.gardenHost')
+      const slide=index=>vista.scrollTo({left:index*vista.clientWidth,
+        behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('still')?'instant':'smooth'})
       const back=()=>{
-        vista.scrollLeft=vista.clientWidth
+        slide(1)
         returnDistrict.focus({preventScroll:true})
       }
       const updateBalance=()=>$('#mapAlbum').textContent='🪙 '+number(data.life.coins)+' · 收藏册'
@@ -150,7 +136,7 @@ const Campus = (() => {
       }
       returnDistrict.onclick=()=>{
         load()
-        vista.scrollLeft=2*vista.clientWidth
+        slide(2)
         district.querySelector('#backSchool').focus({preventScroll:true})
       }
       let fraction=garden?0:streetTop==null?1:2,drag=null
@@ -160,7 +146,7 @@ const Campus = (() => {
       }
       vista.querySelector('#toGarden').onclick=()=>{
         showGarden()
-        vista.scrollLeft=0
+        slide(0)
         west.querySelector('#leaveGarden').focus({preventScroll:true})
       }
       vista.scrollLeft=fraction*vista.clientWidth
@@ -172,7 +158,7 @@ const Campus = (() => {
         returnDistrict.onclick()
         district.querySelector('.villageMap').scrollTop=streetTop
       }
-      const follow=()=>pet.follow(fraction<.5?'garden':fraction>1.5?'district':'school')
+      const follow=()=>pet.follow(fraction)
       follow()
       let viewportWidth=vista.clientWidth
       viewportObserver=new ResizeObserver(()=>{
@@ -183,7 +169,9 @@ const Campus = (() => {
       vista.onscroll=()=>{
         // A resize can clamp scrollLeft before the observer restores the selected map.
         if(!viewportWidth || vista.clientWidth!==viewportWidth || page!=='classroom') return
-        fraction=vista.scrollLeft/vista.clientWidth
+        const nearest=Math.round(vista.scrollLeft/viewportWidth)
+        // Fractional CSS pixels at non-default zoom can leave a tiny offset.
+        fraction=Math.abs(vista.scrollLeft-nearest*viewportWidth)<1?nearest:vista.scrollLeft/viewportWidth
         if(fraction>1) load()
         if(fraction<1) showGarden()
         else west.replaceChildren()
@@ -195,6 +183,7 @@ const Campus = (() => {
       vista.onpointerdown=e=>{
         if(e.button!==2 || e.buttons!==2) return
         e.preventDefault()
+        vista.scrollTo({left:vista.scrollLeft,behavior:'instant'})
         vista.setPointerCapture(e.pointerId)
         vista.classList.add('panning')
         drag={id:e.pointerId,x:e.clientX+vista.scrollLeft}
@@ -209,7 +198,7 @@ const Campus = (() => {
         drag=null
         const width=vista.clientWidth
         const nearest=Math.round(vista.scrollLeft/width)*width
-        if(Math.abs(vista.scrollLeft-nearest)<width*.15) vista.scrollLeft=nearest
+        if(Math.abs(vista.scrollLeft-nearest)<width*.15) slide(nearest/width)
         vista.classList.remove('panning')
         if(vista.hasPointerCapture(e.pointerId)) vista.releasePointerCapture(e.pointerId)
       }
@@ -227,7 +216,7 @@ const Campus = (() => {
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
         <div class="campusVista"><section class="gardenSide" aria-label="梦幻花园">
-          ${lawn('garden')}<div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
+          <div class="mapLawn gardenLawn" aria-hidden="true"></div><div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
         </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
@@ -237,7 +226,7 @@ const Campus = (() => {
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
           <button id="returnDistrict">回社区 ›</button></div></div>
-        <section class="district" aria-label="成长社区">${lawn('district')}<div class="districtHost"></div></section></div>`
+        <section class="district" aria-label="成长社区"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div></section></div>`
       pet=CampusPet.mount(root.querySelector('.campusMap'),data.life,save,()=>visit(14))
       connectMap(streetTop,garden,waterBed)
       bindTrips()
@@ -384,6 +373,7 @@ const Campus = (() => {
         const copy=people.slice()
         copy[i]=updated
         if(!saveClass({...data,people:copy})) return
+        audio.cue('flip')
         if(changes.dress===0&&Stylist.styles[styleIndex]?.dressOnly)styleIndex=-1
         if(changes.dress&&styleIndex===2)styleIndex=-1
         Object.assign(p,changes)
@@ -451,6 +441,7 @@ const Campus = (() => {
       if(tab===6)$('#unlockAll').onclick=()=>apply({lookLocks:[]})
       function saveShelf(next,note,page){
         if(!saveClass({...data,favoriteLooks:next}))return
+        audio.cue('step')
         favorites=data.favoriteLooks=next
         wardrobe(i,tab,original,page,note)
       }

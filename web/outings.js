@@ -132,6 +132,7 @@ const Outings = (() => {
         const pet=scene.querySelector('.petStage')
         pet.onclick=()=>{
           if(scene.classList.contains('lifeDone')) return
+          audio.cue('pat')
           pet.classList.remove('petted')
           void pet.offsetWidth
           pet.classList.add('petted')
@@ -142,6 +143,7 @@ const Outings = (() => {
         $('.careTool').style.setProperty('--progress',fraction)
       },
       success(i) {
+        audio.cue(['nibble','water','catch','nap'][i])
         log.companion=choice
         log.bonds[choice]++
         $('.petStage').classList.remove('petted')
@@ -178,6 +180,7 @@ const Outings = (() => {
     panel.innerHTML=`<span role="status">先选答案，再打拼音</span>${shuffle(answers.slice()).map((s,i)=>`<button class="guess" aria-label="${s}" data-key="${i+1}">${s}</button>`).join('')}`
     panel.querySelectorAll('.guess').forEach(b=>b.onclick=()=>{
       if(b.textContent===answer) {
+        audio.cue('step')
         $('.mystery strong').textContent='猜对了！打出「'+answer+'」的拼音吧。'
         prompt()
       } else {

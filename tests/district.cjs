@@ -11,12 +11,18 @@ async function check(browser) {
   const click=s=>page.click(s)
   const read=()=>page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const offset=()=>page.locator('.campusVista').evaluate(el=>el.scrollLeft-el.clientWidth)
+  const settled=index=>page.waitForFunction(i=>{
+    const vista=document.querySelector('.campusVista')
+    return vista.scrollLeft===i*vista.clientWidth && !vista.querySelector(':scope > .mapPal')
+  },index)
   async function pan(x,y,dx,dy) {
     await page.mouse.move(x,y)
     await page.mouse.down({button:'right'})
     await page.mouse.move(x+dx,y+dy,{steps:8})
     await page.mouse.up({button:'right'})
     assert.equal(await page.locator('.panning').count(),0)
+    const position=1+await offset()/page.viewportSize().width
+    if(Math.abs(position-Math.round(position))<.15) await settled(Math.round(position))
   }
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   await page.evaluate(()=>{
@@ -31,14 +37,21 @@ async function check(browser) {
   assert.equal(await page.locator('#toDistrict').count(),0)
   const enter=()=>pan(page.viewportSize().width-40,300,80-page.viewportSize().width,0)
   const pal=await page.locator('.mapPal').elementHandle()
+  const initial=await pal.boundingBox()
   const follow=async selector=>{
     await page.waitForSelector(selector+' > .mapPal')
     assert.ok(await pal.evaluate((el,s)=>el.parentElement.matches(s),selector))
     assert.equal(await page.locator('.mapPal').count(),1)
+    assert.equal((await pal.boundingBox()).width,initial.width)
   }
+  await pan(40,300,450,0)
+  await follow('.campusVista')
+  const midway=await pal.boundingBox()
+  assert.ok(midway.x>initial.x && midway.x+midway.width<900)
   await pan(40,300,820,0)
   assert.equal(await offset(),-900)
   await follow('.gardenSide')
+  assert.ok((await pal.boundingBox()).x>midway.x)
   assert.match(await page.textContent('.patPal span'),/新大陆/)
   await click('#leaveGarden')
   await follow('.campusMap')
@@ -54,9 +67,11 @@ async function check(browser) {
   const before=await read()
   await pan(820,300,-400,0)
   assert.equal(await offset(),400)
+  await follow('.campusVista')
   await pan(750,390,-560,-135)
   assert.equal(await offset(),900)
   await follow('.district')
+  assert.equal(await page.locator('.streetBar #classGarden').count(),0)
   assert.match(await page.textContent('.patPal span'),/小镇/)
   const streetTop=()=>page.locator('.villageMap').evaluate(el=>el.scrollTop)
   assert.equal(await streetTop(),0)
@@ -74,11 +89,14 @@ async function check(browser) {
   assert.equal(await streetTop(),200)
   await page.mouse.wheel(0,-200)
   await page.waitForFunction(()=>document.querySelector('.villageMap').scrollTop===0)
-  for(const width of [900,1500,1920,1280]) {
-    await page.setViewportSize({width,height:720})
+  for(const [width,height] of [[900,720],[1500,720],[1920,720],[1920,980],[1280,720]]) {
+    await page.setViewportSize({width,height})
     await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===2*innerWidth)
     assert.ok(await page.evaluate(()=>{
       const bar=document.querySelector('.streetBar').getBoundingClientRect()
+      const map=document.querySelector('.townStreet .villageMap')
+      if(Math.abs(map.getBoundingClientRect().bottom-bar.top)>1 || map.offsetWidth!==map.clientWidth) return false
+      if(innerWidth===1920 && innerHeight===980 && map.children[20].getBoundingClientRect().bottom>bar.top) return false
       const daily=document.querySelector('.daily').getBoundingClientRect()
       const plot=document.querySelector('.townPlot').getBoundingClientRect()
       if(Math.abs(bar.bottom-innerHeight)>1 || bar.top!==daily.top || plot.width>innerWidth/5) return false
@@ -122,10 +140,13 @@ async function check(browser) {
   assert.equal(await page.locator('[data-visit="2"]').getAttribute('data-door'),'2')
   await click('#campusHome')
   await click('#returnDistrict')
+  await settled(2)
   assert.equal(await page.locator('.streetBar #ownHome').count(),0)
   await click('#backSchool')
+  await settled(1)
   assert.equal(await offset(),0)
   await click('#returnDistrict')
+  await settled(2)
   await page.locator('.villageMap').evaluate(el=>el.scrollTop=60)
   const house=await page.locator('.residentHouse').boundingBox()
   await page.mouse.click(house.x+house.width/2,house.y+house.height*.75)

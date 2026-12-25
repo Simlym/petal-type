@@ -158,6 +158,16 @@ async function check(browser) {
   const icon=await cursor.boundingBox()
   assert.ok(Math.abs(icon.x+icon.width/2-x)<1 && Math.abs(icon.y+icon.height/2-y)<1)
   assert.equal(await target.evaluate(el=>getComputedStyle(el).cursor),'none')
+  await page.mouse.click(x,y,{button:'right'})
+  assert.ok(await cursor.isHidden())
+  assert.notEqual(await target.evaluate(el=>getComputedStyle(el).cursor),'none')
+  await tile(9)
+  assert.equal(await text('#story-sun'),'☀ 300')
+  await click('[data-seed="-1"]')
+  await click('[data-seed="-1"]')
+  assert.equal(await page.locator('.story-deck [aria-pressed=true]').count(),0)
+  await target.hover()
+  assert.ok(await cursor.isHidden())
   await page.keyboard.press('2')
   await checkCursor(1)
   await tile(10)
@@ -196,7 +206,16 @@ async function check(browser) {
   for (const i of [10,28,19]) await tile(i)
   await click('#story-go')
   await page.keyboard.press((await text('#story-prompt mark')).toLowerCase())
-  for (let i=0;i<170;i++) await page.clock.fastForward(250)
+  await page.clock.runFor(1150)
+  const pest=page.locator('.pest').first()
+  let previous=(await pest.boundingBox()).x
+  for (let i=0;i<5;i++) {
+    await page.clock.runFor(16)
+    const current=(await pest.boundingBox()).x
+    assert.ok(current<previous,'pest should advance between simulation ticks')
+    previous=current
+  }
+  for (let i=0;i<165;i++) await page.clock.fastForward(250)
   assert.equal(await page.locator('.story-field.repairing').count(),1)
   assert.match(await text('#story-wave'),/1\/8/)
   for (let i=0;i<7;i++) await page.keyboard.press((await text('#story-prompt mark')).toLowerCase())

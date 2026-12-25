@@ -9,6 +9,12 @@ async function check(browser) {
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(4500)
   const click=s=>page.click(s)
+  await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+    window.wins=0
+    const win=PetalAudio.win
+    PetalAudio.win=()=>{window.wins++;win()}
+  }))
+  const wins=()=>page.evaluate(()=>window.wins)
   const read=()=>page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const community=async()=>{
     await click('#openLife')
@@ -52,6 +58,7 @@ async function check(browser) {
   assert.ok(!(await read()).life.houseKeys)
   await click('.closeLetter')
   async function unlock(n,plan,plot) {
+    const before=await wins()
     await click('[data-locked="'+plot+'"]')
     assert.ok(await page.isVisible('.housing .houseArt.'+plan))
     await click('#startHouse')
@@ -62,6 +69,7 @@ async function check(browser) {
       await page.keyboard.type(word.toLowerCase())
     }
     assert.ok(await page.isVisible('.housing .houseArt.'+plan))
+    assert.equal(await wins(),before+1)
     assert.equal(await page.locator('#moveIn option[value="1"]').count(),0)
     if(n===39) {
       await click('.closeLetter')
@@ -102,7 +110,9 @@ async function check(browser) {
   assert.match(await page.textContent('#visitWord'),/向日葵盆栽/)
   assert.deepEqual(await page.locator('#writeCard .syllable').allTextContents(),['xiang','ri','kui','pen','zai'])
   assert.equal((await read()).life.coins,60)
+  const beforeWish=await wins()
   await page.keyboard.type('xiangrikuipenzai')
+  assert.equal(await wins(),beforeWish+1)
   assert.match(await page.textContent('.roomMessage'),/校园币 \+5 · 友情 \+1/)
   assert.equal((await read()).life.coins,65)
   await click('#letter')
@@ -223,12 +233,15 @@ async function check(browser) {
       write(key,value)
     }
   })
+  const beforeVisit=await wins()
   await page.keyboard.type('shumiaonitu')
+  assert.equal(await wins(),beforeVisit)
   assert.match(await page.textContent('.roomMessage'),/未能保存/)
   assert.equal((await read()).life.drops,1)
   assert.equal((await read()).life.coins,55)
   await click('#houseGuest')
   await page.keyboard.type('shumiaonitu')
+  assert.equal(await wins(),beforeVisit+1)
   assert.equal((await read()).life.drops,2)
   await page.reload()
   await click('#openLife')

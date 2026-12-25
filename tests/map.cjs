@@ -24,6 +24,11 @@ async function check(browser) {
   assert.deepEqual(await ids('.campusMap [data-trip]'),Object.values(groups).map(g=>String(g[0])))
   for(const [width,height] of [[900,610],[900,850],[900,960],[1200,800],[1920,1009],[2560,1080]]) {
     await page.setViewportSize({width,height})
+    // ResizeObserver restores the current panel after the viewport changes.
+    await page.waitForFunction(()=>{
+      const vista=document.querySelector('.campusVista')
+      return vista.scrollLeft===vista.clientWidth
+    })
     const issues=await page.evaluate(()=>{
       const bad=[]
       const map=document.querySelector('.campusMap')

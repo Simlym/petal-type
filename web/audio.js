@@ -33,6 +33,20 @@ window.PetalAudio = (() => {
   })
   // One call per event. Notes are [delay, semitones above C4, duration, gain, pitch bend].
   const cues = {
+    // Leave room for the last keystroke before answering it.
+    step: [[.085,12,.24,.059],[.155,16,.33,.048]],
+    settle: [[0,7,.35,.055],[.16,4,.43,.05],[.32,0,.62,.048]],
+    pat: [[0,3,.21,.056,7],[.115,10,.32,.049,-3]],
+    nap: [[0,4,.44,.046,-2],[.24,0,.64,.04,-3]],
+    toss: [[0,-3,.17,.052,13]],
+    catch: [[0,7,.12,.058,-9],[.09,12,.22,.047,-5]],
+    nibble: [[0,0,.11,.055,-9],[.105,4,.12,.048,-9],[.23,12,.24,.046,2]],
+    water: [[0,5,.16,.052,7],[.095,0,.19,.05,7],[.21,9,.28,.047,7]],
+    dance: [[0,4,.19,.05],[.105,12,.2,.048],[.26,9,.16,.05],[.36,16,.29,.044]],
+    pickSeed: [[0,6,.085,.023,9]],
+    scuttle: [[0,-14,.065,.015,-7],[.082,-9,.05,.009,-5]],
+    chomp: [[0,-5,.09,.035,-14],[.065,3,.065,.018,-16]],
+    hop: [[0,-4,.14,.023,15],[.105,10,.16,.017,-10]],
     sprout: [[0,3,.18,.035,5],[.075,10,.23,.025,3]],
     seedShot: [[0,9,.08,.012,-6]],
     frost: [[0,19,.22,.03],[.07,24,.3,.022]],
@@ -49,6 +63,7 @@ window.PetalAudio = (() => {
     pop: [[0, 2, .35, .052, 13]],
     leak: [[0, 4, .51, .042, -7], [.12, -3, .55, .034, -4]]
   }
+  let nextPat = 0
   let firstTheme = 'meadow', currentTheme = firstTheme, loopMode = 'single', playlist = []
   // Keep the music boost separate so loud passages don't duck key sounds.
   const musicBoost = 8
@@ -377,14 +392,18 @@ window.PetalAudio = (() => {
       play('sfx', hits[index % hits.length], now, 1.05, 0.078)
     },
     cue(name) {
-      if (!context || paused || !sfx || !Object.hasOwn(cues, name)) return
+      if (!context || paused || !sfx || !effectsLevel || !Object.hasOwn(cues, name)) return
       const now = context.currentTime
+      if (name === 'pat') {
+        if (now < nextPat) return
+        nextPat = now + .48
+      }
       for (const [delay, pitch, duration, volume, bend] of cues[name]) {
         play('sfx', pitch, now + delay, duration, volume * 0.75, 0, bend)
       }
     },
     win() {
-      if (!context || !sfx) return
+      if (!context || paused || !sfx || !effectsLevel) return
       const start = context.currentTime + 0.14
       ;[4, 7, 12, 16, 19].forEach((pitch, i) => {
         play('sfx', pitch, start + i * 0.115, i === 4 ? 2.3 : 1.45, 0.05, (i - 2) * 0.12)

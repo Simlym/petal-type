@@ -348,6 +348,7 @@ window.Rush = (() => {
           first ? '比蓝车快了 ' + timeText(30000-game.elapsed)+' 秒。' : '离第一名只差 ' +timeText(game.elapsed-30000)+' 秒。')
       }
       if (game.offset === item.keys.length) {
+        if (item.keys.length>1 && game.streak%5) audio.cue('step')
         game.index++
         game.offset = 0
       }
@@ -495,6 +496,7 @@ window.Rush = (() => {
     Learning.finishClock(game.elapsed-(game.lastInput||0))
     const {earned,improved}=GameRecords.finish(game,win)
     if (win) audio.win()
+    else audio.cue('settle')
     consecutive++
     const tip = win ? earned ? '获得新奖章！' : improved ? '刷新了这类输入的纪录！' : '挑战成功，试试再加快一点！' :
       reached ? '再练准一点，准确率到 90% 就能拿奖章。' : '再来一次，试试超过刚才的自己！'

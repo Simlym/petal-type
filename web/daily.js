@@ -269,6 +269,7 @@ window.Daily = (() => {
       }
       return done(p)
     }
+    if (correct && p.pos===0) audio.cue('step')
     refresh()
     paint(p,!correct)
   }

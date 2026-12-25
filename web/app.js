@@ -414,6 +414,7 @@ function finish() {
     '<div class="choices"><button id="again">再玩一次</button><button id="visit">去花园</button>' +
     (result && review.length ? '<button id="retryKeys">练错键</button>' : '') +
     (more ? '<button class="primary" id="advance">' + (musical() ? '下一首' : '下一关') + '</button>' : '') + '</div>')
+  if (seed!=null) audio.cue('treasure')
   if ($('#retryKeys')) $('#retryKeys').onclick=()=>{
     showPage(page,current)
     popup('')
@@ -582,7 +583,7 @@ function settings() {
     $('article').innerHTML = `<h2>使用帮助</h2>
       <p>用实体键盘练习时，请切到英文输入法，无需按 Shift。</p>
       <p>列表循环和随机播放从所选曲目或当前场景配乐开始，之后轮播七首背景音乐。成长小屋的专属配乐始终单曲循环。</p>
-      <p>音乐音量也控制小屋配乐。调整按键与过关音量可试听按键声。打字时背景音乐会暂时降低，停止输入后自动恢复。乐曲示范音量独立。</p>
+      <p>音乐音量也控制小屋配乐。按键与过关音量也控制任务、奖励和宠物互动音效，调整时可试听按键声。打字时背景音乐会暂时降低，停止输入后自动恢复。乐曲示范音量独立。</p>
       <p>点主界面右上角的喇叭可全部静音。</p>
       <div class="choices"><button class="primary" id="helpBack">返回设置</button></div>`
     $('#helpBack').onclick = settings
@@ -708,7 +709,8 @@ $('#sound').onclick = () => {
 document.querySelectorAll('nav button').forEach(btn => {
   btn.onclick = () => showPage(btn.dataset.page)
 })
-document.addEventListener('pointerdown', () => audio.unlock())
+// Unlock before the pet's pointer handlers play the first throw.
+document.addEventListener('pointerdown', () => audio.unlock(), true)
 document.addEventListener('click', event => {
   if (event.target.closest('button') && !document.querySelector('dialog[open]')) document.activeElement.blur()
 })

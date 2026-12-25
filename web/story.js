@@ -29,7 +29,9 @@ window.GardenStory = (() => {
     return prizes?defs+`<div class="story-shelf">${prizes}</div>`:''
   }
   const letters='FJDKSLA;GHQWERTYUIOPZXCVBNM'
-  let review,completed,companion,lastShot
+  let review,completed,companion,lastShot,lastStep,lastBite
+  const selectPrompt='点击左侧卡片选择植物'
+  const flying=new Set([4,6,7,12])
   function practice() {
     const missed=School.mode()==='letters'
       ? [...letters].filter(Learning.hasMistake).map(keys=>({keys}))
@@ -126,7 +128,7 @@ window.GardenStory = (() => {
     selected=null
     review=missed
     completed=0
-    lastShot=-1
+    lastShot=lastStep=lastBite=-1
     companion=Classroom.storyCompanion()
     battle=create(level,effect,endless,ranks())
     if (!endless && !review) chapter=battle.chapter
@@ -149,7 +151,7 @@ window.GardenStory = (() => {
       <div class="story-grid">${Array.from({length:45},(_,i)=>`<button class="${battle.water(i)?'water-tile':''}" aria-label="第 ${Math.floor(i/9)+1} 行第 ${i%9+1} 列"></button>`).join('')}</div>
       <span id="story-cursor" aria-hidden="true" hidden></span>
       <div id="story-overlay" hidden></div></div>
-      <div class="story-foot"><b id="story-prompt">点击左侧卡片选择植物</b><span id="story-info"></span><button id="story-go">开始守卫</button></div>`
+      <div class="story-foot"><b id="story-prompt">${selectPrompt}</b><span id="story-info"></span><button id="story-go">开始守卫</button></div>`
     tiles=[...root().querySelectorAll('.story-grid button')]
     tiles.forEach((tile,i)=>tile.onclick=()=>{
       if (!['ready','play'].includes(phase)) return
@@ -169,6 +171,11 @@ window.GardenStory = (() => {
       cursor.style.top=(e.clientY-rect.top-field.clientTop)+'px'
     }
     field.onpointerleave=()=>{cursor.hidden=true}
+    field.oncontextmenu=e=>{
+      if (selected===null || !['ready','play'].includes(phase)) return
+      e.preventDefault()
+      deselect()
+    }
     root().querySelectorAll('[data-seed]').forEach(el=>el.onclick=()=>select(+el.dataset.seed))
     $('#story-map').onclick=()=>map()
     $('#story-pause').onclick=pause
@@ -182,13 +189,22 @@ window.GardenStory = (() => {
     note(hint())
     render()
   }
+  function deselect() {
+    selected=null
+    $('#story-cursor').replaceChildren()
+    $('.story-deck [aria-pressed=true]')?.setAttribute('aria-pressed','false')
+    if (phase==='ready') $('#story-prompt').textContent=selectPrompt
+    note(hint())
+  }
   function select(i) {
-    const button=$('[data-seed="'+i+'"]')
+    const button=root().querySelector('[data-seed="'+i+'"]')
     if (!button || button.disabled) return
+    if (selected===i) return deselect()
     selected=i
+    audio.cue('pickSeed')
     $('#story-cursor').replaceChildren(button.querySelector('.story-art').cloneNode(true))
     root().querySelectorAll('[data-seed]').forEach(el=>el.setAttribute('aria-pressed',el===button))
-    note(button.title)
+    note(button.title+' · 右键或再点卡片取消')
     if (phase==='ready') $('#story-prompt').textContent=button.title
   }
   function note(text) {
@@ -239,10 +255,13 @@ window.GardenStory = (() => {
       if (done) {
         completed++
         if (cleared() && !needsPractice()) return finish('won')
+        if (correct%10 && word.keys.length>1) audio.cue('step')
         nextWord()
       } else prompt()
-      if (correct%10===0) note(companion.name+'送来 25 阳光！'+(streak%5===0?' 连击再加 15！':''))
-      else if (streak%5===0 && streak%30!==0) note(streak+' 连击！阳光 +15')
+      if (correct%10===0) {
+        audio.cue('treasure')
+        note(companion.name+'送来 25 阳光！'+(streak%5===0?' 连击再加 15！':''))
+      } else if (streak%5===0 && streak%30!==0) note(streak+' 连击！阳光 +15')
     }
     render()
   }
@@ -277,6 +296,7 @@ window.GardenStory = (() => {
           save()
         }
         if (result==='won' && needsPractice()) {
+          if (selected!==null) deselect()
           $('.story-field').classList.add('repairing')
           root().querySelectorAll('.story-grid button,[data-seed]').forEach(el=>el.disabled=true)
           continue
@@ -286,7 +306,20 @@ window.GardenStory = (() => {
       }
       render()
     }
+    movePests()
     frame=requestAnimationFrame(loop)
+  }
+  // Interpolate the last 50 ms simulation step without redrawing the HUD.
+  function movePests() {
+    for (const m of battle.bugs) {
+      const el=views.get(m)
+      const x=m.prevX+(m.x-m.prevX)*remainder/50
+      el.style.transform='translateX('+((x-.5)*100)+'%)'
+      if (!state.animate || flying.has(m.id) || m.charge || m.sleep>battle.time) continue
+      const stride=x*5+m.row*.37
+      const lift=(1-Math.cos(stride*2*Math.PI))*.5
+      el.firstChild.style.transform=`translateY(${-3*lift}%) scale(${1.025-.05*lift},${.975+.05*lift})`
+    }
   }
   function chooseUpgrade() {
     phase='choice'
@@ -302,6 +335,7 @@ window.GardenStory = (() => {
   function pick(id) {
     if (phase!=='choice') return
     battle.choose(id)
+    audio.cue('boost')
     $('#story-pause').disabled=false
     note('获得'+upgrades[id][0]+'！下一波即将到来。')
     render()
@@ -320,6 +354,8 @@ window.GardenStory = (() => {
     $('#story-pause').disabled=true
     render()
     const {level,hearts}=battle
+    if (result!=='won' || battle.endless) audio.cue('settle')
+    else if (review) audio.win()
     if (review) return overlay(result==='won'?'复习完成！':'小虫溜进花园了',
       '拼完 '+completed+' 个目标 · 准确率 '+rate()+'%','返回选关',map)
     if (battle.endless) return overlay('守住了 '+battle.cleared+' 波！',
@@ -351,6 +387,14 @@ window.GardenStory = (() => {
   function effect(kind,p,m) {
     if (kind==='wave') return note('新一波来了！阳光 +50，留意右侧箭头')
     if (kind==='leak') return audio.cue('leak')
+    if (kind==='bite') {
+      if (battle.time-lastBite>.25) {
+        lastBite=battle.time
+        audio.cue('chomp')
+      }
+      return
+    }
+    if (kind==='jump') audio.cue('hop')
     if (kind==='snow') {
       audio.cue('frost')
       return note('植物冻住了！拼完目标来解冻。')
@@ -457,7 +501,12 @@ window.GardenStory = (() => {
       }
       if (tile) el.classList.toggle('frozen-bud',!!u.frozen)
       if (!tile) {
-        el.style.left=(u.x-.5)/9*100+'%'
+        el.classList.toggle('flying',flying.has(u.id))
+        if (!flying.has(u.id) && b.time-lastStep>.42 &&
+            Math.floor(u.prevX*5+u.row*.37)>Math.floor(u.x*5+u.row*.37)) {
+          lastStep=b.time
+          audio.cue('scuttle')
+        }
         el.style.top=u.row*20+'%'
         el.classList.toggle('charging',!!u.charge)
         el.classList.toggle('sleeping',u.sleep>b.time)

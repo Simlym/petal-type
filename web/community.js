@@ -177,6 +177,7 @@ const Community = (() => {
           get('[role=status]').textContent='保存失败，小屋仍可分配，请重试。'
           return
         }
+        audio.cue('treasure')
         panel.close()
         visit(person)
       }
@@ -198,6 +199,7 @@ const Community = (() => {
         if(!panel.open || !panel.isConnected) {clearInterval(timer);return false}
         const seconds=Math.ceil((deadline-performance.now())/1000)
         if(seconds<=0) {
+          audio.cue('settle')
           ready('本轮按对 '+correct+' 键，还差 '+(goal-correct)+' 键，再试一次吧！')
           return false
         }
@@ -217,6 +219,7 @@ const Community = (() => {
           get('#retryKey').onclick=win
           return
         }
+        audio.win()
         panel.close()
         street(options,view)
         housing(options,view,id,neighborhood(students,log),true)
@@ -279,7 +282,8 @@ const Community = (() => {
         ${view.host?'<strong>成长社区</strong>':''}
         ${students.length?`<div class="housingBar"><span role="status">${count?`已解锁 ${unlocked}/${count}　${board.waiting.length?progress:''}`:''}</span></div>`:
           '<button id="addNeighbors">添加同学</button>'}
-        <button id="classCentre">班级中心</button><button id="classGarden">班级花园</button>
+        <button id="classCentre">班级中心</button>
+        ${view.host?'':'<button id="classGarden">班级花园</button>'}
       </div>
       <div class="villageMap" aria-label="社区门牌">${order.map((id,n)=>{
         const p=occupants.get(id)
@@ -316,6 +320,7 @@ const Community = (() => {
         root.querySelector('.housingBar [role=status]').textContent='换位未保存，请重新拖动'
         return
       }
+      audio.cue('flip')
       street(options,view)
     }
     let source,highlight
@@ -357,9 +362,11 @@ const Community = (() => {
       housing(options,view,id,board)
     })
     get('classCentre').onclick=options.centre
-    get('classGarden').onclick=options.publicGarden
     if(view.host) get('backSchool').onclick=view.back
-    else get('ownHome').onclick=()=>visit(null)
+    else {
+      get('classGarden').onclick=options.publicGarden
+      get('ownHome').onclick=()=>visit(null)
+    }
     if(!students.length) get('addNeighbors').onclick=manage
     root.querySelectorAll('[data-visit]').forEach(el=>el.onclick=()=>{
       const person=students[+el.dataset.visit]
@@ -400,6 +407,7 @@ const Community = (() => {
       audio.hit(input.length)
       if(input!==word.keys) return paint()
       if(++index===words.length) return finish()
+      audio.cue('step')
       input=''
       attempt={}
       Learning.cue()
@@ -451,6 +459,7 @@ const Community = (() => {
         log.coins-=5
         return render('保存失败，请再试一次')
       }
+      audio.win()
       render('心愿卡写好啦 · 校园币 +5 · 友情 +1')
     })
   }
@@ -527,6 +536,7 @@ const Community = (() => {
         log.drops--
         return render('未能保存，请再试一次')
       }
+      audio.win()
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
     })
   }
