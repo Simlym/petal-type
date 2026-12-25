@@ -12,12 +12,13 @@ const Nursery=(()=>{
   const num=v=>Number.isSafeInteger(v) && v>0?v:0
   function read(raw) {
     const counts=key=>plants.map(([id])=>num(raw?.[key]?.[id]))
-    const beds=Array.from({length:6},(_,j)=>{
+    const beds=Array.from({length:GardenLayout.capacity(raw?.beds)},(_,j)=>{
       const bed=raw?.beds?.[j], i=plants.findIndex(([id])=>id===bed?.id)
       return i<0?null:{id:bed.id,water:Math.min(plants[i][3],num(bed.water))}
     })
     const table=key=>Object.fromEntries(counts(key).map((n,i)=>[plants[i][0],n]))
-    return {beds,seeds:table('seeds'),harvest:table('harvest'),stock:table('stock'),shared:table('shared')}
+    const layout=GardenLayout.valid(raw?.layout,beds.length)?raw.layout:null
+    return {beds,layout,seeds:table('seeds'),harvest:table('harvest'),stock:table('stock'),shared:table('shared')}
   }
   function grant(log,seeds) {
     const garden=read(log.nursery)
@@ -123,8 +124,11 @@ const Nursery=(()=>{
       }
     }
     function draw(message='',changed=[]) {
+      modal.classList.remove('arranging','panorama')
       const g=read(log.nursery), coins=num(log.coins), drops=num(log.drops)
       const kinds=Object.values(g.harvest).filter(Boolean).length
+      const level=1+Math.floor((g.beds.length-6)/2)
+      const limit=level*2
       const total=Object.values(g.shared).reduce((a,b)=>a+b,0)
       const free=!kinds && !g.beds.some(Boolean)
       const packet=i=>g.seeds[plants[i][0]]
@@ -163,10 +167,10 @@ const Nursery=(()=>{
           <div class="gardenRow">${plants.map(([id,name],i)=>`<span class="${g.shared[id]?'':'undiscovered'}">${art(i+4)}${name} ×${g.shared[id]}</span>`).join('')}</div></div>`
       }
       const packets=Object.values(g.seeds).reduce((a,b)=>a+b,0)
-      const display=plants.map(([id],i)=>g.shared[id]?art(i+4):'').join('')+
-        prizes.map((_,i)=>total>=2*i+1?art(i+12):'').join('')
       const balance=`🪙 ${coins}　💧 ${drops}　🌱 ${packets}`
-      const tools=`<button class="classBorder" data-class-bed><b>班级花园 · ${total} 盆</b>${display}</button>
+      const tools=`<button id="editGarden">布置</button><button id="viewGarden">全景</button>
+          ${level<4?`<button id="expandGarden" ${kinds<limit?'disabled':''}>${kinds<limit?'扩建 '+kinds+'/'+limit+' 种':'扩建 +2 盆'}</button>`:''}
+          <button class="classBorder" data-class-bed><b>班级 · ${total} 盆</b></button>
           ${growing.length?`<button id="waterAll" ${drops<growing.length?'disabled':''}>每盆浇 1 滴 · 需 ${growing.length} 滴</button>`:''}
           ${ripe.length?`<button id="harvestAll">收获全部 · ${ripe.length} 盆</button>`:''}`
       // During watering keep the other pots and the navigation in place.
@@ -184,7 +188,7 @@ const Nursery=(()=>{
         }
       } else {
         modal.dataset.view=tab
-        modal.innerHTML=`<div class="nurseryHead"><strong>${host?'梦幻花园':'种植园'}</strong><span>${balance}</span>
+        modal.innerHTML=`<div class="nurseryHead"><strong>${host?'梦幻花园 · Lv.'+level:'种植园'}</strong><span>${balance}</span>
           ${host?'<button id="water">💧 浇水练习</button>':''}<button id="leaveGarden">${host?'回校园 ›':'完成'}</button></div>
           <div class="gardenTabs">${tabs.map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
           ${host && !tab?`<div class="gardenTools">
@@ -196,6 +200,32 @@ const Nursery=(()=>{
             '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
             '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。'
           ][tab]}</div>`
+      }
+      if(tab===0) {
+        const field=modal.querySelector('.beds')
+        field.dataset.count=g.beds.length
+        if(host) {
+          if(g.layout || g.beds.length>6) GardenLayout.arrange(field,g.layout||GardenLayout.defaults(g.beds.length))
+          modal.querySelector('#editGarden').onclick=()=>GardenLayout.edit(modal,g,layout=>{
+            g.layout=layout
+            commit(g,'花盆的位置保存好啦！')
+          },()=>draw())
+          modal.querySelector('#viewGarden').onclick=()=>{
+            modal.classList.add('panorama')
+            field.inert=true
+            const exit=modal.querySelector('#viewGarden')
+            exit.textContent='退出全景'
+            exit.onclick=()=>draw()
+            exit.focus()
+          }
+          const expand=modal.querySelector('#expandGarden')
+          if(expand) expand.onclick=()=>{
+            if(kinds<limit) return
+            g.beds.push(null,null)
+            g.layout=null
+            commit(g,'新添了两个花盆！已为你重新排好花台。')
+          }
+        }
       }
       const on=(key,fn)=>modal.querySelectorAll('[data-'+key+']').forEach(el=>el.onclick=()=>fn(+el.dataset[key]))
       modal.querySelector('#leaveGarden').onclick=host?done:()=>modal.close()
