@@ -56,19 +56,19 @@ const Campus = (() => {
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
   // Mirror the grass below the school path in both directions to hide tile edges.
-  function lawn() {
-    return `<svg class="districtLawn" width="100%" height="100%" aria-hidden="true">
+  function lawn(side) {
+    return `<svg class="mapLawn ${side}Lawn" width="100%" height="100%" aria-hidden="true">
       <defs>
-        <svg id="grassPatch" width="256" height="60" viewBox="411 226 138 32" preserveAspectRatio="none" overflow="hidden">
+        <svg id="${side}Patch" width="256" height="60" viewBox="411 226 138 32" preserveAspectRatio="none" overflow="hidden">
           <image href="art/campus-garden.png" width="900" height="452" preserveAspectRatio="none"/>
         </svg>
-        <pattern id="campusGrass" width="512" height="120" patternUnits="userSpaceOnUse">
-          <use href="#grassPatch"/><use href="#grassPatch" transform="translate(512 0) scale(-1 1)"/>
-          <use href="#grassPatch" transform="translate(0 120) scale(1 -1)"/>
-          <use href="#grassPatch" transform="translate(512 120) scale(-1 -1)"/>
+        <pattern id="${side}Grass" width="512" height="120" patternUnits="userSpaceOnUse">
+          <use href="#${side}Patch"/><use href="#${side}Patch" transform="translate(512 0) scale(-1 1)"/>
+          <use href="#${side}Patch" transform="translate(0 120) scale(1 -1)"/>
+          <use href="#${side}Patch" transform="translate(512 120) scale(-1 -1)"/>
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#campusGrass)"/>
+      <rect width="100%" height="100%" fill="url(#${side}Grass)"/>
     </svg>`
   }
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
@@ -135,11 +135,11 @@ const Campus = (() => {
       pet?.stop()
       pet=null
     }
-    function connectMap(streetTop,garden) {
+    function connectMap(streetTop,garden,waterBed) {
       const vista=root.querySelector('.campusVista')
       const district=vista.querySelector('.districtHost')
       const returnDistrict=vista.querySelector('#returnDistrict')
-      const west=vista.querySelector('.gardenSide')
+      const west=vista.querySelector('.gardenHost')
       const back=()=>{
         vista.scrollLeft=vista.clientWidth
         returnDistrict.focus({preventScroll:true})
@@ -155,7 +155,7 @@ const Campus = (() => {
       }
       let fraction=garden?0:streetTop==null?1:2,drag=null
       const showGarden=()=>{
-        if(!west.firstElementChild) Nursery.open({host:west,log:data.life,students:people.filter(p=>p.role==='同学'),esc,
+        if(!west.firstElementChild) Nursery.open({host:west,waterBed,log:data.life,students:people.filter(p=>p.role==='同学'),esc,
           save:()=>{if(!save()) return false;updateBalance();district.replaceChildren();return true},done:back})
       }
       vista.querySelector('#toGarden').onclick=()=>{
@@ -164,21 +164,30 @@ const Campus = (() => {
         west.querySelector('#leaveGarden').focus({preventScroll:true})
       }
       vista.scrollLeft=fraction*vista.clientWidth
-      if(garden) showGarden()
+      if(garden) {
+        showGarden()
+        waterBed=null // Reopening the west map must never spend another drop.
+      }
       if(streetTop!=null) {
         returnDistrict.onclick()
         district.querySelector('.villageMap').scrollTop=streetTop
       }
+      const follow=()=>pet.follow(fraction<.5?'garden':fraction>1.5?'district':'school')
+      follow()
+      let viewportWidth=vista.clientWidth
       viewportObserver=new ResizeObserver(()=>{
-        vista.scrollLeft=Math.round(fraction*vista.clientWidth)
+        viewportWidth=vista.clientWidth
+        vista.scrollLeft=Math.round(fraction*viewportWidth)
       })
       viewportObserver.observe(vista)
       vista.onscroll=()=>{
-        if(!vista.clientWidth || page!=='classroom') return
+        // A resize can clamp scrollLeft before the observer restores the selected map.
+        if(!viewportWidth || vista.clientWidth!==viewportWidth || page!=='classroom') return
         fraction=vista.scrollLeft/vista.clientWidth
         if(fraction>1) load()
         if(fraction<1) showGarden()
         else west.replaceChildren()
+        follow()
         for(const tab of document.querySelectorAll('nav [data-page]'))
           tab.setAttribute('aria-pressed',String(tab.dataset.page===(fraction<.5?'garden':'classroom')))
       }
@@ -206,7 +215,7 @@ const Campus = (() => {
       }
       vista.onpointerup=vista.onpointercancel=vista.onlostpointercapture=end
     }
-    function map({streetTop,garden=false}={}) {
+    function map({streetTop,garden=false,waterBed}={}) {
       leave()
       const stats=daily(data)
       const trip=life().itinerary()
@@ -217,7 +226,9 @@ const Campus = (() => {
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
-        <div class="campusVista"><section class="gardenSide" aria-label="梦幻花园"></section><div class="schoolSide"><div class="campusMap">
+        <div class="campusVista"><section class="gardenSide" aria-label="梦幻花园">
+          ${lawn('garden')}<div class="gardenHost"></div>
+        </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
         </div>
@@ -226,9 +237,9 @@ const Campus = (() => {
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
           <button id="returnDistrict">回社区 ›</button></div></div>
-        <section class="district" aria-label="成长社区">${lawn()}<div class="districtHost"></div></section></div>`
+        <section class="district" aria-label="成长社区">${lawn('district')}<div class="districtHost"></div></section></div>`
       pet=CampusPet.mount(root.querySelector('.campusMap'),data.life,save,()=>visit(14))
-      connectMap(streetTop,garden)
+      connectMap(streetTop,garden,waterBed)
       bindTrips()
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
@@ -489,7 +500,7 @@ const Campus = (() => {
     }
     function petKey(e) {
       const vista=root.querySelector('.campusVista')
-      if(vista && vista.scrollLeft<vista.clientWidth/2) return pet?.key(e)
+      if(vista && Math.abs(vista.scrollLeft-vista.clientWidth)<=vista.clientWidth/2) return pet?.key(e)
     }
     return {map,stopPet,petKey,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }

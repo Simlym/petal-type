@@ -228,24 +228,27 @@ body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;paddin
   --gutter:max(0px,50cqw - 102.5vh);--mapFooter:clamp(56px,8.5vh,80px)}
 @container (max-width:720px){.campusVista {--mapFooter:82px}}
 .campusVista.panning,.campusVista.panning * {cursor:grabbing;user-select:none}
-.schoolSide,.district {flex:0 0 100%;min-width:0;position:relative;isolation:isolate;overflow:hidden}
+.schoolSide,.district,.gardenSide {flex:0 0 100%;min-width:0;position:relative;isolation:isolate;overflow:hidden}
 .schoolSide {display:grid;grid-template-rows:minmax(0,1fr) var(--mapFooter)}
 .campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0 auto;border:0;border-radius:0;box-shadow:none}
-.schoolSide:before {content:'';position:absolute;inset:0 auto var(--mapFooter) 0;width:var(--gutter);z-index:-1;
-  background:url(art/campus-garden.png) left center/205vh 100%;transform:scaleX(-1)}
-/* Start the landscape at the actual illustration edge, including any wide-screen margin. */
-.district {overflow:visible}
+/* Extend both lawns into the wide-screen margins of the school illustration. */
+.district,.gardenSide {overflow:visible}
+.district {--edge:right;--fade:to left}
+.gardenSide {--edge:left;--fade:to right}
 .districtHost {height:100%;overflow:hidden}
 .townStreet {height:100%;display:flex;flex-direction:column;user-select:none}
-.districtLawn,.district:before,.district:after {position:absolute;top:0;left:calc(-1 * var(--gutter));
+.mapLawn,:is(.district,.gardenSide):before,:is(.district,.gardenSide):after {
+  position:absolute;top:0;left:calc(-1 * var(--gutter));
   width:calc(100% + var(--gutter));height:calc(100% - var(--mapFooter));z-index:-1;pointer-events:none}
-.districtLawn {stroke:none;z-index:-2}
-#grassPatch {width:256px;height:60px}
-/* Continue the skyline and reflect the edge of the school onto the lawn. */
-.district:before,.district:after {content:'';background:url(art/campus-garden.png) right center/100% 100%;transform:scaleX(-1)}
-.district:before {mask-image:linear-gradient(black 9%,transparent 16%)}
-.district:after {background-size:min(100cqw,205vh) 100%;background-repeat:no-repeat;
-  mask-image:linear-gradient(to left,black,transparent 4cqw)}
+.gardenSide>.mapLawn,.gardenSide:before,.gardenSide:after {left:0}
+.mapLawn {stroke:none;z-index:-2}
+.mapLawn svg {width:256px;height:60px}
+/* Mirror the nearest school edge, then fade it into the grass. */
+:is(.district,.gardenSide):before,:is(.district,.gardenSide):after {
+  content:'';background:url(art/campus-garden.png) var(--edge) center/100% 100%;transform:scaleX(-1)}
+:is(.district,.gardenSide):before {mask-image:linear-gradient(black 9%,transparent 16%)}
+:is(.district,.gardenSide):after {background-size:min(100cqw,205vh) 100%;background-repeat:no-repeat;
+  mask-image:linear-gradient(var(--fade),black,transparent 4cqw)}
 .townStreet .streetBar {order:1;flex:0 0 var(--mapFooter);padding:0 1.5vw;background:#fffcf0;
   border-block:2px solid #966b4b;font-size:clamp(13px,1.4cqw,20px)}
 .schoolSide .daily {grid-template-columns:auto auto .8fr repeat(4,1fr) auto;gap:.38em;font-size:min(1.44cqw,2.2vh,21px)}

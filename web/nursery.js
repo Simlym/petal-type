@@ -24,7 +24,7 @@ const Nursery=(()=>{
     for(const i of seeds) garden.seeds[plants[i][0]]++
     log.nursery=garden
   }
-  function open({log,students,save,esc,done,tab=0,host,target}) {
+  function open({log,students,save,esc,done,tab=0,host,target,waterBed}) {
     const modal=host || document.createElement('dialog')
     modal.classList.add('nursery')
     if(!host) {
@@ -32,11 +32,26 @@ const Nursery=(()=>{
       document.body.append(modal)
       modal.onclose=()=>{modal.remove();done()}
     }
-    const stock=read(log.nursery).stock
+    const initial=read(log.nursery)
+    const stock=initial.stock
     const first=plants.findIndex(([id])=>stock[id])
     let slot=0, chosen=Math.max(0,first), recipient=target && students.includes(target)?String(students.indexOf(target)):'yard'
+    const needFor=b=>plants.find(([id])=>id===b.id)[3]
+    function harvest(g,j) {
+      const {id}=g.beds[j]
+      g.beds[j]=null
+      g.harvest[id]++
+      g.stock[id]++
+      chosen=plants.findIndex(p=>p[0]===id)
+    }
+    function waterOne(g,j) {
+      const b=g.beds[j], [,name,,need]=plants.find(([id])=>id===b.id)
+      b.water++
+      const note=b.water===need?'开花啦！再点一下收获。':'还要 '+(need-b.water)+' 滴水就会开花。'
+      commit(g,name+note,{drops:1,changed:[j]})
+    }
     // Spend and grant in one profile write. The editor and garden may share this object.
-    function commit(next,message,{coins=0,drops=0,person=null,bloom=-1}={}) {
+    function commit(next,message,{coins=0,drops=0,person=null,bloom=-1,changed=[]}={}) {
       const old={coins:log.coins,drops:log.drops,nursery:log.nursery,pieces:log.pieces}
       const previous=person?.home
       log.coins=num(log.coins)-coins
@@ -55,27 +70,40 @@ const Nursery=(()=>{
         if(person) person.home=previous
         return draw('保存失败，已恢复原来的花圃和余额')
       }
-      draw(message)
+      draw(message,changed)
+      for(const j of changed) {
+        const button=modal.querySelector('[data-tend="'+j+'"],[data-sow="'+j+'"]')
+        if(!button) continue
+        if(changed.length===1 && !waterBed) button.focus({preventScroll:true})
+        button.classList.add(button.classList.contains('ripe')?'flowerPop':'gardenSplash')
+      }
     }
-    function draw(message='') {
+    function draw(message='',changed=[]) {
       const g=read(log.nursery), coins=num(log.coins), drops=num(log.drops)
       const kinds=Object.values(g.harvest).filter(Boolean).length
       const total=Object.values(g.shared).reduce((a,b)=>a+b,0)
       const free=!kinds && !g.beds.some(Boolean)
       const packet=i=>g.seeds[plants[i][0]]
       const price=i=>(packet(i) || (free && i===0))?0:plants[i][2]
-      const unlocked=i=>i!==7 || kinds>=7 || packet(i)>0
+      const basicComplete=plants.slice(0,7).every(([id])=>g.harvest[id])
+      const unlocked=i=>i!==7 || basicComplete || packet(i)>0
+      const growing=[],ripe=[]
+      g.beds.forEach((b,j)=>{
+        if(b) (b.water<needFor(b)?growing:ripe).push(j)
+      })
       const empty=g.beds.indexOf(null)
       if(slot<0 || g.beds[slot]) slot=empty
+      const pot=(b,j)=>{
+        if(!b) return `<button class="emptyBed" data-sow="${j}">${art(0)}<b>＋ 选种子</b><small>${free?'首包雏菊免费':'空花盆 · '+(j+1)}</small></button>`
+        const i=plants.findIndex(([id])=>id===b.id), [,name,,need]=plants[i]
+        const step=Math.floor(4*b.water/need), ready=step===4
+        const dry=!ready&&!drops
+        return `<button data-tend="${j}" class="${ready?'ripe':dry?'dry':''}" ${dry&&!host?'disabled':''}>
+          ${art(ready?i+4:step)}<b>${name} · ${stages[step]}</b><progress value="${b.water}" max="${need}"></progress>
+          <small>${ready?'收获鲜花':dry?(host?'练习浇水':'去花园练习赚水滴'):'浇 1 滴 · '+b.water+' / '+need}</small></button>`
+      }
       const body=()=>{
-        if(tab===0) return `<div class="beds">${g.beds.map((b,j)=>{
-          if(!b) return `<button class="emptyBed" data-sow="${j}">${art(0)}<b>＋ 选种子</b><small>${free?'首包雏菊免费':'空花盆 · '+(j+1)}</small></button>`
-          const i=plants.findIndex(([id])=>id===b.id), [,name,,need]=plants[i]
-          const step=Math.floor(4*b.water/need), ready=step===4
-          return `<button data-tend="${j}" class="${ready?'ripe':''}" ${!ready&&!drops?'disabled':''}>
-            ${art(ready?i+4:step)}<b>${name} · ${stages[step]}</b><progress value="${b.water}" max="${need}"></progress>
-            <small>${ready?'收获鲜花':'浇 1 滴 · '+b.water+' / '+need}</small></button>`
-        }).join('')}</div>`
+        if(tab===0) return `<div class="beds">${g.beds.map(pot).join('')}</div>`
         if(tab===1) return `<div class="seedGrid">${plants.map(([,name,,need],i)=>
           `<button data-seed="${i}" ${empty<0||coins<price(i)||!unlocked(i)?'disabled':''}>${art(4+i)}
             <b>${name} · ${need} 滴</b><small>${!unlocked(i)?'收获前 7 种解锁':empty<0?'花盆已满':free && i===0?'免费播种':packet(i)?'种子 ×'+packet(i)+' · 播种':coins<price(i)?'差 '+(price(i)-coins)+' 币':price(i)+' 币播种'}</small></button>`).join('')}</div>`
@@ -92,21 +120,49 @@ const Nursery=(()=>{
       const packets=Object.values(g.seeds).reduce((a,b)=>a+b,0)
       const display=plants.map(([id],i)=>g.shared[id]?art(i+4):'').join('')+
         prizes.map((_,i)=>total>=2*i+1?art(i+12):'').join('')
-      modal.dataset.view=tab
-      modal.innerHTML=`<div class="nurseryHead"><strong>${host?'梦幻花园':'种植园'}</strong><span>🪙 ${coins}　💧 ${drops}　🌱 ${packets}</span>
-        ${host?'<button id="water">💧 浇水练习</button>':''}<button id="leaveGarden">${host?'回校园 ›':'完成'}</button></div>
-        <div class="gardenTabs">${tabs.map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
-        ${host && !tab?`<button class="classBorder" data-class-bed><b>班级花园 · ${total} 盆</b>${display || '<small>从图鉴送来第一盆花吧</small>'}</button>`:''}
-        ${body()}<div role="status">${message||[
-          '练习按对 10 次得 1 滴水，离开后植物不会枯萎。',
-          empty<0?'花盆已满，先收获开花的植物吧。':'优先使用奖励种子，选中后播进 '+(slot+1)+' 号花盆。',
-          '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
-          '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。'
-        ][tab]}</div>`
+      const balance=`🪙 ${coins}　💧 ${drops}　🌱 ${packets}`
+      const tools=`<button class="classBorder" data-class-bed><b>班级花园 · ${total} 盆</b>${display}</button>
+          ${growing.length?`<button id="waterAll" ${drops<growing.length?'disabled':''}>每盆浇 1 滴 · 需 ${growing.length} 滴</button>`:''}
+          ${ripe.length?`<button id="harvestAll">收获全部 · ${ripe.length} 盆</button>`:''}`
+      // During watering keep the other pots and the navigation in place.
+      const beds=modal.querySelector('.beds')
+      if(host && !tab && changed.length && beds) {
+        modal.querySelector('.nurseryHead span').textContent=balance
+        modal.querySelector('.gardenTools').innerHTML=tools
+        modal.querySelector('[role=status]').textContent=message
+        for(const j of changed) beds.children[j].outerHTML=pot(g.beds[j],j)
+        if(!drops) for(const j of growing) {
+          if(!changed.includes(j)) beds.children[j].outerHTML=pot(g.beds[j],j)
+        }
+      } else {
+        modal.dataset.view=tab
+        modal.innerHTML=`<div class="nurseryHead"><strong>${host?'梦幻花园':'种植园'}</strong><span>${balance}</span>
+          ${host?'<button id="water">💧 浇水练习</button>':''}<button id="leaveGarden">${host?'回校园 ›':'完成'}</button></div>
+          <div class="gardenTabs">${tabs.map((name,i)=>`<button data-nursery="${i}" aria-pressed="${tab===i}">${name}</button>`).join('')}</div>
+          ${host && !tab?`<div class="gardenTools">
+            ${tools}
+          </div>`:''}
+          ${body()}<div role="status">${message||[
+            !drops&&growing.length&&host?'点缺水的花盆开始练习，完成后自动浇 1 滴水。':'练习按对 10 次得 1 滴水，离开后植物不会枯萎。',
+            empty<0?'花盆已满，先收获开花的植物吧。':'优先使用奖励种子，选中后播进 '+(slot+1)+' 号花盆。',
+            '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
+            '全班已种下 '+total+' 盆花 · 从鲜花图鉴送花，解锁花园装饰。'
+          ][tab]}</div>`
+      }
       const on=(key,fn)=>modal.querySelectorAll('[data-'+key+']').forEach(el=>el.onclick=()=>fn(+el.dataset[key]))
       modal.querySelector('#leaveGarden').onclick=host?done:()=>modal.close()
       if(host) modal.querySelector('#water').onclick=()=>showPage('water')
       if(host && !tab) modal.querySelector('[data-class-bed]').onclick=()=>{tab=3;draw()}
+      const waterAll=modal.querySelector('#waterAll'), harvestAll=modal.querySelector('#harvestAll')
+      if(waterAll) waterAll.onclick=()=>{
+        if(drops<growing.length) return
+        growing.forEach(j=>g.beds[j].water++)
+        commit(g,'浇好了 '+growing.length+' 盆花，开花的可以收获啦！',{drops:growing.length,changed:growing})
+      }
+      if(harvestAll) harvestAll.onclick=()=>{
+        ripe.forEach(j=>harvest(g,j))
+        commit(g,'收获了 '+ripe.length+' 盆鲜花，已放进图鉴！')
+      }
       on('nursery',i=>{tab=i;draw()})
       on('sow',j=>{slot=j;tab=1;draw()})
       on('seed',i=>{
@@ -116,20 +172,19 @@ const Nursery=(()=>{
         if(packet(i) && !(free && i===0)) g.seeds[plants[i][0]]--
         g.beds[slot]={id,water:0}
         tab=0
-        commit(g,name+'种好了，点花盆浇水吧！',{coins:cost})
+        commit(g,name+(drops?'种好了，点花盆浇水吧！':host?'种好了，点花盆练习赚水滴吧！':'种好了，去花园练习赚水滴吧！'),{coins:cost})
       })
       on('tend',j=>{
         const b=g.beds[j], i=plants.findIndex(([id])=>id===b.id)
-        const [id,name,,need]=plants[i]
+        const [,name,,need]=plants[i]
         if(b.water<need) {
-          if(!drops) return
-          b.water++
-          commit(g,b.water===need?name+'开花啦！再点一下收获。':name+'还要 '+(need-b.water)+' 滴水就会开花。',{drops:1})
+          if(!drops) {
+            if(host) showPage('water',{waterBed:{slot:j,id:b.id,name}})
+            return
+          }
+          waterOne(g,j)
         } else {
-          g.beds[j]=null
-          g.harvest[id]++
-          g.stock[id]++
-          chosen=i
+          harvest(g,j)
           commit(g,'收获了'+name+'！去鲜花图鉴看看吧。')
         }
       })
@@ -153,7 +208,12 @@ const Nursery=(()=>{
         }
       }
     }
-    draw()
+    const targetBed=host && waterBed && initial.beds[waterBed.slot]
+    if(targetBed && targetBed.id===waterBed.id && targetBed.water<needFor(targetBed) && num(log.drops))
+      waterOne(initial,waterBed.slot)
+    else if(targetBed && !num(log.drops)) draw('还差 '+Learning.untilDrop()+' 次正确按键就有水啦，点花盆继续练习。')
+    else draw()
+    waterBed=null
     if(!host) modal.showModal()
   }
   return {plants,art,open,grant}

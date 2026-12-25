@@ -238,8 +238,7 @@ window.Learning = (() => {
     // Campus activities already pay per item. Daily review can use campus
     // material outside those activities, so check the module, not the bucket.
     if (!locked && correct && actual && module!=='campus' && module!=='correction') {
-      const n=data.general.coinKeys
-      const count=(Number.isInteger(n) && n>=0 && n<10?n:0)+1
+      const count=rewardProgress()+1
       data.general.coinKeys=count===10 && Classroom.typingCoin()?0:Math.min(9,count)
     }
     attempt.retry=!correct
@@ -277,7 +276,11 @@ window.Learning = (() => {
     data.daily=plan
     flush()
   }
-  return {valid,report:n=>PracticeStats.report([data.general,data.campus],n),daily:()=>data.daily,saveDaily,finishClock,totals:()=>PracticeStats.summary([data.general,data.campus]),grade,keyWeight,entries,open,reset,fingerprint,cue,pause,press,question,homework,keyScore,wordScore,prefer,
+  function rewardProgress() {
+    const n=data.general.coinKeys
+    return Number.isInteger(n) && n>=0 && n<10?n:0
+  }
+  return {valid,untilDrop:()=>10-rewardProgress(),report:n=>PracticeStats.report([data.general,data.campus],n),daily:()=>data.daily,saveDaily,finishClock,totals:()=>PracticeStats.summary([data.general,data.campus]),grade,keyWeight,entries,open,reset,fingerprint,cue,pause,press,question,homework,keyScore,wordScore,prefer,
     hasMistake:item=>priority(typeof item==='string'?keyId(item):wordId(item),false)>0,
     wordPriority:item=>knownPriority(wordId(item)),
     questionScore:(course,id)=>knownPriority(questionId(course,id))}

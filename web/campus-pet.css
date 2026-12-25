@@ -113,3 +113,9 @@
 .mapPal[data-pose=bell] .palEar{animation:palGreeting .27s alternate 6}
 @keyframes palGreeting{from{rotate:-18deg}to{rotate:18deg}}
 @media(prefers-reduced-motion:reduce){.palProp,.palProp:before,.palProp:after{animation:none!important}}
+
+/* Leave a path below the houses and keep the garden pet beside the pots. */
+.townStreet .villageMap {margin-bottom:9vh}
+:is(.gardenSide,.district)>.mapPal {width:min(7cqw,8vh);z-index:2}
+:is(.gardenSide,.district)>.mapPal .patPal {cursor:pointer}
+.gardenSide:has(.gardenHost:not([data-view="0"]))>.mapPal {visibility:hidden}

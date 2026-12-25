@@ -25,6 +25,7 @@ async function check(browser) {
   for(let i=0;i<3;i++) await page.keyboard.type(await page.evaluate(()=>task.keys[run.pos]))
   assert.equal((await read()).life.drops,1)
   await garden()
+  const lawn=await page.locator('.gardenLawn').elementHandle()
   await click('[data-sow="2"]')
   assert.ok(await page.isDisabled('[data-seed="7"]'))
   await click('[data-seed="0"]')
@@ -33,7 +34,8 @@ async function check(browser) {
   await click('[data-tend="2"]')
   assert.equal((await read()).life.drops,1)
   await click('[data-tend="2"]')
-  assert.ok(await page.isDisabled('[data-tend="2"]'))
+  assert.match(await page.textContent('[data-tend="2"]'),/练习浇水/)
+  assert.ok(await lawn.evaluate(el=>el.isConnected))
   await click('#leaveGarden')
   await page.evaluate(()=>{
     const key='petalType.classroom.v1', a=JSON.parse(Profiles.store.getItem(key))
@@ -114,6 +116,60 @@ async function check(browser) {
   assert.equal((await read()).life.nursery.seeds.rainbow,0)
   assert.equal((await read()).life.coins,coins)
   assert.equal((await read()).life.nursery.beds[1].id,'rainbow')
+  // A rainbow earned through the story does not replace the missing cherry tree.
+  await page.evaluate(()=>{
+    const key='petalType.classroom.v1',a=JSON.parse(Profiles.store.getItem(key))
+    const g=a.life.nursery
+    g.harvest.cherry=0
+    g.harvest.rainbow=1
+    g.beds=[{id:'daisy',water:2},{id:'sun',water:4},{id:'rose',water:8},null,null,null]
+    a.life.drops=0
+    a.life.coins=100
+    Profiles.store.setItem(key,JSON.stringify(a))
+    state.runs.water={keys:'FJFJFJFJ',pos:0,review:[]}
+    save()
+  })
+  await garden()
+  await click('[data-nursery="1"]')
+  assert.ok(await page.isDisabled('[data-seed="7"]'))
+  await click('[data-nursery="0"]')
+  assert.ok(await page.isDisabled('#waterAll'))
+  await click('[data-tend="0"]')
+  const keys=await page.evaluate(()=>task.keys)
+  assert.equal(keys.length,10)
+  assert.equal(keys.slice(0,8),'FJFJFJFJ')
+  await page.keyboard.type(keys.toLowerCase())
+  await page.waitForSelector('.gardenHost .beds')
+  assert.equal((await read()).life.nursery.beds[0].water,3)
+  assert.equal((await read()).life.drops,0)
+  await click('#leaveGarden')
+  await click('#toGarden')
+  assert.equal((await read()).life.nursery.beds[0].water,3)
+  await page.evaluate(()=>{
+    const key='petalType.classroom.v1',a=JSON.parse(Profiles.store.getItem(key))
+    a.life.drops=2
+    Profiles.store.setItem(key,JSON.stringify(a))
+  })
+  await garden()
+  const original=await read()
+  await fail()
+  await click('#waterAll')
+  assert.deepEqual(await read(),original)
+  const untouched=await page.locator('[data-tend="2"]').elementHandle()
+  await click('#waterAll')
+  assert.ok(await untouched.evaluate(el=>el.isConnected))
+  assert.equal((await read()).life.drops,0)
+  assert.equal(await page.locator('.beds .ripe').count(),3)
+  await fail()
+  await click('#harvestAll')
+  assert.equal((await read()).life.nursery.beds.filter(Boolean).length,3)
+  await click('#harvestAll')
+  const final=(await read()).life.nursery
+  assert.equal(final.beds.filter(Boolean).length,0)
+  for(const id of ['daisy','sun','rose']){
+    assert.equal(final.stock[id],original.life.nursery.stock[id]+1)
+    assert.equal(final.harvest[id],original.life.nursery.harvest[id]+1)
+  }
   assert.deepEqual(errors,[])
   console.log('Passed nursery, rewards, collection, rollback, gifting, class garden and layouts.')
 }

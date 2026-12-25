@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100">
+  <defs>
+    <linearGradient id="rail" x2="0" y2="1">
+      <stop stop-color="#ffe4a2"/><stop offset=".45" stop-color="#efaa54"/><stop offset="1" stop-color="#b96431"/>
+    </linearGradient>
+    <linearGradient id="earth" x2="0" y2="1">
+      <stop stop-color="#794022"/><stop offset="1" stop-color="#ca8544"/>
+    </linearGradient>
+    <g id="leaf">
+      <path d="M0 0Q-22 -2 -23 -22Q-6 -22 0 0" fill="#88bd3e" stroke="#437731" stroke-width="2"/>
+      <path d="M0 0L-15 -15" stroke="#d9ec74" stroke-width="2"/>
+    </g>
+    <g id="sprig">
+      <use href="#leaf"/><use href="#leaf" transform="rotate(54) scale(.9)"/>
+      <use href="#leaf" transform="rotate(-30) scale(.8)"/>
+      <circle cy="-9" r="7" fill="#fffdf4" stroke="#f8e3a9" stroke-width="2" stroke-dasharray="4 2"/>
+      <circle cy="-9" r="3.5" fill="#ffae1d"/>
+    </g>
+  </defs>
+  <ellipse cx="160" cy="82" rx="152" ry="16" fill="#416421" opacity=".35"/>
+  <g stroke="#824424" stroke-width="3" stroke-linejoin="round">
+    <path d="M14 48L306 48L302 76Q301 87 288 87H32Q19 87 18 76Z" fill="url(#rail)"/>
+    <path d="M32 20Q35 14 45 14H275Q285 14 288 20L309 46Q313 58 300 60H20Q7 58 11 46Z" fill="#ffe599"/>
+    <path d="M43 23H277L296 48H24Z" fill="url(#earth)"/>
+  </g>
+  <path d="M26 65H294M36 73Q55 69 72 74M243 79L285 78" fill="none" stroke="#ffe6a6" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="160" cy="37" rx="56" ry="11" fill="#452410" opacity=".42"/>
+  <g fill="#f5b663"><ellipse cx="86" cy="36" rx="5" ry="2"/><circle cx="68" cy="41" r="2"/><ellipse cx="246" cy="33" rx="4" ry="2"/><circle cx="226" cy="42" r="3"/></g>
+  <use href="#sprig" transform="translate(45 48)"/><use href="#sprig" transform="translate(275 48) scale(-1 .9)"/>
+  <g fill="#884424"><circle cx="30" cy="73" r="3"/><circle cx="290" cy="73" r="3"/></g>
+</svg>

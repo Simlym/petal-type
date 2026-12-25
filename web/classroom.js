@@ -76,7 +76,7 @@ const Classroom = (() => {
     catch { $('#saveError').hidden = false; return false }
   }
   let campus, fieldOrder, life, grading
-  function mount(home=true) {
+  function mount(home=true,waterBed) {
     leave()
     try {
       data = JSON.parse(Profiles.store.getItem(storage)) ?? structuredClone(demo)
@@ -105,7 +105,7 @@ const Classroom = (() => {
     if(Faces.separate(people)) saveClass(data)
     campus=Campus.open({root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
-    if(home) campus.map({garden:home==='garden'})
+    if(home) campus.map({garden:home==='garden',waterBed})
     else begin(0)
   }
   function leave() {

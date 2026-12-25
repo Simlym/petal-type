@@ -30,11 +30,24 @@ async function check(browser) {
   await click('nav [data-page=classroom]')
   assert.equal(await page.locator('#toDistrict').count(),0)
   const enter=()=>pan(page.viewportSize().width-40,300,80-page.viewportSize().width,0)
+  const pal=await page.locator('.mapPal').elementHandle()
+  const follow=async selector=>{
+    await page.waitForSelector(selector+' > .mapPal')
+    assert.ok(await pal.evaluate((el,s)=>el.parentElement.matches(s),selector))
+    assert.equal(await page.locator('.mapPal').count(),1)
+  }
   await pan(40,300,820,0)
   assert.equal(await offset(),-900)
+  await follow('.gardenSide')
+  assert.match(await page.textContent('.patPal span'),/新大陆/)
   await click('#leaveGarden')
+  await follow('.campusMap')
   assert.equal(await offset(),0)
   await click('#toGarden')
+  await follow('.gardenSide')
+  assert.equal(await page.textContent('.patPal span'),'')
+  await click('.patPal')
+  assert.equal(await pal.getAttribute('data-pose'),'happy')
   assert.equal(await offset(),-900)
   await pan(850,300,-820,0)
   assert.equal(await offset(),0)
@@ -43,6 +56,8 @@ async function check(browser) {
   assert.equal(await offset(),400)
   await pan(750,390,-560,-135)
   assert.equal(await offset(),900)
+  await follow('.district')
+  assert.match(await page.textContent('.patPal span'),/小镇/)
   const streetTop=()=>page.locator('.villageMap').evaluate(el=>el.scrollTop)
   assert.equal(await streetTop(),0)
   assert.equal(await page.locator('.residentHouse').getAttribute('data-door'),'1')
@@ -67,8 +82,10 @@ async function check(browser) {
       const daily=document.querySelector('.daily').getBoundingClientRect()
       const plot=document.querySelector('.townPlot').getBoundingClientRect()
       if(Math.abs(bar.bottom-innerHeight)>1 || bar.top!==daily.top || plot.width>innerWidth/5) return false
-      const edge=document.querySelector('.campusMap').getBoundingClientRect().right
-      return Math.abs(document.querySelector('.districtLawn').getBoundingClientRect().left-edge)<1
+      const school=document.querySelector('.campusMap').getBoundingClientRect()
+      const garden=document.querySelector('.gardenLawn').getBoundingClientRect()
+      return Math.abs(document.querySelector('.districtLawn').getBoundingClientRect().left-school.right)<1 &&
+        Math.abs(garden.right-school.left)<1 && Math.abs(garden.bottom-school.bottom)<1
     }))
     assert.ok(await page.locator('.townPlot').evaluateAll(plots=>plots.every(plot=>{
       const image=plot.querySelector('.facade').getBoundingClientRect()

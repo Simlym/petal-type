@@ -22,6 +22,12 @@ const CampusPet=(()=>{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const still=()=>reduced.matches||document.body.classList.contains('still')
 
+  // Each child gets one discovery greeting per destination in this session.
+  const discovered=new Set()
+  const outings={
+    garden:['哇！发现新大陆啦！','咦，哪一盆会先开花呢？','闻闻，小花好香呀！'],
+    district:['哇！这里藏着一座小镇！','猜猜谁住在这里？','一起去串门吧！']
+  }
   function mount(map,log,save,visit) {
     const {name,food,foodIcon,icon,toy,greeting,art}=Outings.companionInfo(log,true)
     const found=new Set(keys.filter(k=>Array.isArray(log.petWords)&&log.petWords.includes(k)))
@@ -55,9 +61,20 @@ const CampusPet=(()=>{
     const effect=get('.mapPal i')
     const prop=get('.palProp')
     let w,h,size,x,y,obstacles,grip,frame,timer,goal,typed='',turn=0,rubbing=0
+    const vista=map.closest('.campusVista')
+    const sides={garden:vista.querySelector('.gardenSide'),district:vista.querySelector('.district')}
+    let area='school',schoolPoint
     const near=()=>pat.matches(':hover')||!menu.hidden||!book.hidden
     const point=(u,v)=>({x:w*u,y:h*v})
     function measure() {
+      if(area!=='school') {
+        w=sides[area].clientWidth
+        h=map.clientHeight
+        size=pat.offsetHeight
+        obstacles=[]
+        place(safe(area==='garden'?point(.925,.82):point(.25,.99)))
+        return
+      }
       const u=w?x/w:.335,v=h?y/h:.63
       w=map.clientWidth
       h=map.clientHeight
@@ -251,6 +268,10 @@ const CampusPet=(()=>{
     let tour=places.slice()
     function wander() {
       if(still()||near()||document.hidden||document.querySelector('dialog[open]')) return later(wander,2200)
+      if(area!=='school') {
+        const dest=area==='garden'?point(.925,y>h*.7 ? .57 : .93):point(x>w*.5 ? .22 : .78,.99)
+        return move(dest,false,rest)
+      }
       if(++turn%4===0) {
         const hints=keys.filter(k=>!found.has(k))
         const word=pick([pick(hints.length?hints:keys),pick(places).word,''])
@@ -338,7 +359,7 @@ const CampusPet=(()=>{
     get('.visitPets').onclick=visit
     get('.throwToy').onclick=e=>{if(!e.detail) pat.focus(); play()}
     function key(e) {
-      if(grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
+      if(area!=='school'||grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
         e.target.closest('input,textarea,select,[contenteditable]')) return
       if(e.key==='Escape') {
         if(!book.hidden||!menu.hidden) pat.focus()
@@ -392,9 +413,12 @@ const CampusPet=(()=>{
         positionPanel(menu)
       }
     }
-    pat.onclick=e=>{if(!e.detail&&!grip) {typed='';pet()}}
+    pat.onclick=e=>{
+      if(area!=='school') return respond('happy',pick(outings[area].slice(1)))
+      if(!e.detail&&!grip) {typed='';pet()}
+    }
     map.onpointerdown=e=>{
-      if(grip||e.button!==0||!e.isPrimary) return
+      if(area!=='school'||grip||e.button!==0||!e.isPrimary) return
       const held=pat.contains(e.target)
       if(!held&&e.target!==map) return
       e.preventDefault()
@@ -470,9 +494,32 @@ const CampusPet=(()=>{
       place(safe({x,y}))
       rest()
     }
+    function follow(next) {
+      if(next===area) return
+      stop()
+      close()
+      typed=''
+      grip=null
+      if(area==='school') schoolPoint=[x/w,y/h]
+      area=next
+      if(area==='school') {
+        map.insertBefore(pal,ball)
+        measure()
+        place(safe(point(...schoolPoint)))
+        rest()
+        return
+      }
+      sides[area].append(pal)
+      measure()
+      const id=Profiles.name()+'/'+area
+      if(discovered.has(id)) return rest()
+      discovered.add(id)
+      respond('jump',outings[area][0],3500)
+    }
     measure()
     const resize=new ResizeObserver(()=>{
-      if(w===map.clientWidth&&h===map.clientHeight) return
+      const surface=area==='school'?map:sides[area]
+      if(w===surface.clientWidth&&h===map.clientHeight) return
       stop()
       close()
       typed=''
@@ -480,9 +527,10 @@ const CampusPet=(()=>{
       rest()
     })
     resize.observe(map)
+    resize.observe(vista)
     const starter=['BALL','FISH','FOOD'].find(k=>!found.has(k))||pick(keys)
     respond('hello',invite(starter),4300,starter)
-    return {key,stop(){stop();resize.disconnect()}}
+    return {key,follow,stop(){stop();resize.disconnect()}}
   }
   return {body,mount}
 })()

@@ -138,7 +138,7 @@ function waterSequence() {
   const focus = pool.filter(k => Learning.keyScore(k)).sort((a,b) => Learning.keyScore(b) - Learning.keyScore(a))
   const pick = () => pool[Math.floor(Math.random() * pool.length)]
   let keys = ''
-  for (let i = 0; i < 4; i++) keys += (focus.length ? focus[i % focus.length] : pick()) + pick()
+  for (let i = 0; i < 5; i++) keys += (focus.length ? focus[i % focus.length] : pick()) + pick()
   return keys
 }
 function showPage(name, index) {
@@ -168,7 +168,7 @@ function showPage(name, index) {
   if (!exercise) {
     save()
     if (page === 'library') return library()
-    if (page === 'classroom') return Classroom.mount(garden ? 'garden' : true)
+    if (page === 'classroom') return Classroom.mount(garden ? 'garden' : true, garden && index?.waterBed)
     if (page === 'vocab') return Vocab.mount()
     if (page === 'studio') return Studio.mount()
     if (page === 'arcade') return Arcade.mount()
@@ -177,8 +177,13 @@ function showPage(name, index) {
   id = watering() ? 'water' : page + index
   run = state.runs[id]
   if (watering()) {
-    const keys = /^[A-Z0-9;,./ ]{8}$/.test(run?.keys) ? run.keys : waterSequence()
-    task = {title:'浇水练习',keys,hint:'帮花园浇浇水，和学过的按键再见个面吧！'}
+    // Keep the original eight keys and cursor when upgrading an unfinished round.
+    const saved = run?.keys
+    const keys = /^[A-Z0-9;,./ ]{10}$/.test(saved) ? saved :
+      /^[A-Z0-9;,./ ]{8}$/.test(saved) ? saved + waterSequence().slice(-2) : waterSequence()
+    const waterBed = index?.waterBed
+    task = {title:waterBed ? '帮' + waterBed.name + '浇水' : '浇水练习',keys,waterBed,
+      hint:waterBed ? '完成后回花园，给这盆花浇 1 滴水！' : '帮花园浇浇水，和学过的按键再见个面吧！'}
   } else {
     state[page] = index
     task = book[page][index]
@@ -220,6 +225,7 @@ function paint(miss = false) {
   const pos = playing ? demoIndex : run.pos
   const start = Math.floor(pos / 8) * 8
   const target = task.keys[pos]
+  if (watering()) $('#exercise h1').textContent = task.title + ' · 再按对 ' + Learning.untilDrop() + ' 次得水'
   const hide = memory && !miss && !playing
   const end = task.keys.length
   $('#total').innerHTML = '<b>' + run.pos + '</b> / ' + end
@@ -392,6 +398,11 @@ function finish() {
   save()
   consecutive++
   audio.win()
+  if (watering() && task.waterBed) {
+    const note = $('#typingCoin')
+    if (note) note.hidden = true
+    return showPage('garden',{waterBed:task.waterBed})
+  }
   const review = run.review.filter(c => typeof c === 'string' && c.length === 1 && task.keys.includes(c)).slice(0,3)
   const note = review.length ? '你找到了 ' + review.map(c => c === ' ' ? space : c).join('、') + '，坚持试一试就能做到！' : '每一下都按对了，真棒！'
   const rest = consecutive % 3 === 0 ? '<p>已经完成 3 轮啦，伸伸手，看看远处吧。</p>' : ''

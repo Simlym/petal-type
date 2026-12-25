@@ -156,7 +156,7 @@ async function check(browser) {
   await garden()
   await click('#water')
   const review = await page.evaluate(() => task.keys)
-  assert.equal(review.length, 8)
+  assert.equal(review.length, 10)
   assert.equal(review[0], 'F')
   await page.keyboard.press(review[0].toLowerCase())
   await page.reload()
