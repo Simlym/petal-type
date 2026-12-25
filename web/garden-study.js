@@ -8,7 +8,11 @@ const GardenStudy=(()=>{
     ['bǎi hé','lily','百合花有六片花被，花药上常有醒目的花粉。'],
     ['xiù qiú huā','hydrangea','有些绣球花会因土壤酸碱度和铝元素的变化而改变颜色。'],
     ['yīng huā shù','cherry tree','樱花树的花常在春天成簇开放，谢花时花瓣会飘落。'],
-    ['cǎi hóng huā','rainbow flower','这是花园里的幻想花。试着找一找花瓣上有哪些颜色！']
+    ['cǎi hóng huā','rainbow flower','这是花园里的幻想花。试着找一找花瓣上有哪些颜色！'],
+    ['xīng xing huā','star flower','雏菊和向日葵培育的幻想花，数一数它的星星有几个角。'],
+    ['yuè liang huā','moon flower','郁金香和百合培育的幻想花，弯弯的花瓣像一轮新月。'],
+    ['shuǐ jīng huā','crystal flower','百合和绣球花培育的幻想花，花瓣就像闪亮的晶体。'],
+    ['ài xīn huā','heart flower','玫瑰和樱花树培育的幻想花，心形花瓣可以用来表达感谢。']
   ]
   const labels=['没练过','发芽','长叶','花苞','开花']
   function field() {
@@ -35,7 +39,7 @@ const GardenStudy=(()=>{
   }
   function card(i) {
     const name=Nursery.plants[i][1], [py,en,fact]=notes[i]
-    popup(`<div class="flowerLesson">${Nursery.art(i+4)}<h2>${name}</h2><b>${py} · ${en}</b><p>${fact}</p>
+    popup(`<div class="flowerLesson">${Nursery.flower(i)}<h2>${name}</h2><b>${py} · ${en}</b><p>${fact}</p>
       <div class="choices"><button id="flowerPY">练拼音</button><button id="flowerEN">练英文</button></div></div>`)
     const spell=(keys,title)=>practice({id:'garden/'+i,garden:{keys:keys.toUpperCase(),title,course:'garden'}},2,i)
     $('#flowerPY').onclick=()=>spell(py.normalize('NFD').replace(/[\u0300-\u036f ]/g,''),name+' · '+py)

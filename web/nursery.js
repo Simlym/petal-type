@@ -3,13 +3,17 @@ const Nursery=(()=>{
   // Stable keys are also used for the corresponding movable cottage pieces.
   const plants=[
     ['daisy','雏菊',3,4],['sun','向日葵',5,5],['tulips','郁金香',7,6],['rose','玫瑰',9,8],
-    ['lily','百合',12,10],['blue','绣球花',16,12],['cherry','樱花树',24,16],['rainbow','彩虹花',30,20]
+    ['lily','百合',12,10],['blue','绣球花',16,12],['cherry','樱花树',24,16],['rainbow','彩虹花',30,20],
+    ['star','星星花',0,6,[0,1]],['moon','月亮花',0,8,[2,4]],
+    ['crystal','水晶花',0,10,[4,5]],['heart','爱心花',0,12,[3,6]]
   ]
   const stages=['播种','发芽','长叶','花苞','开花']
   const prizes=['爱心花牌','小风车','小鸟屋','金水壶']
   const landmarks=[[10,'🦋','蝴蝶花丛'],[20,'⛲','小喷泉'],[30,'🐦','小鸟乐园'],[50,'🫖','花园茶会'],[80,'🌈','彩虹拱门'],[100,'🏰','梦想城堡']]
   const tabs=['我的花圃','种子商店','鲜花图鉴','班级花园']
   const art=i=>`<i class="botanical" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/3}%"></i>`
+  // The last four atlas cells are class decorations, not additional plants.
+  const flower=i=>plants[i][4]?`<i class="botanical hybrid ${plants[i][0]}" aria-hidden="true"></i>`:art(4+i)
   const num=v=>Number.isSafeInteger(v) && v>0?v:0
   function read(raw) {
     const counts=key=>plants.map(([id])=>num(raw?.[key]?.[id]))
@@ -26,11 +30,13 @@ const Nursery=(()=>{
     for(const i of seeds) garden.seeds[plants[i][0]]++
     log.nursery=garden
   }
-  function confirmGift(modal,name,to,send) {
+  function confirmAction(modal,title,message,action,send) {
     const box=document.createElement('dialog')
     box.className='gardenConfirm'
-    box.innerHTML='<h2>确认送花</h2><p></p><button autofocus>取消</button> <button id="confirmBloom">确认送出</button>'
-    box.querySelector('p').textContent='将 1 盆'+name+'送到「'+to+'」，库存会减少 1 盆。'
+    box.innerHTML='<h2></h2><p></p><button autofocus>取消</button> <button id="confirmBloom"></button>'
+    box.querySelector('h2').textContent=title
+    box.querySelector('p').textContent=message
+    box.querySelector('#confirmBloom').textContent=action
     modal.append(box)
     box.onkeydown=e=>e.stopPropagation()
     box.onclose=()=>box.remove()
@@ -136,7 +142,16 @@ const Nursery=(()=>{
       const packet=i=>g.seeds[plants[i][0]]
       const price=i=>(packet(i) || (free && i===0))?0:plants[i][2]
       const basicComplete=plants.slice(0,7).every(([id])=>g.harvest[id])
-      const unlocked=i=>i!==7 || basicComplete || packet(i)>0
+      const parents=i=>plants[i][4]?.map(index=>plants[index])
+      const unlocked=i=>packet(i)>0 || (parents(i)?parents(i).every(([id])=>g.stock[id]>0):i!==7 || basicComplete)
+      function seedLabel(i) {
+        if(empty<0) return '花盆已满'
+        if(free && i===0) return '免费播种'
+        if(packet(i)) return '种子 ×'+packet(i)+' · 播种'
+        if(parents(i)) return parents(i).map(([,name])=>name).join('＋')
+        if(!unlocked(i)) return '收获前 7 种解锁'
+        return coins<price(i)?'差 '+(price(i)-coins)+' 币':price(i)+' 币播种'
+      }
       const growing=[],ripe=[]
       g.beds.forEach((b,j)=>{
         if(b) (b.water<needFor(b)?growing:ripe).push(j)
@@ -150,17 +165,17 @@ const Nursery=(()=>{
         const dry=!ready&&!drops
         const fill=host && !ready && need-b.water>1 && drops>=need-b.water
         return `${fill?'<div class="potActions">':''}<button data-tend="${j}" class="${ready?'ripe':dry?'dry':''}" ${dry&&!host?'disabled':''}>
-          ${art(ready?i+4:step)}<b>${name} · ${stages[step]}</b><progress value="${b.water}" max="${need}"></progress>
+          ${ready?flower(i):art(step)}<b>${name} · ${stages[step]}</b><progress value="${b.water}" max="${need}"></progress>
           <small>${ready?'收获鲜花':dry?(host?'练习浇水':'去花园练习赚水滴'):'浇 1 滴 · '+b.water+' / '+need}</small></button>${fill?`<button data-fill="${j}" aria-label="浇满${name}，用 ${need-b.water} 滴">浇满 · ${need-b.water} 滴</button></div>`:''}`
       }
       const body=()=>{
         if(tab===4) return GardenStudy.field()
         if(tab===0) return `<div class="beds">${g.beds.map(pot).join('')}</div>`
         if(tab===1) return `<div class="seedGrid">${plants.map(([,name,,need],i)=>
-          `<button data-seed="${i}" ${empty<0||coins<price(i)||!unlocked(i)?'disabled':''}>${art(4+i)}
-            <b>${name} · ${need} 滴</b><small>${!unlocked(i)?'收获前 7 种解锁':empty<0?'花盆已满':free && i===0?'免费播种':packet(i)?'种子 ×'+packet(i)+' · 播种':coins<price(i)?'差 '+(price(i)-coins)+' 币':price(i)+' 币播种'}</small></button>`).join('')}</div>`
+          `<button data-seed="${i}" ${empty<0||coins<price(i)||!unlocked(i)?'disabled':''}>${flower(i)}
+            <b>${name} · ${need} 滴</b><small>${seedLabel(i)}</small></button>`).join('')}</div>`
         if(tab===2) return `<div class="seedGrid">${plants.map(([id,name],i)=>
-          `<button data-bloom="${i}" aria-pressed="${chosen===i}" class="${g.harvest[id]?'':'undiscovered'}">${art(i+4)}<b>${name}</b>
+          `<button data-bloom="${i}" aria-pressed="${chosen===i}" class="${g.harvest[id]?'':'undiscovered'}">${flower(i)}<b>${name}</b>
           <small>${g.harvest[id]?'收获 '+g.harvest[id]+' · 剩 '+g.stock[id]:'尚未收获'}</small></button>`).join('')}</div>
           <div class="flowerSend">${host?'<button id="flowerInfo">花朵知识</button>':''}<select aria-label="鲜花去向"><option value="yard">我的庭院</option><option value="class">班级花园</option>
           ${students.map((p,i)=>p.resident?'':`<option value="${i}">送给 ${i+1} · ${esc(p.name)}</option>`).join('')}</select>
@@ -168,7 +183,7 @@ const Nursery=(()=>{
         return `<div class="classBed"><div class="gardenPrizes">${prizes.map((name,i)=>
           `<span class="${total>=2*i+1?'':'undiscovered'}">${art(i+12)}${total>=2*i+1?name:2*i+1+' 盆解锁'}</span>`).join('')}</div>
           <div class="gardenMilestones">${landmarks.map(([n,icon,label])=>`<span class="${total<n?'locked':''}"><i>${icon}</i>${total<n?n+' 盆':label}</span>`).join('')}</div>
-          <div class="gardenRow">${plants.map(([id,name],i)=>`<span class="${g.shared[id]?'':'undiscovered'}">${art(i+4)}${name} ×${g.shared[id]}</span>`).join('')}</div></div>`
+          <div class="gardenRow">${plants.map(([id,name],i)=>`<span class="${g.shared[id]?'':'undiscovered'}">${flower(i)}${name} ×${g.shared[id]}</span>`).join('')}</div></div>`
       }
       const packets=Object.values(g.seeds).reduce((a,b)=>a+b,0)
       const balance=`🪙 ${coins}　💧 ${drops}　🌱 ${packets}`
@@ -200,8 +215,8 @@ const Nursery=(()=>{
           </div>`:''}
           ${body()}<div role="status">${message||[
             !drops&&growing.length&&host?'点缺水的花盆开始练习，完成后自动浇 1 滴水。':'练习按对 10 次得 1 滴水，离开后植物不会枯萎。',
-            empty<0?'花盆已满，先收获开花的植物吧。':'优先使用奖励种子，选中后播进 '+(slot+1)+' 号花盆。',
-            '已收集 '+kinds+' / 8 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
+            empty<0?'花盆已满，先收获开花的植物吧。':'将播进 '+(slot+1)+' 号花盆 · 优先用奖励种子。杂交花需要配方中的两种库存各 1 盆。',
+            '已收集 '+kinds+' / '+plants.length+' 种 · 选一盆花送给同学、放进庭院或建设班级花园。',
             '全班已种下 '+total+' 盆花 · '+(next?'再送 '+(next[0]-total)+' 盆解锁'+next[2]:'所有装饰都已解锁！'),
             '点字母或数字练习。空盆表示没练过，橙色标记提醒复习，分天巩固可以开花。'
           ][tab]}</div>`
@@ -257,6 +272,17 @@ const Nursery=(()=>{
         if(slot<0 || !unlocked(i) || coins<price(i)) return
         const [id,name]=plants[i]
         const cost=price(i)
+        if(parents(i) && !packet(i)) {
+          const [[a,first],[b,second]]=parents(i)
+          const note='用库存中的'+first+'和'+second+'各 1 盆培育'+name+'，立即种入 '+(slot+1)+' 号花盆。'
+          return confirmAction(modal,'培育'+name,note,'确认培育',()=>{
+            g.stock[a]--
+            g.stock[b]--
+            g.beds[slot]={id,water:0}
+            tab=0
+            commit(g,name+'播种成功，浇水看看它的样子吧！')
+          })
+        }
         if(packet(i) && !(free && i===0)) g.seeds[plants[i][0]]--
         g.beds[slot]={id,water:0}
         tab=0
@@ -296,7 +322,8 @@ const Nursery=(()=>{
         modal.querySelector('#sendBloom').onclick=()=>{
           const [id,name]=plants[chosen]
           if(!g.stock[id]) return
-          confirmGift(modal,name,select.selectedOptions[0].textContent,()=>{
+          const to=select.selectedOptions[0].textContent
+          confirmAction(modal,'确认送花','将 1 盆'+name+'送到「'+to+'」，库存会减少 1 盆。','确认送出',()=>{
             g.stock[id]--
             if(recipient==='class') {
               g.shared[id]++
@@ -318,5 +345,5 @@ const Nursery=(()=>{
     waterBed=null
     if(!host) modal.showModal()
   }
-  return {plants,art,open,grant}
+  return {plants,art,flower,open,grant}
 })()

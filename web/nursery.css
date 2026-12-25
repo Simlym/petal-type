@@ -42,7 +42,7 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
   color:#603918;font-size:clamp(12px,min(1.8vw,2.25vh),21px);padding:1vh 0 0}
 .gardenHost>*{flex:none;width:min(90%,133vh);max-width:1280px}
 .gardenSide .nurseryHead{background:#fff8e7f5;border:2px solid #9d6739;border-radius:1.2em;padding:.38em .8em;box-shadow:0 3px #90532e}
-.gardenSide .gardenTabs{margin:.65em 0}
+
 .gardenTools{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:5.5vh}
 .gardenTools button{white-space:nowrap;padding:.45em .85em}
 .gardenTools .classBorder{gap:.3em;min-width:0;background:#fff9ddf5;border:2px solid #9c6237}
@@ -68,7 +68,7 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
 @media(max-height:660px){
   .gardenSide .beds .botanical{width:min(15vw,13vh)}
   .gardenSide .beds{gap:.75vh 2vw}
-  .gardenSide .gardenTabs{margin:.45em 0}
+
   .gardenTools button{padding:.28em .75em}
 }
 .gardenSide .beds .ripe :is(b,small){background:#ffe47f;color:#834021}
@@ -155,3 +155,29 @@ dialog.nursery .beds:not([data-count="6"]) .botanical{width:9vh}
   62%{transform:translate(5vw,2vh) rotate(-8deg)}
   100%{transform:translate(-1vw,5vh) rotate(12deg)}
 }
+.botanical.hybrid{background-image:url(art/hybrids.svg);background-size:400% 100%}
+.hybrid.moon{background-position:33.333% 0}
+.hybrid.crystal{background-position:66.667% 0}
+.hybrid.heart{background-position:100% 0}
+.nursery .seedGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:.48em}
+.nursery .seedGrid button{font-size:.93em;padding-inline:.1em}
+.nursery .seedGrid small{font-size:.86em}
+.nursery .gardenRow span{padding:.2em .05em;white-space:nowrap;font-size:.76em;min-width:0}
+.nursery .gardenRow .botanical{width:min(6vw,9vh)}
+dialog.nursery .seedGrid .botanical{width:min(10vh,9vw)}
+.gardenHost .seedGrid button:hover:enabled{background:#fff3cd}
+.gardenHost .gardenTabs{order:2;width:100%;max-width:none;margin:0;height:var(--mapFooter);padding:0 max(3%,calc((100% - 133vh)/2));border-block:2px solid #966b4b;background:#fffcf0}
+.gardenHost:not(.panorama)>[role=status]{order:1;width:auto;max-width:96%;background:#fff9e9f5;border:1px solid #ab764b;border-radius:2em;min-height:2.1em;padding:.15em 1em;margin:.36em auto}
+.gardenHost .gardenTools{margin:.45em auto .2em}
+.gardenHost .gardenTabs button{white-space:nowrap;padding:.45em .5em}
+.gardenHost #petMission{font-size:.9em;box-shadow:none;padding:.19em .7em}
+.gardenHost .flowerSend{margin:.3em auto}
+@media(max-height:660px){
+  .gardenHost .gardenTools{margin:.32em auto .15em}
+  .gardenHost:not(.panorama)>[role=status]{margin:.2em auto}
+  .gardenSide .beds.laidOut{height:44vh}
+}
+/* Keep the persistent save warning clear of the bottom map controls. */
+body:has(.campusVista) #saveError{bottom:auto;top:var(--header);left:50%;transform:translateX(-50%);margin:0;pointer-events:none;color:#842419;padding:.25em .65em;border-radius:.5em;z-index:5}
+/* The garden already shows the updated balance in its header. */
+body:has(.gardenHost .nurseryHead) #typingCoin{display:none}

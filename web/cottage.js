@@ -40,6 +40,7 @@ const Cottage = (() => {
   const key=i=>i===14?'3-1':i===15?'3-2':'item-'+i
   const owned=(log,i)=>!items[i][1] || log.furniture.includes(key(i))
   // Permanent catalogue keys, independent of artwork order and display names.
+  const themeStart=32+Nursery.plants.length
   const types=['desk','shelf','sofa','lamp','tulip','can','swing','lemon',
     'nest','bowl','tower','basket','cup','medal','globe','clock',
     'couch','tea','floorLamp','radio','study','board','books','scope',
@@ -142,8 +143,8 @@ const Cottage = (() => {
       return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:${ratio};height:${height}" viewBox="${x} ${row%2*512} ${w} 512" preserveAspectRatio="none"><image width="1536" height="1024" href="art/set-${file}.png"/></svg></i>`
     }
     if(types[i]==='oakBed') return '<i class="houseSprite oakBed"></i>'
-    if(i>=40) return `<i class="houseSprite themed" style="background-position:${i%4*100/3}% ${Math.floor((i-40)/4)*100/3}%"></i>`
-    if(i>=32) return Nursery.art(4+i-32)
+    if(i>=themeStart) return `<i class="houseSprite themed" style="background-position:${(i-themeStart)%4*100/3}% ${Math.floor((i-themeStart)/4)*100/3}%"></i>`
+    if(i>=32) return Nursery.flower(i-32)
     const cell=i%16
     return `<i class="houseSprite ${i>=16?'moreArt':''}" style="background-position:${i%4*100/3}% ${Math.floor(cell/4)*100/3}%" aria-hidden="true"></i>`
   }
@@ -203,7 +204,7 @@ const Cottage = (() => {
       const [name,r,ids]=projects[project]
       const stage=Math.min(4,count(log.publicRooms?.[project]))
       const cost=[10,20,30,40][stage]
-      const set=Array.from({length:4},(_,j)=>40+theme*4+j)
+      const set=Array.from({length:4},(_,j)=>themeStart+theme*4+j)
       const missing=set.filter(i=>!log.pieces.some(p=>p.type===types[i]))
       const price=missing.length*20
       const album=records()
