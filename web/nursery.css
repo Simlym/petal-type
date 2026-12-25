@@ -88,3 +88,9 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
 .gardenSide .classBed .botanical{width:min(8vw,12vh)}
 .gardenSide .flowerSend{margin:.4em auto}
 .gardenSide #water{background:#d7f3ff;color:#225878}
+.gardenConfirm{width:min(90vw,26em);text-align:center;color:#64371c;background:#fff8dd;border:3px solid #925328;padding:1.4em}
+.gardenConfirm p{margin:1em auto;overflow-wrap:anywhere}
+.gardenConfirm #confirmBloom{background:#19765e;color:white}
+.potActions{position:relative;display:grid}
+.gardenSide .beds button[data-tend]{touch-action:none;user-select:none}
+.gardenSide .beds button[data-fill]{position:absolute;top:0;right:0;padding:.3em .55em;background:#def5ff;font-size:.79em;color:#125078;border-color:#519ab9;box-shadow:0 2px #38728a}

@@ -49,10 +49,15 @@ async function check(browser) {
   for(let i=0;i<4;i++) await click('[data-tend="2"]')
   assert.equal((await read()).life.nursery.stock.daisy,1)
   await click('[data-nursery="2"]')
+  await click('#sendBloom')
+  await page.keyboard.press('Escape')
+  assert.equal((await read()).life.nursery.stock.daisy,1)
   await fail()
   await click('#sendBloom')
+  await click('#confirmBloom')
   assert.equal((await read()).life.nursery.stock.daisy,1)
   await click('#sendBloom')
+  await click('#confirmBloom')
   assert.equal((await read()).life.pieces.at(-1).type,'bloom-daisy')
   assert.ok(await page.isDisabled('#sendBloom'))
   for(let i=1;i<=6;i++){
@@ -74,11 +79,13 @@ async function check(browser) {
   await click('[data-bloom="1"]')
   await page.selectOption('.flowerSend select','1')
   await click('#sendBloom')
+  await click('#confirmBloom')
   assert.equal((await read()).people[1].home.pieces.at(-1).type,'bloom-sun')
   assert.equal((await read()).people[1].home.hearts,1)
   await click('[data-bloom="2"]')
   await page.selectOption('.flowerSend select','class')
   await click('#sendBloom')
+  await click('#confirmBloom')
   assert.equal((await read()).life.nursery.shared.tulips,1)
   assert.equal((await read()).life.drops,60)
   for(const [width,height] of [[800,550],[900,610],[1280,720]]) {
@@ -170,6 +177,22 @@ async function check(browser) {
     assert.equal(final.stock[id],original.life.nursery.stock[id]+1)
     assert.equal(final.harvest[id],original.life.nursery.harvest[id]+1)
   }
+  await page.evaluate(()=>{
+    const key='petalType.classroom.v1',a=JSON.parse(Profiles.store.getItem(key))
+    a.life.nursery.beds[0]={id:'sun',water:0}
+    a.life.nursery.beds[1]={id:'rose',water:7}
+    a.life.drops=6
+    Profiles.store.setItem(key,JSON.stringify(a))
+  })
+  await garden()
+  await click('[data-fill="0"]')
+  assert.equal((await read()).life.drops,1)
+  await page.hover('[data-tend="1"]')
+  await page.mouse.down()
+  await page.waitForFunction(()=>document.querySelector('[data-tend="1"]').textContent.includes('松开'))
+  await page.mouse.up()
+  assert.equal((await read()).life.drops,0)
+  assert.equal((await read()).life.nursery.beds[1].water,8)
   assert.deepEqual(errors,[])
   console.log('Passed nursery, rewards, collection, rollback, gifting, class garden and layouts.')
 }

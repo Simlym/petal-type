@@ -24,6 +24,50 @@ const Nursery=(()=>{
     for(const i of seeds) garden.seeds[plants[i][0]]++
     log.nursery=garden
   }
+  function confirmGift(modal,name,to,send) {
+    const box=document.createElement('dialog')
+    box.className='gardenConfirm'
+    box.innerHTML='<h2>确认送花</h2><p></p><button autofocus>取消</button> <button id="confirmBloom">确认送出</button>'
+    box.querySelector('p').textContent='将 1 盆'+name+'送到「'+to+'」，库存会减少 1 盆。'
+    modal.append(box)
+    box.onkeydown=e=>e.stopPropagation()
+    box.onclose=()=>box.remove()
+    box.querySelector('button').onclick=()=>box.close()
+    box.querySelector('#confirmBloom').onclick=()=>{box.close();send()}
+    box.showModal()
+  }
+  // Preview the cost while held. Release writes once, even when the flower opens.
+  function holdToWater(button,limit,apply) {
+    button.onpointerdown=e=>{
+      if(e.button!==0 || !e.isPrimary) return
+      const label=button.querySelector('small'), original=label.textContent
+      const click=button.onclick
+      let count=0,timer
+      function preview() {
+        if(!button.isConnected) return
+        label.textContent='松开浇 '+(++count)+' 滴'
+        if(count<limit) timer=setTimeout(preview,220)
+      }
+      timer=setTimeout(preview,450)
+      button.setPointerCapture(e.pointerId)
+      function cancel() {
+        clearTimeout(timer)
+        label.textContent=original
+        button.onpointerup=button.onlostpointercapture=button.onpointercancel=null
+        window.removeEventListener('blur',cancel)
+      }
+      window.addEventListener('blur',cancel)
+      button.onlostpointercapture=button.onpointercancel=cancel
+      button.onpointerup=event=>{
+        cancel()
+        if(!count) return
+        const r=button.getBoundingClientRect()
+        button.onclick=ev=>ev.preventDefault()
+        if(event.clientX>=r.left && event.clientX<=r.right && event.clientY>=r.top && event.clientY<=r.bottom) apply(count)
+        else setTimeout(()=>button.onclick=click,0)
+      }
+    }
+  }
   function open({log,students,save,esc,done,tab=0,host,target,waterBed}) {
     const modal=host || document.createElement('dialog')
     modal.classList.add('nursery')
@@ -44,11 +88,11 @@ const Nursery=(()=>{
       g.stock[id]++
       chosen=plants.findIndex(p=>p[0]===id)
     }
-    function waterOne(g,j) {
+    function waterPot(g,j,amount=1) {
       const b=g.beds[j], [,name,,need]=plants.find(([id])=>id===b.id)
-      b.water++
+      b.water+=amount
       const note=b.water===need?'开花啦！再点一下收获。':'还要 '+(need-b.water)+' 滴水就会开花。'
-      commit(g,name+note,{drops:1,changed:[j]})
+      commit(g,name+note,{drops:amount,changed:[j]})
     }
     // Spend and grant in one profile write. The editor and garden may share this object.
     function commit(next,message,{coins=0,drops=0,person=null,bloom=-1,changed=[]}={}) {
@@ -98,9 +142,10 @@ const Nursery=(()=>{
         const i=plants.findIndex(([id])=>id===b.id), [,name,,need]=plants[i]
         const step=Math.floor(4*b.water/need), ready=step===4
         const dry=!ready&&!drops
-        return `<button data-tend="${j}" class="${ready?'ripe':dry?'dry':''}" ${dry&&!host?'disabled':''}>
+        const fill=host && !ready && need-b.water>1 && drops>=need-b.water
+        return `${fill?'<div class="potActions">':''}<button data-tend="${j}" class="${ready?'ripe':dry?'dry':''}" ${dry&&!host?'disabled':''}>
           ${art(ready?i+4:step)}<b>${name} · ${stages[step]}</b><progress value="${b.water}" max="${need}"></progress>
-          <small>${ready?'收获鲜花':dry?(host?'练习浇水':'去花园练习赚水滴'):'浇 1 滴 · '+b.water+' / '+need}</small></button>`
+          <small>${ready?'收获鲜花':dry?(host?'练习浇水':'去花园练习赚水滴'):'浇 1 滴 · '+b.water+' / '+need}</small></button>${fill?`<button data-fill="${j}" aria-label="浇满${name}，用 ${need-b.water} 滴">浇满 · ${need-b.water} 滴</button></div>`:''}`
       }
       const body=()=>{
         if(tab===0) return `<div class="beds">${g.beds.map(pot).join('')}</div>`
@@ -131,8 +176,11 @@ const Nursery=(()=>{
         modal.querySelector('.gardenTools').innerHTML=tools
         modal.querySelector('[role=status]').textContent=message
         for(const j of changed) beds.children[j].outerHTML=pot(g.beds[j],j)
-        if(!drops) for(const j of growing) {
-          if(!changed.includes(j)) beds.children[j].outerHTML=pot(g.beds[j],j)
+        for(const j of growing) {
+          if(changed.includes(j)) continue
+          const left=needFor(g.beds[j])-g.beds[j].water
+          if(!drops || (left>drops && beds.children[j].matches('.potActions')))
+            beds.children[j].outerHTML=pot(g.beds[j],j)
         }
       } else {
         modal.dataset.view=tab
@@ -182,12 +230,22 @@ const Nursery=(()=>{
             if(host) showPage('water',{waterBed:{slot:j,id:b.id,name}})
             return
           }
-          waterOne(g,j)
+          waterPot(g,j)
         } else {
           harvest(g,j)
           commit(g,'收获了'+name+'！去鲜花图鉴看看吧。')
         }
       })
+      if(host && tab===0 && drops) {
+        on('fill',j=>{
+          const cost=needFor(g.beds[j])-g.beds[j].water
+          if(cost>0 && drops>=cost) waterPot(g,j,cost)
+        })
+        for(const j of growing) {
+          const button=modal.querySelector('[data-tend="'+j+'"]')
+          holdToWater(button,Math.min(drops,needFor(g.beds[j])-g.beds[j].water),n=>waterPot(g,j,n))
+        }
+      }
       on('bloom',i=>{chosen=i;draw()})
       if(tab===2) {
         const select=modal.querySelector('select')
@@ -196,21 +254,23 @@ const Nursery=(()=>{
         modal.querySelector('#sendBloom').onclick=()=>{
           const [id,name]=plants[chosen]
           if(!g.stock[id]) return
-          g.stock[id]--
-          if(recipient==='class') {
-            g.shared[id]++
-            tab=3
-            commit(g,'班级花园多了一盆'+name+'！')
-          } else {
-            const person=students[+recipient]
-            commit(g,person?'已送到'+esc(person.name)+'的庭院 · 友情 +1':'已放入我的庭院，可在装修模式移动或收起。',{person,bloom:chosen})
-          }
+          confirmGift(modal,name,select.selectedOptions[0].textContent,()=>{
+            g.stock[id]--
+            if(recipient==='class') {
+              g.shared[id]++
+              tab=3
+              commit(g,'班级花园多了一盆'+name+'！')
+            } else {
+              const person=students[+recipient]
+              commit(g,person?'已送到'+esc(person.name)+'的庭院 · 友情 +1':'已放入我的庭院，可在装修模式移动或收起。',{person,bloom:chosen})
+            }
+          })
         }
       }
     }
     const targetBed=host && waterBed && initial.beds[waterBed.slot]
     if(targetBed && targetBed.id===waterBed.id && targetBed.water<needFor(targetBed) && num(log.drops))
-      waterOne(initial,waterBed.slot)
+      waterPot(initial,waterBed.slot)
     else if(targetBed && !num(log.drops)) draw('还差 '+Learning.untilDrop()+' 次正确按键就有水啦，点花盆继续练习。')
     else draw()
     waterBed=null

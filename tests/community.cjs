@@ -109,6 +109,7 @@ async function check(browser) {
   assert.equal(await page.locator('#writeCard').count(),0)
   await click('#giveFlower')
   await click('#sendBloom')
+  await click('#confirmBloom')
   await click('#leaveGarden')
   assert.equal((await read()).life.nursery.stock.sun,0)
   assert.ok((await read()).people[0].home.pieces.some(p=>p.type==='bloom-sun'))
