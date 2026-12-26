@@ -526,6 +526,7 @@ const Cottage = (() => {
         render()
       }})
     }
+    let bedroom
     function living() {
       const get=id=>root.querySelector('#'+id)
       const note=text=>{
@@ -605,8 +606,11 @@ const Cottage = (() => {
         }})
       if(p) {
         const person=get('resident'), floor=person.parentElement
+        if(room===0) bedroom=Bedroom.enter({person,plan:Community.house(home),find,name,note,positions,
+          width:p=>items[types.indexOf(p.type)][2]*p.size/100})
         let drag, moved=false
         function move(left,bottom,walking=false) {
+          if(bedroom) return bedroom.move(left,bottom,walking)
           const point={left:clamp(left,1,81),bottom:clamp(bottom,1,30)}
           if(parseFloat(person.style.left)===point.left && parseFloat(person.style.bottom)===point.bottom) return
           positions.set(room,point)
@@ -615,7 +619,7 @@ const Cottage = (() => {
           person.dataset.motion=walking && state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches?'run':'idle'
         }
         person.ontransitionend=e=>{
-          if(e.target===person && person.dataset.motion==='run') person.dataset.motion='idle'
+          if(!bedroom && e.target===person && person.dataset.motion==='run') person.dataset.motion='idle'
         }
         floor.onclick=e=>{
           if(e.target.closest('button,select,.roomPopup') || !e.detail) return
@@ -626,6 +630,7 @@ const Cottage = (() => {
         person.onpointerdown=e=>{
           if(!e.isPrimary || e.button!==0) return
           moved=false
+          if(bedroom && person.dataset.motion==='run') bedroom.stop()
           const box=floor.getBoundingClientRect(), rect=person.getBoundingClientRect()
           drag={id:e.pointerId,x:e.clientX,y:e.clientY,box,left:rect.left-box.left,bottom:box.bottom-rect.bottom}
           person.setPointerCapture(e.pointerId)
@@ -642,16 +647,30 @@ const Cottage = (() => {
           const delta={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,3],ArrowDown:[0,-3]}[e.key]
           if(!delta || drag || e.ctrlKey || e.metaKey || e.altKey) return
           e.preventDefault()
+          bedroom?.stop()
           move(parseFloat(person.style.left)+delta[0],parseFloat(person.style.bottom)+delta[1])
         }
         person.onclick=e=>{
           if(moved && e.detail) return
+          if(bedroom?.resting()) return bedroom.stop()
+          if(person.dataset.motion==='run') bedroom?.stop()
           audio.cue('step')
           e.currentTarget.dataset.motion=e.currentTarget.dataset.motion==='wave'?'idle':'wave'
           note(p.name+(owner?'：欢迎来我家玩！':'：点地板，我就走过去！'))
         }
       }
+      function callPet(piece) {
+        const {type,point:{x,y}}=piece
+        audio.cue(({nest:'nap',bowl:'nibble',basket:'catch',tea:'water',couch:'nap',bench:'nap'})[type] || 'landing')
+        pet.classList.add('visiting')
+        const beside=bedroom?.resting()?.piece===piece
+        pet.style.left=clamp(x-7+(beside?(x>50?-10:10):0),0,86)+'%'
+        pet.style.bottom=clamp(97-y,1,71)+'%'
+        note(pal.name+petActions[type]+'，点它回来')
+      }
       pet.onclick=()=>{
+        const seat=bedroom?.resting()?.piece
+        if(seat && Object.hasOwn(petActions,seat.type) && !pet.classList.contains('visiting')) return callPet(seat)
         audio.cue(pal.patSound)
         pet.classList.remove('visiting')
         pet.style.removeProperty('left')
@@ -663,6 +682,7 @@ const Cottage = (() => {
         sofa:'跳上了沙发',swing:'坐上了秋千',couch:'在沙发上伸懒腰',tea:'来参加下午茶',bench:'坐在长椅上晒太阳'}
       for(const el of root.querySelectorAll('button[data-piece]')) {
         const piece=find(+el.dataset.piece), type=piece.type
+        if(bedroom?.actions.has(el)) continue
         if(type==='oakBed' || (owner && (type.startsWith('theme-') || type.startsWith('bloom-')))) {
           el.title=(owner?owner.name+'的':'')+name(piece)
           el.setAttribute('aria-label',el.title)
@@ -685,14 +705,7 @@ const Cottage = (() => {
         el.setAttribute('aria-label',el.title)
         el.onclick=()=>{
           if(!action) return note(name(piece))
-          if(Object.hasOwn(petActions,type)) {
-            const {x,y}=piece.point
-            audio.cue(({nest:'nap',bowl:'nibble',basket:'catch',tea:'water',couch:'nap',bench:'nap'})[type] || 'landing')
-            pet.classList.add('visiting')
-            pet.style.left=clamp(x-7,0,86)+'%'
-            pet.style.bottom=clamp(97-y,1,71)+'%'
-            return note(pal.name+petActions[type]+'，点它回来')
-          }
+          if(Object.hasOwn(petActions,type)) return callPet(piece)
           if(type==='lamp' || type==='floorLamp') {
             audio.cue('switch')
             const dim=el.parentElement.classList.toggle('evening')
@@ -721,6 +734,8 @@ const Cottage = (() => {
         owner?'🌻':badge(),room,editing,trial,selected,editing?'':(owner && !room?Community.decorations(owner):'')+residents(),Community.house(home))
     }
     function switchRoom() {
+      bedroom?.stop()
+      bedroom=null
       const stage=root.querySelector('.myRoom')
       const template=document.createElement('template')
       template.innerHTML=currentScene()
@@ -733,6 +748,7 @@ const Cottage = (() => {
         if(!child.matches(keep)) stage.append(child)
         else if(child.id==='resident') {
           const resident=stage.querySelector('#resident')
+          delete resident.dataset.facing
           resident.style.cssText=child.style.cssText
           resident.dataset.motion='idle'
         }
@@ -754,6 +770,8 @@ const Cottage = (() => {
       living()
     }
     function render(message='') {
+      bedroom?.stop()
+      bedroom=null
       const title=owner?esc(owner.name)+'的成长小屋':'我的成长小屋'
       root.innerHTML=header(Community.thumbnail(home)+' '+title)+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
         <div class="roomPage">
