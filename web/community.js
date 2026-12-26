@@ -28,9 +28,9 @@ const Community = (() => {
       ${n>=3?'<path d="M300 3l8 16 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2Z" fill="#ffcb46" stroke="#fff5cc" stroke-width="4"/>':''}</svg>`
   }
   const plans=[
-    {id:'forest',name:'森林树屋',desk:17,lamp:86}, {id:'moon',name:'星月阁楼',desk:80,lamp:21},
-    {id:'sea',name:'海湾小屋',desk:19,lamp:74}, {id:'iris',name:'紫藤花园',desk:47,lamp:86},
-    {id:'berry',name:'草莓小屋',desk:18,lamp:81}, {id:'music',name:'琴声小筑',desk:82,lamp:15},
+    ...[['forest','森林树屋'],['moon','星月阁楼'],['sea','海湾小屋'],
+      ['iris','紫藤花园'],['berry','草莓小屋'],['music','琴声小筑']]
+      .map(([id,name],cell)=>({id,name,cell,desk:83,lamp:41,modular:true})),
     ...[['igloo','极光冰屋'],['mill','向日葵风车'],['gardenCourt','江南小院'],
       ['pumpkin','南瓜暖屋'],['balloon','云端气球'],['submarine','珊瑚潜艇'],
       ['rocket','星际火箭舱'],['bamboo','熊猫竹舍'],['cookie','糖霜饼屋'],
@@ -43,9 +43,9 @@ const Community = (() => {
       ['starLab','星空天文台','天文学家用望远镜观察星空，记录天体的变化。'],
       ['patisserie','甜品工坊','甜品师称量材料，试出松软可口的配方。'],
       ['atelier','画家工作室','画家观察光影，调出窗外田野的颜色。']]
-      .map(([id,name,work])=>({id,name,work,desk:83,lamp:43,modular:true}))
+      .map(([id,name,work],row)=>({id,name,work,row,desk:83,lamp:43,modular:true}))
   ]
-  const modularPlans=plans.filter(p=>p.modular)
+  const modularPlans=plans
   const house=home=>plans.find(plan=>plan.id===home?.plan)
   function thumbnail(home) {
     return `<i aria-hidden="true" class="facade houseIcon ${house(home)?.id || 'own'}"></i>`

@@ -90,7 +90,22 @@ const Cottage = (() => {
     if(Community.house(log)?.modular && !log.pieces.some(p=>p?.type==='oakBed')) {
       // Keep custom layouts clear when converting an already furnished home.
       const id=log.pieces.reduce((n,p)=>Number.isSafeInteger(p?.id)?Math.max(n,p.id+1):n,16)
-      log.pieces.push({id,type:'oakBed',size:100,point:null,skin:log.plan})
+      const plan=Community.house(log)
+      const bed={id,type:'oakBed',size:100,point:null,skin:log.plan}
+      log.pieces.push(bed)
+      // Classic rooms used to have a painted bed. Replace it once, without
+      // re-placing a bed the player has explicitly put in storage.
+      if(plan.cell!==undefined && !fresh) {
+        const layout=recommended(plan)
+        bed.point=position(bed,0,...layout[0])
+        for(const p of log.pieces) {
+          const i=starter.indexOf(p.type)
+          if(i<1 || p.id!==types.indexOf(p.type) || p.skin || p.point?.room!==0 || p.size!==100 || p.flip) continue
+          if(p.point.y!==items[types.indexOf(p.type)][3][2]) continue
+          p.skin=plan.id
+          p.point=position(p,0,...layout[i])
+        }
+      }
     }
     if(fresh && Community.house(log)?.modular) styleStarter(log.pieces,Community.house(log))
     const ids=new Set()
@@ -121,7 +136,13 @@ const Cottage = (() => {
   }
   function sprite(i,skin,upright=false) {
     const col=starter.indexOf(types[i])
-    const row=skin?Community.modularPlans.findIndex(p=>p.id===skin):-1
+    const plan=skin && Community.modularPlans.find(p=>p.id===skin)
+    if(col>=0 && plan && plan.cell!==undefined) {
+      const file=[upright?'classic-front':'beds-classic','classic-lamps','classic-desks'][col]
+      const x=plan.cell%3*512, y=plan.cell<3?0:512
+      return `<i class="houseSprite suite"><svg aria-hidden="true" style="width:100%;height:100%" viewBox="${x} ${y} 512 512"><image width="1536" height="1024" href="art/${file}.png"/></svg></i>`
+    }
+    const row=plan?.row
     if(row>=0 && col>=0) {
       if(col===0 && upright) {
         const n=row%6, next=row>=6
@@ -494,6 +515,7 @@ const Cottage = (() => {
           return render('主题未保存，已恢复原来的布置')
         }
         history.length=0
+        if(old!==log.plan) resetBedroom()
         room=category=0
         render(current.modular && draft.pieces.some(p=>p.type==='oakBed' && !p.point)?'新床在我的仓库里，可在装修时摆放':'已入住'+current.name)
       }
@@ -527,6 +549,11 @@ const Cottage = (() => {
       }})
     }
     let bedroom
+    function resetBedroom() {
+      bedroom?.stop()
+      bedroom=null
+      positions.delete(0)
+    }
     function living() {
       const get=id=>root.querySelector('#'+id)
       const note=text=>{
@@ -590,6 +617,7 @@ const Cottage = (() => {
             return render('主题未保存，请重试')
           }
           history.length=0
+          if(old!==home.plan) resetBedroom()
           room=category=0
           const stored=Community.house(home).modular && home.pieces.some(p=>p.type==='oakBed' && !p.point)
           render('换上了'+Community.house(home).name+(stored?' · 橡木床在同学仓库里':' · 家具位置保留'))

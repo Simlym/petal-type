@@ -203,14 +203,14 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .myRoom .story-shelf span {width:16%;height:100%;background:linear-gradient(#ffe891,#c67b27) center bottom/65% 18% no-repeat}
 .myRoom .story-shelf svg.story-art {width:100%;height:87%;display:block;filter:drop-shadow(0 0 .25cqw #fff)}
 
-.houseArt{background:url(art/friend-homes.png) 0 0/200% 200%}
+.houseArt{background:url(art/rooms-classic.png) 0 0/200% 200%}
 .houseArt.moon{background-position:100% 0}
 .houseArt.sea{background-position:0 100%}
 .houseArt.iris{background-position:100% 100%}
-.houseArt.forest .potPlant{left:53%;top:55%}
-.houseArt.moon .potPlant{left:43%;top:37%}
-.houseArt.sea .potPlant{left:9%;top:36%}
-.houseArt.iris .potPlant{left:51%;top:35%}
+.houseArt.forest .potPlant{left:60%;top:37%}
+.houseArt.moon .potPlant{left:44%;top:40%}
+.houseArt.sea .potPlant{left:92%;top:38%}
+.houseArt.iris .potPlant{left:53%;top:39%}
 .housingBar button{background:#a33961;color:white}
 i.houseIcon,.villageMap .facade{background:url(art/village-houses.png) 0 0/300% 200%}
 .villageMap .facade{padding-bottom:.35em;font-size:min(.9em,14px)}
@@ -224,10 +224,10 @@ i.houseIcon,.villageMap .facade{background:url(art/village-houses.png) 0 0/300% 
 .villageMap :is([data-assign],.residentHouse) em{color:#fff3b8}
 .housingBar span{color:#943956;font-weight:bold}
 
-.houseArt:is(.berry,.music){background:url(art/friend-annex.png) 0 0/100% 200%}
+.houseArt:is(.berry,.music){background:url(art/rooms-berry.png) 0 0/100% 200%}
 .houseArt.music{background-position:0 100%}
-.houseArt.berry .potPlant{left:38%;top:45%}
-.houseArt.music .potPlant{left:87%;top:40%}
+.houseArt.berry .potPlant{left:58%;top:31%}
+.houseArt.music .potPlant{left:61%;top:45%}
 .housing progress{width:85%;accent-color:#197963}
 
 .houseArt .wallSticker{display:none}
@@ -370,7 +370,6 @@ body:not(.still) .living .view0 #resident[data-motion=run]{transition:none}
 .view0 #resident[data-motion=sit] .figure{transform:scale(.87)}
 .view0 #resident[data-motion=sleep] .figure{rotate:var(--tilt);transform:scale(var(--pose-scale))}
 .view0 #resident[data-motion=sleep] .schoolLids{opacity:1}
-.view0 #resident[data-motion=sleep]::after{content:'Z z z';position:absolute;top:5%;left:35%;color:#51487c;background:#fffaf1;border-radius:1em;padding:.12em .55em;font:bold 1.8cqw system-ui}
 .myRoom button.builtInBed{position:absolute;translate:-50% -50%;height:21%;background:transparent;box-shadow:none;border:0;cursor:pointer}
 .myRoom:not(:has(#resident[data-motion=sleep])) button.builtInBed:hover,.myRoom button.builtInBed:focus-visible{outline:2px dashed #fff;background:#fff2}
 .view0 #resident[data-pose=desk] .figure{display:none}
@@ -380,3 +379,14 @@ body:not(.still) .living .view0 #resident[data-motion=run]{transition:none}
 .view0 #resident[data-motion=sleep] .schoolHead{transform:translateY(32px)}
 .view0 #resident[data-pose=seat] .stride{transform:rotate(32deg) scaleY(.82)}
 .view0 #resident[data-pose=seat] .knee{transform:rotate(-38deg)}
+.view0 .bedQuilt{position:absolute;pointer-events:none}
+.view0 #resident[data-motion=sleep] .schoolHead{filter:drop-shadow(1px 3px 2px #5a2f2a55)}
+.view0 #resident[data-motion=sleep] .schoolLids>g>path:nth-child(2){d:path("M-17 2Q0 15 17 2")}
+.view0 #resident[data-motion=sleep] .schoolHead>g>g>.schoolSpeech{opacity:1}
+.view0 #resident[data-motion=sleep] .schoolSpeech .schoolMouth path{display:none}
+.view0 #resident[data-motion=sleep] .schoolSpeech .schoolMouth path:first-child{display:inline;d:path("M-8 8Q0 12 8 8");fill:none;stroke-width:3}
+.view0:has(.bedQuilt):not(.evening)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1250;background:radial-gradient(ellipse 56% 76% at var(--pillow),#ffda8a05 9%,#412b531f 46%,#25265368 100%)}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .view0 #resident[data-motion=sleep] .schoolHead{animation:softSleep 3.6s ease-in-out infinite}
+  @keyframes softSleep{50%{transform:translateY(33.5px) rotate(1deg)}}
+}
