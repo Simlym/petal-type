@@ -114,8 +114,7 @@
 @keyframes palGreeting{from{rotate:-18deg}to{rotate:18deg}}
 @media(prefers-reduced-motion:reduce){.palProp,.palProp:before,.palProp:after{animation:none!important}}
 
-/* Leave room for the pet after the last row without clipping the street. */
-.townStreet .villageMap {padding-bottom:9vh}
+/* Keep the companion at the same scale across all three maps. */
 .campusVista>.mapPal,:is(.gardenSide,.district)>.mapPal {width:min(8.8cqw,18.04vh,18cqh);z-index:2}
 .campusVista>.mapPal[data-pose] {pointer-events:none;z-index:3}
 :is(.gardenSide,.district)>.mapPal .patPal {cursor:pointer}

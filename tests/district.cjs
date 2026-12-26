@@ -80,22 +80,43 @@ async function check(browser) {
   assert.ok(await page.isHidden('#openLife'))
   assert.equal(await page.locator('.streetBar #classGarden').count(),0)
   assert.match(await page.textContent('.patPal span'),/小镇/)
-  const streetTop=()=>page.locator('.villageMap').evaluate(el=>el.scrollTop)
-  assert.equal(await streetTop(),0)
+  const streetLeft=()=>page.locator('.campusVista').evaluate(el=>el.scrollLeft-2*innerWidth)
+  assert.equal(await streetLeft(),0)
   assert.equal(await page.locator('.residentHouse').getAttribute('data-door'),'1')
   assert.equal(await page.locator('[data-visit="1"]').getAttribute('data-door'),'0')
   await pan(340,440,0,-200)
-  assert.equal(await streetTop(),0)
+  assert.equal(await streetLeft(),0)
+  const streetLayers=()=>page.evaluate(()=>{
+    const left=selector=>document.querySelector(selector).getBoundingClientRect().left
+    const next='.townBlock:nth-child(2) .townLandscape'
+    return [left('.districtLawn'),left('.townPlot'),left(next),left('[data-door="7"]')]
+  })
+  const layouts=await page.locator('.townBlock').evaluateAll(blocks=>blocks.map(block=>({
+    road:block.querySelector('svg > path').getAttribute('d'),
+    trees:[...block.querySelectorAll('.townLandscape i')].map(i=>i.style.left).join(','),
+    houses:[...block.querySelectorAll('.townPlot')].map(el=>el.style.getPropertyValue('--y')).join(','),
+    orientation:getComputedStyle(block.querySelector('.townLandscape')).transform
+  })))
+  assert.ok(layouts.every(layout=>layout.orientation==='none'))
+  for(const key of ['road','houses','trees']) assert.equal(new Set(layouts.slice(0,5).map(l=>l[key])).size,5)
+  const layers=await streetLayers()
+  assert.match(await page.locator('.townBlock:nth-child(2) .townLandscape').evaluate(el=>getComputedStyle(el).backgroundImage),/campus-panorama/)
   await page.mouse.wheel(0,200)
-  await page.waitForFunction(()=>document.querySelector('.villageMap').scrollTop===200)
-  await pan(50,250,800,120)
+  await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft-2*innerWidth===200)
+  assert.deepEqual(await streetLayers(),layers.map(x=>x-200))
+  await pan(50,250,500,120)
+  assert.deepEqual(await streetLayers(),layers.map(x=>x+300))
+  assert.equal(await streetLeft(),-300)
+  assert.equal(await page.locator('.streetHint').count(),0)
+  assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('.districtLawn').getBoundingClientRect().left-document.querySelector('.campusMap').getBoundingClientRect().right)<1))
+  await pan(50,250,600,0)
   assert.equal(await offset(),0)
   assert.deepEqual(await read(),before)
   await enter()
   await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===1800)
-  assert.equal(await streetTop(),200)
+  assert.equal(await streetLeft(),0)
   await page.mouse.wheel(0,-200)
-  await page.waitForFunction(()=>document.querySelector('.villageMap').scrollTop===0)
+  await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft-2*innerWidth===0)
   for(const [width,height] of [[900,720],[1500,720],[1920,720],[1920,980],[1280,720]]) {
     await page.setViewportSize({width,height})
     await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===2*innerWidth)
@@ -103,7 +124,8 @@ async function check(browser) {
       const sign=document.querySelector('#backSchool').getBoundingClientRect()
       const map=document.querySelector('.townStreet .villageMap')
       if(Math.abs(map.getBoundingClientRect().bottom-innerHeight)>1 || map.offsetWidth!==map.clientWidth) return false
-      if(innerWidth===1920 && innerHeight===980 && map.children[20].getBoundingClientRect().bottom>innerHeight) return false
+      if(map.querySelectorAll('.townBlock:first-child .townPlot').length!==7) return false
+      if(!map.querySelector('.townLandscape svg') || map.scrollWidth<=map.clientWidth || map.scrollHeight>map.clientHeight) return false
       const plot=document.querySelector('.townPlot').getBoundingClientRect()
       if(sign.right>plot.left || sign.bottom>innerHeight || plot.width>innerWidth/5) return false
       const school=document.querySelector('.campusMap').getBoundingClientRect()
@@ -113,25 +135,33 @@ async function check(browser) {
         Math.abs(garden.right-school.left)<1 && Math.abs(garden.bottom-school.bottom)<1
     }))
     assert.ok(await page.locator('.townPlot').evaluateAll(plots=>plots.every(plot=>{
-      const image=plot.querySelector('.facade').getBoundingClientRect()
+      const image=plot.querySelector('.houseSprite').getBoundingClientRect()
       const caption=plot.querySelector('span').getBoundingClientRect()
-      const plaque=plot.querySelector('.housePlaque')?.getBoundingClientRect()
       const person=plot.querySelector('.figure')?.getBoundingClientRect()
-      return image.width>=plot.clientWidth*.95 && image.bottom>caption.bottom &&
+      const surface=getComputedStyle(plot)
+      const bounds=plot.getBoundingClientRect()
+      return surface.backgroundImage==='none' && surface.borderTopWidth==='0px' &&
+        image.width>=plot.clientWidth*.95 && caption.bottom>image.bottom &&
         caption.top>image.top+image.height*.7 && (!person || person.bottom<=caption.top) &&
-        (!plaque || (plaque.top>image.top && plaque.bottom<image.top+image.height*.25))
+        [...plot.parentElement.querySelectorAll('.townPlot')].every(other=>{
+          const r=other.getBoundingClientRect()
+          return other===plot || r.right<=bounds.left || r.left>=bounds.right || r.top>=bounds.bottom || r.bottom<=bounds.top
+        })
     })),String(width))
   }
   assert.equal(await page.locator('#classCentre').count(),0)
   await page.dragAndDrop('[data-visit="1"]','[data-door="3"]')
   assert.deepEqual((await read()).life.streetOrder.slice(0,4),[3,0,1,2])
-  await click('[data-locked="1"]')
-  await click('#startHouse')
-  for(let i=0;i<22 && await page.isVisible('#correct');i++) {
-    const word=(await page.locator('#visitKeys .syllable').allTextContents()).join('').replace(/[^a-z]/gi,'')
-    await page.keyboard.type(word.toLowerCase())
+  async function build(selector) {
+    await click(selector)
+    await click('#startHouse')
+    for(let i=0;i<22 && await page.isVisible('#correct');i++) {
+      const word=(await page.locator('#visitKeys .syllable').allTextContents()).join('').replace(/[^a-z]/gi,'')
+      await page.keyboard.type(word.toLowerCase())
+    }
+    await page.waitForSelector('#confirmHome')
   }
-  await page.waitForSelector('#confirmHome')
+  await build('[data-locked="1"]')
   await click('.closeLetter')
   await page.reload()
   await enter()
@@ -153,21 +183,49 @@ async function check(browser) {
   assert.equal(await offset(),0)
   await click('#returnDistrict')
   await settled(2)
-  await page.locator('.villageMap').evaluate(el=>el.scrollTop=60)
+  await page.locator('.campusVista').evaluate(el=>el.scrollLeft+=60)
   await click('#districtHome')
   assert.equal(await page.textContent('#campusHome'),'‹ 回社区')
   await click('#campusHome')
-  await settled(2)
-  assert.equal(await streetTop(),60)
+  assert.equal(await streetLeft(),60)
   const house=await page.locator('.residentHouse').boundingBox()
   await page.mouse.click(house.x+house.width/2,house.y+house.height*.75)
   await page.waitForSelector('.living:not(.visitingHome)')
   assert.equal(await page.textContent('#campusHome'),'‹ 回社区')
   assert.equal(await page.locator('[data-scene]').count(),0)
   await click('#campusHome')
-  await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===2*innerWidth)
-  assert.equal(await streetTop(),60)
+  await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===2*innerWidth+60)
+  assert.equal(await streetLeft(),60)
   assert.equal(await page.locator('.residentHouse').getAttribute('data-door'),'1')
+  await page.evaluate(()=>{
+    const people=Array.from({length:8},(_,i)=>({
+      name:'同学'+i,gender:'未设置',role:'同学',py:'tong xue',lit:false,resident:i===0,
+      home:i>0 && i<7?{plan:Community.plans[i-1].id,plot:i}:undefined
+    }))
+    Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'一班',people,
+      life:{streetOrder:people.map((_,i)=>i)}}))
+  })
+  await page.reload()
+  await click('nav [data-page=classroom]')
+  await click('#returnDistrict')
+  await settled(2)
+  await pan(1200,300,-1180,0)
+  await settled(3)
+  await page.mouse.wheel(0,100000)
+  await page.waitForFunction(()=>document.querySelector('.streetPicker').selectedIndex===document.querySelector('.townBlock:last-child').parentElement.childElementCount-1)
+  assert.ok(await page.locator('.townPlot').last().evaluate(el=>el.getBoundingClientRect().right<=innerWidth))
+  await page.selectOption('.streetPicker','1')
+  await settled(3)
+  assert.match(await page.textContent('.streetPicker option:checked'),/8–14/)
+  assert.ok(await page.locator('[data-door="7"]').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+  await build('[data-door="7"][data-locked]')
+  await click('#confirmHome')
+  await page.waitForSelector('.visitingHome')
+  assert.equal((await read()).people[7].home.plot,7)
+  await click('#campusHome')
+  await settled(3)
+  await page.waitForFunction(()=>document.querySelector('.streetPicker').selectedIndex===1)
+  assert.equal(await page.getAttribute('[data-visit="7"]','data-door'),'7')
   assert.deepEqual(errors,[])
   console.log('Passed district panning, legacy street order, swaps, building, reload, visits and shortcuts.')
 }

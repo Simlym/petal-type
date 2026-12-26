@@ -23,9 +23,10 @@
 .mapBar #showTasks{anchor-name:--taskButton;background:#ffea9f;color:#804720}
 .mapBar .districtInfo{display:flex;align-items:center;gap:1em;margin-right:auto;min-width:0}
 .mapBar .districtInfo .housingBar{width:auto;flex:none}
-.mapBar .streetHint{font-size:.8em}
+.streetPicker{flex:none;padding:.3em .5em;color:#275e4b;background:#e8f3d6;
+  border:1px solid #9ebc84;border-radius:.7em;font-size:.88em;line-height:1.25}
+.streetPicker:hover{background:#d7efbf}
 @media(max-width:1080px){
-  .mapBar .streetHint{display:none}
   #classroom .mapBar button{padding-inline:.45em}
   #classroom .mapBar{gap:.3em}
 }
@@ -255,7 +256,9 @@ body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;paddin
 .campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0 auto;border:0;border-radius:0;box-shadow:none}
 /* Extend both lawns into the wide-screen margins of the school illustration. */
 .district,.gardenSide {overflow:visible}
-.districtHost {height:100%;overflow:hidden}
+.districtHost {height:100%}
+.district>.mapPal,.district #backSchool{margin-left:var(--street-offset,0px)}
+.townStreet .villageMap{overflow:visible}
 .townStreet {height:100%;display:flex;flex-direction:column;user-select:none}
 /* Each panel shows one contiguous third of the panorama. On wide screens
    the outer thirds stretch into the gutters without moving school landmarks. */
@@ -278,20 +281,53 @@ body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;paddin
 .mapSign.west b{padding-inline:1.25em .55em}
 .mapSign b:before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(#ffe6a3,#f6b762 48%,#eaa256 50%,#ffd385)}
 .mapSign:is(:hover,:focus-visible) b:before{background:#ffe698}
-.townStreet .villageMap {flex:1;min-height:0;border-radius:0;padding:1.7cqw 2.1cqw 1.7cqw max(92px,9.5cqw);gap:1.5cqw 1.8cqw;
-  grid-template-columns:repeat(auto-fill,minmax(max(150px,11cqw),1fr));
-  overscroll-behavior:contain;scrollbar-width:none}
-.townStreet .villageMap::-webkit-scrollbar {display:none}
-/* Fit three rows between the street padding and gaps when labels have enough room. */
-.townStreet .villageMap>.townPlot {justify-self:center;justify-content:flex-start;aspect-ratio:1;border:0;padding:0;
-  max-width:min(19.8cqw,max(11em,(100cqh - 6.4cqw)/3));
-  overflow:visible;background:none;box-shadow:none;font-size:clamp(13px,min(1.06cqw,1.85vh),19px);border-radius:1em}
-.townPlot .facade {position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16%;
-  border:3px solid #fff5d5;box-shadow:0 3px 0 #86613c,0 6px 10px #34551b66}
-.townPlot:is(:hover,:focus-visible,.dropTarget) .facade {border-color:#ffdd61;outline:3px solid #ba6b28}
-.townPlot.residentHouse .facade {border-color:#ffe478}
-.townStreet .townPlot.residentHouse span {background:#176d59;color:white;border-color:#124d41}
-.townStreet .townPlot .facade {font-size:inherit}
-.townStreet .townPlot .figure {bottom:calc(5% + 2.35em);height:38%;left:0}
-.townStreet .townPlot .housePlaque {top:5%;left:6%;font-size:.88em;max-width:88%;background:#50351ad9}
-.townStreet .townPlot span {position:absolute;bottom:5%;max-width:94%;padding:.28em .5em;line-height:1.3}
+
+/* The same continuous street is accessible from the campus and from a cottage. */
+.villageMap{container-type:size;position:relative;display:flex;flex:1;min-height:0;overflow:auto;overflow-y:hidden;
+  overscroll-behavior:contain;scrollbar-width:none;isolation:isolate}
+.villageMap::-webkit-scrollbar{display:none}
+.village .villageMap{border-radius:1em}
+/* Blend just the panorama edge. Buildings, trees and paths keep their own orientation. */
+.village .townLandscape,.townStreet .townBlock:not(:first-child) .townLandscape{
+  background:url(art/campus-panorama.png) right center / 385% 100% no-repeat
+}
+.townBlock:nth-child(3n) .townLandscape{background-size:425% 100%}
+.townBlock:nth-child(3n+1):not(:first-child) .townLandscape{background-size:365% 100%}
+.townBlock + .townBlock .townLandscape:before{
+  content:"";position:absolute;inset:0;background:inherit;transform:scaleX(-1);
+  mask-image:linear-gradient(to left,#000,transparent 9%)
+}
+.townBlock{position:relative;flex:0 0 100%;height:100%;isolation:isolate}
+.townLandscape{position:absolute;inset:0;pointer-events:none}
+.townLandscape svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;overflow:hidden}
+.townLandscape i,.townPlot .houseSprite,.townPlot .construction{position:absolute;display:block;aspect-ratio:1;
+  background-repeat:no-repeat;filter:drop-shadow(0 .2em .1em #5a451a47);pointer-events:none}
+.townLandscape i{max-width:28cqh;translate:-50% -92%;background-position:center}
+.townBlock .townPlot{position:absolute;left:var(--x);top:var(--y);width:min(16%,32cqh);aspect-ratio:1;translate:-50% -86%;
+  display:block;isolation:isolate;border:0;box-shadow:none;background:none;padding:0;overflow:visible;
+  font-size:clamp(12px,min(1.27cqw,2.72cqh),22px);border-radius:46%;touch-action:pan-y}
+.townPlot>:not(span){pointer-events:none}
+.townPlot:before{content:"";position:absolute;inset:72% -2% 1%;border-radius:50%;
+  background:radial-gradient(ellipse,#4c401493 5%,#59642173 52%,transparent 72%)}
+.townPlot .houseSprite{inset:auto 1% 10%;width:98%;opacity:0;transition:opacity .16s}
+.townPlot .construction{width:80%;left:10%;bottom:-4%}
+.townPlot:is(.built,:hover,:focus-visible,.dropTarget) .houseSprite{opacity:1}
+.townPlot:is(:hover,:focus-visible,.dropTarget) .construction{opacity:0}
+.townPlot:is(:hover,:focus-visible,.dropTarget){z-index:3}
+.townPlot:is(:hover,:focus-visible,.dropTarget) .houseSprite{filter:drop-shadow(0 0 4px #fff5a8) drop-shadow(0 3px 1px #59432766)}
+.townPlot.dropTarget:before{background:#fff3a1b0;outline:3px dashed #237450}
+.townBlock .townPlot .figure{position:absolute;bottom:11%;height:46%;left:-5%;width:36%;filter:drop-shadow(0 2px 1px #54381860)}
+.townPlot .homeTrim{top:34%;width:76%;left:12%;height:auto}
+.townPlot span,.townPlot .housePlaque{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;
+  background:linear-gradient(#fff1bc,#f7c379);color:#653918;border:2px solid #975528;border-radius:.45em;
+  padding:.16em .54em;line-height:1.25;box-shadow:0 2px #82481e,0 4px 4px #5d3a2738}
+.townPlot span{bottom:-7%;display:flex;align-items:center;gap:.5em;max-width:116%}
+.townPlot em{color:#98451c;font-size:.9em;font-style:normal}
+.townPlot:is(.residentHouse,[data-assign]) span{background:#197659;color:#fffce7;border-color:#ffeaac}
+.townPlot[data-assign] em{color:#fff2a2}
+.townPlot .housePlaque,.townPlot[data-visit] em{display:none}
+.townPlot:is(:hover,:focus-visible) .housePlaque{display:block;top:6%;font-size:.92em;color:#fff9db;background:#674023}
+.townPlot[data-visit]:is(:hover,:focus-visible) em{display:block;position:absolute;top:110%;left:50%;translate:-50% 0;
+  background:#fff9eb;border-radius:1em;padding:.3em .75em;box-shadow:0 2px 4px #94523877}
+.townPlot[data-visit] span{min-width:4.8em;justify-content:center}
+.townPlot[data-visit] span:before{content:"";position:absolute;left:46%;top:100%;height:.7em;width:.46em;background:#965623;border-radius:0 0 .14em .14em}

@@ -248,7 +248,7 @@ const SchoolLife = (() => {
       campus.bindTrips()
     }
     const homeOptions={log,shuffle,root,header,bind,leave,save,badge,students,esc,begin,letters,day,manage:campus.manage,
-      returnDistrict:streetTop=>campus.map({streetTop})}
+      returnDistrict:streetPosition=>campus.map({streetPosition})}
     const cottage=()=>Cottage.open(homeOptions)
     const district=view=>Cottage.neighborhood(homeOptions,view)
     function report() {

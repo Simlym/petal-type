@@ -194,7 +194,7 @@ const Cottage = (() => {
   function neighborhood(options,view) {
     const {log,students,esc,save}=options
     // A visit replaces the entire map. Keep only the street position for the indoor shortcut.
-    const visit=p=>open(options,p,{scrollTop:view.scrollTop,fromDistrict:!!view.host || view.fromDistrict})
+    const visit=p=>open(options,p,{streetPosition:view.streetPosition,fromDistrict:!!view.host || view.fromDistrict})
     function changeHouse(person,plan,match) {
       const previous=person.home
       person.home={...structuredClone(previous),plan:plan.id}
@@ -214,7 +214,7 @@ const Cottage = (() => {
     }
     Community.street({...options,visit,preview,changeHouse,publicGarden},view)
   }
-  function open(options,owner=null,street={scrollTop:0},room=0) {
+  function open(options,owner=null,street={streetPosition:0},room=0) {
     const {log,root,header,bind,leave,save,badge,students,esc,day}=options
     leave()
     const showStreet=()=>neighborhood(options,street)
@@ -719,7 +719,7 @@ const Cottage = (() => {
       if(street.fromDistrict) {
         const back=root.querySelector('#campusHome')
         back.textContent='‹ 回社区'
-        back.onclick=()=>options.returnDistrict(street.scrollTop ?? 0)
+        back.onclick=()=>options.returnDistrict(street.streetPosition ?? 0)
       }
       const actions=(attr,fn)=>root.querySelectorAll('[data-'+attr+']').forEach(b=>b.onclick=()=>fn(b.dataset[attr]))
       root.querySelector('#roomEdit').onclick=()=>{

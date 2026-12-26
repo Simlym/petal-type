@@ -48,7 +48,7 @@ async function check(browser) {
   }
   await page.hover('.villageMap')
   await page.mouse.wheel(0,5000)
-  await page.waitForFunction(()=>document.querySelector('.villageMap').scrollTop>0)
+  await page.waitForFunction(()=>document.querySelector('.villageMap').scrollLeft>0)
   await click('[data-locked="36"]')
   await click('#startHouse')
   await page.evaluate(()=>{const now=performance.now();performance.now=()=>now+61000})
@@ -94,7 +94,7 @@ async function check(browser) {
   }
   await unlock(39,'moon',38)
   await click('#community')
-  assert.equal(await page.locator('.villageMap').evaluate(el=>el.scrollTop>0),true)
+  assert.equal(await page.locator('.villageMap').evaluate(el=>el.scrollLeft>0),true)
   await click('[data-visit="1"]')
   assert.equal(await page.textContent('.homeName'),'1 号 · 小雨（我）')
   await click('#community')
@@ -149,9 +149,9 @@ async function check(browser) {
   assert.match(await page.textContent('[data-visit="0"] span'),/小雨.*Lv\.2 ♥ 4/)
   const door=n=>'[data-door="'+n+'"]'
   await page.locator(door(1)).scrollIntoViewIfNeeded()
-  await page.dragAndDrop(door(1),door(2))
+  await dragAcrossMap(1,2)
   assert.equal((await read()).life.streetOrder[2],1)
-  await page.dragAndDrop(door(2),door(1))
+  await dragAcrossMap(2,1)
   assert.equal((await read()).life.streetOrder[1],1)
   async function dragAcrossMap(from,to) {
     await page.hover(door(from))

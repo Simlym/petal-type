@@ -129,18 +129,11 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .houseLetter select{background:#fffdf3;color:#764322;border:1px solid #c88b5c}
 .streetBar strong{font-size:1.2em;color:#7c4027;margin-left:.45em}
 .houseLetter button:disabled{opacity:.58}
-.villageMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));grid-auto-rows:max-content;align-content:start;overflow-y:auto;gap:.6cqw;border-radius:.8em}
+
 @container (max-width:720px){.housingBar{order:1;width:100%}}
 .villageMap [draggable=true]{cursor:grab;user-select:none}
 .villageMap .dragging{opacity:.55}
-.villageMap .dropTarget{outline:4px solid #ffcb4c;outline-offset:-5px}
-.villageMap>button{display:flex;position:relative;align-items:center;justify-content:flex-end;flex-direction:column;aspect-ratio:32/27;width:100%;border:2px solid #9e6140;overflow:hidden;min-width:0}
-.villageMap>button:hover,.villageMap>button:focus-visible{box-shadow:inset 0 0 0 4px #fff6ba}
-.villageMap .figure{position:absolute;height:46%;width:32%;bottom:18%;left:2%;stroke:none;filter:drop-shadow(0 2px 1px #54381870)}
-.villageMap .housePlaque{position:absolute;top:.42em;left:.45em;padding:.22em .65em;border:1px solid #ffdfa2;border-radius:1em;background:#583217eb;color:#fff8de;box-shadow:0 2px 3px #41240966;line-height:1.35;font-size:.95em}
-.villageMap span{position:relative;background:#fffae9;color:#713821;border:2px solid #98582e;box-shadow:0 3px #774124;border-radius:1.2em;padding:.32em .72em;display:flex;align-items:center;gap:.5em;max-width:96%}
 .villageMap b,.cottage #letter,.homeName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.villageMap em{color:#ac2b55;font-style:normal;white-space:nowrap}
 .emptyStreet{position:absolute;top:47%;background:#fff8df;padding:.7em 1.3em;border-radius:2em}
 .living .roomNote #community{background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60}
 .visitingHome .homeName{background:#fff0ed;border-color:#be7791;color:#8a3454}
@@ -198,16 +191,13 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .houseArt.sea .potPlant{left:92%;top:38%}
 .houseArt.iris .potPlant{left:53%;top:39%}
 .housingBar button{background:#a33961;color:white}
-i.houseIcon,.villageMap .facade{background:url(art/village-houses.png) 0 0/300% 200%}
-.villageMap .facade{padding-bottom:.35em;font-size:min(.9em,14px)}
+i.houseIcon{background:url(art/village-houses.png) 0 0/300% 200%}
 .facade.own{background-image:url(art/neighborhood.png);background-position:100% 100%}
 .facade.moon{background-position:50% 0}
 .facade.sea{background-position:100% 0}
 .facade.iris{background-position:0 100%}
 .facade.berry{background-position:50% 100%}
 .facade.music{background-position:100% 100%}
-.villageMap [data-assign] span,.facade.residentHouse span{background:#176d59;border-color:#124d41;color:white}
-.villageMap :is([data-assign],.residentHouse) em{color:#fff3b8}
 .housingBar span{color:#943956;font-weight:bold}
 
 .houseArt:is(.berry,.music){background:url(art/rooms-berry.png) 0 0/100% 200%}

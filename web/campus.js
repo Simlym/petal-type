@@ -119,7 +119,7 @@ const Campus = (() => {
       pet?.stop()
       pet=null
     }
-    function connectMap(streetTop,garden,waterBed) {
+    function connectMap(streetPosition,garden,waterBed) {
       const vista=root.querySelector('.campusVista')
       const district=vista.querySelector('.districtHost')
       const returnDistrict=vista.querySelector('#returnDistrict')
@@ -151,7 +151,7 @@ const Campus = (() => {
         slide(2)
         district.querySelector('#backSchool').focus({preventScroll:true})
       }
-      let fraction=garden?0:streetTop==null?1:2,drag=null
+      let fraction=garden?0:streetPosition==null?1:2,drag=null
       syncScene(fraction)
       pet=CampusPet.mount(vista.querySelector('.campusMap'),data.life,save,()=>visit(14))
       const toGarden=vista.querySelector('#toGarden')
@@ -172,16 +172,24 @@ const Campus = (() => {
         showGarden()
         waterBed=null // Reopening the west map must never spend another drop.
       }
-      if(streetTop!=null) {
-        returnDistrict.onclick()
-        district.querySelector('.villageMap').scrollTop=streetTop
+      if(streetPosition!=null) {
+        load()
+        vista.scrollLeft=(2+streetPosition)*vista.clientWidth
+        fraction=vista.scrollLeft/vista.clientWidth
       }
-      const follow=()=>pet.follow(fraction)
+      const follow=()=>{
+        pet.follow(Math.min(2,fraction))
+        const shift=Math.max(0,vista.scrollLeft-2*vista.clientWidth)
+        district.parentElement.style.setProperty('--street-offset',shift+'px')
+        const picker=bar.querySelector('.streetPicker')
+        if(picker) picker.selectedIndex=Math.min(picker.length-1,Math.round(shift/vista.clientWidth))
+      }
       follow()
       let viewportWidth=vista.clientWidth
       viewportObserver=new ResizeObserver(()=>{
         viewportWidth=vista.clientWidth
         vista.scrollLeft=Math.round(fraction*viewportWidth)
+        follow()
       })
       viewportObserver.observe(vista)
       vista.onscroll=()=>{
@@ -194,7 +202,7 @@ const Campus = (() => {
         if(fraction<1) showGarden()
         else west.replaceChildren()
         follow()
-        syncScene(nearest)
+        syncScene(Math.min(2,nearest))
       }
       vista.oncontextmenu=e=>e.preventDefault()
       vista.onpointerdown=e=>{
@@ -221,7 +229,7 @@ const Campus = (() => {
       }
       vista.onpointerup=vista.onpointercancel=vista.onlostpointercapture=end
     }
-    function map({streetTop,garden=false,waterBed}={}) {
+    function map({streetPosition,garden=false,waterBed}={}) {
       leave()
       const stats=daily(data)
       const trip=life().itinerary()
@@ -252,7 +260,7 @@ const Campus = (() => {
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
         </section></div>
         <section class="district" aria-label="成长社区"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div></section></div>`
-      connectMap(streetTop,garden,waterBed)
+      connectMap(streetPosition,garden,waterBed)
       bindTrips()
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule

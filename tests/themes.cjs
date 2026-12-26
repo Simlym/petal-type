@@ -40,7 +40,7 @@ async function check(browser) {
   }
   await click('#confirmHome')
   await street()
-  assert.equal(await page.locator('.villageMap').evaluate(el=>el.scrollTop>0),true)
+  assert.equal(await page.locator('.villageMap').evaluate(el=>el.scrollLeft>0),true)
   await click('.villageMap .igloo')
   await page.selectOption('#swapResident','9')
   const before=(await read()).people[9].home

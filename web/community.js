@@ -268,6 +268,105 @@ const Community = (() => {
     panel.showModal()
   }
   const groups=['经典小屋','旅行','探索','奇遇','职业梦想']
+  // Each stretch of road uses the same coordinates for the SVG paths and the
+  // feet of the houses. Door numbers and ownership still come from streetOrder.
+  // Each plot records its doorstep and the junction on the main path.
+  // Neighboring paths meet at y=335 with a horizontal tangent.
+  const layouts=[
+    {
+      road:'C282 337 353 289 473 332 S699 288 877 325 Q968 356 1031 304 C1090 260 1120 335 1205 335',
+      plots:[[224,246,283,332],[466,209,463,328],[755,226,757,315],[1030,253,1031,304],
+        [311,518,319,321],[715,521,601,344],[1010,502,951,337]],
+      props:[[0,111,251,149],[3,341,248,112],[2,597,204,98],[1,914,230,169],[8,1140,279,110],
+        [5,164,488,112],[0,437,520,146],[8,385,545,92],[2,912,552,108],[3,1108,548,134],[1,185,638,135],[8,824,627,114]],
+      plaza:[600,345,4]
+    },{
+      road:'C120 335 175 286 324 305 S521 401 687 378 S938 275 1060 310 Q1150 335 1205 335',
+      plots:[[180,209,218,304],[530,265,474,347],[926,218,964,308],
+        [185,508,121,324],[407,545,366,313],[728,514,781,358],[1036,475,989,305]],
+      props:[[1,340,248,182],[8,286,264,98],[3,410,241,100],[0,716,270,152],[2,777,249,92],
+        [5,1096,261,128],[2,292,470,85],[8,315,489,79],[1,550,570,176],[8,611,581,95],
+        [3,897,520,134],[0,1120,604,148]]
+    },{
+      road:'C163 335 226 413 386 367 S524 282 655 299 S879 397 1020 366 Q1146 335 1205 335',
+      plots:[[159,260,106,343],[428,222,485,324],[676,201,635,297],[1010,266,951,375],
+        [252,524,295,384],[590,476,644,298],[925,545,850,359]],
+      props:[[2,302,257,108],[8,329,276,82],[1,828,243,168],[3,1126,283,115],
+        [0,116,531,166],[8,376,565,102],[5,451,525,112],[2,775,488,107],[8,737,510,108],[1,1090,542,180]],
+      plaza:[389,366,5]
+    },{
+      road:'C112 335 233 402 372 365 C558 315 692 305 815 327 S1045 335 1205 335',
+      plots:[[232,251,171,361],[618,203,541,328],[1021,237,1074,338],
+        [188,520,252,377],[451,495,394,359],[781,552,695,317],[1063,507,998,340]],
+      props:[[3,98,265,122],[1,410,260,198],[8,465,280,105],[3,791,231,128],[8,874,244,101],
+        [2,291,558,113],[8,337,581,102],[0,589,512,172],[8,624,537,87],[5,912,519,127],[2,1123,601,86]],
+      plaza:[821,328,0]
+    },{
+      road:'C161 335 222 298 355 312 C505 328 539 391 685 386 S972 335 1205 335',
+      plots:[[175,211,112,328],[429,239,375,315],[730,270,805,374],[1063,205,994,347],
+        [340,508,269,310],[648,548,574,374],[977,510,1048,341]],
+      props:[[0,300,246,145],[8,271,266,99],[2,561,271,103],[1,893,222,155],[3,927,251,131],
+        [1,137,508,191],[8,181,531,105],[5,491,487,123],[3,774,567,147],[2,842,516,101],[8,1127,469,105]]
+    }
+  ]
+  const blockSize=layouts[0].plots.length
+  function streetLayout(section) {
+    const layout=layouts[section%layouts.length]
+    if(section<layouts.length) return layout
+    // Keep later blocks distinct without moving homes between visits.
+    const plots=layout.plots.map(([x,y,u,v],i)=>[
+      x+(section*13+i*7)%29-14,y+(section*7+i*11)%23-11,u,v
+    ])
+    const props=layout.props.map(([cell,x,y,w],i)=>[
+      cell<2?(cell+section+i)%2:cell,x,y+(section*11+i*5)%37-18,w
+    ])
+    return {...layout,plots,props}
+  }
+  function sprite(sheet,cell,cols,rows) {
+    return `background-image:url(art/town-${sheet}.png);background-size:${cols*100}% ${rows*100}%;background-position:${cell%cols*100/(cols-1)}% ${Math.floor(cell/cols)*100/(rows-1)}%`
+  }
+  function exterior(plan) {
+    const index=plans.indexOf(plan)
+    if(index<0) return sprite('green',6,3,3)
+    if(index>=15 && index<18) return sprite('extra',index-15,3,2)
+    // Measured gutters on the two hand-painted sheets differ by a few pixels.
+    const west=index<15, cell=west?index:index-18
+    const edges=west?[0,344,653,960,1291,1619]:[0,326,649,964,1280,1619]
+    const rows=[0,317,620,947], col=cell%5, row=Math.floor(cell/5)
+    const w=edges[col+1]-edges[col], h=rows[row+1]-rows[row]
+    return `background-image:url(art/town-${west?'west':'east'}.png);background-size:${161900/w}% ${97100/h}%;background-position:${edges[col]*100/(1619-w)}% ${rows[row]*100/(971-h)}%`
+  }
+  function landscape(section,{road,plots,props,plaza},count) {
+    const entry=!section?'M53 685 C28 549 22 390 203 355':
+      section%layouts.length===0?'M-5 335 C75 335 109 374 203 355':'M-5 335 '
+    const main=entry+road
+    const lanes=plots.slice(0,count).map(([x,y,u,v],i)=>{
+      const bend=(section+i)%2?38:-38
+      return `M${x} ${y-6} Q${(x+u)/2+bend} ${(y+v)/2} ${u} ${v}`
+    }).join(' ')
+    const paths=([thick,thin],color)=>`<path d="${main}" stroke="${color}" stroke-width="${thick}"/><path d="${lanes}" stroke="${color}" stroke-width="${thin}"/>`
+    const scenery=plaza?[...props,[plaza[2],plaza[0],plaza[1]+19,143]]:props
+    return `<div class="townLandscape" aria-hidden="true">
+      <svg viewBox="0 0 1200 660" preserveAspectRatio="none" stroke-linecap="round">
+        <defs><pattern id="paving${section}" width="53" height="30" patternUnits="userSpaceOnUse" patternTransform="scale(.72)">
+          <rect width="53" height="30" fill="#e8b87e"/>
+          <path d="M1 3L6 1H23Q27 5 24 13H4Z M28 2H49L52 11L48 14H29Z M-3 16H10L12 27L0 29H-3 M14 17L35 15L39 26L17 29Z M42 17H56V28H41Z" fill="#ffdfae" stroke="#fff0c8" stroke-width="1.3"/>
+          <path d="M28 2H49L52 11L48 14H29Z M14 17L35 15L39 26L17 29Z" fill="#efbf91"/>
+        </pattern></defs>
+        ${paths([46,29],'#79803766')}${paths([41,24],'#ce9c65')}
+        ${plaza?`<ellipse cx="${plaza[0]}" cy="${plaza[1]}" rx="110" ry="51" fill="url(#paving${section})" stroke="#ce9c65" stroke-width="3"/>`:''}
+        ${paths([38,21],'url(#paving'+section+')')}
+      </svg>
+      ${scenery.map(([cell,x,y,w])=>`<i style="left:${x/12}%;top:${y/6.6}%;width:${w/12}%;${sprite('green',cell,3,3)}"></i>`).join('')}
+    </div>`
+  }
+  function townBlocks(doors,blocks) {
+    return blocks.map((layout,section)=>{
+      const start=section*blockSize
+      const houses=doors.slice(start,start+blockSize)
+      return `<div class="townBlock">${landscape(section,layout,houses.length)}${houses.join('')}</div>`
+    }).join('')
+  }
   function street(options,view) {
     const {header,bind,students,esc,visit,day,manage}=options
     const root=view.host || options.root
@@ -277,12 +376,15 @@ const Community = (() => {
     const progress=keys?'可用钥匙选房':goal?`挑战 ${goal} 键/分`:pending.size?'点小屋分配好友':''
     const status=students.length?`<div class="housingBar"><span role="status">${count?`已解锁 ${unlocked}/${count}　${board.waiting.length?progress:''}`:''}</span></div>`:
       '<button id="addNeighbors">添加同学</button>'
-    if(view.host) view.info.innerHTML=status+'<span class="streetHint">点小屋访问，拖动小屋换位置</span>'
-    root.innerHTML=(view.host?'':header('成长社区'))+`<div class="${view.host?'townStreet':'lifeHub village'}">
-
-      ${view.host?'<button class="mapSign west" id="backSchool"><b>回校园</b></button>':
-        `<div class="streetBar"><button id="ownHome">‹ 我的小屋</button>${status}<button id="classGarden">班级花园</button></div>`}
-      <div class="villageMap" aria-label="社区门牌">${order.map((id,n)=>{
+    const streets=Math.ceil(order.length/blockSize)
+    const blocks=Array.from({length:streets},(_,i)=>streetLayout(i))
+    const picker=`<select class="streetPicker" aria-label="切换街区" title="选择街区">
+      ${Array.from({length:streets},(_,i)=>{
+        const first=i*blockSize+1, last=Math.min(order.length,first+blockSize-1)
+        return `<option value="${i}">第 ${i+1} 街区 · ${first===last?first:first+'–'+last} 号</option>`
+      }).join('')}</select>`
+    if(view.host) view.info.innerHTML=status+picker
+    const doors=order.map((id,n)=>{
         const p=occupants.get(id)
         const plan=id===0?house(options.log):p?house(p.home):plotPlan(id), ready=pending.has(id)
         const available=p || ready
@@ -290,27 +392,61 @@ const Community = (() => {
         const action=p?`data-visit="${students.indexOf(p)}"`:inactive?`data-preview="${n}"`:`data-${ready?'assign':'locked'}="${id}"`
         const houseName=plan?.name || '最初的小屋'
         const label=p?.resident?'我的小屋':p?esc(p.name):houseName
-        const status=p?.resident?'回家':p?`Lv.${level(p)+1} ♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?(occupants.size>1?'换房':'预览'):ready?'分配':keys?'选房':'挑战'
-        const art=`facade ${plan?.id || 'own'}`
+        const hint=p?.resident?'回家':p?`Lv.${level(p)+1} ♥ ${points(p)} ${p.home?.taskDay===day()?'✓':'✉'}`:inactive?(occupants.size>1?'换房':'预览'):ready?'分配':keys?'选房':'建房'
         const figure=p && !p.resident?decorations(p)+Characters.draw(p,true):''
         const plaque=`${n+1} · ${houseName}`
-        const actionName=view.host && !available && !inactive?'建房':status
-        return `<button ${action} ${available?'draggable="true"':''} data-door="${n}" class="${view.host?'townPlot':art}${id===0?' residentHouse':''}" title="${houseName}">
-          ${view.host?`<i class="${art}">${figure}</i>`:figure}
-          ${p?`<b class="housePlaque">${plaque}</b>`:''}
-          <span><b>${p?label:plaque}</b><em>${actionName}</em></span>
+        const [x,y]=blocks[Math.floor(n/blockSize)].plots[n%blockSize]
+        const empty=n%3===0?sprite('green',7,3,3):sprite('extra',2+n%3,3,2)
+        return `<button ${action} ${available?'draggable="true"':''} data-door="${n}" class="townPlot ${plan?.id||'own'}${id===0?' residentHouse':''}${available?' built':''}" title="${houseName}"
+          style="--x:${x/12}%;--y:${y/6.6}%" aria-label="${plaque} ${p?label+' ':''}${hint}">
+          <i class="houseSprite" style="${exterior(plan)}"></i>
+          ${available?figure:`<i class="construction" style="${empty}"></i>`}
+          <b class="housePlaque">${plaque}</b>
+          <span><b>${label}</b><em>${hint}</em></span>
         </button>`
-      }).join('')}</div>
+    })
+    root.innerHTML=(view.host?'':header('成长社区'))+`<div class="${view.host?'townStreet':'lifeHub village'}">
+      ${view.host?'<button class="mapSign west" id="backSchool"><b>回校园</b></button>':
+        `<div class="streetBar"><button id="ownHome">‹ 我的小屋</button>${status}${picker}<button id="classGarden">班级花园</button></div>`}
+      <div class="villageMap" aria-label="社区门牌">${townBlocks(doors,blocks)}</div>
     </div>`
     if(!view.host) bind()
     const get=id=>root.querySelector('#'+id)
     const map=root.querySelector('.villageMap')
-    map.scrollTop=view.scrollTop || 0
+    const select=(view.info||root).querySelector('.streetPicker')
+    // The campus and its streets share a single horizontal scroll position.
+    const scroller=map.closest('.campusVista') || map
+    const start=()=>view.host?2*scroller.clientWidth:0
+    const position=()=>Math.max(0,(scroller.scrollLeft-start())/scroller.clientWidth)
+    select.onchange=()=>{scroller.scrollLeft=start()+select.selectedIndex*scroller.clientWidth}
+    map.onwheel=e=>{
+      if(e.ctrlKey || e.defaultPrevented) return
+      e.preventDefault()
+      const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+      const unit=e.deltaMode===1?16:e.deltaMode===2?scroller.clientWidth:1
+      scroller.scrollLeft=Math.max(Math.min(start(),scroller.scrollLeft),scroller.scrollLeft+delta*unit)
+    }
+    if(!view.host) {
+      let width=map.clientWidth
+      map.scrollLeft=(view.streetPosition || 0)*width
+      let current=position()
+      map.onscroll=()=>{
+        if(!map.isConnected || map.clientWidth!==width) return
+        current=position()
+        select.selectedIndex=Math.min(streets-1,Math.round(current))
+      }
+      new ResizeObserver(()=>{
+        if(!map.clientWidth || width===map.clientWidth) return
+        width=map.clientWidth
+        map.scrollLeft=current*width
+      }).observe(map)
+    }
+    select.selectedIndex=Math.min(streets-1,Math.round(position()))
     map.parentElement.addEventListener('click',()=>{
-      view.scrollTop=map.scrollTop
+      view.streetPosition=position()
     },true)
     function swap(moving,target) {
-      view.scrollTop=map.scrollTop
+      view.streetPosition=position()
       const next=order.slice()
       ;[next[moving],next[target]]=[next[target],next[moving]]
       if(!saveStreet(options,board,next)) {
@@ -361,7 +497,7 @@ const Community = (() => {
     if(view.host) {
       get('backSchool').onclick=view.back
       view.homeButton.onclick=()=>{
-        view.scrollTop=map.scrollTop
+        view.streetPosition=position()
         visit(null)
       }
     } else {
