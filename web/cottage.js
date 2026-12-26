@@ -606,7 +606,7 @@ const Cottage = (() => {
         }})
       if(p) {
         const person=get('resident'), floor=person.parentElement
-        if(room===0) bedroom=Bedroom.enter({person,plan:Community.house(home),find,name,note,positions,
+        if(room===0) bedroom=Bedroom.enter({person,player:p,plan:Community.house(home),find,name,note,positions,
           width:p=>items[types.indexOf(p.type)][2]*p.size/100})
         let drag, moved=false
         function move(left,bottom,walking=false) {

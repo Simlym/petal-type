@@ -200,8 +200,32 @@ const Characters = (() => {
       </g>
     </svg>`
   }
+  // Classic portraits only have a front view. Match their silhouette to
+  // the layered hairstyles used by the avatar editor.
+  function reading(p) {
+    const face=Number.isInteger(p.avatar) && heads[p.avatar] ? p.avatar : p.face
+    const hair=[0,4,1,2,2,7,3,4,8,10,9,11,9,18,1,11,4,3,5,1,7,2,8,11,9,10,18,12,2,1,11,18][face] ?? 8
+    const design=p.design || {hair,tone:[5,7,10,12].includes(face)?1:face===15?7:9}
+    const [light,mid,dark]=Dresses.get(p.dress)?.tone || palettes[p.outfit] || palettes[0]
+    const id='chair'+serial++
+    return `<svg class="reading" viewBox="0 0 100 142" aria-hidden="true" stroke="#643922" stroke-linejoin="round">
+      <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#ffda92"/><stop offset=".45" stop-color="#d68a46"/><stop offset="1" stop-color="#99542c"/></linearGradient></defs>
+      <ellipse cx="50" cy="134" rx="35" ry="5" fill="#69351544" stroke="none"/>
+      <path d="M25 105L22 133H28L33 105M75 105L78 133H72L67 105" fill="url(#${id})"/>
+      <rect x="20" y="100" width="60" height="12" rx="5" fill="url(#${id})"/>
+      <path d="M28 71L18 58Q7 58 10 72L20 86H80L90 72Q93 58 82 58L72 71" fill="${mid}"/>
+      <path d="M25 104L27 74Q50 53 73 74L75 104Z" fill="${mid}" stroke="${dark}"/>
+      <path d="M29 72L50 87L71 72" stroke="${light}" stroke-width="4" fill="none"/>
+      ${Faces.draw(design,'rear')}
+      ${!p.design && face===0?[23,77].map(x=>`<g transform="translate(${x} 23)" fill="#ed829c" stroke="#9a4057">
+        <path d="M0 0Q-10 -11 -9 0T0 0Q10 -11 9 0T0 0Z"/><circle r="3" fill="#ffb2ba"/></g>`).join(''):''}
+      <path d="M22 112L19 88Q50 80 81 88L78 112H73V99H27V112Z" fill="url(#${id})"/>
+      <path d="M24 90Q50 84 76 90" fill="none" stroke="#ffdd9b" stroke-width="2"/>
+      <circle cx="26" cy="94" r="1.5"/><circle cx="74" cy="94" r="1.5"/>
+    </svg>`
+  }
   function thumbnail(avatar,clip=0,design=null) {
     return `<svg viewBox="-6 -4 112 99" stroke="none">${head({avatar,clip,design})}</svg>`
   }
-  return {draw,thumbnail,bottomFor,colors:palettes.map(row=>row[1])}
+  return {draw,reading,thumbnail,bottomFor,colors:palettes.map(row=>row[1])}
 })()

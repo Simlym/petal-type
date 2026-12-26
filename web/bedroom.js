@@ -2,8 +2,13 @@
 // Coordinates are percentages of the 3:2 room. A walking point is the
 // resident's feet. Poses never replace the last walkable point.
 const Bedroom=(()=>{
-  const beds={forest:[83,51,27],moon:[20,52,30],sea:[51,45,36],
-    iris:[86,50,26],berry:[84,52,28],music:[17,46,33]}
+  // Bed hit area (centre, width), followed by the painted pillow and tilt.
+  const beds={
+    cottage:[18,50,33,[11,42,-47]],forest:[83,51,27,[84,42,-6]],
+    moon:[20,52,30,[16,44,-49]],sea:[51,45,36,[60,36,48]],
+    iris:[86,50,26,[87,41,-7]],berry:[84,52,28,[85,43,5]],
+    music:[17,46,33,[10,37,-38]]
+  }
   const seats=['sofa','couch','bench','desk','study','theme-0','theme-4','theme-8','theme-12']
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)))
   const point=(x,y)=>({x:clamp(x,10,90),y:clamp(y,64,98)})
@@ -64,17 +69,17 @@ const Bedroom=(()=>{
     return {route,clear,spawn:p=>free.get(key(p)) || nearest(free.values(),p)}
   }
 
-  function enter({person,plan,find,width,name,note,positions}) {
+  function enter({person,player,plan,find,width,name,note,positions}) {
     const floor=person.parentElement, blocks=[], actions=new Map()
     if(!plan?.modular) {
-      const [x,y,w]=beds[plan?.id] || [18,50,33]
+      const [x,y,w,pillow]=beds[plan?.id] || beds.cottage
       const bed=document.createElement('button')
       bed.className='builtInBed'
       bed.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%'
       floor.append(bed)
       const block={x,y,w,base:y+10}
       blocks.push(block)
-      actions.set(bed,{...block,label:'床',sleep:true})
+      actions.set(bed,{...block,pillow,label:'床',sleep:true})
     }
     for(const el of floor.querySelectorAll('button[data-piece]')) {
       const piece=find(+el.dataset.piece), {type,point:{x,y}}=piece
@@ -102,6 +107,7 @@ const Bedroom=(()=>{
       cancelAnimationFrame(frame)
       active=null
       person.dataset.motion='idle'
+      person.querySelector('.reading')?.remove()
       delete person.dataset.pose
       person.style.removeProperty('--pose-scale')
       person.style.removeProperty('--tilt')
@@ -125,14 +131,24 @@ const Bedroom=(()=>{
         person.dataset.pose=desk?'desk':sleep?(upright?'upright':'bed'):'seat'
         person.dataset.motion=sleep?'sleep':'sit'
         person.dataset.facing=flip?'left':'right'
-        person.style.left=x-9+'%'
-        // The desktop hides the legs. Sofas support the hips just above
-        // the front edge. Keep the whole head visible near the top wall.
-        const centre=desk?y-w*.48-9:sleep?y-2:y-5
-        person.style.bottom=100-Math.max(16,centre)-18.5+'%'
-        person.style.zIndex=Math.round(action.base*10)+(desk?-1:2)
-        person.style.setProperty('--pose-scale',Math.min(.88,w/29))
-        person.style.setProperty('--tilt',upright?'0deg':flip?'78deg':'-78deg')
+        let cx=x, cy=y-5
+        if(desk) {
+          person.insertAdjacentHTML('beforeend',Characters.reading(player))
+          cx=x+(flip?1:-1)*w*.09
+          cy=Math.min(84,y+w*.46)
+        } else if(sleep) {
+          // Anchor just the face to the pillow. Leave the painted quilt visible.
+          const [px,py,tilt]=action.pillow || (upright
+            ?[x,y-w*.32,-7]
+            :[x+(flip?1:-1)*w*.245,y-w*.09,flip?54:-54])
+          cx=px
+          cy=py
+          person.style.setProperty('--pose-scale',Math.min(.68,w/48))
+          person.style.setProperty('--tilt',tilt+'deg')
+        }
+        person.style.left=cx-9+'%'
+        person.style.bottom=100-Math.max(12,cy)-18.5+'%'
+        person.style.zIndex=Math.round(action.base*10)+2
         note((sleep?'晚安，做个好梦':desk?'坐在'+label+'前':'坐上了'+label)+' · 点地板起身')
       }
       if(!walk || !path.length || !state.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return arrive()

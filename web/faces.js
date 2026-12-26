@@ -46,7 +46,7 @@ const Faces = (()=>{
     return count
   }
   let serial=0
-  function draw(input) {
+  function draw(input,view) {
     const {hair:h,tone,shape,eyes,smile,specs,cheek}=normalize(input)
     const id='locks'+serial++, ink='#462833', color=colors[tone]
     const pair=s=>s+'<g transform="translate(100 0) scale(-1 1)">'+s+'</g>'
@@ -56,6 +56,18 @@ const Faces = (()=>{
     const braid='<path d="M20 49Q5 54 14 63Q6 70 16 74Q13 82 23 89L22 76Q29 71 21 65Q27 57 20 49Z"/><circle cx="18" cy="76" r="3.5" fill="#ff939e"/>'
     const knot='<path d="M19 30C-1 10 26 -3 33 16Q39 29 19 30Z"/><path d="M14 19Q17 11 25 12" stroke="#fff" opacity=".28" stroke-width="2" fill="none"/>'
     const back=h===16?pair(knot):h===17?'<path d="M46 17C42 -9 85 0 88 26S88 59 97 64Q72 66 71 36Z"/><ellipse cx="56" cy="12" rx="10" ry="6" fill="#e56a63"/>':[pair(tail),'<circle cx="51" cy="14" r="14"/>','<path d="M16 39Q15 68 10 82Q28 90 50 75Q77 90 90 82L84 39Z"/>',pair(bun),'<rect x="14" y="27" width="72" height="46" rx="15"/>',pair(braid),tail,pair('<path d="M25 29Q2 34 12 52Q2 63 13 70Q9 85 27 83Q18 76 29 68Z"/>')][h]||''
+    if(view==='rear') return `<g stroke="${ink}" stroke-width=".9" stroke-linejoin="round" fill="${lock}">
+      <defs><radialGradient id="${id}" cx=".38" cy=".24" r=".78"><stop stop-color="${color}"/>
+        <stop offset="1" stop-color="#291c30"/></radialGradient></defs>
+      <g transform="translate(50 0) scale(1.11 1.05) translate(-50 0)">${back}</g>
+      <ellipse cx="18" cy="51" rx="6" ry="8" fill="#ffccac"/>
+      <ellipse cx="82" cy="51" rx="6" ry="8" fill="#ffccac"/>
+      <path d="M15 39C15 -5 85 -5 85 39Q86 59 70 67L71 63Q64 70 49 71L52 68Q34 71 26 60L27 65Q15 57 15 39Z"/>
+      <g fill="none" stroke="#ffe3c8" opacity=".16" stroke-linecap="round">
+        <path d="M23 28Q33 14 48 16M55 16Q70 18 76 29" stroke-width="3"/>
+        <path d="M20 36Q25 21 41 20M56 20Q71 24 75 34M24 43Q25 58 37 62M77 40Q76 55 66 61"/>
+      </g>
+    </g>`
     const fringe=h===18?'M16 48Q11 9 50 8Q89 9 84 48L74 32L69 36L62 28Q52 36 39 36L44 30Q33 36 25 36Z':
       h===19?'M16 48Q10 11 50 8Q88 9 84 48Q72 40 67 25Q48 39 28 36L35 31Q24 34 16 48Z':
       h===15?'M16 45Q15 10 50 12Q85 12 84 45L74 34L67 36L61 30L52 35L48 30L40 35L32 30L27 37Z':[
