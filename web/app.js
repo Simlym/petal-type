@@ -152,7 +152,7 @@ function showPage(name, index) {
   page = name === 'song' && index == null ? 'library' : name
   memory = false
   const exercise = ['learn','water','song'].includes(page)
-  const nav = garden ? 'garden' : {water:'garden', library:'song', studio:'song'}[page] || page
+  const nav = ['learn','vocab'].includes(page) ? page : 'classroom'
   for (const panel of document.querySelectorAll('main > section')) {
     panel.hidden = panel.id !== (exercise ? 'exercise' : page)
   }
@@ -180,7 +180,7 @@ function showPage(name, index) {
   if (!exercise) {
     save()
     if (page === 'library') return library()
-    if (page === 'classroom') return Classroom.mount(garden ? 'garden' : true, garden && index?.waterBed)
+    if (page === 'classroom') return Classroom.mount(garden ? 'garden' : index === 'district' ? 'district' : true, garden && index?.waterBed)
     if (page === 'vocab') return Vocab.mount()
     if (page === 'studio') return Studio.mount()
     if (page === 'arcade') return Arcade.mount()
@@ -493,7 +493,7 @@ function library() {
   const colors = [28,197,340,149,47,315,25,248,45,88,195,348]
   const finished = songs.filter((s,i) => state.awards['song'+i]).length
   signal('选一首曲子弹给我听，或者自己写一首吧！')
-  $('#library').innerHTML = '<div class="line"><h1>我的曲库</h1><span>已弹完　' + finished + ' / ' + songs.length +
+  $('#library').innerHTML = '<div class="line"><button id="backCampus">‹ 回校园</button><h1>我的曲库</h1><span>已弹完　' + finished + ' / ' + songs.length +
     '</span><button id="openStudio">' + icon('music') + '小小作曲家 ›</button></div>' +
     '<div class="albums">' + songs.map((song,i) => {
       const savedPos = state.runs['song'+i]?.pos
@@ -507,6 +507,7 @@ function library() {
     const btn = event.target.closest('button')
     if (btn) showPage('song', +btn.dataset.song)
   }
+  $('#backCampus').onclick = () => showPage('classroom')
   $('#openStudio').onclick = () => showPage('studio')
 }
 function practiceSummary() {
@@ -771,9 +772,8 @@ function focusChanged() {
 window.addEventListener('blur', focusChanged)
 window.addEventListener('focus', focusChanged)
 document.addEventListener('visibilitychange', focusChanged)
-const home = ['song','water','studio','library','arcade','vocab','classroom'].includes(state.page) ? state.page : 'learn'
 Profiles.start(()=>{
   Learning.open(state)
   Daily.init()
-  showPage(home,state[home])
+  showPage('classroom')
 })

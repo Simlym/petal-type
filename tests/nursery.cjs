@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
@@ -15,7 +16,7 @@ async function check(browser) {
   }
   const read=()=>page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const garden=async()=>{
-    await click('nav [data-page=garden]')
+    await openActivity(page,'garden')
   }
   const fail=()=>page.evaluate(()=>{
     const write=Profiles.store.setItem
@@ -25,7 +26,7 @@ async function check(browser) {
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   await page.keyboard.type('xFJJFFJF')
   await page.reload()
-  await click('nav [data-page=garden]')
+  await openActivity(page,'garden')
   const initialLawn=await page.locator('.gardenLawn').boundingBox()
   await click('#water')
   assert.deepEqual(await page.locator('.gardenLawn').boundingBox(),initialLawn)

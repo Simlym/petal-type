@@ -49,7 +49,7 @@ window.Arcade = (() => {
     audioSettings()
     const d = state.difficulty
     signal('来场限时挑战，还是玩一局熟悉的游戏？')
-    root().innerHTML = `<div class="line"><h1>游戏乐园</h1><button id="arcade-badges">已获奖章　${GameRecords.medals().size} / 15 · 查看纪录 ›</button>
+    root().innerHTML = `<div class="line"><button id="backDistrict">‹ 回社区</button><h1>游戏中心</h1><button id="arcade-badges">已获奖章　${GameRecords.medals().size} / 15 · 查看纪录 ›</button>
       <div class="switch" aria-label="游戏难度">${levels.map((label,i) =>
         `<button data-level="${i}" aria-pressed="${i===d}">${label}</button>`).join('')}</div></div>
       ${Rush.cards(d)}
@@ -62,6 +62,7 @@ window.Arcade = (() => {
           <span class="record">${old && (!best || old>best.score) ? '历史 '+old+' 分' : best ? '★ 最好 ' + best.score + ' 分' : '开始游戏  ›'}</span>
         </button>`
       }).join('')}</div>`
+    $('#backDistrict').onclick = () => showPage('classroom','district')
     $('#arcade-badges').onclick = GameRecords.show
     root().querySelectorAll('[data-level]').forEach(btn => {
       btn.onclick = () => {

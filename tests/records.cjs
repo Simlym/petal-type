@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
@@ -27,6 +28,7 @@ async function check(browser) {
     save()
   })
   await page.reload()
+  await openActivity(page,'arcade')
   const legacy=(await read()).records
   await click('#arcade-badges')
   assert.equal(await page.locator('.legacyRecord').count(),2)
@@ -64,6 +66,7 @@ async function check(browser) {
     assert.match(await text('#arcade-badges'),/3\s*\/\s*15/)
   }
   await page.reload()
+  await openActivity(page,'arcade')
   const before=await read()
   assert.deepEqual(before.records,legacy)
   for(const subject of ['letters','en','zh']) {
@@ -93,6 +96,7 @@ async function check(browser) {
   assert.deepEqual(current.gameRecords['rally0.en'].best,before.gameRecords['rally0.en'].best)
   assert.equal(current.gameRecords['rally0.en'].last.won,false)
   await page.reload()
+  await openActivity(page,'arcade')
   await click('#arcade-badges')
   await click('.recordFilters button:nth-child(2)')
   await page.selectOption('.recordFilters select','fastest')
@@ -103,7 +107,7 @@ async function check(browser) {
   await page.locator('#profiles button').filter({hasText:'新朋友'}).click()
   await page.fill('#profiles input','小星')
   await enter('创建并进入')
-  await click('[data-page=arcade]')
+  await openActivity(page,'arcade')
   assert.deepEqual((await read()).gameRecords,{})
   assert.equal((await totals()).attempts,0)
   await page.evaluate(()=>GameRecords.finish({art:'sky',d:0,subject:'letters',score:80,correct:10,attempts:11,elapsed:8000},true))

@@ -62,6 +62,7 @@ async function check(browser) {
   await page.keyboard.type('xdog')
   assert.equal(await page.textContent('#passKeys .target'),'␣')
   await page.reload()
+  await page.click('nav [data-page=vocab]')
   await click('#v-passage')
   assert.equal(await page.textContent('#passKeys .target'),'␣')
   await page.keyboard.type(' cat')

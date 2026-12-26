@@ -8,7 +8,7 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
 .nurseryHead span{margin-left:auto;border-radius:2em;padding:.4em 1em;background:#ffe6a8}
 .nursery button,.flowerSend select{background:#fffaf0;border:1px solid #d9a36d;padding:.5em .9em;color:#724021;border-radius:1em;box-shadow:0 3px #c89565}
 .nursery button:disabled{cursor:default;color:#906847}
-.nursery button:hover:enabled{outline:2px solid #bc8050;background:#ffebc7}
+.nursery button:where(:not(.mapSign)):hover:enabled{outline:2px solid #bc8050;background:#ffebc7}
 .gardenTabs{margin:.8em 0 1em}
 .gardenTabs button{flex:1}
 .nursery :is(.gardenTabs button[aria-pressed=true],dialog #leaveGarden,#sendBloom:enabled){background:#19765e;color:white;box-shadow:0 3px #105643;border-color:#15664f}

@@ -106,12 +106,11 @@ const Campus = (() => {
     }
     function bar(title,id) {
       return `<div class="classTabs campusBar"><button id="campusHome">‹ 地图</button>
-        ${id==null?`<strong>${title}</strong>`:sceneTabs(id,title)}${id==='closet'?'<button id="catwalk">时装秀</button><button id="groupPhoto">拍照合影</button>':''}<button id="manage">管理名单</button></div>`
+        ${id==null?`<strong>${title}</strong>`:sceneTabs(id,title)}${id==='closet'?'<button id="catwalk">时装秀</button><button id="groupPhoto">拍照合影</button>':''}</div>`
     }
     function bind() {
       bindTabs()
       $('#campusHome').onclick=map
-      $('#manage').onclick=()=>edit(data)
     }
     let pet,viewportObserver
     function stopPet() {
@@ -132,8 +131,6 @@ const Campus = (() => {
         if(dailyPanel.matches(':popover-open')) dailyPanel.hidePopover()
         bar.dataset.scene=scenes[index]
         bar.querySelector('strong').textContent=['我的花园','快乐校园','成长社区'][index]
-        for(const tab of document.querySelectorAll('nav [data-page]'))
-          tab.setAttribute('aria-pressed',String(tab.dataset.page===(index===0?'garden':'classroom')))
       }
       const slide=index=>vista.scrollTo({left:index*vista.clientWidth,
         behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('still')?'instant':'smooth'})
@@ -249,6 +246,7 @@ const Campus = (() => {
         </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
+          <button class="landmark venue" id="musicHouse" style="--x:69.3%;--y:32.5%;--area:#546297"><span>音乐小屋</span></button>
         </div>
         <button class="mapSign west" id="toGarden"><b>去花园</b></button>
         <button class="mapSign east" id="returnDistrict"><b>去社区</b></button>
@@ -259,9 +257,13 @@ const Campus = (() => {
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
         </section></div>
-        <section class="district" aria-label="成长社区"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div></section></div>`
+        <section class="district" aria-label="成长社区"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div>
+          <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" src="art/game-center.png" alt=""><span>游戏中心</span></button>
+        </section></div>`
       connectMap(streetPosition,garden,waterBed)
       bindTrips()
+      $('#musicHouse').onclick=()=>showPage('song')
+      $('#gameBuilding').onclick=()=>showPage('arcade')
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
       $('#openLife').onclick=()=>life().hub()

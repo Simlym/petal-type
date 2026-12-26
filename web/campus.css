@@ -14,10 +14,9 @@
 .mapBar button{font-size:.92em}
 .mapBar #manage{font-size:.8em}
 .mapBar #decorate,.mapBar #manage{margin-left:0}
-.mapBar:not([data-scene="school"]) :is(#openLife,#decorate,#openReport,#showTasks,.schoolGroup),
+.mapBar:not([data-scene="school"]) :is(#openLife,#decorate,#openReport,#showTasks,#manage,.schoolGroup),
 .mapBar:not([data-scene="district"]) :is(#districtHome,.districtInfo),
-.mapBar:not([data-scene="garden"]) .gardenSummary,
-.mapBar[data-scene="garden"] :is(.schoolGroup,#manage){display:none}
+.mapBar:not([data-scene="garden"]) .gardenSummary{display:none}
 .mapBar #districtHome{background:#227d68;color:white;box-shadow:inset 0 -3px #17634e}
 .mapBar .gardenSummary{color:#366544;font-weight:bold}
 .mapBar #showTasks{anchor-name:--taskButton;background:#ffea9f;color:#804720}
@@ -45,6 +44,13 @@
 .campusMap .weather i{font-size:min(1.15cqw,2vh)}
 .landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(14px,min(1.65cqw,3.2cqh),28px);white-space:nowrap}
 .landmark span{position:relative;display:flex;align-items:center;gap:.5em;border-radius:1.25em;padding:.35em .92em;color:var(--area);background:linear-gradient(#fffffa,#fff4d8);border:.14em solid var(--area);font-weight:bold;line-height:1.4;box-shadow:0 .16em #704529,0 .3em .54em #57321d55;transition:transform .18s}
+.venue img{position:absolute;left:50%;bottom:57%;translate:-50% 0;width:min(15cqw,27cqh);filter:drop-shadow(0 .25em .18em #53330f55)}
+/* The music house is painted into the panorama. Keep its hit area above the sign. */
+#musicHouse{font-size:min(1.5cqw,2.9cqh)}
+#musicHouse span{padding:.22em .55em}
+#musicHouse::before{content:"";position:absolute;left:50%;bottom:50%;translate:-50% 0;width:10cqw;height:12cqh}
+#gameBuilding img{width:min(16cqw,29cqh)}
+.venue:hover img{filter:drop-shadow(0 .25em .18em #53330f55) brightness(1.08)}
 .landmark:hover{background:none}
 .landmark:is(:hover,:focus-visible) span,.landmark.school span{background:var(--area);border-color:#fffce9;color:white}
 .landmark:hover span{transform:translateY(-.2em)}

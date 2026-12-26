@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 // Capture the three interface images used in README.md.
 // Run with Node + Playwright. Set CHROMIUM_PATH to override browser detection.
 const fs = require('node:fs')
@@ -46,6 +47,7 @@ async function main() {
     await page.clock.pauseAt(new Date(start + 60000))
     await page.goto('https://test.local/')
 
+    await openActivity(page,'learn')
     const firstKeys = await page.evaluate(() => lessons[0].keys.slice(0, 3).toLowerCase())
     await page.keyboard.type(firstKeys)
     await page.screenshot({path: path.join(output, 'typing.png'), fullPage: true})
@@ -55,7 +57,7 @@ async function main() {
     await page.keyboard.type(answer.slice(0, Math.min(3, answer.length - 1)).toLowerCase())
     await page.screenshot({path: path.join(output, 'vocabulary.png'), fullPage: true})
 
-    await page.click('nav [data-page="arcade"]')
+    await openActivity(page,'arcade')
     await page.click('[data-game="3"]')
     await page.click('#launch')
     await page.clock.runFor(3200)

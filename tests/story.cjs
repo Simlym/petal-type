@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 // Run with Node + Playwright, optionally set CHROMIUM_PATH.
 const assert = require('node:assert/strict')
 const {chromium} = require('playwright')
@@ -123,7 +124,7 @@ async function check(browser) {
     }
     await page.setViewportSize({width:900,height:650})
   }
-  await click('nav [data-page=arcade]')
+  await openActivity(page,'arcade')
   await enter()
   await checkEdges('.story-map')
   assert.equal(await page.locator('[data-stage]:disabled').count(),9)
@@ -292,7 +293,7 @@ async function check(browser) {
   }
   // In a fully unlocked profile all six chapter tracks should be reachable.
   await page.evaluate(()=>{ state.storyStars=Array(60).fill(3); state.animate=false; state.music=true; save() })
-  await click('nav [data-page=arcade]')
+  await openActivity(page,'arcade')
   await enter()
   for (let i=0;i<6;i++) {
     await click('[data-chapter="'+i+'"]')

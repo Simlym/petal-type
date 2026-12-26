@@ -105,7 +105,7 @@ const Classroom = (() => {
     if(Faces.separate(people)) saveClass(data)
     campus=Campus.open({root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
-    if(home) campus.map({garden:home==='garden',waterBed})
+    if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
   }
   function leave() {
@@ -213,8 +213,7 @@ const Classroom = (() => {
     root.innerHTML = `<div class="classTabs">
       <button id="campusHome">‹ 地图</button>
       ${[...modes].map(([i,m])=>`<button data-mode="${i}" aria-pressed="${mode===i}">${m}${i===3?'　'+lit+'/'+people.length:''}</button>`).join('')}
-      <button id="arrange">调座位</button>
-      <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>`+content
+      <button id="arrange">调座位</button></div>`+content
     campus.bind()
     $('#arrange').onclick=()=>campus.arrange(start)
     root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode))

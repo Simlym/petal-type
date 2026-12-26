@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 // Run with Node + Playwright. Set CHROMIUM_PATH to use a system browser.
 const assert = require('node:assert/strict')
 const path = require('node:path')
@@ -65,6 +66,7 @@ async function check(browser) {
     await select('#vocab','group','')
     await select('#vocab','group',unit)
     await page.reload()
+    await page.click('nav [data-page=vocab]')
     assert.equal(await text('#v-answer'),first)
     assert.equal(await text('#v-answer .done'),first[0])
     await click('#v-mode')
@@ -96,7 +98,7 @@ async function check(browser) {
     await click('#v-next')
   }
 
-  await click('nav [data-page="arcade"]')
+  await openActivity(page,'arcade')
   for (const [subject,items] of Object.entries(groups)) {
     for (const game of [3,4]) {
       await click('[data-game="'+game+'"]')

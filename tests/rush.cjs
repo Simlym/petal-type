@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 // Run with Node + Playwright. Set CHROMIUM_PATH to use a system browser.
 const assert = require('node:assert/strict')
 const path = require('node:path')
@@ -37,7 +38,7 @@ async function check(browser) {
     assert.equal((await text('#arcade-badges')).replace(/\s/g, '').match(/\d+\/\d+/)?.[0], n + '/15')
   }
   await page.goto('https://test.local/')
-  await click('nav [data-page="arcade"]')
+  await openActivity(page,'arcade')
   await badges(0)
 
   async function launch(space = false) {
@@ -145,6 +146,7 @@ async function check(browser) {
     }
   }
   await page.reload()
+  await openActivity(page,'arcade')
   await badges(6)
   assert.equal(await attr('[data-level][aria-pressed=true]', 'data-level'), '2')
   await enter(3)

@@ -10,7 +10,21 @@ async function check(browser) {
   page.setDefaultTimeout(4000)
   const click=s=>page.click(s)
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
-  await click('nav [data-page=classroom]')
+  assert.deepEqual(await page.locator('nav button').allTextContents(),['快乐校园','打字闯关','词语练习'])
+  const house=await page.locator('#musicHouse').boundingBox()
+  const campus=await page.locator('.campusMap').boundingBox()
+  await page.mouse.click(house.x+house.width/2,house.y+house.height/2-campus.height*.07)
+  await click('#backCampus')
+  await click('#returnDistrict')
+  await page.waitForSelector('.mapBar[data-scene=district]')
+  assert.equal(await page.isVisible('#manage'),false)
+  await click('#gameBuilding img')
+  await click('#backDistrict')
+  await page.waitForSelector('.mapBar[data-scene=district]')
+  await click('#backSchool')
+  await page.waitForSelector('.mapBar[data-scene=school]')
+  assert.equal(await page.isVisible('#manage'),true)
+  await page.reload()
   const groups={'教学楼':[0],'图书馆':[8,10,15,11],'操场':[5,6,16],'校门口':[4,9,7],
     '生活小屋':['closet',14],'食堂':[13,12]}
   const openPlace=name=>page.locator('.landmark').filter({hasText:name}).click()
@@ -19,8 +33,8 @@ async function check(browser) {
     16:'.outingChoices',cottage:'.myRoom',closet:'#wearer'}
   const ids=async selector=>page.locator(selector).evaluateAll(buttons=>buttons.map(b=>b.dataset.trip))
   const expected=Object.keys(places).sort()
-  assert.equal(await page.locator('.landmark').count(),6)
-  assert.deepEqual(await page.locator('.landmark span').allTextContents(),Object.keys(groups))
+  assert.equal(await page.locator('.campusMap .landmark').count(),7)
+  assert.deepEqual(await page.locator('.campusMap .landmark span').allTextContents(),[...Object.keys(groups),"音乐小屋"])
   assert.deepEqual(await ids('.campusMap [data-trip]'),Object.values(groups).map(g=>String(g[0])))
   for(const [width,height] of [[900,610],[900,850],[900,960],[1200,800],[1920,1009],[2560,1080]]) {
     await page.setViewportSize({width,height})
@@ -40,8 +54,9 @@ async function check(browser) {
         const r=b.getBoundingClientRect()
         const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
         if(!b.contains(hit) || r.left<rect.left || r.right>rect.right || r.top<rect.top || r.bottom>rect.bottom) bad.push(b.textContent)
-        const building=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2-rect.height*.13)
-        if(building.closest('.landmark')) bad.push('building click: '+b.textContent)
+        const music=b.closest('#musicHouse')
+        const building=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2-rect.height*(music ? .07 : .13))
+        if(building.closest('.landmark')!==music) bad.push('building click: '+b.textContent)
       }
       return bad
     })
@@ -55,6 +70,7 @@ async function check(browser) {
     await click('#campusHome')
   }
   await page.setViewportSize({width:900,height:610})
+  await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===innerWidth)
   await click('.patPal')
   assert.match(await page.textContent('.patPal span'),/喵/)
   const start=await page.locator('.patPal').boundingBox()
@@ -112,7 +128,7 @@ async function check(browser) {
   await page.waitForSelector('.album')
   await click('#campusHome')
   assert.deepEqual(errors,[])
-  console.log('Passed map and classroom alignment, six locations, unique activity assignments, directory and navigation.')
+  console.log('Passed map and classroom alignment, seven locations, unique activity assignments, directory and navigation.')
 }
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})

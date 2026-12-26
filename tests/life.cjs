@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
@@ -74,7 +75,7 @@ async function check(browser) {
   }
   const {drops,coins}=(await read()).life
   assert.equal(drops,9)
-  await click('nav [data-page=garden]')
+  await openActivity(page,'garden')
   await click('[data-sow="0"]')
   await click('[data-seed="0"]')
   for(let n=1;n<=4;n++) {

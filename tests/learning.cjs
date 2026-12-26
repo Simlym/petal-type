@@ -1,3 +1,4 @@
+const openActivity = require('./open-activity.cjs')
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
@@ -32,16 +33,19 @@ async function check(browser) {
     return School.pool()[run.words[0]].keys
   })
   await page.reload()
+  await openActivity(page,'learn')
   const start=await read()
   assert.equal(start.general.items['key/Z'].weight,4)
   assert.equal(start.general.items['en/'+word].weight,2)
   assert.equal(start.campus.items['sound/CHUANG'].weight,3)
   assert.equal(start.campus.items['question/math/1/+:12:7'].weight,2)
   await page.reload()
+  await openActivity(page,'learn')
   assert.deepEqual(await read(),start)
   const first=await page.evaluate(()=>task.keys[0])
   await type('xx')
   await page.reload()
+  await openActivity(page,'learn')
   await type(first)
   const data=await read()
   const hits=data.general.recent
@@ -85,7 +89,7 @@ async function check(browser) {
       if (!Learning.wordScore({keys:'QUIZ'})) throw Error('campus key not shared')
     } finally { Date.now=clock }
   })
-  await click('[data-page=arcade]')
+  await openActivity(page,'arcade')
   await click('[data-game="0"]')
   await type('z')
   const ambiguous=(await read()).general.recent.at(-1)
