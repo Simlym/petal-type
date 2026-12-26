@@ -41,27 +41,33 @@ window.Arcade = (() => {
     return deck
   }
   let round, frame, lastTime
-  const cover = [`<div class="trio">${star}${star}${star}</div>`,
-    `<div class="lily">${frog}</div><img src="icon.svg" alt="">`,
-    `<div class="courier">${cat}${letter}</div>`]
   function mount() {
     leave()
     audioSettings()
     const d = state.difficulty
-    signal('来场限时挑战，还是玩一局熟悉的游戏？')
-    root().innerHTML = `<div class="line"><button id="backDistrict">‹ 回社区</button><h1>游戏中心</h1><button id="arcade-badges">已获奖章　${GameRecords.medals().size} / 15 · 查看纪录 ›</button>
-      <div class="switch" aria-label="游戏难度">${levels.map((label,i) =>
-        `<button data-level="${i}" aria-pressed="${i===d}">${label}</button>`).join('')}</div></div>
-      ${Rush.cards(d)}
-      <div class="games">${games.map((g,i) => {
-        const best = GameRecords.best(g.art,d)
-        const old = state.records[g.art+d]
+    const medals = GameRecords.medals()
+    // Left to right, matching the five painted machines.
+    const machines = [...games, ...Rush.cabinets(d)]
+    root().innerHTML = `<div class="arcadeRoom">
+      <div class="arcadeBar">
+        <button id="backDistrict">‹ 回社区</button><h1>游戏中心</h1>
+        <div class="switch" role="group" aria-label="游戏难度">${levels.map((label,i) =>
+          `<button data-level="${i}" aria-pressed="${i===d}">${label}</button>`).join('')}</div>
+        <button id="arcade-badges">🏆 奖章 ${medals.size} / 15 · 查看纪录 ›</button>
+      </div>
+      <div class="cabinets">${machines.map(({name,art,modes,hint},i) => {
+        const best = GameRecords.best(art,d)
+        const old = state.records[art+d]
+        const label = GameRecords.labels[School.mode()]
+        const record = modes
+          ? old && (!best || old>best.score) ? '历史 '+old+' 分' : best ? '最好 '+best.score+' 分' : '开始游戏 ›'
+          : best ? label+' ★ '+best.speed+' 键/分' : old ? '历史 '+old+' 键/分' : label+'挑战 ›'
         return `<button data-game="${i}">
-          <span class="scene ${g.art}">${cover[i]}</span>
-          <b>${g.name}</b><small>${g.modes[d]}</small>
-          <span class="record">${old && (!best || old>best.score) ? '历史 '+old+' 分' : best ? '★ 最好 ' + best.score + ' 分' : '开始游戏  ›'}</span>
+          <b>${medals.has(art+d) ? '🏅' : ''}${name}</b>
+          <span class="machineInfo"><small>${modes ? modes[d] : hint}</small>
+            <span class="record">${record}</span></span>
         </button>`
-      }).join('')}</div>`
+      }).join('')}</div></div>`
     $('#backDistrict').onclick = () => showPage('classroom','district')
     $('#arcade-badges').onclick = GameRecords.show
     root().querySelectorAll('[data-level]').forEach(btn => {
@@ -69,6 +75,7 @@ window.Arcade = (() => {
         state.difficulty = +btn.dataset.level
         save()
         mount()
+        root().querySelector('[data-level][aria-pressed=true]').focus({preventScroll:true})
       }
     })
     root().querySelectorAll('[data-game]').forEach(btn => btn.onclick = () => start(+btn.dataset.game))

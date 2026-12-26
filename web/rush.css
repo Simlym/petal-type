@@ -1,36 +1,11 @@
-/* Speed challenges share the existing arcade and keep its three practice games. */
-.sprints {display:grid;grid-template-columns:1fr 1fr;gap:2.2%;margin-top:calc(2.4 * var(--u))}
-.sprints button {border:2px solid #397691;box-shadow:0 4px #95cfdb,0 6px #397691;border-radius:18px;background:#e9f8ff;overflow:hidden;gap:0;text-align:left}
-.sprints button+button {background:#fff2de;border-color:#a26142;box-shadow:0 4px #efc896,0 6px #a26142}
-.sprints button:hover {transform:translateY(-3px);filter:brightness(1.035)}
-.sprints button:active {transform:translateY(2px)}
-.rush-cover,.terrain {position:relative;background-size:100% 100%;overflow:hidden}
-.rush-cover {width:50%;height:calc(21 * var(--u));border-right:2px solid #47341f36}
-.rally.rush-cover,.rally .terrain {background-image:url(art/rally.svg)}
-.orchard.rush-cover,.orchard .terrain {background-image:url(art/orchard.svg)}
-.rush-cover img,.brief-picture img {display:block;position:absolute;filter:drop-shadow(0 3px 0 #3c302e40)}
+.terrain {position:relative;background-size:100% 100%;overflow:hidden}
+.rally .terrain {background-image:url(art/rally.webp)}
+.orchard .terrain {background-image:url(art/orchard.webp)}
+.brief-picture img {display:block;position:absolute;filter:drop-shadow(0 3px 0 #3c302e40)}
 .tiny-rival {width:42%;top:15%;left:9%}
 .main-racer {width:70%;right:5%;bottom:10%}
 .flower-hero {width:56%;bottom:10%;left:4%}
 .bug-guest {width:38%;right:3%;top:12%}
-.sprint-intro {width:50%;display:flex;align-items:flex-start;flex-direction:column;gap:calc(1.1 * var(--u));padding-left:4.6%}
-.sprint-intro b {font-size:clamp(19px,2.95vh,29px)}
-.sprint-intro small {font-size:clamp(13px,1.72vh,17px);color:#725b4a}
-.rush-link {background:#b7e8fd;border:1.5px solid #6db8db;box-shadow:0 2px #6db8db;padding:.36em .95em;border-radius:11px;color:#265778;font-size:clamp(14px,1.94vh,19px)}
-.sprints button+button .rush-link {background:#ffdb88;color:#713c1d;border-color:#d99551;box-shadow:0 2px #d99551}
-.sprints + .games {margin-top:calc(2.6 * var(--u))}
-.sprints + .games button {padding-bottom:calc(1.25 * var(--u))}
-.sprints + .games .scene {height:calc(13 * var(--u))}
-.sprints + .games b {font-size:clamp(16px,2.28vh,23px);margin:.35em 0 .1em}
-.sprints + .games small {font-size:clamp(13px,1.7vh,17px)}
-.sprints + .games .record {font-size:clamp(13px,1.7vh,17px);padding:.25em 1.2em;margin-top:.45em}
-.sprints + .games .courier img {height:83%;width:auto}
-.sprints + .games .courier .envelope {height:37%;width:auto;right:27%}
-.sprints + .games .froggie {height:75%;width:auto}
-.sprints + .games .lily:before {width:47%}
-.sprints + .games .trio .star-shape {height:80%;top:9%}
-.sprints + .games .trio .star-shape:first-child {height:43%;top:43%}
-.sprints + .games .trio .star-shape:last-child {height:48%;top:15%}
 .rush-best,#standing {font-weight:bold;color:#427448;margin-left:auto;font-size:clamp(15px,2vh,20px)}
 #rush-book {margin:calc(2.4 * var(--u)) 0}
 .brief {display:flex;border-radius:19px;overflow:hidden;border:2px solid #dbc7a4;background:#fff6e3;align-items:center}
@@ -92,16 +67,11 @@
 .recap div {border:2px solid #e9ddbf;border-radius:14px;width:20%;background:#fff6dd;padding:1.42vh 0;font-weight:bold;color:#85654e}
 .recap b {display:block;font-size:clamp(20px,3vh,32px);color:#4c7133}
 @media(max-height:660px) {
-  .sprints + .games .scene {height:11.4vh}
-  .sprints .rush-cover {height:19.5vh}
-  .sprints + .games .record {margin-top:.26em}
-  .sprints + .games {margin-top:2.45vh}
   #rush-book {margin:1.65vh 0}
   .brief-picture {height:26vh}
   .launch-row {margin-top:2.5vh}
   .instructions {font-size:14px}
   .game-top {gap:8px}
-  .rush-link {padding:.22em .75em}
 }
 @media(max-aspect-ratio:1/1) {
   #race-keys b {font-size:3vw}
@@ -110,3 +80,8 @@
   .bug-tag small {max-width:11vw}
   .kart {width:11.8vw}
 }
+.rally .rush-track::before,.rally .rush-track::after {
+  content:"";position:absolute;inset:47% 0 auto;height:1.3%;
+  background:repeating-linear-gradient(90deg,#fff9ddbf 0 4%,transparent 4% 7%)
+}
+.rally .rush-track::after {top:69%}

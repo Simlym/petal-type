@@ -28,22 +28,11 @@ window.Rush = (() => {
   let game, frame
 
   const cover = () => StoryArt.defs + StoryArt.sprite(0) + StoryArt.sprite(8)
-  function cards(d) {
-    const art = [
-      sprite('kart-rabbit','tiny-rival') + sprite('kart-cat','main-racer'),
-      cover()
-    ]
-    return '<div class="sprints">' + titles.map((title,g) => {
-      const best = GameRecords.best(kinds[g],d)
-      const label = GameRecords.labels[School.mode()]
-      const old = state.records[kinds[g]+d]
-      return `<button data-game="${3+g}">
-        <span class="rush-cover ${kinds[g]}">${art[g]}</span>
-        <span class="sprint-intro"><b>${title}</b>
-        <small>${g ? '快速挑战 · 绘本冒险' : '30 秒争冠 · '+paceFor(g,d)+' 键/分'}</small>
-        <span class="rush-link">${best ? label+' ★ ' + best.speed + ' 键/分' : old ? '历史 '+old+' 键/分' : label+'挑战'} ›</span></span>
-      </button>`
-    }).join('') + '</div>'
+  function cabinets(d) {
+    return titles.map((name,g) => ({
+      name, art:kinds[g],
+      hint:g ? '快速挑战 · 绘本冒险' : '30 秒争冠 · '+paceFor(g,d)+' 键/分'
+    }))
   }
 
   function leave() {
@@ -514,5 +503,5 @@ window.Rush = (() => {
     $('#replay').onclick = () => open(g,d,lobby)
     if ($('#push')) $('#push').onclick = () => { open(g,d,lobby); setPace(6) }
   }
-  return {active,theme,cards,open,key,leave,pause,togglePause}
+  return {active,theme,cabinets,open,key,leave,pause,togglePause}
 })()
