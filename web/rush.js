@@ -2,10 +2,8 @@
 // keystroke advance the simulation to that instant, even between frames.
 window.Rush = (() => {
   'use strict'
-  const titles = ['海风赛车','花园保卫战']
-  const kinds = ['rally','orchard']
-  const levels = ['轻松','进阶','高手']
-  const paceFor = (g,d) => state.paces[kinds[g]+d] || (d+1)*30
+  const {levels} = ArcadeCatalog
+  const paceFor = (art,d) => state.paces[art+d] || (d+1)*30
   const sprite = (name, cls='') => `<img class="${cls}" src="art/${name}.svg" alt="">`
   const root = () => document.getElementById('rush')
   const active = () => !!game
@@ -28,22 +26,15 @@ window.Rush = (() => {
   let game, frame
 
   const cover = () => StoryArt.defs + StoryArt.sprite(0) + StoryArt.sprite(8)
-  function cabinets(d) {
-    return titles.map((name,g) => ({
-      name, art:kinds[g],
-      hint:g ? '快速挑战 · 绘本冒险' : '30 秒争冠 · '+paceFor(g,d)+' 键/分'
-    }))
-  }
-
   function leave() {
     cancelAnimationFrame(frame)
     game = null
   }
 
-  function open(g, d, lobby) {
+  function open(art, d, lobby) {
     leave()
-    const art = kinds[g]
-    game = {g,d,lobby,art,id:art+d,pace:paceFor(g,d),phase:'ready',
+    const g = art==='orchard'
+    game = {g,d,lobby,art,id:art+d,pace:paceFor(art,d),phase:'ready',
       correct:0, attempts:0, streak:0, longest:0, elapsed:0, cue:null}
     const car = !g
     audioSettings()
@@ -51,7 +42,7 @@ window.Rush = (() => {
       '三条小路都要守住哦！先找亮着黄箭头的小虫。')
     $('#arcade').innerHTML = `<div id="rush" class="${art}" data-phase="ready">
       <div class="line game-top">
-        <button class="pick" id="lobby">‹ 返回</button><h1>${titles[g]}</h1><small>${levels[d]}</small>
+        <button class="pick" id="lobby">‹ 返回</button><h1>${ArcadeCatalog.get(game.art).name}</h1><small>${levels[d]}</small>
         ${car?'':'<button id="adventure">绘本冒险 ›</button>'}<span class="rush-best"></span>
       </div>
       <div id="rush-book"></div>
@@ -73,7 +64,7 @@ window.Rush = (() => {
     $('#lobby').onclick = lobby
     if (g) $('#adventure').onclick = () => {
       leave()
-      GardenStory.open(() => open(g,d,lobby))
+      GardenStory.open(() => open(art,d,lobby))
     }
     $('#launch').onclick = launch
     $('#slower').onclick = () => setPace(-6)
@@ -120,7 +111,7 @@ window.Rush = (() => {
     if (game.subject !== 'letters' && !game.items.length) return signal('请换一个有词语的分组。')
     const {g,d,lobby} = game
     root().innerHTML = `<div class="line game-top">
-        <button class="pick" id="lobby">‹ 返回</button><h1>${titles[g]}</h1><small>${levels[d]}</small>
+        <button class="pick" id="lobby">‹ 返回</button><h1>${ArcadeCatalog.get(game.art).name}</h1><small>${levels[d]}</small>
         <span id="standing"></span><span id="clock"></span>
         <button class="circle" id="pause" aria-label="暂停" title="暂停游戏（Esc）">${pauseIcon}</button>
       </div>
@@ -479,7 +470,7 @@ window.Rush = (() => {
   function finish(reached, title, detail) {
     phase('result')
     cancelAnimationFrame(frame)
-    const {g,d,lobby,pace,longest} = game
+    const {art,g,d,lobby,pace,longest} = game
     const win = reached && PracticeStats.qualified(game)
     root().dataset.win = String(win)
     Learning.finishClock(game.elapsed-(game.lastInput||0))
@@ -500,8 +491,8 @@ window.Rush = (() => {
       <div class="choices"><button id="lobby">换个游戏</button><button class="primary" id="replay">再试一次</button>
       ${win && pace<180 ? '<button id="push">加速 6 键/分</button>' : ''}</div></div>`
     $('#lobby').onclick = lobby
-    $('#replay').onclick = () => open(g,d,lobby)
-    if ($('#push')) $('#push').onclick = () => { open(g,d,lobby); setPace(6) }
+    $('#replay').onclick = () => open(art,d,lobby)
+    if ($('#push')) $('#push').onclick = () => { open(art,d,lobby); setPace(6) }
   }
-  return {active,theme,cabinets,open,key,leave,pause,togglePause}
+  return {active,theme,paceFor,open,key,leave,pause,togglePause}
 })()

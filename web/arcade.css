@@ -1,8 +1,5 @@
 #arcade {--u:var(--unit)}
 .scene {width:100%;height:100%;display:block;position:relative;overflow:hidden;background-size:100% 100%}
-.sky {background-image:url('art/sky.webp')}
-.pond {background-image:url('art/pond.webp')}
-.road {background-image:url('art/road.webp')}
 .star-shape,.froggie,.envelope {width:100%;height:100%;stroke:#733e26}
 .star-shape {stroke:#a56127;filter:drop-shadow(0 3px #ce7c26) drop-shadow(0 0 7px #fff2a566)}
 .froggie {stroke:#394e1c;stroke-width:1.55}
@@ -62,7 +59,7 @@
 body[data-page=arcade]:not(.story-open) {background:#ffedcc;isolation:isolate}
 body[data-page=arcade]:not(.story-open)::before {
   content:"";position:fixed;inset:var(--header) 0 0;z-index:-1;
-  background:linear-gradient(#fff2d888,#ffe8bf99),url(art/arcade-room.webp) center/cover;filter:blur(6px)
+  background:linear-gradient(#fff2d888,#ffe8bf99),url(art/arcade/room.webp) center/cover;filter:blur(6px)
 }
 body[data-page=arcade]:has(.arcadeRoom) .friend {display:none}
 body[data-page=arcade]:has(.arcadeRoom) main {
@@ -73,7 +70,7 @@ body[data-page=arcade]:has(.arcadeRoom) main {
   padding:0;border:none;border-radius:0;box-shadow:0 0 24px #663d2240
 }
 .arcadeRoom {
-  position:relative;height:100%;background:url(art/arcade-room.webp) center/100% 100%;
+  position:relative;height:100%;background:url(art/arcade/room.webp) center/100% 100%;
   font-size:clamp(14px,min(1.55vw,2.85vh),28px)
 }
 .arcadeBar {
@@ -89,19 +86,50 @@ body[data-page=arcade]:has(.arcadeRoom) main {
 .arcadeBar .switch button {font-size:1em;border-radius:2em;padding:.32em 1em}
 .arcadeBar .switch [aria-pressed=true] {background:#21665f;color:white}
 .arcadeBar>button:hover {background:#ffe3a0}
-.cabinets {position:absolute;inset:16% 3.3% 7%;display:grid;grid-template-columns:repeat(5,1fr)}
-.cabinets button {position:relative;align-items:flex-end;--trim:#654795;background:transparent}
-.cabinets button:nth-child(2) {--trim:#326d36}
-.cabinets button:nth-child(3) {--trim:#a33821}
-.cabinets button:nth-child(4) {--trim:#145f89}
-.cabinets button:nth-child(5) {--trim:#84420b}
+.arcadeWindow {
+  position:absolute;inset:13% 3% 40%;border:clamp(5px,.7vw,14px) solid #b57238;
+  border-radius:1.2em 1.2em .25em .25em;overflow:hidden;
+  box-shadow:0 0 0 3px #8d502a,0 .55em #f4bd76,0 .75em #91532e,0 .98em .5em #71341255;
+  background:#9bdaee
+}
+.arcadeWindow::before,.arcadeWindow::after {content:"";position:absolute;inset:0}
+.arcadeWindow::before {
+  background:var(--community-view,url(art/arcade/view.webp)) center 51%/100% 100% no-repeat;
+  filter:var(--community-light,saturate(.77) brightness(1.05));opacity:.89
+}
+.arcadeWindow::after {
+  background:linear-gradient(116deg,#fff4,transparent 36%),
+    repeating-linear-gradient(90deg,transparent 0 calc(20% - 5px),#945627 calc(20% - 5px),#efb06b calc(20% - 3px),#b0733c 20%);
+  box-shadow:inset 0 4px 12px #60301f55
+}
+.cabinets {
+  position:absolute;inset:27% 3.3% 5%;display:flex;justify-content:safe center;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x
+}
+.cabinets button {
+  position:relative;flex:0 0 20%;min-width:0;align-items:flex-end;
+  padding-bottom:.55em;background:transparent;outline-offset:-5px
+}
+.cabinets img {
+  position:absolute;top:1%;height:81%;width:100%;object-fit:contain;object-position:bottom;
+  filter:drop-shadow(0 .28em .16em #56281760);pointer-events:none
+}
+.cabinets button:is(:hover,:focus-visible) img {filter:drop-shadow(0 0 .45em #fff199) brightness(1.06)}
+.machinePrev,.machineNext {
+  position:absolute;top:53%;background:#fff6d8;color:#733e20;
+  width:1.4em;height:1.6em;font-size:1.65em;border:2px solid #875330;
+  box-shadow:0 .1em #875330;border-radius:1em
+}
+.machinePrev {left:.4%}
+.machineNext {right:.4%}
+.machinePrev:disabled,.machineNext:disabled {opacity:.5;cursor:default}
 .cabinets b {
   background:linear-gradient(#fffef0,#ffe4ae);color:var(--trim);border:2px solid var(--trim);
   padding:.42em .65em;border-radius:1.5em;box-shadow:0 3px var(--trim),0 6px 8px #68361c4a;
   white-space:nowrap;transition:transform .16s
 }
 .machineInfo {
-  position:absolute;top:22%;width:89%;height:27%;background:#1e1933ed;color:white;
+  position:absolute;top:27%;width:89%;height:27%;background:#1e1933ed;color:white;
   display:flex;flex-direction:column;justify-content:center;gap:.35em;border-radius:.85em;
   border:2px solid #ffe59d;opacity:0;transition:opacity .16s;line-height:1.25;pointer-events:none
 }

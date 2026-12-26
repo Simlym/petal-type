@@ -1,15 +1,7 @@
 // A round belongs to its screen. Only records and difficulty survive leaving it.
 window.Arcade = (() => {
   'use strict'
-  const levels = ['轻松', '进阶', '高手']
-  const games = [
-    {art:'sky', name:'星星接住啦', unit:'颗星', goals:[10,16,24],
-      line:'按下星星里的字母，接住它！', modes:['中排 4 键 · 星星会等你','中排字母 · 慢速下落','26 个字母 · 快速下落']},
-    {art:'pond', name:'青蛙跳荷叶', unit:'朵花', goals:[3,4,5],
-      line:'按相邻荷叶的字母，去采花！', modes:['9 片荷叶 · 采 3 朵花','12 片荷叶 · 采 4 朵花','15 片荷叶 · 采 5 朵花']},
-    {art:'road', name:'小猫快递员', unit:'封信', goals:[4,5,6],
-      line:'拼出信封上的词，送信到家！', modes:['英文短词 · 4 封信','中文拼音 · 5 封信','英文短语 · 6 封信']}
-  ]
+  const {levels} = ArcadeCatalog
   const words = [
     'CAT猫 DOG狗 SUN太阳 RED红色 BOX盒子 BEE蜜蜂 TEA茶 EGG鸡蛋 KEY钥匙 SKY天空 MOON月亮 FISH鱼 BOOK书 MILK牛奶 DUCK鸭子 CAKE蛋糕 TREE树 BIRD小鸟 KITE风筝 STAR星星 FROG青蛙 LION狮子 SNOW雪 BLUE蓝色 WISH愿望 PLAY玩',
     'HUA花 CAO草 SHUI水 XIAOMAO小猫 HUADUO花朵 SHUGUO蔬果 TIANKONG天空 FENG风 XINGXING星星 PINGGUO苹果 HUOCHE火车 MIANBAO面包 CAIHONG彩虹 XUEHUA雪花 HEYE荷叶 XIAONIAO小鸟 TAIYANG太阳 YUELIANG月亮 XIAOYU小鱼 SHULIN树林 HULI狐狸 XIAOTU小兔 HAIYANG海洋 FANGZI房子 HUAER花儿 FENGZHENG风筝',
@@ -44,47 +36,13 @@ window.Arcade = (() => {
   function mount() {
     leave()
     audioSettings()
-    const d = state.difficulty
-    const medals = GameRecords.medals()
-    // Left to right, matching the five painted machines.
-    const machines = [...games, ...Rush.cabinets(d)]
-    root().innerHTML = `<div class="arcadeRoom">
-      <div class="arcadeBar">
-        <button id="backDistrict">‹ 回社区</button><h1>游戏中心</h1>
-        <div class="switch" role="group" aria-label="游戏难度">${levels.map((label,i) =>
-          `<button data-level="${i}" aria-pressed="${i===d}">${label}</button>`).join('')}</div>
-        <button id="arcade-badges">🏆 奖章 ${medals.size} / 15 · 查看纪录 ›</button>
-      </div>
-      <div class="cabinets">${machines.map(({name,art,modes,hint},i) => {
-        const best = GameRecords.best(art,d)
-        const old = state.records[art+d]
-        const label = GameRecords.labels[School.mode()]
-        const record = modes
-          ? old && (!best || old>best.score) ? '历史 '+old+' 分' : best ? '最好 '+best.score+' 分' : '开始游戏 ›'
-          : best ? label+' ★ '+best.speed+' 键/分' : old ? '历史 '+old+' 键/分' : label+'挑战 ›'
-        return `<button data-game="${i}">
-          <b>${medals.has(art+d) ? '🏅' : ''}${name}</b>
-          <span class="machineInfo"><small>${modes ? modes[d] : hint}</small>
-            <span class="record">${record}</span></span>
-        </button>`
-      }).join('')}</div></div>`
-    $('#backDistrict').onclick = () => showPage('classroom','district')
-    $('#arcade-badges').onclick = GameRecords.show
-    root().querySelectorAll('[data-level]').forEach(btn => {
-      btn.onclick = () => {
-        state.difficulty = +btn.dataset.level
-        save()
-        mount()
-        root().querySelector('[data-level][aria-pressed=true]').focus({preventScroll:true})
-      }
-    })
-    root().querySelectorAll('[data-game]').forEach(btn => btn.onclick = () => start(+btn.dataset.game))
+    ArcadeLobby.render(root(),start)
   }
-  function start(index) {
+  function start(game) {
     leave()
-    if (index >= games.length) return Rush.open(index - games.length, state.difficulty, mount)
-    const game = games[index], d = state.difficulty
-    round = {index, d, game, art:game.art, subject:GameRecords.type(game.art,d),
+    const d = state.difficulty
+    if (game.open) return game.open(game.art,d,mount)
+    round = {d, game, art:game.art, subject:GameRecords.type(game.art,d),
       correct:0, attempts:0, elapsed:0, goal:game.goals[d], progress:0, score:0, streak:0, jumps:0, paused:false}
     audioSettings()
     root().innerHTML = `<div class="line game-top">
@@ -97,21 +55,22 @@ window.Arcade = (() => {
     $('#pause').onclick = togglePause
     $('#continue').onclick = togglePause
     signal(game.line)
-    ;[sky, pond, road][index].init()
+    $('#field').style.backgroundImage = 'url("'+game.background+'")'
+    game.play.init(round)
     round.origin=performance.now()
     Learning.cue()
     stats()
-    if (index === 0) fly()
+    game.resume?.()
   }
   function stats() {
     const r = round
     $('#goal').textContent = r.progress + ' / ' + r.goal + ' ' + r.game.unit
     $('#score').textContent = '得分 ' + r.score
-    $('#combo').textContent = r.index === 1 ? '跳了 ' + r.jumps + ' 步' : '连击 × ' + r.streak
+    $('#combo').textContent = r.game.jumps ? '跳了 ' + r.jumps + ' 步' : '连击 × ' + r.streak
   }
   function good(points = 10) {
     round.streak++
-    round.score += points + (round.index === 0 ? Math.min(round.streak-1, 5) : 0)
+    round.score += points + (round.game.bonus ? Math.min(round.streak-1, 5) : 0)
     audio.hit(round.streak-1)
     hop()
     signal(round.streak % 8 === 0 ? '小爪子都要跟不上你啦！' : round.game.line)
@@ -121,7 +80,7 @@ window.Arcade = (() => {
     signal(hint)
   }
   function finish() {
-    const {game,index,d,goal,score,subject} = round
+    const {game,d,goal,score,subject} = round
     const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
     const old=state.records[game.art+d] || 0
     const message=earned?'获得新奖章':improved && score>old?'新纪录！':'最好 '+Math.max(old,best.score)+' 分'
@@ -130,16 +89,16 @@ window.Arcade = (() => {
     audio.win()
     consecutive++
     signal(consecutive % 3 ? (!earned ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？') : '完成三轮啦，伸伸手，看看远处吧。')
-    const result = [`接住了 ${goal} 颗星星`, `采到了 ${goal} 朵花`, `送出了 ${goal} 封信`][index]
+    const result = (game.verb || '完成了')+' '+goal+' '+game.unit
     root().innerHTML = `<div class="game-end">
       <div class="medal">${star}</div><h2>${result}！</h2>
       <p>${game.name} · ${levels[d]}　<b>${score} 分</b>　${message}</p>
       <div class="roundStats">${GameRecords.labels[subject]}　${metrics.speed} 正确键/分　准确率 ${PracticeStats.percent(metrics)}</div>
       <div class="choices"><button id="lobby">换个游戏</button><button id="replay" class="primary">再玩一次</button>
-      ${d<2 ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div>`
+      ${d+1<levels.length ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div>`
     $('#lobby').onclick = mount
-    $('#replay').onclick = () => start(index)
-    if ($('#harder')) $('#harder').onclick = () => { state.difficulty++; save(); start(index) }
+    $('#replay').onclick = () => start(game)
+    if ($('#harder')) $('#harder').onclick = () => { state.difficulty++; save(); start(game) }
   }
   function leave() {
     GardenStory.leave()
@@ -173,13 +132,13 @@ window.Arcade = (() => {
     $('#pause').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg>'
     $('#pause').setAttribute('aria-label','暂停')
     signal(round.game.line)
-    if (round.index === 0) fly()
+    round.game.resume?.()
   }
   function key(char) {
     if (GardenStory.active()) return GardenStory.key(char)
     if (Rush.active()) return Rush.key(char)
     if (!round || round.paused) return
-    ;[sky, pond, road][round.index].key(char)
+    round.game.play.key(char,round,record)
     stats()
     if (round.progress >= round.goal) finish()
   }
@@ -375,6 +334,19 @@ window.Arcade = (() => {
       if (round.progress < round.goal) this.draw()
     }
   }
+  const games = [
+    {art:'sky', play:sky, resume:fly, bonus:true, trim:'#654795', verb:'接住了', name:'星星接住啦', unit:'颗星', goals:[10,16,24],
+      line:'按下星星里的字母，接住它！', modes:['中排 4 键 · 星星会等你','中排字母 · 慢速下落','26 个字母 · 快速下落']},
+    {art:'pond', play:pond, jumps:true, trim:'#326d36', verb:'采到了', name:'青蛙跳荷叶', unit:'朵花', goals:[3,4,5],
+      line:'按相邻荷叶的字母，去采花！', modes:['9 片荷叶 · 采 3 朵花','12 片荷叶 · 采 4 朵花','15 片荷叶 · 采 5 朵花']},
+    {art:'road', play:road, subject:d=>d===1?'zh':'en', trim:'#a33821', verb:'送出了', name:'小猫快递员', unit:'封信', goals:[4,5,6],
+      line:'拼出信封上的词，送信到家！', modes:['英文短词 · 4 封信','中文拼音 · 5 封信','英文短语 · 6 封信']},
+    {art:'rally', name:'海风赛车', timed:true, trim:'#145f89',
+      hint:d=>'30 秒争冠 · '+Rush.paceFor('rally',d)+' 键/分', open:Rush.open},
+    {art:'orchard', name:'花园保卫战', timed:true, trim:'#84420b',
+      hint:()=>'快速挑战 · 绘本冒险', open:Rush.open}
+  ]
+  games.forEach(ArcadeCatalog.register)
   const theme = () => GardenStory.active() ? GardenStory.theme() : Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
   return {mount,key,pause,togglePause,leave,theme}
 })()

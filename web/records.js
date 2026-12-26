@@ -106,10 +106,9 @@ window.PracticeStats = (() => {
 
 window.GameRecords = (() => {
   const labels={letters:'字母',en:'英语',zh:'拼音'}
-  const names={sky:'星星接住啦',pond:'青蛙跳荷叶',road:'小猫快递员',rally:'海风赛车',orchard:'花园保卫战'}
-  const levels=['轻松','进阶','高手']
-  const timed=art=>art==='rally' || art==='orchard'
-  const type=(art,d)=>timed(art)?School.mode():art==='road'?(d===1?'zh':'en'):'letters'
+  const {levels} = ArcadeCatalog
+  const timed=art=>ArcadeCatalog.get(art)?.timed
+  const type=(art,d)=>timed(art)?School.mode():ArcadeCatalog.get(art)?.subject?.(d) || 'letters'
   const key=(art,d,subject)=>art+d+'.'+subject
   const get=(art,d,subject=type(art,d))=>state.gameRecords[key(art,d,subject)]
   const best=(art,d)=>get(art,d)?.best
@@ -122,9 +121,10 @@ window.GameRecords = (() => {
   function load(raw) {
     const result={}
     for (const [id,row] of Object.entries(raw||{})) {
-      const match=/^(sky|pond|road|rally|orchard)([0-2])\.(letters|en|zh)$/.exec(id)
-      if (!match || !Number.isSafeInteger(row?.rounds) || row.rounds<1) continue
-      if (!timed(match[1]) && match[3]!==type(match[1],+match[2])) continue
+      const [slot,subject,extra]=id.split('.')
+      const game=ArcadeCatalog.savedGame(slot)
+      if (!game || extra!==undefined || !Object.hasOwn(labels,subject) || !Number.isSafeInteger(row?.rounds) || row.rounds<1) continue
+      if (!game.timed && subject!==type(game.art,+slot.at(-1))) continue
       const clean={rounds:row.rounds}
       for (const field of ['best','fastest','accurate','last']) {
         const r=row[field]
@@ -194,7 +194,7 @@ window.GameRecords = (() => {
         }
       }
       line(['游戏','输入','分数','正确键/分','准确率'])
-      for (const [art,name] of Object.entries(names)) {
+      for (const {art,name} of ArcadeCatalog.list()) {
         const types=timed(art)?Object.keys(labels):[type(art,d)]
         for (const subject of types) {
           const r=get(art,d,subject)?.[field]

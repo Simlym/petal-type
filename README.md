@@ -49,7 +49,7 @@
 
 打开软件默认进入「快乐校园」。点「音乐小屋」进入音乐教室，点钢琴直接演奏，点乐谱架选曲，点乐器架试听和切换音色，点录音桌创作。奖杯柜可以查看演奏成就，红色音乐书可以阅读音乐小知识。回到校园后，点左侧「去花园」照料花草，或点右侧「去社区」进入「游戏中心」。顶部可直接切换到「打字闯关」和「词语练习」。
 
-在游戏中心上方选择难度，再点一台游戏机开始。把鼠标移到机台上，或按 Tab 键选中它，就能看到玩法和成绩。按 Enter 键也能进入游戏。游戏名称旁的奖章表示这一档难度已经通关。点右上角「查看纪录」可查看详细成绩。
+在游戏中心上方选择难度，再点一台游戏机开始。把鼠标移到机台上，或按 Tab 键选中它，就能看到玩法和成绩。按左右方向键切换机台，按 Enter 键进入游戏。超过五台时，可拖动机台区或点两侧箭头浏览。游戏名称旁的奖章表示这一档难度已经通关。点右上角「查看纪录」可查看详细成绩。
 
 从「快乐校园」点教学楼进入「我的班级」。
 
@@ -291,7 +291,7 @@
 | `web/app.js`、`web/lessons.js` | 主界面、课程设置与基础练习。 |
 | `web/vocab.js`、`web/school.js` | 词语练习与选词筛选。 |
 | `web/audio.js`、`web/studio.js` | 配乐、琴声与乐曲创作。 |
-| `web/arcade.js`、`web/rush.js` | 经典游戏与限时挑战。 |
+| `web/arcade-lobby.js`、`web/arcade.js`、`web/rush.js` | [大厅与机台扩展](docs/arcade.md)、经典游戏与限时挑战。 |
 | `web/story.js`、`web/story-battle.js`、`web/story-art.js`、`web/story-scenes.js` | 绘本冒险界面、战斗逻辑、矢量角色与地图。 |
 | `web/classroom.js`、`web/campus.js`、`web/life.js` | 班级、校园地图与校园生活。 |
 | `web/outings.js`、`web/cottage.js` | 小店、食堂、萌宠、侦探、游园会、小屋和天气。 |
@@ -338,6 +338,7 @@ node tests/records.cjs
 node tests/smoke.cjs
 node tests/play.cjs
 node tests/game-center.cjs
+node tests/arcade-extension.cjs
 node tests/pet.cjs
 
 # 词语、游戏与限时挑战

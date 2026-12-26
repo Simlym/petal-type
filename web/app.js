@@ -36,10 +36,10 @@ if (!Number.isInteger(state.effectsVolume) || state.effectsVolume < 0 || state.e
 if (!Object.hasOwn(instruments, state.instrument)) state.instrument = 'bell'
 if (![0,1,2].includes(state.difficulty)) state.difficulty = 0
 state.records = Object.fromEntries(Object.entries(state.records || {}).filter(([id,n]) =>
-  /^(sky|pond|road|rally|orchard)[0-2]$/.test(id) && Number.isSafeInteger(n) && n > 0))
+  ArcadeCatalog.savedGame(id) && Number.isSafeInteger(n) && n > 0))
 state.gameRecords = GameRecords.load(state.gameRecords)
 state.paces = Object.fromEntries(Object.entries(state.paces || {}).filter(([id,n]) =>
-  /^(rally|orchard)[0-2]$/.test(id) && Number.isInteger(n) && n % 6 === 0 && n >= 30*(1 + Number(id.at(-1))) && n <= 180))
+  ArcadeCatalog.savedGame(id)?.timed && Number.isInteger(n) && n % 6 === 0 && n >= 30*(1 + Number(id.at(-1))) && n <= 180))
 audio.instrument(state.instrument)
 function save() {
   if (unreadable) return
