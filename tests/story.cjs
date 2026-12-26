@@ -199,6 +199,7 @@ async function check(browser) {
   assert.equal(await page.locator('.story-chest').count(),1)
   assert.equal(await page.locator('.story-won h2 span').count(),3)
   await page.reload()
+  await openActivity(page,'arcade')
   await enter()
   assert.equal(await page.locator('[data-stage]:disabled').count(),8)
   await click('[data-stage="1"]')
@@ -222,6 +223,7 @@ async function check(browser) {
   for (let i=0;i<7;i++) await page.keyboard.press((await text('#story-prompt mark')).toLowerCase())
   assert.match(await text('#story-overlay'),/守住花园啦/)
   await page.reload()
+  await openActivity(page,'arcade')
   await enter()
   for (const subject of ['en','zh']) {
     await click('[data-subject="'+subject+'"]')
@@ -279,6 +281,7 @@ async function check(browser) {
   assert.equal(await page.locator('#story-overlay').isVisible(),false)
   await click('#story-map')
   await page.reload()
+  await openActivity(page,'arcade')
   await enter()
   assert.match(await text('#endless'),/最高 2 波/)
   assert.equal(await page.locator('[data-stage]:disabled').count(),8)
