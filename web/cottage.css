@@ -128,7 +128,6 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .streetBar button,.houseLetter :is(button,select){background:#197963;color:white;font:inherit;font-weight:bold;padding:.45em .75em;border-radius:1em}
 .houseLetter select{background:#fffdf3;color:#764322;border:1px solid #c88b5c}
 .streetBar strong{font-size:1.2em;color:#7c4027;margin-left:.45em}
-.streetBar #classCentre{margin-left:auto}
 .houseLetter button:disabled{opacity:.58}
 .villageMap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));grid-auto-rows:max-content;align-content:start;overflow-y:auto;gap:.6cqw;border-radius:.8em}
 @container (max-width:720px){.housingBar{order:1;width:100%}}
@@ -171,19 +170,6 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .houseLetter .classPrompt{width:100%;min-height:6em}
 .houseLetter .spelling{max-width:72%}
 .houseSprite.themed{background-image:url(art/themes.png)}
-#classCentre,#themeShop{background:#994766;color:white;border-radius:1em}
-#themeShop{padding:.45em .7em}
-.classCentre .centreChoices{display:flex;gap:.55em;margin:.85em 0}
-.classCentre .centreChoices button{flex:1}
-.classCentre button[aria-pressed=true],.classCentre #closeCentre{background:#19765e;color:white;border-color:#165341;box-shadow:0 3px #165341}
-.centreBody{display:grid;grid-template-columns:68% 1fr;gap:1em;align-items:center}
-.centreSide,.centreSide .centreChoices{display:flex;flex-direction:column;gap:.65em;min-width:0}
-.centreSide .centreChoices{margin:0}
-.centreSide select{background:#fff9ec;padding:.4em;border:1px solid #a57746}
-.centreSide>button:enabled{background:#a13660;color:white}
-.classCentre .centreSide button:disabled{opacity:.68;box-shadow:none}
-.nursery.classCentre button[aria-pressed=true]:hover:enabled{background:#12624e;color:white}
-.nursery.classCentre .centreSide>button:hover:enabled{background:#842349;color:white}
 
 .living .roomNote > button,.living .visitTools button{height:2.55em;white-space:nowrap;border-radius:1em}
 .visitTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4em;width:100%}

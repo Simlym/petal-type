@@ -11,7 +11,7 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
 .nursery button:hover:enabled{outline:2px solid #bc8050;background:#ffebc7}
 .gardenTabs{margin:.8em 0 1em}
 .gardenTabs button{flex:1}
-.nursery :is(.gardenTabs button[aria-pressed=true],#leaveGarden,#sendBloom:enabled){background:#19765e;color:white;box-shadow:0 3px #105643;border-color:#15664f}
+.nursery :is(.gardenTabs button[aria-pressed=true],dialog #leaveGarden,#sendBloom:enabled){background:#19765e;color:white;box-shadow:0 3px #105643;border-color:#15664f}
 .beds,.seedGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em}
 .seedGrid{grid-template-columns:repeat(4,1fr)}
 .nursery :is(.beds,.seedGrid) button{flex-direction:column;gap:.25em;background:linear-gradient(155deg,#fffff9,#ffe8c7);padding:.56em .25em}
@@ -45,34 +45,11 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
 
 .gardenTools{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:5.5vh}
 .gardenTools button{white-space:nowrap;padding:.45em .85em}
-.gardenTools .classBorder{gap:.3em;min-width:0;background:#fff9ddf5;border:2px solid #9c6237}
-.gardenTools .classBorder .botanical{width:min(3vw,4vh);min-width:0}
+
+
 .gardenTools #harvestAll{background:#ffdf78}
 .gardenTools #waterAll:enabled{background:#d7f3ff;color:#225878}
-.gardenSide .beds{margin:auto;gap:1.35vh 2vw;width:min(81%,125vh)}
-.gardenSide .beds button:is(.emptyBed,.ripe,[data-tend]){
-  position:relative;isolation:isolate;background:transparent;box-shadow:none;border:0;
-  padding:0 0 .35em;gap:0;outline:none;justify-content:flex-end;min-height:21vh}
-.gardenSide .beds button:not([data-fill]):before{content:"";position:absolute;bottom:.6em;z-index:-1;
-  width:100%;height:11vh;background:url(art/garden-bed.svg) center bottom/contain no-repeat}
-.gardenSide .beds .botanical{width:min(16vw,16vh);opacity:1;filter:drop-shadow(0 .45vh .18vh #51380e55);transform-origin:bottom;transition:transform .18s}
-.gardenSide .beds button:hover:enabled .botanical{transform:translateY(-4%)}
-.gardenSide .beds b,.gardenSide .beds small{background:#fff8dd;color:#64371c;min-width:64%;padding:.1em .6em;border-inline:2px solid #925328}
-.gardenSide .beds b{border-radius:.8em .8em 0 0;border-top:2px solid #925328;line-height:1.35}
-.gardenSide .beds small{color:#166545;border-radius:0 0 .8em .8em;border-bottom:2px solid #925328;box-shadow:0 2px #61351355;line-height:1.3}
-.gardenSide .beds progress{height:.55em;width:64%;background:#fff8dd;border-inline:2px solid #925328;padding-inline:.45em}
-.gardenSide .beds progress::-webkit-progress-bar{background:#e6d6ac;border-radius:1em}
-.gardenSide .beds progress::-webkit-progress-value{background:#2ca6c5;border-radius:1em}
-.gardenSide .beds .ripe progress{display:none}
-.gardenSide .beds button:not(.ripe)[data-tend] .botanical{position:relative;top:.55em}
-@media(max-height:660px){
-  .gardenSide .beds .botanical{width:min(15vw,13vh)}
-  .gardenSide .beds{gap:.75vh 2vw}
-
-  .gardenTools button{padding:.28em .75em}
-}
-.gardenSide .beds .ripe :is(b,small){background:#ffe47f;color:#834021}
-.gardenSide .beds .dry small{color:#135b89;background:#ddf6ff}
+dialog.nursery .potLabel{display:contents}
 .gardenSide .beds button:focus-visible{outline:3px solid #135e47;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){
   body:not(.still) .gardenSide .beds .flowerPop .botanical{animation:bloomIn .65s ease-out}
@@ -80,50 +57,29 @@ dialog.nursery{width:min(94vw,123vh,980px);max-height:94vh;padding:1.25em 1.55em
 }
 @keyframes bloomIn{0%{transform:scale(.56)}60%{transform:scale(1.12) rotate(-4deg)}100%{transform:scale(1)}}
 @keyframes wateringDrop{from{transform:translateY(-50%)}to{transform:translate(-100%,180%);opacity:0}}
-.gardenHost>[role=status]{margin-top:auto;background:#fffcf0;border-block:2px solid #966b4b;min-height:var(--mapFooter);display:grid;place-items:center;width:100%;max-width:none;text-align:center;padding:.3em 1em}
+.gardenHost>[role=status]{margin-top:auto;background:#fffcf0;border-block:2px solid #966b4b;display:grid;place-items:center;width:100%;max-width:none;text-align:center;padding:.3em 1em}
 .gardenSide .seedGrid,.gardenSide .classBed{margin:auto 0}
 .gardenSide .seedGrid .botanical{width:min(11vw,9.6vh)}
 .gardenSide .seedGrid button{padding:.4em}
 .gardenSide .classBed{gap:5vh}
 .gardenSide .classBed .botanical{width:min(8vw,12vh)}
 .gardenSide .flowerSend{margin:.4em auto}
-.gardenSide #water{background:#d7f3ff;color:#225878}
 .gardenConfirm{width:min(90vw,26em);text-align:center;color:#64371c;background:#fff8dd;border:3px solid #925328;padding:1.4em}
 .gardenConfirm p{margin:1em auto;overflow-wrap:anywhere}
 .gardenConfirm #confirmBloom{background:#19765e;color:white}
-.potActions{position:relative;display:grid}
-.gardenSide .beds button[data-tend]{touch-action:none;user-select:none}
-.gardenSide .beds button[data-fill]{position:absolute;top:0;right:0;padding:.3em .55em;background:#def5ff;font-size:.79em;color:#125078;border-color:#519ab9;box-shadow:0 2px #38728a}
-.gardenTools{gap:.4em}
-.gardenTools button{padding-inline:.65em}
-.gardenSide .beds.laidOut{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(6,minmax(0,1fr));gap:0;height:48vh}
-.gardenSide .beds.laidOut>button,.gardenSide .beds.laidOut>.potActions,.gardenSide .beds.laidOut .potActions>button[data-tend]{min-height:0}
-.gardenSide .beds.laidOut button:is([data-tend],[data-sow]){padding:0 .25em;font-size:.94em}
-.gardenSide .beds.laidOut .botanical{width:min(13vw,14vh)}
-.gardenSide .beds.laidOut button:not([data-fill]):before{width:96%;bottom:.1em}
-.gardenSide .beds.laidOut:is([data-count="10"],[data-count="12"]) .botanical{width:9vh}
-.gardenSide .beds.laidOut:is([data-count="10"],[data-count="12"]) button:is([data-tend],[data-sow]){font-size:clamp(11px,1.6vh,18px)}
-.gardenSide .beds.laidOut:is([data-count="10"],[data-count="12"]) button:before{height:7vh}
-.gardenSide .beds.laidOut button[data-fill]{font-size:.72em;padding:.17em .3em}
-.gardenSide .beds.laidOut progress{position:absolute;bottom:0}
-.gardenSide .beds.laidOut button[data-tend] .botanical{top:0}
-@media(max-height:660px){
-  .gardenSide .beds.laidOut{height:45vh}
-  .gardenSide .beds.laidOut .botanical{width:12vh}
-  .gardenSide .beds.laidOut:is([data-count="10"],[data-count="12"]) .botanical{width:7.5vh}
-}
 .gardenHost.arranging .beds{background:#faf9d852;border-radius:1em;outline:2px dashed #845928}
 .gardenHost.arranging .beds button{cursor:grab;touch-action:none;user-select:none}
 .gardenHost.arranging .beds .movingPot{z-index:5;cursor:grabbing;filter:drop-shadow(0 5px 6px #583c29aa)}
-.gardenHost.arranging :is(.nurseryHead,.gardenTabs){visibility:hidden}
-.gardenHost.panorama :is(.nurseryHead,.gardenTabs,[role=status],.gardenTools button:not(#viewGarden),.beds b,.beds small,.beds progress,.beds [data-fill]){display:none}
+.gardenHost.arranging .gardenPlaces{visibility:hidden}
+.gardenHost:is(.arranging,.panorama) .nurseryHead>:not(.gardenTools){display:none}
+.gardenHost:is(.arranging,.panorama) .nurseryHead{justify-content:center;width:auto}
+.gardenHost.panorama .nurseryHead{align-self:flex-end;margin-right:4%;background:none;border:0;box-shadow:none}
+.gardenHost.panorama :is(.gardenPlaces,[role=status],.gardenTools button:not(#viewGarden),.beds b,.beds small,.beds progress,.beds [data-fill]){display:none}
 .gardenHost.panorama .gardenTools{justify-content:flex-end}
-.gardenHost.panorama .beds{pointer-events:none;height:68vh}
-.gardenHost.panorama .beds button:before{bottom:-3vh}
-.gardenHost.panorama .beds .botanical{width:min(14vw,17vh)}
-dialog.nursery .beds:not([data-count="6"]){grid-template-columns:repeat(4,1fr);gap:.4em}
-dialog.nursery .beds:not([data-count="6"]) .botanical{width:9vh}
-.keyGarden{display:grid;gap:1vh;margin:auto}
+.gardenHost.panorama .beds{pointer-events:none}
+.gardenHost.panorama .potLabel{display:none}
+dialog.nursery .beds{grid-template-columns:repeat(4,1fr);gap:.4em}
+dialog.nursery .beds .botanical{width:9vh}
 .keyGarden>div{display:flex;justify-content:center;gap:.55em}
 .keyGarden button{flex-direction:column;width:8.7%;padding:.15em;position:relative}
 .keyGarden button .botanical{width:min(7.7vh,6vw)}
@@ -133,28 +89,19 @@ dialog.nursery .beds:not([data-count="6"]) .botanical{width:9vh}
 .flowerLesson{text-align:center;max-width:28em}
 .flowerLesson p{margin:1em auto;line-height:1.6}
 @media(max-height:620px){.keyGarden button .botanical{width:6.7vh}}
-.gardenHost[data-view="0"]>[role=status]{display:flex;align-items:center;justify-content:center;gap:1em}
+.gardenHost[data-view="0"]:not(.arranging)>[role=status]:not(.gardenWarning){
+  position:absolute;clip-path:inset(50%);height:1px;width:1px;min-height:0;overflow:hidden;white-space:nowrap;padding:0;margin:0;border:0}
+.gardenHost[data-view="0"]>.gardenWarning{position:absolute;top:14%;z-index:4;pointer-events:none}
 .gardenHost[data-view="0"].panorama>[role=status]{display:none}
-#petMission{padding:.3em .8em;background:#ffebaf;white-space:nowrap}
 .gardenSide .classBed,dialog.nursery .classBed{gap:1.3vh}
 .gardenMilestones{display:flex;justify-content:space-evenly}
 .gardenMilestones span{width:14%;white-space:nowrap}
 .gardenMilestones i{font-size:1.7em;font-style:normal}
 .gardenMilestones .locked i{filter:grayscale(1);opacity:.65}
-.pollinators{position:absolute;inset:0 0 var(--mapFooter);overflow:hidden;pointer-events:none;display:none}
+.pollinators{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:1}
 .gardenSide:has(.gardenHost[data-view="0"]:not(.arranging)) .pollinators{display:block}
-.pollinators i{position:absolute;font-style:normal;font-size:min(4.5vh,3.2vw);top:52%;left:4%;filter:drop-shadow(0 3px 2px #71422c44)}
+.pollinators i{position:absolute;font-style:normal;font-size:min(4.5vh,3.2vw);top:52%;left:4%;translate:-50% -50%;filter:drop-shadow(0 3px 2px #71422c44)}
 .pollinators i+i{top:78%;left:6%;font-size:min(3.6vh,2.6vw)}
-@media(prefers-reduced-motion:no-preference){
-  body:not(.still) .pollinators i{animation:visitBloom 11s ease-in-out infinite alternate}
-  body:not(.still) .pollinators i+i{animation-duration:8s;animation-delay:-3s}
-}
-@keyframes visitBloom{
-  0%{transform:translate(0,0) rotate(-12deg)}
-  32%{transform:translate(2vw,-7vh) rotate(14deg)}
-  62%{transform:translate(5vw,2vh) rotate(-8deg)}
-  100%{transform:translate(-1vw,5vh) rotate(12deg)}
-}
 .botanical.hybrid{background-image:url(art/hybrids.svg);background-size:400% 100%}
 .hybrid.moon{background-position:33.333% 0}
 .hybrid.crystal{background-position:66.667% 0}
@@ -166,18 +113,166 @@ dialog.nursery .beds:not([data-count="6"]) .botanical{width:9vh}
 .nursery .gardenRow .botanical{width:min(6vw,9vh)}
 dialog.nursery .seedGrid .botanical{width:min(10vh,9vw)}
 .gardenHost .seedGrid button:hover:enabled{background:#fff3cd}
-.gardenHost .gardenTabs{order:2;width:100%;max-width:none;margin:0;height:var(--mapFooter);padding:0 max(3%,calc((100% - 133vh)/2));border-block:2px solid #966b4b;background:#fffcf0}
 .gardenHost:not(.panorama)>[role=status]{order:1;width:auto;max-width:96%;background:#fff9e9f5;border:1px solid #ab764b;border-radius:2em;min-height:2.1em;padding:.15em 1em;margin:.36em auto}
-.gardenHost .gardenTools{margin:.45em auto .2em}
-.gardenHost .gardenTabs button{white-space:nowrap;padding:.45em .5em}
-.gardenHost #petMission{font-size:.9em;box-shadow:none;padding:.19em .7em}
+
 .gardenHost .flowerSend{margin:.3em auto}
 @media(max-height:660px){
-  .gardenHost .gardenTools{margin:.32em auto .15em}
+
   .gardenHost:not(.panorama)>[role=status]{margin:.2em auto}
-  .gardenSide .beds.laidOut{height:44vh}
 }
 /* Keep the persistent save warning clear of the bottom map controls. */
 body:has(.campusVista) #saveError{bottom:auto;top:var(--header);left:50%;transform:translateX(-50%);margin:0;pointer-events:none;color:#842419;padding:.25em .65em;border-radius:.5em;z-index:5}
 /* The garden already shows the updated balance in its header. */
 body:has(.gardenHost .nurseryHead) #typingCoin{display:none}
+
+/* Plants are anchored to the lawn by their roots. Keep their controls compact. */
+.gardenSide .beds{
+  display:block;position:relative;margin:0 auto;width:79%;max-width:155vh;flex:1;min-height:0;
+  cursor:default;container-type:size;overflow:visible}
+.gardenHost .gardenTools{position:relative;margin:0;min-height:0;gap:.55em}
+.gardenTools span{white-space:nowrap;color:#543315;font-weight:bold;background:#fff9dcdd;padding:.28em .45em;border-radius:.6em}
+.gardenHost .gardenTools button{padding:.48em .8em}
+.gardenHost #savePlot{background:#19765e;color:white;border-color:#fff6ca}
+.gardenHost .beds>button,.gardenHost .beds>.potActions{
+  position:absolute;translate:-50% -50%;width:min(8.6cqw,19cqh);height:16.5cqh}
+.gardenSide .beds button[data-tend]{
+  position:absolute;isolation:isolate;background:none;box-shadow:none;border:none;
+  display:grid;place-items:center;touch-action:none;user-select:none;padding:0;min-height:0;outline:none}
+.gardenHost .potActions button[data-tend]{inset:0;width:100%;height:100%}
+.gardenHost .beds button[data-tend]:before{
+  content:"";position:absolute;top:59%;width:90%;height:41%;border-radius:50%;
+  background:radial-gradient(ellipse,#385e1eaa,#41792566 44%,transparent 72%);z-index:-1}
+.gardenHost .beds .botanical{
+  position:absolute;bottom:-31%;width:115%;transform-origin:center 55%;
+  filter:drop-shadow(0 1px 1px #52381866);mask-image:linear-gradient(black 49%,transparent 58%)}
+.gardenHost .beds .shoot{position:absolute;bottom:9%;width:86%;aspect-ratio:1;pointer-events:none;
+  background:url(art/seedlings.png) no-repeat;background-size:200% 200%;filter:drop-shadow(0 2px 1px #5737163d)}
+.gardenHost .beds [data-stage="0"] .shoot{clip-path:inset(0 0 9% 0);bottom:2%;width:91%}
+.gardenHost .beds [data-stage="1"] .shoot{clip-path:inset(0 0 9% 0);bottom:3%}
+.gardenHost .beds [data-stage="3"] .shoot{width:96%}
+.gardenHost .beds .potLabel{position:absolute;display:none;place-items:center;pointer-events:none;line-height:1.25}
+.gardenHost .beds .potLabel :is(b,small){white-space:nowrap}
+.gardenHost .beds progress{display:none;appearance:none;width:100%;height:5px;border-radius:6px;border:1px solid #fffbe0;overflow:hidden}
+.gardenHost .beds progress::-webkit-progress-bar{background:#65482a}
+.gardenHost .beds progress::-webkit-progress-value{background:#3cceff}
+.gardenHost .ripe progress,.gardenHost.arranging progress{display:none}
+.gardenHost .beds>:is(:hover,:has(:focus-visible),:focus-visible){z-index:3}
+.gardenHost:not(.panorama) .beds>:is(:hover,:has(:focus-visible),:focus-visible) .potLabel{
+  display:grid;top:auto;bottom:100%;width:max-content;padding:.24em .55em;color:#613619;background:#fff9e9;
+  border:1px solid #a36c36;border-radius:.7em;box-shadow:0 2px 2px #673b1844}
+.gardenHost:not(.panorama) .beds>.nearEdge:is(:hover,:has(:focus-visible),:focus-visible) .potLabel{bottom:auto;top:105%}
+
+.gardenHost .beds button[data-fill]{position:absolute;top:85%;left:50%;translate:-50% 0;padding:.14em .36em;
+  font-size:.74em;background:#dcf7ff;color:#175077;border-color:#5a94b3;box-shadow:0 1px #245b72;white-space:nowrap}
+.gardenHost.arranging .beds button[data-tend]{cursor:grab}
+
+.gardenSide:has(.gardenHost.arranging) .mapPal{visibility:hidden}
+
+.gardenHost{position:relative}
+.gardenHost .nurseryHead{position:relative;z-index:6;width:auto}
+.gardenHost .gardenMenu:not([hidden]){
+  position:absolute;top:calc(100% + .9em);right:0;display:grid;padding:.75em;gap:.55em;
+  min-width:14em;background:#fff9eafc;border:1px solid #b58654;border-radius:1em;box-shadow:0 5px 20px #58321147}
+.gardenMenu>div{display:flex;gap:.6em;align-items:center;justify-content:space-between}
+.gardenHost .beds button[data-tend]{cursor:grab}
+.gardenHost .beds button[data-tend]:focus-visible{outline:2px dashed #215c40}
+.gardenHost .beds .potActions:not(:hover,:has(:focus-visible)) button[data-fill]{opacity:0;pointer-events:none}
+.gardenHost .beds .nearEdge button[data-fill]{top:-18%}
+.gardenHost .beds .dragPlant,.gardenHost .beds .dragPlant button{z-index:5;cursor:grabbing;filter:drop-shadow(0 6px 4px #67391b55)}
+.gardenHost .beds.dragging :is(.potLabel,[data-fill]){display:none!important}
+.gardenHost .beds :is(.landing,.plantSpot){
+  position:absolute;pointer-events:none;translate:-50% -50%;width:8%;height:12%;border-radius:50%;
+  border:2px dashed #fffde3;background:#45834669;box-shadow:0 0 0 2px #44652c77}
+.gardenHost .beds .landing .botanical{width:100%;bottom:-28%;filter:drop-shadow(0 3px 4px #57371680)}
+.gardenHost .beds .landing{z-index:4}
+.gardenHost .gardenPanel{
+  position:absolute;z-index:5;width:min(77%,112vh);top:6%;right:11%;max-height:90cqh;overflow:auto;
+  border:2px solid #ac7642;border-radius:1.2em;
+  padding:.48em .85em .8em;background:#fff9eafc;box-shadow:0 .4em 1.2em #6c47173b}
+.gardenPanel .panelHead,.panelPages{display:flex;gap:.5em;align-items:center}
+.gardenPanel .panelHead{margin-bottom:.65em;font-size:.94em}
+.panelHead b{margin-right:auto}
+.panelHead :is(button,span,label){white-space:nowrap}
+.gardenHost .panelHead button{padding:.12em .6em;font-size:1.06em;min-width:2.2em}
+.gardenPanel [role=status]{margin-top:.7em;text-align:center;font-size:.9em}
+.gardenPanel .flowerSend{margin:.8em auto 0}
+.gardenPanel .classBed{padding:.6em;background:#f9edcb;border:0}
+.gardenPanel .keyGarden{display:grid;gap:.38em}
+.gardenPanel .keyGarden button .botanical{width:min(5.4vh,4vw)}
+.gardenPanel .keyGarden button{gap:.1em}
+.gardenPanel .seedGrid,.gardenPanel .seedStrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55em}
+.gardenPanel .seedGrid .botanical{width:min(8vh,8vw)}
+.gardenPanel .seedGrid button{padding:.3em .1em}
+.gardenPanel .seedGrid small{font-size:.8em}
+.gardenHost .gardenPanel .seedGrid button[aria-pressed=true]{outline:2px solid #da9631}
+.gardenHost .seedStrip button{
+  min-width:0;
+  flex-direction:column;gap:.04em;padding:.18em .1em .38em;border-radius:.9em;
+  background:linear-gradient(#f4fae4,#fff4d6);box-shadow:0 2px #c69964;touch-action:none;user-select:none;cursor:grab}
+.gardenHost .seedStrip button:disabled{background:#f5f0e6;cursor:default}
+.gardenHost .seedStrip :disabled .botanical{opacity:.68}
+.seedStrip small{font-size:.78em;white-space:nowrap}
+.seedStrip .packetArt{display:block;width:min(12vh,9vw);aspect-ratio:1.55;overflow:hidden;margin:.25em auto .1em}
+.gardenHost .seedStrip .botanical{width:100%;mask-image:linear-gradient(black 49%,transparent 60%)}
+.gardenHost .seedStrip .dragPlant{outline:2px solid #19765e;background:#d9f2ca}
+.gardenHost:has(.beds.dragging) .seedTray{opacity:.25;pointer-events:none}
+.gardenSide:has(.seedTray,.beds.dragging,.gardenMenu:not([hidden])) .mapPal{visibility:hidden}
+@media(max-width:950px){
+  .gardenHost .nurseryHead{gap:.4em}
+}
+
+.gardenSide .gardenHost{padding:15cqh 0 4cqh}
+.gardenHost .nurseryHead{position:absolute;top:1.4cqh;right:1.2vw;padding:0;background:none;border:0;box-shadow:none}
+.gardenHost.arranging .nurseryHead{right:auto}
+.gardenHost .gardenPlaces{position:absolute;inset:0;width:100%;max-width:none;pointer-events:none}
+.gardenHost .gardenPlaces button:not(.mapSign){position:absolute;pointer-events:auto;z-index:3;white-space:nowrap;
+  width:min(10vw,19cqh);aspect-ratio:1;display:grid;justify-items:center;align-content:end;
+  background:none;border:0;padding:0;box-shadow:none;color:#703915;font-size:clamp(12px,1.22vw,18px)}
+.gardenHost .gardenPlaces button:not(.mapSign):before{content:"";position:absolute;inset:0;
+  background:url(art/garden-places.png) var(--sprite) / 200% 200% no-repeat;
+  filter:drop-shadow(0 3px 2px #47321552);transition:transform .16s}
+.gardenHost .gardenPlaces button:not(.mapSign):hover:enabled{background:none;outline:none}
+.gardenHost .gardenPlaces button:not(.mapSign):hover:before{transform:translateY(-3%)}
+.gardenPlaces button:not(.mapSign) b{position:relative;bottom:-.75em;background:#fff9e7;border:1.5px solid #995623;
+  padding:.15em .55em;border-radius:1em;box-shadow:0 2px #91552c;line-height:1.3}
+.gardenPlaces button:not(.mapSign):is(:hover,:focus-visible) b{background:#ffeb93}
+.gardenHost .gardenPlaces .seedShop{--sprite:0 0;top:6%;left:0;width:min(10.5vw,24cqh)}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .seedShop svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;
+    opacity:0;pointer-events:none;animation:shopBlink 4.8s infinite}
+}
+.seedShop svg{position:absolute;opacity:0}
+@keyframes shopBlink{
+  0%,48%,52%,100%{opacity:0}
+  49%,51%{opacity:1}
+}
+.gardenPlaces #water{--sprite:100% 0;left:.35%;bottom:15%}
+.gardenPlaces [data-nursery="2"]{--sprite:0 100%;right:.4%;top:16%}
+.gardenPlaces [data-nursery="4"]{--sprite:100% 100%;right:.4%;bottom:23%}
+.gardenHost .keyGarden{margin:auto}
+.gardenHost .seedTray label{white-space:nowrap;cursor:pointer}
+.gardenHost .seedTray input{accent-color:#19765e;vertical-align:middle}
+.gardenHost .seedTray{left:calc(min(10.5vw,24cqh) + .5em);right:auto}
+.gardenHost .seedTray.belowSpot{top:auto;bottom:3%}
+@media(max-width:760px){
+  .gardenPanel .seedGrid,.gardenPanel .seedStrip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gardenPanel .panelHead{flex-wrap:wrap}
+}
+
+/* A resumed watering round can start before the map has been mounted. */
+body[data-page=water]{background:#bdda74 url(art/campus-panorama.png) left var(--header)/300% calc(100dvh - var(--header)) no-repeat fixed}
+body[data-page=water] #classroom{position:fixed;inset:var(--header) 0 0;z-index:-1;pointer-events:none}
+body[data-page=water] #classroom :is(.mapPal,.gardenPalActions,.nurseryHead,.gardenPanel,.gardenPlaces b,#leaveGarden,[role=status],.plantSpot){display:none}
+body[data-page=water] .friend{height:calc(clamp(52px,7.5vh,76px) + clamp(68px,11vh,121px))}
+body[data-page=water] .pet{width:min(10vh,100px)}
+body[data-page=water] :is(#speech,#today){margin-bottom:1.35vh}
+body[data-page=water] #speech{padding:.42em .8em}
+body[data-page=water] main{padding-bottom:0}
+#closeWater{min-width:2.2em;min-height:1.85em;font-size:clamp(17px,2.3vh,23px);border-radius:1em;
+  background:#fffaf0;color:#724021;border:1px solid #d9a36d;box-shadow:0 3px #c89565}
+#closeWater:hover{background:#ffebc7;outline:2px solid #bc8050}
+@media(max-height:680px){
+  body[data-page=water] #board{margin-top:1.2vh;padding-block:1.2vh 1.7vh}
+  body[data-page=water] #board div+div{margin-top:1.2vh}
+  body[data-page=water] #exercise{padding-block:1.7vh}
+}

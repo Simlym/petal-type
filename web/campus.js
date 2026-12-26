@@ -124,15 +124,27 @@ const Campus = (() => {
       const district=vista.querySelector('.districtHost')
       const returnDistrict=vista.querySelector('#returnDistrict')
       const west=vista.querySelector('.gardenHost')
+      const bar=root.querySelector('.mapBar')
+      const dailyPanel=root.querySelector('#dailyPanel')
+      const scenes=['garden','school','district']
+      function syncScene(index) {
+        if(bar.dataset.scene===scenes[index]) return
+        if(dailyPanel.matches(':popover-open')) dailyPanel.hidePopover()
+        bar.dataset.scene=scenes[index]
+        bar.querySelector('strong').textContent=['我的花园','快乐校园','成长社区'][index]
+        for(const tab of document.querySelectorAll('nav [data-page]'))
+          tab.setAttribute('aria-pressed',String(tab.dataset.page===(index===0?'garden':'classroom')))
+      }
       const slide=index=>vista.scrollTo({left:index*vista.clientWidth,
         behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('still')?'instant':'smooth'})
-      const back=()=>{
+      const back=(origin)=>{
         slide(1)
-        returnDistrict.focus({preventScroll:true})
+        origin.focus({preventScroll:true})
       }
       const updateBalance=()=>$('#mapAlbum').textContent='🪙 '+number(data.life.coins)+' · 收藏册'
       const load=()=>{
-        if(!district.firstElementChild) life().district({host:district,back,updateBalance})
+        if(!district.firstElementChild) life().district({host:district,homeButton:bar.querySelector('#districtHome'),info:bar.querySelector('.districtInfo'),
+          back:()=>back(returnDistrict),updateBalance})
       }
       returnDistrict.onclick=()=>{
         load()
@@ -140,14 +152,20 @@ const Campus = (() => {
         district.querySelector('#backSchool').focus({preventScroll:true})
       }
       let fraction=garden?0:streetTop==null?1:2,drag=null
+      syncScene(fraction)
+      pet=CampusPet.mount(vista.querySelector('.campusMap'),data.life,save,()=>visit(14))
+      const toGarden=vista.querySelector('#toGarden')
       const showGarden=()=>{
         if(!west.firstElementChild) Nursery.open({host:west,waterBed,log:data.life,students:people.filter(p=>p.role==='同学'),esc,
-          save:()=>{if(!save()) return false;updateBalance();district.replaceChildren();return true},done:back})
+          summary:({count,kinds,total,drops,packets})=>{
+            bar.querySelector('.gardenSummary').innerHTML=`花株 ${count}　图鉴 ${kinds}/${total}　💧 水滴 <b id="gardenDrops">${drops}</b>　🌱 种子 ${packets}`
+          },
+          save:()=>{if(!save()) return false;updateBalance();district.replaceChildren();return true},done:()=>back(toGarden)})
       }
-      vista.querySelector('#toGarden').onclick=()=>{
+      toGarden.onclick=()=>{
         showGarden()
         slide(0)
-        west.querySelector('#leaveGarden').focus({preventScroll:true})
+        west.querySelector('#leaveGarden,[data-nursery="0"]').focus({preventScroll:true})
       }
       vista.scrollLeft=fraction*vista.clientWidth
       if(garden) {
@@ -176,8 +194,7 @@ const Campus = (() => {
         if(fraction<1) showGarden()
         else west.replaceChildren()
         follow()
-        for(const tab of document.querySelectorAll('nav [data-page]'))
-          tab.setAttribute('aria-pressed',String(tab.dataset.page===(fraction<.5?'garden':'classroom')))
+        syncScene(nearest)
       }
       vista.oncontextmenu=e=>e.preventDefault()
       vista.onpointerdown=e=>{
@@ -208,26 +225,33 @@ const Campus = (() => {
       leave()
       const stats=daily(data)
       const trip=life().itinerary()
-      root.innerHTML=`<div class="classTabs campusBar mapBar"><strong>快乐校园</strong>
-        <span>${esc(data.school)} · ${esc(data.group)}</span>
+      root.innerHTML=`<div class="classTabs campusBar mapBar"><strong></strong>
+        <span class="schoolGroup">${esc(data.school)} · ${esc(data.group)}</span>
+        <span class="gardenSummary"></span>
+        <div class="districtInfo"></div>
+        <button id="districtHome">我的小屋</button>
+        <button id="showTasks" popovertarget="dailyPanel">今日任务 ${stats.filter(t=>t.complete).length}/${stats.length} ▾</button>
         <button id="openLife">活动目录</button>
         <button id="mapAlbum">🪙 ${number(data.life.coins)} · 收藏册</button>
         <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
         <button id="openReport">家长报告</button>
         <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
-        <div class="campusVista"><section class="gardenSide" aria-label="梦幻花园">
+        <div class="campusVista"><section class="gardenSide" aria-label="我的花园">
           <div class="mapLawn gardenLawn" aria-hidden="true"></div><div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
         </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks()}
         </div>
-        <div class="daily"><button id="toGarden">‹ 去花园</button><button id="dayPlan">${trip.label} ›</button><strong>今日任务<small>每项奖励一颗星</small></strong>
+        <button class="mapSign west" id="toGarden"><b>去花园</b></button>
+        <button class="mapSign east" id="returnDistrict"><b>去社区</b></button>
+        <section class="daily" id="dailyPanel" popover aria-label="今日任务">
+        <strong>今日任务<small>每项奖励一颗星</small></strong>
+        <button id="dayPlan">${trip.label} ›</button>
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
-          <button id="returnDistrict">回社区 ›</button></div></div>
+        </section></div>
         <section class="district" aria-label="成长社区"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div></section></div>`
-      pet=CampusPet.mount(root.querySelector('.campusMap'),data.life,save,()=>visit(14))
       connectMap(streetTop,garden,waterBed)
       bindTrips()
       $('#mapAlbum').onclick=life().album
@@ -491,6 +515,10 @@ const Campus = (() => {
     }
     function petKey(e) {
       const vista=root.querySelector('.campusVista')
+      if(vista && vista.scrollLeft<.5*vista.clientWidth && e.key==='Escape' && !e.target.closest('dialog')) {
+        const close=vista.querySelector('.gardenPanel [data-nursery="0"]')
+        if(close) return close.click()
+      }
       if(vista && vista.scrollLeft<=1.5*vista.clientWidth) return pet?.key(e)
     }
     return {map,stopPet,petKey,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}

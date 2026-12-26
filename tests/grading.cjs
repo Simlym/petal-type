@@ -56,6 +56,7 @@ async function check(browser) {
   assert.equal(records.recent.length,15)
   assert.ok(records.weak.length>0)
   await click('#campusHome')
+  await click('#showTasks')
   await click('.daily [data-trip="17"].achieved')
   await page.waitForSelector('.checking')
   await click('[data-mode="2"]')

@@ -51,10 +51,15 @@ async function check(browser) {
   await pan(40,300,820,0)
   assert.equal(await offset(),-900)
   await follow('.gardenSide')
+  assert.equal(await page.textContent('.mapBar strong'),'我的花园')
+  assert.ok(await page.isHidden('#decorate'))
+  assert.ok(await page.isVisible('.gardenSummary'))
   assert.ok((await pal.boundingBox()).x>midway.x)
   assert.match(await page.textContent('.patPal span'),/新大陆/)
   await click('#leaveGarden')
   await follow('.campusMap')
+  assert.equal(await page.textContent('.mapBar strong'),'快乐校园')
+  assert.ok(await page.isVisible('#decorate'))
   assert.equal(await offset(),0)
   await click('#toGarden')
   await follow('.gardenSide')
@@ -71,6 +76,8 @@ async function check(browser) {
   await pan(750,390,-560,-135)
   assert.equal(await offset(),900)
   await follow('.district')
+  assert.equal(await page.textContent('.mapBar strong'),'成长社区')
+  assert.ok(await page.isHidden('#openLife'))
   assert.equal(await page.locator('.streetBar #classGarden').count(),0)
   assert.match(await page.textContent('.patPal span'),/小镇/)
   const streetTop=()=>page.locator('.villageMap').evaluate(el=>el.scrollTop)
@@ -93,14 +100,14 @@ async function check(browser) {
     await page.setViewportSize({width,height})
     await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft===2*innerWidth)
     assert.ok(await page.evaluate(()=>{
-      const bar=document.querySelector('.streetBar').getBoundingClientRect()
+      const sign=document.querySelector('#backSchool').getBoundingClientRect()
       const map=document.querySelector('.townStreet .villageMap')
-      if(Math.abs(map.getBoundingClientRect().bottom-bar.top)>1 || map.offsetWidth!==map.clientWidth) return false
-      if(innerWidth===1920 && innerHeight===980 && map.children[20].getBoundingClientRect().bottom>bar.top) return false
-      const daily=document.querySelector('.daily').getBoundingClientRect()
+      if(Math.abs(map.getBoundingClientRect().bottom-innerHeight)>1 || map.offsetWidth!==map.clientWidth) return false
+      if(innerWidth===1920 && innerHeight===980 && map.children[20].getBoundingClientRect().bottom>innerHeight) return false
       const plot=document.querySelector('.townPlot').getBoundingClientRect()
-      if(Math.abs(bar.bottom-innerHeight)>1 || bar.top!==daily.top || plot.width>innerWidth/5) return false
+      if(sign.right>plot.left || sign.bottom>innerHeight || plot.width>innerWidth/5) return false
       const school=document.querySelector('.campusMap').getBoundingClientRect()
+      if(Math.abs(school.bottom-innerHeight)>1 || document.querySelector('.townStreet .streetBar')) return false
       const garden=document.querySelector('.gardenLawn').getBoundingClientRect()
       return Math.abs(document.querySelector('.districtLawn').getBoundingClientRect().left-school.right)<1 &&
         Math.abs(garden.right-school.left)<1 && Math.abs(garden.bottom-school.bottom)<1
@@ -115,8 +122,7 @@ async function check(browser) {
         (!plaque || (plaque.top>image.top && plaque.bottom<image.top+image.height*.25))
     })),String(width))
   }
-  await click('#classCentre')
-  await click('#closeCentre')
+  assert.equal(await page.locator('#classCentre').count(),0)
   await page.dragAndDrop('[data-visit="1"]','[data-door="3"]')
   assert.deepEqual((await read()).life.streetOrder.slice(0,4),[3,0,1,2])
   await click('[data-locked="1"]')
@@ -148,6 +154,11 @@ async function check(browser) {
   await click('#returnDistrict')
   await settled(2)
   await page.locator('.villageMap').evaluate(el=>el.scrollTop=60)
+  await click('#districtHome')
+  assert.equal(await page.textContent('#campusHome'),'‹ 回社区')
+  await click('#campusHome')
+  await settled(2)
+  assert.equal(await streetTop(),60)
   const house=await page.locator('.residentHouse').boundingBox()
   await page.mouse.click(house.x+house.width/2,house.y+house.height*.75)
   await page.waitForSelector('.living:not(.visitingHome)')

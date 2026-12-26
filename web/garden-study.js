@@ -32,7 +32,7 @@ const GardenStudy=(()=>{
     dialog.onclose=()=>{
       dialog.onclose=null
       showPage('garden')
-      document.querySelector('.gardenHost [data-nursery="'+tab+'"]').click()
+      if(tab) document.querySelector('.gardenHost [data-nursery="'+tab+'"]').click()
       if(tab===2) document.querySelector('.gardenHost [data-bloom="'+chosen+'"]').click()
     }
     Daily.practice([entry],()=>dialog.close(),'回花园')

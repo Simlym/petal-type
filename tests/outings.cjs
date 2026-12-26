@@ -178,6 +178,7 @@ async function check(browser) {
   await page.clock.fastForward(86400000)
   await click('#campusHome')
   assert.match(await txt('#dayPlan'),/0 \/ 5/)
+  await click('#showTasks')
   await click('#dayPlan')
   await mode(4)
   for(let i=0;i<5;i++) await solve()

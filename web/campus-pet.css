@@ -1,25 +1,25 @@
 .campusMap{touch-action:none;user-select:none}
 .mapPal,.mapToy{position:absolute;translate:-50% -100%}
-.mapPal,.palActions,.palWords{font-size:clamp(12px,min(1.38cqw,3.2cqh),23px)}
+.mapPal,.palActions,.gardenPalActions,.palWords{font-size:clamp(12px,min(1.38cqw,3.2cqh),23px)}
 .mapPal{width:min(8.8cqw,18cqh);--pace:.52s;--look:0px;--tilt:0deg}
 .mapPal{z-index:2}
 .mapPal:is([data-pose=walk],[data-pose=run]){z-index:0}
 .campusMap .landmark{z-index:1}
-.mapPal[data-pose=held],.palActions,.palWords{z-index:3}
+.mapPal[data-pose=held],.palActions,.gardenPalActions,.palWords{z-index:3}
 .patPal{display:flex;align-items:flex-end;width:100%;aspect-ratio:120/139;border-radius:48%;cursor:grab;touch-action:none}
 .patPal:active{transform:none;cursor:grabbing}
 .patPal:hover{background:none;filter:drop-shadow(0 0 5px #fff8b2)}
 .patPal .petPal{display:block;width:80%;height:auto;stroke-width:3;overflow:visible;pointer-events:none}
-.patPal span,.palActions,.palWords{white-space:nowrap;background:#fffbed;border:2px solid #8c542f;box-shadow:0 3px #79442566,0 5px 12px #78432830;color:#784329}
+.patPal span,.palActions,.gardenPalActions,.palWords{white-space:nowrap;background:#fffbed;border:2px solid #8c542f;box-shadow:0 3px #79442566,0 5px 12px #78432830;color:#784329}
 .patPal span{position:absolute;bottom:calc(81% + var(--lift));translate:-50%;pointer-events:none;border-radius:1.4em;padding:.3em .78em;line-height:1.4}
 .patPal span:after{content:'';position:absolute;top:100%;left:calc(50% + var(--tip));translate:-50%;border:.4em solid transparent;border-top-color:#8c542f}
 .patPal span.below{bottom:auto;top:100%}
 .patPal span.below:after{top:auto;bottom:100%;rotate:180deg}
-.palActions,.palWords{position:absolute;padding:.34em;border-radius:1.4em}
+.palActions,.gardenPalActions,.palWords{position:absolute;padding:.34em;border-radius:1.4em}
 .palActions{display:flex;gap:.2em}
-.palActions button,.palWords button{border-radius:1.25em;padding:.5em .8em;color:#82421b;background:#ffedb4}
+.palActions button,.gardenPalActions button,.palWords button{border-radius:1.25em;padding:.5em .8em;color:#82421b;background:#ffedb4}
 .palActions .palBook,.palWords button.known{color:#166755;background:#d8f1d4}
-.palActions button:hover,.palWords button:hover{background:#ffcf76}
+.palActions button:hover,.gardenPalActions button:hover,.palWords button:hover{background:#ffcf76}
 .palWords{text-align:center;padding:.9em}
 .palWords>button{position:absolute;right:.6em;top:.48em;width:1.9em;height:1.9em}
 .palWords section{display:flex;gap:.4em;margin-top:.65em}
@@ -116,7 +116,14 @@
 
 /* Leave room for the pet after the last row without clipping the street. */
 .townStreet .villageMap {padding-bottom:9vh}
-.campusVista>.mapPal,:is(.gardenSide,.district)>.mapPal {width:min(8.8cqw,18.04vh,calc(18cqh - var(--mapFooter) * .18));z-index:2}
+.campusVista>.mapPal,:is(.gardenSide,.district)>.mapPal {width:min(8.8cqw,18.04vh,18cqh);z-index:2}
 .campusVista>.mapPal[data-pose] {pointer-events:none;z-index:3}
 :is(.gardenSide,.district)>.mapPal .patPal {cursor:pointer}
 .gardenSide:has(.gardenHost:not([data-view="0"]))>.mapPal {visibility:hidden}
+.gardenSide .gardenPalActions:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:.35em;z-index:7;padding:.5em;border-radius:1.1em}
+.gardenPalActions #petMission{background:#19765e;color:white}
+.gardenSide:has(.gardenHost:not([data-view="0"]),.arranging,.panorama,.seedTray,.gardenMenu:not([hidden])) .gardenPalActions,
+.gardenSide:has(.panorama)>.mapPal{visibility:hidden}
+.gardenSide>.mapPal .patPal{cursor:grab}
+.gardenSide>.mapPal[data-pose=held] .patPal{cursor:grabbing}
+.gardenSide>.mapPal[data-pose=held]{z-index:5}

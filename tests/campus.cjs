@@ -107,6 +107,7 @@ async function check(browser) {
   await enter(3)
   await page.waitForSelector('.rope')
   await click('#backMap')
+  await click('#showTasks')
   await click('.daily [data-trip="2"]')
   await enter(5)
   await click('#campusHome')

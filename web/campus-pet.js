@@ -30,7 +30,7 @@ const CampusPet=(()=>{
   // Each child gets one discovery greeting per destination in this session.
   const discovered=new Set()
   const outings={
-    garden:['哇！发现新大陆啦！','咦，哪一盆会先开花呢？','闻闻，小花好香呀！'],
+    garden:['哇！发现新大陆啦！点我一起玩吧！','闻闻，小花好香呀！','我来帮你找花苞！'],
     district:['哇！这里藏着一座小镇！','猜猜谁住在这里？','一起去串门吧！']
   }
   function mount(map,log,save,visit) {
@@ -68,9 +68,16 @@ const CampusPet=(()=>{
     let w,h,size,x,y,obstacles,grip,frame,timer,goal,typed='',turn=0,rubbing=0
     const vista=map.closest('.campusVista')
     const sides={garden:vista.querySelector('.gardenSide'),district:vista.querySelector('.district')}
+    const garden=sides.garden
+    const gardenMenu=document.createElement('div')
+    gardenMenu.className='gardenPalActions'
+    gardenMenu.hidden=true
+    gardenMenu.innerHTML=`<button data-play="flower">去看花</button><button data-play="chase">追蝴蝶</button>
+      <button data-play="help">种花提示</button><button id="petMission" data-play="mission">宠物小任务</button>`
+    garden.append(gardenMenu)
     let area='school',schoolPoint,progress=1
-    const stops={garden:[.925,.82],district:[.25,.99]}
-    const near=()=>pat.matches(':hover')||!menu.hidden||!book.hidden
+    const stops={garden:[.82,.82],district:[.05,.78]}
+    const near=()=>pat.matches(':hover')||!menu.hidden||!book.hidden||!gardenMenu.hidden
     const point=(u,v)=>({x:w*u,y:h*v})
     function measure() {
       if(area!=='school') {
@@ -95,7 +102,8 @@ const CampusPet=(()=>{
     }
     // Keep the pet's feet on the map and leave the location labels clickable.
     function safe(p) {
-      const a=clamp(p.x,size*.55,w-size*.55)
+      const inset=area==='garden'?w*.12+size*.5:size*.55
+      const a=clamp(p.x,inset,w-inset)
       let b=clamp(p.y,size+6,h-6)
       for(const o of obstacles) {
         if(a>o.l&&a<o.r&&b>o.t&&b<o.b)
@@ -141,7 +149,7 @@ const CampusPet=(()=>{
       speech.classList.toggle('below',y-height-lift<speech.offsetHeight+10)
     }
     function close() {
-      menu.hidden=book.hidden=true
+      menu.hidden=book.hidden=gardenMenu.hidden=true
       pat.setAttribute('aria-expanded','false')
     }
     function pose(action) {
@@ -162,7 +170,7 @@ const CampusPet=(()=>{
     function rest() {
       pose('idle')
       say('')
-      later(wander,2800+Math.random()*3200)
+      later(wander,area==='garden'?1300+Math.random()*2300:2800+Math.random()*3200)
     }
     function respond(action,text,ms=2300,word='') {
       stop()
@@ -271,14 +279,122 @@ const CampusPet=(()=>{
         later(()=>{prop.hidden=true;rest()},hint?3700:2450)
       },2100)
     }
+    const lawn=()=>garden.querySelector('.gardenHost[data-view="0"]:not(.arranging,.panorama) .beds')
+    const plants=()=>Array.from(lawn()?.querySelectorAll('[data-tend]')||[])
+    function center(el) {
+      const r=el.getBoundingClientRect(), base=garden.getBoundingClientRect()
+      return {x:r.left+r.width/2-base.left,y:r.top+r.height/2-base.top}
+    }
+    // Each insect picks its own destination, flight arc and resting time.
+    const insects=Array.from(garden.querySelectorAll('.pollinators i'))
+    const flights=new Map()
+    function fly(bug) {
+      if(area!=='garden'||!map.isConnected) return
+      const flight=flights.get(bug)
+      if(!lawn()||still()||document.hidden) {
+        flight.timer=setTimeout(()=>fly(bug),1500)
+        return
+      }
+      const bee=bug===insects[1], start=center(bug)
+      flight.animation?.cancel()
+      const flowers=plants().filter(el=>el.matches('.ripe')&&el!==flight.last)
+      const flower=flowers.length&&Math.random()<(bee ? .88 : .64)?pick(flowers):null
+      flight.last=flower
+      const dest=flower?center(flower):point(.08+Math.random()*.84,.32+Math.random()*.56)
+      if(flower) dest.y-=bug.offsetHeight*.62
+      const arc=(Math.random()-.5)*h*.34
+      const steps=bee?12:20
+      const frames=Array.from({length:steps+1},(_,i)=>{
+        const t=i/steps, curve=Math.sin(t*Math.PI)
+        const u=start.x+(dest.x-start.x)*t
+        const v=start.y+(dest.y-start.y)*t+curve*(arc+Math.sin(t*Math.PI*4)*h*(bee ? .02 : .055))
+        return {left:u+'px',top:clamp(v,h*.22,h*.95)+'px',
+          transform:'rotate('+(i%2?10:-10)+'deg) scaleX('+(i%2&&!bee ? .68 : 1)+')'}
+      })
+      const duration=(bee?1300:2200)+Math.hypot(start.x-dest.x,start.y-dest.y)*3
+      flight.animation=bug.animate(frames,{duration,easing:'ease-in-out'})
+      flight.animation.onfinish=()=>{
+        bug.style.left=dest.x+'px'
+        bug.style.top=dest.y+'px'
+        flight.timer=setTimeout(()=>fly(bug),(flower?1000:350)+Math.random()*1700)
+      }
+    }
+    function endFlights() {
+      for(const [bug,flight] of flights) {
+        clearTimeout(flight.timer)
+        if(flight.animation) {
+          flight.animation.onfinish=null
+          flight.animation.cancel()
+        }
+        bug.style.left=bug.style.top=''
+      }
+      flights.clear()
+    }
+    function gardenTrip(mode,chosen) {
+      stop()
+      close()
+      typed=''
+      say('')
+      const flowers=plants()
+      const chase=mode==='chase'
+      const bloom=flowers.filter(el=>el.matches('.ripe'))
+      const flower=chosen||(mode==='flower'?pick(bloom.length?bloom:flowers):null)
+      const target=chase?center(insects[0]):flower?center(flower):point(.24+Math.random()*.52,.39+Math.random()*.44)
+      if(chase&&!still()) {
+        const flight=flights.get(insects[0])
+        clearTimeout(flight.timer)
+        flight.animation?.pause()
+        flight.timer=setTimeout(()=>fly(insects[0]),2200)
+      }
+      const spots=flowers.map(center)
+      // Stand beside a plant, keeping its tap target accessible.
+      let best,score=Infinity
+      for(let i=0;i<36;i++) {
+        const a=i*2.4, r=size*(i<2 ? .85 : .75+Math.random()*1.65)
+        const p=safe({x:target.x+Math.cos(a)*r,y:clamp(target.y+size*.48+Math.sin(a)*r,size+h*.17,h-8)})
+        const covers=spots.some(q=>Math.abs(p.x-q.x)<size*.74&&Math.abs(p.y-size*.5-q.y)<size*.78)
+        const cost=(covers?w:0)+Math.hypot(p.x-target.x,p.y-size*.5-target.y)
+        if(cost<score) {best=p;score=cost}
+      }
+      move(best,chase||Math.abs(best.x-x)>w*.32,()=>{
+        if(!lawn()) return rest()
+        if(chase) {
+          const flight=flights.get(insects[0])
+          clearTimeout(flight.timer)
+          fly(insects[0])
+          return respond('jump',pick(['好痒！蝴蝶差点落在我鼻子上！','小蝴蝶，下次带我一起飞吧！']))
+        }
+        if(flower?.isConnected) {
+          const title=flower.dataset.flower
+          const line=flower.matches('.ripe')?title+'开啦！凑近闻闻，真香！':
+            flower.dataset.stage==='3'?title+'有花苞了，快开啦！':title+'还在长呢，给它浇点水吧！'
+          return respond('happy',line)
+        }
+        if(mode==='flower') return respond('hello','点一块草地种花吧，我来陪它长大！')
+        if(Math.random()<.55) return rest()
+        respond('hello',pick(['这边的草软绵绵的！','听，蜜蜂在嗡嗡唱歌！','点我一起玩追蝴蝶吧！']))
+      })
+    }
+    gardenMenu.onclick=e=>{
+      const action=e.target.dataset.play
+      if(!action) return
+      close()
+      if(action==='mission') {rest();return GardenStudy.mission()}
+      if(action==='help') return respond('hello','点草地播种，点花浇水或收获，拖动能移栽！',5300)
+      gardenTrip(action)
+    }
+    garden.addEventListener('pointerdown',e=>{
+      if(!gardenMenu.hidden&&!gardenMenu.contains(e.target)&&!pal.contains(e.target)) {close();rest()}
+    })
     // Visit each site once before repeating, starting with pond, pitch and canteen.
     let tour=places.slice()
     function wander() {
-      if(still()||near()||document.hidden||document.querySelector('dialog[open]')) return later(wander,2200)
-      if(area!=='school') {
-        const dest=area==='garden'?point(.925,y>h*.7 ? .57 : .93):point(x>w*.5 ? .22 : .78,.99)
-        return move(dest,false,rest)
+      if(still()||grip||near()||document.hidden||document.querySelector('dialog[open]')) return later(wander,2200)
+      if(area==='garden') {
+        if(!lawn()||garden.querySelector('.seedTray,.beds.dragging,.gardenMenu:not([hidden])')) return later(wander,1500)
+        return gardenTrip(pick(['walk','walk','flower','chase']))
       }
+      if(area==='district') return move(safe(point(.05,y>h*.55 ? .38 : .78)),false,rest)
       if(++turn%4===0) {
         const hints=keys.filter(k=>!found.has(k))
         const word=pick([pick(hints.length?hints:keys),pick(places).word,''])
@@ -370,11 +486,13 @@ const CampusPet=(()=>{
     get('.visitPets').onclick=visit
     get('.throwToy').onclick=e=>{if(!e.detail) pat.focus(); play()}
     function gardenKey(e) {
-      const host=sides.garden.querySelector('.gardenHost[data-view="0"]:not(.arranging)')
+      const host=lawn()
       if(!host) {typed='';return}
-      if(e.key==='Escape') {typed='';return rest()}
+      if(e.key==='Escape') {typed='';stop();close();return rest()}
       if(!/^[a-z]$/i.test(e.key)&&!(typed&&e.key==='Backspace')) return
       e.preventDefault()
+      stop()
+      close()
       typed=e.key==='Backspace'?typed.slice(0,-1):typed+e.key.toUpperCase()
       if(!typed) return rest()
       const word=Object.keys(GardenStudy.commands).find(w=>w.startsWith(typed))
@@ -392,10 +510,10 @@ const CampusPet=(()=>{
       typed=''
       audio.cue(sounds[word])
       const [action,text]=GardenStudy.commands[word]
+      if(word==='BUTTERFLY'||word==='FLOWER') return gardenTrip(word==='FLOWER'?'flower':'chase')
       respond(action,text,3000)
-      if(word==='BUTTERFLY') move(point(.925,y>h*.7 ? .55 : .93),true,()=>respond('jump',text))
       if(word==='WATER' && !still()) {
-        for(const el of host.querySelectorAll('[data-tend]:not(.ripe) .botanical')) {
+        for(const el of host.querySelectorAll('[data-tend] .shoot')) {
           el.animate([{transform:'rotate(-7deg)'},{transform:'rotate(7deg)'},{transform:'rotate(0)'}],{duration:500,iterations:2})
         }
       }
@@ -459,7 +577,64 @@ const CampusPet=(()=>{
         positionPanel(menu)
       }
     }
+    // Dropping the pet by a flower starts a visit without tending or harvesting it.
+    pat.onpointerdown=e=>{
+      if(area!=='garden'||!e.isPrimary||e.button!==0||!lawn()) return
+      stop()
+      typed=''
+      grip={id:e.pointerId,x,y,px:e.clientX,py:e.clientY}
+      pat.setPointerCapture(e.pointerId)
+    }
+    pat.onpointermove=e=>{
+      if(area!=='garden'||grip?.id!==e.pointerId) return
+      const dx=e.clientX-grip.px,dy=e.clientY-grip.py
+      if(!grip.moved&&Math.hypot(dx,dy)<6) return
+      if(!grip.moved) {
+        grip.moved=true
+        close()
+        say('')
+        pose('held')
+      }
+      place(safe({x:grip.x+dx,y:clamp(grip.y+dy,size+h*.16,h-6)}))
+    }
+    pat.onpointerup=e=>{
+      if(area!=='garden'||grip?.id!==e.pointerId) return
+      const moved=grip.moved
+      grip=null
+      if(!moved) return
+      const click=pat.onclick
+      pat.onclick=null
+      setTimeout(()=>pat.onclick=click,0)
+      const r=garden.getBoundingClientRect()
+      const distance=el=>{
+        const p=center(el)
+        return Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y)
+      }
+      const nearest=plants().sort((a,b)=>distance(a)-distance(b))[0]
+      if(nearest&&distance(nearest)<size*.8) return gardenTrip('flower',nearest)
+      if(distance(insects[0])<size*.7) return gardenTrip('chase')
+      respond('jump',pick(['我喜欢这片草地！','来找找哪朵花最香？','把我拖到花旁边试试看！']))
+    }
+    pat.onpointercancel=pat.onlostpointercapture=e=>{
+      if(area!=='garden'||grip?.id!==e.pointerId) return
+      grip=null
+      rest()
+    }
     pat.onclick=e=>{
+      if(area==='garden') {
+        const open=gardenMenu.hidden
+        typed=''
+        close()
+        audio.cue(patSound)
+        if(!open) return rest()
+        const ready=plants().filter(el=>el.matches('.ripe')).length
+        respond('happy',ready?'有 '+ready+' 株花开啦！一起去看看？':pick(['今天想玩什么呀？','要不要一起追蝴蝶？','摸摸头，好舒服呀！']))
+        gardenMenu.hidden=false
+        positionPanel(gardenMenu)
+        pat.setAttribute('aria-expanded','true')
+        if(!e.detail) gardenMenu.querySelector('button').focus({preventScroll:true})
+        return
+      }
       if(area!=='school') {
         audio.cue(patSound)
         return respond('happy',pick(outings[area].slice(1)))
@@ -553,6 +728,7 @@ const CampusPet=(()=>{
       const next=fraction===1?'school':fraction===0?'garden':fraction===2?'district':'travel'
       if(next===area&&area!=='travel') return
       if(area!=='travel') {
+        if(area==='garden') endFlights()
         stop()
         close()
         typed=''
@@ -590,6 +766,10 @@ const CampusPet=(()=>{
       }
       sides[area].append(pal)
       measure()
+      if(area==='garden') for(const bug of insects) {
+        flights.set(bug,{})
+        fly(bug)
+      }
       const id=Profiles.name()+'/'+area
       if(discovered.has(id)) return rest()
       discovered.add(id)
@@ -611,7 +791,7 @@ const CampusPet=(()=>{
     resize.observe(vista)
     const starter=['BALL','FISH','FOOD'].find(k=>!found.has(k))||pick(keys)
     respond('hello',invite(starter),4300,starter)
-    return {key,follow,stop(){stop();resize.disconnect()}}
+    return {key,follow,stop(){stop();endFlights();resize.disconnect()}}
   }
   return {body,mount}
 })()

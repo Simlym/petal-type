@@ -55,7 +55,7 @@ async function check(browser) {
   await click('[data-suite="igloo"]')
   assert.equal(await page.locator('.suitePreview image[href="art/set-north.png"]').count(),3)
   await click('#cancelSuite')
-  await click('#suitePicker')
+  await page.locator('[data-suite]').first().click()
   await page.check('#upright')
   await click('#applySuite')
   await click('#roomEdit')
@@ -91,7 +91,7 @@ async function check(browser) {
   for(const plan of [...careers,...wonder,...discovery,'igloo','mill','gardenCourt','pumpkin','balloon','submarine']) {
     await theme(plan)
     await click('#roomEdit')
-    await click('#suitePicker')
+    await page.locator('[data-suite]').first().click()
     await click('#matchSuite')
     assert.equal(await page.locator('.suitePreview .suite').count(),3)
     assert.ok(await page.locator(".suitePreview [data-type=oakBed] svg").evaluate(el=>el.clientWidth>100))
@@ -107,7 +107,7 @@ async function check(browser) {
     assert.match(await page.locator('.myRoom').evaluate(el=>getComputedStyle(el).backgroundImage),/rooms-/)
   }
   await click('#roomEdit')
-  await click('#suitePicker')
+  await page.locator('[data-suite]').first().click()
   await page.selectOption('[data-style="0"]','mill')
   await click('#cancelSuite')
   assert.equal((await read()).people[0].home.pieces.find(p=>p.type==='oakBed').skin,'submarine')

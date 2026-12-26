@@ -595,6 +595,10 @@ const Classroom = (() => {
       account.coins=coins+1
       account.drops=water+1
       if(!saveClass(archive)) return false
+      if(page==='water' && $('#gardenDrops')) {
+        $('#gardenDrops').textContent=account.drops
+        $('#mapAlbum').textContent='🪙 '+account.coins+' · 收藏册'
+      }
       const note=$('#typingCoin') || document.body.appendChild(document.createElement('div'))
       note.id='typingCoin'
       note.setAttribute('role','status')

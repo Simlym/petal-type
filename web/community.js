@@ -275,16 +275,13 @@ const Community = (() => {
     const {occupants,pending,keys,total:count,unlocked,goal}=board
     const {order}=board
     const progress=keys?'可用钥匙选房':goal?`挑战 ${goal} 键/分`:pending.size?'点小屋分配好友':''
+    const status=students.length?`<div class="housingBar"><span role="status">${count?`已解锁 ${unlocked}/${count}　${board.waiting.length?progress:''}`:''}</span></div>`:
+      '<button id="addNeighbors">添加同学</button>'
+    if(view.host) view.info.innerHTML=status+'<span class="streetHint">点小屋访问，拖动小屋换位置</span>'
     root.innerHTML=(view.host?'':header('成长社区'))+`<div class="${view.host?'townStreet':'lifeHub village'}">
 
-      <div class="streetBar">
-        ${view.host?'<button id="backSchool">‹ 回学校</button>':'<button id="ownHome">‹ 我的小屋</button>'}
-        ${view.host?'<strong>成长社区</strong>':''}
-        ${students.length?`<div class="housingBar"><span role="status">${count?`已解锁 ${unlocked}/${count}　${board.waiting.length?progress:''}`:''}</span></div>`:
-          '<button id="addNeighbors">添加同学</button>'}
-        <button id="classCentre">班级中心</button>
-        ${view.host?'':'<button id="classGarden">班级花园</button>'}
-      </div>
+      ${view.host?'<button class="mapSign west" id="backSchool"><b>回校园</b></button>':
+        `<div class="streetBar"><button id="ownHome">‹ 我的小屋</button>${status}<button id="classGarden">班级花园</button></div>`}
       <div class="villageMap" aria-label="社区门牌">${order.map((id,n)=>{
         const p=occupants.get(id)
         const plan=id===0?house(options.log):p?house(p.home):plotPlan(id), ready=pending.has(id)
@@ -317,7 +314,7 @@ const Community = (() => {
       const next=order.slice()
       ;[next[moving],next[target]]=[next[target],next[moving]]
       if(!saveStreet(options,board,next)) {
-        root.querySelector('.housingBar [role=status]').textContent='换位未保存，请重新拖动'
+        ;(view.info||root).querySelector('.housingBar [role=status]').textContent='换位未保存，请重新拖动'
         return
       }
       audio.cue('turn')
@@ -361,13 +358,17 @@ const Community = (() => {
       const id=order[+el.dataset.door]
       housing(options,view,id,board)
     })
-    get('classCentre').onclick=options.centre
-    if(view.host) get('backSchool').onclick=view.back
-    else {
+    if(view.host) {
+      get('backSchool').onclick=view.back
+      view.homeButton.onclick=()=>{
+        view.scrollTop=map.scrollTop
+        visit(null)
+      }
+    } else {
       get('classGarden').onclick=options.publicGarden
       get('ownHome').onclick=()=>visit(null)
     }
-    if(!students.length) get('addNeighbors').onclick=manage
+    if(!students.length) (view.info||root).querySelector('#addNeighbors').onclick=manage
     root.querySelectorAll('[data-visit]').forEach(el=>el.onclick=()=>{
       const person=students[+el.dataset.visit]
       visit(person.resident?null:person)

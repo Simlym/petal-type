@@ -156,6 +156,18 @@ function showPage(name, index) {
   for (const panel of document.querySelectorAll('main > section')) {
     panel.hidden = panel.id !== (exercise ? 'exercise' : page)
   }
+  // Keep the current lawn and its plants as scenery, with all map controls inactive.
+  const classroom = $('#classroom')
+  classroom.inert = watering()
+  if (watering()) {
+    classroom.hidden = false
+    if (!classroom.querySelector('.gardenHost .beds')) {
+      Classroom.mount('garden')
+      Classroom.leave()
+    }
+    const vista=classroom.querySelector('.campusVista')
+    if (vista) vista.scrollLeft=0
+  }
   for (const tab of document.querySelectorAll('nav button')) {
     tab.setAttribute('aria-pressed', String(tab.dataset.page === nav))
   }
@@ -194,9 +206,12 @@ function showPage(name, index) {
   if (watering()) run.keys = task.keys
   Learning.cue()
   save()
-  $('#pick').innerHTML = watering() ? icon('leaf') + '回花园' : musical() ?
-    icon('music') + '选曲' + icon('down') : icon('flag') + '第 ' + (index + 1) + ' 关' + icon('down')
-  $('#pick').title = watering() ? '回花园' : musical() ? '选择乐曲' : '选择关卡'
+  $('#pick').hidden = watering()
+  $('#closeWater').hidden = !watering()
+  if (!watering()) {
+    $('#pick').innerHTML = musical() ? icon('music') + '选曲' + icon('down') : icon('flag') + '第 ' + (index + 1) + ' 关' + icon('down')
+    $('#pick').title = musical() ? '选择乐曲' : '选择关卡'
+  }
   $('#exercise h1').textContent = task.title
   $('#demo').hidden = !musical()
   board.firstChild.hidden = !/[0-9]/.test(task.keys)
@@ -694,7 +709,8 @@ $('#profileButton').onclick = () => {
   Profiles.open()
 }
 $('#settings').onclick = settings
-$('#pick').onclick = () => watering() ? showPage('garden') : picker()
+$('#pick').onclick = () => picker()
+$('#closeWater').onclick = () => showPage('garden')
 $('#reset').onclick = () => {
   delete state.runs[id]
   showPage(page, state[page])
@@ -722,6 +738,7 @@ document.addEventListener('keydown', event => {
   if (page === 'library') return
   if (page === 'classroom') return Classroom.key(event)
   if (event.key === 'Escape') {
+    if (watering()) return showPage('garden')
     if (page === 'arcade') return Arcade.togglePause()
     if (page === 'studio') return Studio.stop()
     return stopDemo()

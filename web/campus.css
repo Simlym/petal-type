@@ -8,11 +8,35 @@
 #campusHome,#arrange{background:#e1f1da;color:#286d54}
 .field,.dressing{position:relative;height:min(60vh,47cqw);margin:1.8vh auto 1.5vh;border:3px solid #916442;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden;background:url(art/campus.png) center/100% 100%}
 /* Keep the map aligned with the classroom when the toolbar text is smaller. */
+.mapBar{font-size:min(1em,1.68cqw)}
 .mapBar strong{flex:none;font-size:1em;padding:.44em .5em}
 .mapBar span{margin-right:auto;font-size:.92em}
 .mapBar button{font-size:.92em}
 .mapBar #manage{font-size:.8em}
 .mapBar #decorate,.mapBar #manage{margin-left:0}
+.mapBar:not([data-scene="school"]) :is(#openLife,#decorate,#openReport,#showTasks,.schoolGroup),
+.mapBar:not([data-scene="district"]) :is(#districtHome,.districtInfo),
+.mapBar:not([data-scene="garden"]) .gardenSummary,
+.mapBar[data-scene="garden"] :is(.schoolGroup,#manage){display:none}
+.mapBar #districtHome{background:#227d68;color:white;box-shadow:inset 0 -3px #17634e}
+.mapBar .gardenSummary{color:#366544;font-weight:bold}
+.mapBar #showTasks{anchor-name:--taskButton;background:#ffea9f;color:#804720}
+.mapBar .districtInfo{display:flex;align-items:center;gap:1em;margin-right:auto;min-width:0}
+.mapBar .districtInfo .housingBar{width:auto;flex:none}
+.mapBar .streetHint{font-size:.8em}
+@media(max-width:1080px){
+  .mapBar .streetHint{display:none}
+  #classroom .mapBar button{padding-inline:.45em}
+  #classroom .mapBar{gap:.3em}
+}
+#dailyPanel{position:fixed;position-anchor:--taskButton;inset:auto;margin:0;
+  top:calc(anchor(bottom,var(--header)) + .8em);width:min(25em,96vw);
+  left:clamp(2vw,anchor(left,35vw),calc(98vw - 25em));max-height:72vh;
+  padding:1em;gap:.8em;align-items:center;grid-template-columns:1fr 1fr;
+  font-size:clamp(15px,2.1vh,21px);color:#704223;background:#fffcf0;
+  border:2px solid #966b4b;border-radius:1.2em;box-shadow:0 .45em 1em #4c321a55}
+#dailyPanel:popover-open{display:grid}
+#dailyPanel button{padding:.65em .4em}
 #mapAlbum{background:#ffedb7;color:#804219}
 .campusMap{position:relative;border:3px solid #916442;border-radius:22px;box-shadow:0 4px #855435;overflow:hidden;container-type:size}
 /* Keep the panorama's original colors. Only the falling particles belong on the map. */
@@ -27,7 +51,6 @@
 .directoryRow button{gap:.58em;padding:.53em .8em;justify-content:flex-start;font-size:.94em;border-radius:.7em}
 .directoryRow button:hover{background:#ffedbc;color:var(--area)}
 .directoryRow i{font-style:normal;font-size:1.16em}
-.daily{display:grid;grid-template-columns:1.1fr .8fr repeat(4,1fr);align-items:center;gap:1em;background:#fffcf0;border:2px solid #966b4b;border-radius:22px;box-shadow:0 4px #b47749;padding:.42em .85em;text-align:center}
 .daily strong{color:#8d512e;font-size:1em}
 .daily small{display:block;font-size:.7em;color:#986b4d;font-weight:500}
 .daily button{display:block;padding:.42em .9em;background:#f6efd9;font-size:.92em}
@@ -223,13 +246,12 @@
    and pet coordinates stay relative to the original central illustration. */
 body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;padding:0}
 #classroom:has(> .campusVista) {display:flex;flex-direction:column;height:calc(100dvh - var(--header))}
-#classroom:has(> .campusVista) :is(.mapBar,.daily) {border-radius:0;border-inline:0;box-shadow:none;padding-inline:1.5vw}
+#classroom:has(> .campusVista) .mapBar {border-radius:0;border-inline:0;box-shadow:none;padding-inline:1.5vw}
 .campusVista {position:relative;container-type:size;flex:1;min-height:0;display:flex;overflow:hidden;background:#c3e6b0;
-  --gutter:max(0px,50cqw - 102.5vh);--mapFooter:clamp(56px,8.5vh,80px)}
-@container (max-width:720px){.campusVista {--mapFooter:82px}}
+  --gutter:max(0px,50cqw - 102.5vh)}
 .campusVista.panning,.campusVista.panning * {cursor:grabbing;user-select:none}
 .schoolSide,.district,.gardenSide {flex:0 0 100%;min-width:0;position:relative;isolation:isolate;overflow:hidden}
-.schoolSide {z-index:1;display:grid;grid-template-rows:minmax(0,1fr) var(--mapFooter)}
+.schoolSide {z-index:1}
 .campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0 auto;border:0;border-radius:0;box-shadow:none}
 /* Extend both lawns into the wide-screen margins of the school illustration. */
 .district,.gardenSide {overflow:visible}
@@ -238,24 +260,31 @@ body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;paddin
 /* Each panel shows one contiguous third of the panorama. On wide screens
    the outer thirds stretch into the gutters without moving school landmarks. */
 .mapLawn,.campusVista .campusMap {background:url(art/campus-panorama.png) center/300% 100% no-repeat}
-.mapLawn {position:absolute;top:0;width:calc(100% + var(--gutter));height:calc(100% - var(--mapFooter));
+.mapLawn {position:absolute;top:0;width:calc(100% + var(--gutter));height:100%;
   z-index:-1;pointer-events:none}
 .gardenLawn {left:0;background-position:left center}
 .districtLawn {right:0;background-position:right center}
-.townStreet .streetBar {order:1;flex:0 0 var(--mapFooter);padding:0 1.5vw;background:#fffcf0;
-  border-block:2px solid #966b4b;font-size:clamp(13px,1.4cqw,20px)}
-.schoolSide .daily {grid-template-columns:auto auto .8fr repeat(4,1fr) auto;gap:.38em;font-size:min(1.44cqw,2.2vh,21px)}
-.schoolSide .daily [data-trip] {padding-inline:.25em}
-.campusVista :is(#toGarden,#returnDistrict,#backSchool) {white-space:nowrap;font-size:clamp(13px,1.4cqw,20px);
-  background:#197963;color:white;font-weight:bold;border-radius:1em;padding:.45em .75em}
-.campusVista :is(#toGarden,#returnDistrict,#backSchool):hover,.townStreet .streetBar button:hover {background:#125442}
-.townStreet .villageMap {flex:1;min-height:0;border-radius:0;padding:1.7cqw 2.1cqw;gap:1.5cqw 1.8cqw;
-  grid-template-columns:repeat(auto-fill,minmax(max(154px,12cqw),1fr));
+.campusVista button.mapSign{position:absolute;z-index:4;bottom:2%;pointer-events:auto;
+  font-size:clamp(13px,1.36cqw,22px);color:#663513;white-space:nowrap;
+  padding:0 0 1.5em;background:none;border:0;box-shadow:none;isolation:isolate;
+  filter:drop-shadow(0 2px 1px #58320880)}
+.campusVista button.mapSign:hover{background:none;outline:none}
+.mapSign:before{content:"";position:absolute;bottom:0;left:43%;width:.55em;height:2em;
+  border:2px solid #80401d;border-radius:.2em;background:linear-gradient(90deg,#b76932,#f3bf73,#b96834);z-index:-1}
+.mapSign.west{left:1%;--arrow:polygon(0 50%,19% 0,100% 0,100% 100%,19% 100%)}
+.mapSign.east{right:1%;--arrow:polygon(0 0,81% 0,100% 50%,81% 100%,0 100%)}
+.mapSign b,.mapSign b:before{clip-path:var(--arrow);border-radius:.3em}
+.mapSign b{position:relative;background:#84471f;padding:.45em 1.25em .45em .55em;line-height:1.3;isolation:isolate}
+.mapSign.west b{padding-inline:1.25em .55em}
+.mapSign b:before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(#ffe6a3,#f6b762 48%,#eaa256 50%,#ffd385)}
+.mapSign:is(:hover,:focus-visible) b:before{background:#ffe698}
+.townStreet .villageMap {flex:1;min-height:0;border-radius:0;padding:1.7cqw 2.1cqw 1.7cqw max(92px,9.5cqw);gap:1.5cqw 1.8cqw;
+  grid-template-columns:repeat(auto-fill,minmax(max(150px,11cqw),1fr));
   overscroll-behavior:contain;scrollbar-width:none}
 .townStreet .villageMap::-webkit-scrollbar {display:none}
 /* Fit three rows between the street padding and gaps when labels have enough room. */
 .townStreet .villageMap>.townPlot {justify-self:center;justify-content:flex-start;aspect-ratio:1;border:0;padding:0;
-  max-width:max(11em,(100cqh - var(--mapFooter) - 6.4cqw)/3);
+  max-width:min(19.8cqw,max(11em,(100cqh - 6.4cqw)/3));
   overflow:visible;background:none;box-shadow:none;font-size:clamp(13px,min(1.06cqw,1.85vh),19px);border-radius:1em}
 .townPlot .facade {position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16%;
   border:3px solid #fff5d5;box-shadow:0 3px 0 #86613c,0 6px 10px #34551b66}
