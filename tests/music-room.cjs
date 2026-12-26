@@ -1,0 +1,62 @@
+const {chromium} = require('playwright')
+const assert = require('node:assert/strict')
+const {pathToFileURL} = require('node:url')
+const path = require('node:path')
+
+async function check(browser) {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(15000)
+  const errors = []
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(process.env.MUSIC_TEST_URL || pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
+  const click = s=>page.click(s)
+  await click('#musicHouse')
+  for (const [width,height] of [[960,600],[2560,1080],[1366,768]]) {
+    await page.setViewportSize({width,height})
+    const labels = page.locator('#musicRoom button span')
+    assert.equal(await labels.count(),7)
+    for (const label of await labels.all()) await label.click({trial:true})
+    assert.ok(await labels.evaluateAll(nodes=>nodes.every(node=>{
+      const r=node.getBoundingClientRect()
+      return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight
+    })))
+  }
+  if (process.env.MUSIC_SCREENSHOT) await page.screenshot({path:process.env.MUSIC_SCREENSHOT})
+  await click('#musicBook')
+  await click('#tryTones')
+  await click('dialog [data-tone=piano]')
+  await click('#tonePlay')
+  assert.equal(await page.inputValue('#instrument'),'piano')
+  await page.keyboard.type('f')
+  await click('#pick')
+  await click('#backRoom')
+  assert.equal(await page.textContent('#playPiano'),'继续演奏')
+  await click('#playPiano')
+  assert.equal(await page.textContent('#total b'),'1')
+  await click('#pick')
+  await page.keyboard.press('Escape')
+  await click('#instrumentRack')
+  await click('#dismiss')
+  await click('#musicAwards')
+  assert.equal(await page.locator('[data-piece]').count(),12)
+  await click('[data-piece="0"]')
+  const remaining = await page.evaluate(()=>task.keys.slice(run.pos))
+  await page.keyboard.type(remaining.toLowerCase())
+  await page.waitForSelector('.roomNotes')
+  await page.keyboard.press('Escape')
+  await click('#pick')
+  await click('#backRoom')
+  await click('#musicAwards')
+  assert.match(await page.textContent('[data-piece="0"]'),/🏅/)
+  await click('#dismiss')
+  await click('#recordingDesk')
+  await click('#studio-back')
+  await click('#backRoom')
+  await click('#backCampus')
+  await page.waitForSelector('#musicHouse')
+  assert.deepEqual(errors,[])
+}
+chromium.launch({executablePath:process.env.CHROMIUM_PATH}).then(async browser=>{
+  try { await check(browser); console.log('Music room OK') }
+  finally { await browser.close() }
+}).catch(e=>{console.error(e);process.exitCode=1})

@@ -47,7 +47,7 @@
 
 ![我的班级 · 分发作业](docs/screenshots/classroom.png)
 
-打开软件默认进入「快乐校园」。点「音乐小屋」选曲，点左侧「去花园」照料花草，或点右侧「去社区」进入「游戏中心」。顶部可直接切换到「打字闯关」和「词语练习」。
+打开软件默认进入「快乐校园」。点「音乐小屋」进入音乐教室，点钢琴直接演奏，点乐谱架选曲，点乐器架试听和切换音色，点录音桌创作。奖杯柜可以查看演奏成就，红色音乐书可以阅读音乐小知识。回到校园后，点左侧「去花园」照料花草，或点右侧「去社区」进入「游戏中心」。顶部可直接切换到「打字闯关」和「词语练习」。
 
 从「快乐校园」点教学楼进入「我的班级」。
 
@@ -347,6 +347,7 @@ node tests/story.cjs
 # 校园、班级与校园生活
 node tests/campus.cjs
 node tests/map.cjs
+node tests/music-room.cjs
 node tests/campus-pet.cjs
 node tests/homework.cjs
 node tests/grading.cjs

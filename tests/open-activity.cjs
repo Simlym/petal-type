@@ -12,5 +12,5 @@ module.exports = async function openActivity(page, name) {
     return
   }
   await page.click('#musicHouse')
-  if (name === 'studio') await page.click('#openStudio')
+  await page.click(name === 'studio' ? '#recordingDesk' : '#musicStand')
 }

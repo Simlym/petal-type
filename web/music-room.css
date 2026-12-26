@@ -1,0 +1,43 @@
+body:is([data-page=musicRoom],[data-page=library],[data-page=song],[data-page=studio]){
+  background:#ead2aa;
+  isolation:isolate
+}
+body:is([data-page=musicRoom],[data-page=library],[data-page=song],[data-page=studio])::before{
+  content:"";position:fixed;inset:var(--header) 0 0;z-index:-1;
+  background:linear-gradient(#fff2d875,#ffefd866),url(art/music-room.webp) center/cover;
+  filter:blur(5px)
+}
+body[data-page=musicRoom] .friend{display:none}
+body[data-page=musicRoom] main{width:100%;padding:0;display:grid;place-items:center;height:calc(100vh - var(--header))}
+#musicRoom{
+  position:relative;width:min(100%,calc((100vh - var(--header))*2.05));height:min(100%,72vw);
+  background:url(art/music-room.webp) center/100% 100% no-repeat;
+  font-size:clamp(14px,min(1.5vw,2.65vh),26px);box-shadow:0 0 24px #4e372b44
+}
+#musicRoom h1{
+  position:absolute;top:2%;left:2%;font-size:1.12em;background:#235d55;color:#fff6d7;
+  padding:.3em 1em;border:3px solid #ffda8e;border-radius:1.5em;box-shadow:0 3px 0 #78452d;margin:0
+}
+#musicRoom button{position:absolute;background:transparent;align-items:flex-end}
+#musicRoom button span{
+  flex:none;white-space:nowrap;color:#603417;border:2px solid #95572f;border-radius:1.4em;
+  background:linear-gradient(#fffef0,#ffe2a4);box-shadow:0 3px #7f452b,0 6px 9px #46220f50;
+  padding:.32em .95em;transition:transform .15s
+}
+#musicRoom #playPiano span{background:#236e61;color:white;border-color:#ffdf99}
+#musicRoom button:is(:hover,:focus-visible) span{transform:translateY(-4px);outline:3px solid white}
+#playPiano{left:5%;top:25%;width:26%;height:43%}
+#musicStand{left:40%;top:40%;width:18%;height:30%}
+#musicAwards{left:32%;top:10%;width:16%;height:28%}
+#instrumentRack{left:59%;top:31%;width:27%;height:30%}
+#backCampus{right:1%;top:12%;width:13%;height:33%}
+#recordingDesk{left:70%;top:62%;width:27%;height:17%}
+#musicBook{left:76%;top:80%;width:20%;height:17%}
+.roomTones{flex-wrap:wrap}
+.roomTones [aria-pressed=true]{background:#266657;color:white}
+.roomFacts{text-align:left;line-height:1.8}
+.roomMedals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.roomMedals button{background:#fff1d1;padding:.65em}
+.roomMedals button:hover{background:#ffe1a2}
+.roomNotes{position:absolute;left:50%;white-space:nowrap;color:#ab4270;font-size:28px;transform:translate(-50%,-70%);animation:musicRise 1.4s ease-out forwards}
+@keyframes musicRise{to{transform:translate(-50%,-135%);opacity:0}}

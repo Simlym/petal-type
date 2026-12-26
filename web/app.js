@@ -120,7 +120,7 @@ function audioSettings() {
     })
   } else cottageTrack?.pause()
   const fixedTheme=state.theme!=='auto' && state.cottageMusic==null
-  audio.settings((!house || fixedTheme) && state.music && !['song','library','studio'].includes(page) && scene !== 'paused',
+  audio.settings((!house || fixedTheme) && state.music && !['song','library','studio','musicRoom'].includes(page) && scene !== 'paused',
     state.effects, state.theme === 'auto' ? (scene === 'paused' ? 'meadow' : scene) : state.theme,
     state.loopMode, playlist)
   audio.pause(paused)
@@ -179,6 +179,7 @@ function showPage(name, index) {
   state.page = page
   if (!exercise) {
     save()
+    if (page === 'musicRoom') return musicRoom()
     if (page === 'library') return library()
     if (page === 'classroom') return Classroom.mount(garden ? 'garden' : index === 'district' ? 'district' : true, garden && index?.waterBed)
     if (page === 'vocab') return Vocab.mount()
@@ -424,7 +425,7 @@ function finish() {
   const seed = !watering() && fresh ? Classroom.grantSeeds([Math.floor(Math.random()*4)])[0] : null
   const heading = watering() ? '完成浇水练习 ' + state.waterings + ' 次啦！' :
     seed != null ? '获得' + Nursery.plants[seed][1] + '种子！' : '又完成了一轮！'
-  popup('<div class="reward">' + (seed != null ? Nursery.art(seed+4) : '<img src="icon.svg" width="86" alt="">') + '</div><h2>' +
+  popup('<div class="reward">' + (musical() ? '<span class="roomNotes" aria-hidden="true">♪　♫　♪</span>' : '') + (seed != null ? Nursery.art(seed+4) : '<img src="icon.svg" width="86" alt="">') + '</div><h2>' +
     heading + '</h2>' + result + '<p>' + note + '</p>' + rest +
     '<div class="choices"><button id="again">再玩一次</button><button id="visit">去花园</button>' +
     (result && review.length ? '<button id="retryKeys">练错键</button>' : '') +
@@ -493,7 +494,7 @@ function library() {
   const colors = [28,197,340,149,47,315,25,248,45,88,195,348]
   const finished = songs.filter((s,i) => state.awards['song'+i]).length
   signal('选一首曲子弹给我听，或者自己写一首吧！')
-  $('#library').innerHTML = '<div class="line"><button id="backCampus">‹ 回校园</button><h1>我的曲库</h1><span>已弹完　' + finished + ' / ' + songs.length +
+  $('#library').innerHTML = '<div class="line"><button id="backRoom" class="pick">‹ 音乐教室</button><h1>我的曲库</h1><span>已弹完　' + finished + ' / ' + songs.length +
     '</span><button id="openStudio">' + icon('music') + '小小作曲家 ›</button></div>' +
     '<div class="albums">' + songs.map((song,i) => {
       const savedPos = state.runs['song'+i]?.pos
@@ -507,7 +508,7 @@ function library() {
     const btn = event.target.closest('button')
     if (btn) showPage('song', +btn.dataset.song)
   }
-  $('#backCampus').onclick = () => showPage('classroom')
+  $('#backRoom').onclick = () => showPage('musicRoom')
   $('#openStudio').onclick = () => showPage('studio')
 }
 function practiceSummary() {
@@ -736,7 +737,10 @@ document.addEventListener('keydown', event => {
   if (event.repeat && !(page==='classroom' && ['ArrowLeft','ArrowRight'].includes(event.key) && $('#wearer'))) return
   audio.unlock()
   if (dialog.open) return Daily.key(event)
-  if (page === 'library') return
+  if (page === 'musicRoom' || page === 'library') {
+    if (event.key === 'Escape') showPage(page === 'musicRoom' ? 'classroom' : 'musicRoom')
+    return
+  }
   if (page === 'classroom') return Classroom.key(event)
   if (event.key === 'Escape') {
     if (watering()) return showPage('garden')

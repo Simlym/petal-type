@@ -262,7 +262,7 @@ const Campus = (() => {
         </section></div>`
       connectMap(streetPosition,garden,waterBed)
       bindTrips()
-      $('#musicHouse').onclick=()=>showPage('song')
+      $('#musicHouse').onclick=()=>showPage('musicRoom')
       $('#gameBuilding').onclick=()=>showPage('arcade')
       $('#mapAlbum').onclick=life().album
       $('#dayPlan').onclick=life().schedule
