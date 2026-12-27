@@ -63,6 +63,9 @@ const Faces = (()=>{
       <ellipse cx="18" cy="51" rx="6" ry="8" fill="#ffccac"/>
       <ellipse cx="82" cy="51" rx="6" ry="8" fill="#ffccac"/>
       <path d="M15 39C15 -5 85 -5 85 39Q86 59 70 67L71 63Q64 70 49 71L52 68Q34 71 26 60L27 65Q15 57 15 39Z"/>
+      ${[8,12,18].includes(h)?'<path d="M19 25L14 13L33 17L36 5L48 12L62 2L61 13L79 10L76 26" stroke="none"/>':
+        h===9?'<path d="M16 40Q3 26 19 20Q19 4 37 10Q49 -4 60 9Q77 4 79 21Q95 25 84 40" stroke="none"/>':
+        [11,19].includes(h)?'<path d="M61 10Q59 25 35 32M64 12Q72 15 78 28" fill="none" stroke="#ffd7b5" opacity=".34" stroke-width="3"/>':''}
       <g fill="none" stroke="#ffe3c8" opacity=".16" stroke-linecap="round">
         <path d="M23 28Q33 14 48 16M55 16Q70 18 76 29" stroke-width="3"/>
         <path d="M20 36Q25 21 41 20M56 20Q71 24 75 34M24 43Q25 58 37 62M77 40Q76 55 66 61"/>
