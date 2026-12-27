@@ -51,7 +51,7 @@ async function check(browser) {
     assert.equal((await saved()).people.filter(p=>p.visits?.[17]).length,i+1)
     if(i<4) await click('.gradeYes')
   }
-  assert.equal((await saved()).stars,1)
+  assert.equal(Object.keys((await saved()).rewards).length,1)
   const records=(await saved()).life.homework['zh/五下']
   assert.equal(records.recent.length,15)
   assert.ok(records.weak.length>0)
@@ -79,7 +79,7 @@ async function check(browser) {
   await click('.gradeTools button:nth-child(3)')
   await key('Enter')
   await page.waitForSelector('.gradeSeal')
-  assert.equal((await saved()).stars,1)
+  assert.equal(Object.keys((await saved()).rewards).length,1)
   const practice=(await saved()).life.practice
   const select=async(name,value)=>page.selectOption('.gradeCourse [name='+name+']',value)
   await click('.gradeCourse [data-subject=en]')

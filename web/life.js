@@ -5,7 +5,7 @@ const SchoolLife = (() => {
     ['校园小信使','帮老师送出一份包裹','✉️'],
     ['校园词语','每轮认识五个校园词','📚'],
     ['日常对话','读一读，接一句','💬'],
-    ['校园故事','完成三章故事，收集星星','🌱'],
+    ['校园故事','完成三章故事，赚校园币','🌱'],
     ['错音复习','再练练容易按错的拼音','🎯'],
     ...Outings.list.map(a=>[a.title,a.caption,a.icon])
   ]
@@ -15,10 +15,6 @@ const SchoolLife = (() => {
     ['午间','🍱',[13,12]],
     ['下午','🎪',[16,6,5]],
     ['放学后','🌇',[14,15]]
-  ]
-  const stickers = [
-    ['🍓','草莓甜心',25],['🐳','蓝鲸邮局',40],['🌻','太阳花',50],
-    ['🎈','气球派对',60],['🦄','独角兽',80],['🏰','云端城堡',100]
   ]
   const locations = ['教室','操场','图书馆','办公室','音乐教室','美术教室','体育馆','校门口','医务室','食堂']
   const objects = ['铅笔盒','作业本','橡皮','课本','水杯','跳绳','足球','画笔','书包','红领巾']
@@ -70,8 +66,6 @@ const SchoolLife = (() => {
     log.coins=num(log.coins)
     log.drops=num(log.drops)
     log.dropProgress=num(log.dropProgress)%3
-    log.stickers=Array.isArray(log.stickers)?stickers.map((_,i)=>log.stickers[i]===true):[]
-    const badge=()=>log.stickers[log.badge] && Number.isInteger(log.badge)?stickers[log.badge][0]:''
     let chapter=0, mode, queue, lines, actor, mistakes, round, startAt, reward, parcel, outing
     const nameOf=n=>activities[n-6][0]
     const choose=list=>list[Math.floor(Math.random()*list.length)]
@@ -150,19 +144,19 @@ const SchoolLife = (() => {
       const firstTask=daily && !today().taskBonus
       if(firstTask) today().taskBonus=true
       const amount=(people.includes(q)?2:phrases.has(q?.name)?5:3)
-        +(last?20:0)+(firstTask?50:0)
+        +(last?20:0)+(daily?10:0)+(firstTask?50:0)
       earn(amount)
       return '校园币 +'+amount+(drops?' · 水滴 +'+drops:'')
     }
     function stop() { stepTimer.clear();round=null;reset() }
     function header(title,id) {
       return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 地图</button>
-        ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">活动目录</button><button id="lifeReport">家长报告</button></div>`
+        ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 校园商城">🪙 ${log.coins} · 校园商城</button><button id="lifeHome">活动目录</button><button id="lifeReport">家长报告</button></div>`
     }
     function bind() {
       campus.bindTabs()
       $('#campusHome').onclick=campus.map
-      $('#wallet').onclick=album
+      $('#wallet').onclick=()=>mall()
       $('#lifeHome').onclick=hub
       $('#lifeReport').onclick=report
       if($('#dayPlan')) $('#dayPlan').onclick=schedule
@@ -190,64 +184,132 @@ const SchoolLife = (() => {
         </div>`
       bind()
     }
-    function album() {
+    function mall(section='art',page=0,message='') {
       leave()
-      root.innerHTML=header('贴纸收藏册')+`<div class="lifeHub album">
-        <div class="lifeWelcome"><strong>给小屋的相框换张贴纸</strong><span id="albumCount"></span></div>
-        <div class="albumBody">
-          <div class="albumPreview">${Cottage.preview(log,badge())}
-            <div><strong role="status"></strong><button id="visitRoom">去成长小屋 ›</button></div>
-          </div>
-          <div class="lifeCards">${stickers.map(([icon,name],i)=>`
-            <button data-sticker="${i}"><span>${icon}</span><strong>${name}</strong><small></small></button>`).join('')}</div>
-        </div>
-        <small>拼姓名 +2，词语 +3，短句 +5，完成一轮 +20。每天首个星星任务 +50，故事每章首次完成 +100。</small>
-        </div>`
-      bind()
-      $('#visitRoom').onclick=cottage
-      const cards=root.querySelectorAll('[data-sticker]')
-      const frame=$('.album .wallSticker')
-      function refresh(message) {
-        $('#albumCount').textContent='已收藏 '+log.stickers.filter(Boolean).length+' / '+stickers.length
-        $('#wallet').textContent='🪙 '+log.coins+' · 收藏册'
-        $('.albumPreview strong').textContent=message
-        frame.textContent=badge()||'🌷'
-        cards.forEach((card,i)=>{
-          const owned=log.stickers[i], active=owned && log.badge===i
-          const cost=stickers[i][2]
-          card.disabled=!owned && log.coins<cost
-          card.classList.toggle('owned',!!owned)
-          card.setAttribute('aria-pressed',String(!!active))
-          card.querySelector('small').textContent=active?'✓ 已贴上 · 取下':owned?(badge()?'换上':'贴上'):
-            card.disabled?'还差 '+(cost-log.coins)+' 币':cost+' 币兑换并贴上'
-        })
+      const {art,pick,furniture}=Cottage.merchandise(log)
+      const offer=({price,piece})=>piece?(piece.point?'调整位置':'免费挂上'):
+        price>log.coins?'还差 '+(price-log.coins)+' 币':price+' 币 · 试摆'
+      const sections=[['art','装饰馆','墙面挂画'],['furniture','家具馆','试摆家具'],['garden','花园馆','购买种子'],
+        ['house','小屋馆','免费换房'],['gifts','礼物馆','拜访送礼'],['themes','教室装扮','切换主题']]
+      const back=msg=>mall(section,page,msg)
+      const enter=(product,owner=null,plan=null)=>Cottage.open(homeOptions,owner,undefined,0,{section,product,back,plan})
+      const themes=campus.themeList()
+      const friends=students.filter(p=>!p.resident && Community.house(p.home))
+      const homes=[{id:'',name:'最初的小屋'},...Community.plans]
+      const cards=(items,draw)=>`<div class="lifeCards">${items.map(draw).join('')}</div>`
+      const products=(list,key)=>cards(list,(item,i)=>`
+        <button data-${key}="${i}" ${item.piece?'class="owned"':item.price>log.coins?'disabled':''}>
+          ${item.image}<strong>${item.title}</strong><small>${offer(item)}</small>
+        </button>`)
+      let total=0
+      function group(items) {
+        total=Math.ceil(items.length/6)
+        return items.slice(page*6,page*6+6)
       }
-      refresh(badge()?'已贴上「'+stickers[log.badge][1]+'」':'当前是默认小花')
-      cards.forEach((card,i)=>card.onclick=()=>{
-        const [,name,cost]=stickers[i]
-        const purchase=!log.stickers[i]
-        if(purchase) {
-          if(log.coins<cost) return
-          log.coins-=cost
-          log.stickers[i]=true
-        }
-        log.badge=!purchase && log.badge===i?null:i
-        save()
-        refresh(log.badge===null?'已取下，恢复默认小花':(purchase?'−'+cost+' 币 · ':'')+'已贴上「'+name+'」')
-        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          frame.animate([{transform:'scale(.6)'},{transform:'scale(1.6) rotate(-10deg)'},{transform:'scale(1)'}],480)
-      })
+      const bedroom=()=>`<div class="mallPreview">
+        <div class="lifeWelcome"><strong>我的卧室</strong><button id="visitRoom">去成长小屋 ›</button></div>
+        ${Cottage.preview(log)}
+        <p>${section==='art'?'挂画可同时摆放多幅，拖动换位置，也能缩放或收进仓库。':'选中家具后，拖动试摆，确认喜欢再购买。'}</p></div>`
+      let body,caption,hint
+      if(section==='art' || section==='furniture') {
+        const wall=section==='art'
+        body=`<div class="mallBody">${bedroom()}${wall?products(art,'art'):products(group(furniture),'furn')}</div>`
+        caption=wall?'已拥有 '+art.filter(item=>item.piece).length+' / '+art.length+' 幅':'家具 · '+furniture.length+' 款'
+        hint='试摆不扣币，确认购买后保存到小屋'
+      } else if(section==='themes') {
+        body=cards(themes,({name,owned,active,cost},i)=>`
+          <button data-theme-id="${i}" aria-pressed="${active}" ${!owned && cost>log.coins?'disabled':''}>
+            <div class="themeSample">${Campus.decor({decor:i})}</div>
+            <strong>${name}</strong><small>${active?'使用中':owned?'免费换上':cost>log.coins?cost+' 币 · 还差 '+(cost-log.coins)+' 币':cost+' 币解锁'}</small>
+          </button>`)
+        caption='已解锁 '+themes.filter(t=>t.owned).length+' / '+themes.length+' 款'
+        hint='永久解锁，在教学楼「调座位」里也可切换'
+      } else if(section==='garden') {
+        const seeds=Nursery.seedCatalog(log)
+        const stock=seeds.filter(seed=>seed.count)
+        body=`<div class="seedCounter">
+          <div class="seedOffers">${seeds.filter(seed=>seed.price).map(({id,name,price,water,image,locked})=>`
+            <button data-buy-seed="${id}" ${locked||price>log.coins?'disabled':''}>
+              ${image}<div><strong>${name}</strong><small>开花需 ${water} 滴水</small>
+              <b>${locked?'收获前 7 种解锁':price>log.coins?price+' 币 · 差 '+(price-log.coins)+' 币':price+' 币买 1 包'}</b></div>
+            </button>`).join('')}</div>
+          <div class="seedStock"><strong>我的种子<small>共 ${stock.reduce((n,p)=>n+p.count,0)} 包</small></strong>
+            <div>${stock.map(p=>`<span data-stock="${p.id}">${p.image}${p.name} × ${p.count}</span>`).join('')||'还没有种子，购买或完成校园任务后会放在这里。'}</div>
+          </div></div>`
+        caption='<button id="tendGarden">去我的花园 ›</button>'
+        hint='购买后存入「我的种子」，去花园点草地播种'
+      } else if(section==='house') {
+        body=cards(group(homes),(plan,i)=>`
+          <button data-plan="${i}" aria-pressed="${plan.id===(log.plan||'')}">
+            ${Community.thumbnail({plan:plan.id})}<strong>${plan.name}</strong>
+            <small>${plan.id===(log.plan||'')?'当前住宅':'预览换房'}</small>
+          </button>`)
+        caption='住宅 · '+homes.length+' 款'
+        hint='换房免费，确认入住后才会保存'
+      } else {
+        body=friends.length?cards(group(friends),(p,i)=>`
+          <button data-recipient="${i}">${Community.thumbnail(p.home)}
+            <strong>${students.indexOf(p)+1} · ${esc(p.name)}</strong><small>查看心愿 ›</small>
+          </button>`):'<div class="mallEmpty">还没有入住的同学，先去成长社区给同学安排小屋吧。</div>'
+        caption='<button id="meetFriends">去成长社区 ›</button>'
+        hint='给同学送家具或鲜花'
+      }
+      root.innerHTML=header('校园商城')+`<div class="lifeHub mall" data-catalog="${section}">
+        <div class="mallNav">
+          ${sections.map(([id,title,hint])=>`<button data-section="${id}" aria-pressed="${section===id}">${title}<small>${hint}</small></button>`).join('')}
+          <button id="seasonPick" ${pick.price>log.coins?'disabled':''}>${pick.image}<b>当季推荐 · ${pick.title}<small>${offer(pick)}</small></b></button>
+        </div>
+        ${body}
+        <div class="lifeWelcome"><strong>${caption}</strong>
+          <span role="status">${message||hint}</span>
+          ${total>1?`<div class="mallPages"><button id="prevShelf" ${page?'':'disabled'}>上一页</button> ${page+1}/${total} <button id="nextShelf" ${page+1===total?'disabled':''}>下一页</button></div>`:''}
+        </div></div>`
+      bind()
+      const wallet=$('#wallet')
+      wallet.textContent='🪙 '+log.coins+' · 怎么赚币？'
+      wallet.title='查看校园币奖励'
+      wallet.onclick=()=>{
+        const rules=document.createElement('dialog')
+        rules.className='houseLetter'
+        rules.innerHTML=`<strong>怎么赚校园币？</strong>
+          <div>拼姓名 +2　词语 +3　短句 +5</div>
+          <div>完成一轮 +20</div><div>每日任务每项 +10，当天首项额外 +50</div>
+          <div>每章故事首次完成 +100</div><button>知道了</button>`
+        root.append(rules)
+        rules.onclose=()=>rules.remove()
+        rules.querySelector('button').onclick=()=>rules.close()
+        rules.showModal()
+      }
+      const on=(selector,fn)=>root.querySelectorAll(selector).forEach(b=>b.onclick=()=>fn(b.dataset))
+      on('#visitRoom',()=>enter(null))
+      on('#seasonPick',()=>enter(pick))
+      on('#prevShelf',()=>mall(section,page-1))
+      on('#nextShelf',()=>mall(section,page+1))
+      on('[data-section]',d=>mall(d.section))
+      on('[data-art]',d=>enter(art[d.art]))
+      on('[data-furn]',d=>enter(furniture[page*6+Number(d.furn)]))
+      on('[data-theme-id]',d=>campus.applyTheme(+d.themeId,back))
+      on('[data-plan]',d=>enter(null,null,homes[page*6+Number(d.plan)]))
+      on('[data-recipient]',d=>enter(null,friends[page*6+Number(d.recipient)]))
+      on('#meetFriends',()=>Cottage.neighborhood({...homeOptions,bind:()=>{
+        bind()
+        $('#campusHome').textContent='‹ 礼物馆'
+        $('#campusHome').onclick=()=>back()
+        $('#wallet').onclick=()=>back()
+      }},{streetPosition:0}))
+      on('#tendGarden',()=>campus.map({garden:true}))
+      on('[data-buy-seed]',d=>back(Nursery.buySeed(log,d.buySeed,save)))
     }
     function hub() {
       leave()
       stop()
       root.innerHTML=header('校园生活')+`<div class="lifeHub activityGrid">
-        <div class="lifeWelcome"><strong>${badge()} ${esc(data.group)} · 今天去哪儿？</strong><span>故事 ${log.level} / 3　待复习 ${pending().length} 项</span><button id="dayPlan">${itinerary().label} ›</button></div>
+        <div class="lifeWelcome"><strong>${Cottage.emblem(log)}${esc(data.group)} · 今天去哪儿？</strong><span>故事 ${log.level} / 3　待复习 ${pending().length} 项</span><button id="dayPlan">${itinerary().label} ›</button></div>
         <div class="directory">${campus.directory()}</div></div>`
       bind()
       campus.bindTrips()
     }
-    const homeOptions={communityName:Community.nameOf(data),log,shuffle,root,header,bind,leave,save,badge,students,esc,begin,letters,day,manage:campus.manage,
+    const homeOptions={communityName:Community.nameOf(data),log,shuffle,root,header,bind,leave,save,students,esc,begin,letters,day,manage:campus.manage,
       returnDistrict:streetPosition=>campus.map({streetPosition})}
     const cottage=()=>Cottage.open(homeOptions)
     const district=view=>Cottage.neighborhood(homeOptions,view)
@@ -275,7 +337,7 @@ const SchoolLife = (() => {
       leave()
       stop()
       root.innerHTML=header('',10)+`<div class="lifeHub storyHub">
-        <div class="lifeWelcome"><strong>我们的小花园 · 一颗种子，三段故事</strong><span>每章首次完成 +1 ★</span></div>
+        <div class="lifeWelcome"><strong>我们的小花园 · 一颗种子，三段故事</strong><span>每章首次完成 +100 校园币</span></div>
         <div class="lifeCards">${chapters.map(([title,intro],i)=>`<button data-chapter="${i}" ${i>log.level?'disabled':''}>
           <span>${['🪴','🌱','🌸'][i]}</span><strong>第${i+1}章 · ${title}</strong><small>${intro}</small>
           <b>${i<log.level?'已完成 · 重温':i===log.level?'继续故事 '+log.step+' / 3':'完成上一章解锁'}</b></button>`).join('')}</div></div>`
@@ -425,19 +487,18 @@ const SchoolLife = (() => {
         if(last) {
           log.level++
           log.step=0
-          data.stars=num(data.stars)+1
           earn(100)
-          reward='首次通关 +1 ★'
+          reward='首次通关 +100 校园币'
         }
       }
       const feedback=outing?.success(i)
       if(mode===6 && last) record('races')
-      $('#wallet').textContent='🪙 '+log.coins+' · 收藏册'
+      $('#wallet').textContent='🪙 '+log.coins+' · 校园商城'
       $('.lifeScene').classList.add('lifeDone')
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {homeworkHistory,save,hub,report,schedule,itinerary,album,cottage,district,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop,freezeRunner:stepTimer.freeze}
+    return {homeworkHistory,save,hub,report,schedule,itinerary,mall,cottage,district,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop,freezeRunner:stepTimer.freeze}
   }
   return {open}
 })()

@@ -113,7 +113,7 @@ async function check(browser) {
     await finish()
   }
   assert.equal((await read()).life.level,3)
-  assert.equal((await read()).stars,3)
+  assert.equal((await read()).stars,undefined)
   await click('#campusHome')
   await click('#parentCenter')
   await click('#manage')

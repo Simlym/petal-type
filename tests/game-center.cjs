@@ -39,6 +39,20 @@ async function check(browser) {
     }
     const surface = page.locator(i<3?'#field':'.rush-track')
     assert.ok((await surface.evaluate(el=>getComputedStyle(el).backgroundImage)).includes(art+'.webp'))
+    for (const [width,height] of [[900,610],[2560,1080],[1366,768]]) {
+      await page.setViewportSize({width,height})
+      const bounds=await surface.boundingBox()
+      const header=await page.locator('header').boundingBox()
+      const available=height-header.height
+      assert.ok(bounds.width>=width*.98 && bounds.height>=available*(art==='rally' ? .73 : .98),
+        art+' should fill the game area at '+width)
+      assert.ok(await page.locator('#pause,#lobby,.falling,.pad,.postcard,.kart,.bug-tag,#race-keys b,#speech').evaluateAll(nodes=>
+        nodes.every(el=>{
+          const r=el.getBoundingClientRect()
+          return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight
+        })),art+' controls and targets should fit at '+width)
+    }
+    await page.locator('.play-world').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
     await capture(art)
     await page.click('#lobby')
   }

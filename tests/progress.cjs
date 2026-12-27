@@ -55,6 +55,7 @@ async function check(browser) {
   assert.deepEqual(main,original[0])
   assert.equal(roster.life?.level||0,0)
   assert.equal(roster.stars,undefined)
+  assert.equal(roster.unlockedThemes,undefined)
   assert.equal(roster.decor,undefined)
   assert.equal(roster.rewards,undefined)
   const p=roster.people[0]

@@ -24,6 +24,9 @@ const Cottage = (() => {
   const categories=['起居','花木','宠物','摆件','装饰','客厅','学习','庭院','乐器']
   // Name, price, width as a percentage of the scene, starter position.
   const themeNames=['蘑菇椅','树桩桌','橡果灯','绿叶书柜','月牙椅','星空桌','星星灯','云朵书柜','珊瑚沙发','贝壳桌','小鱼缸','鲸鱼书柜','樱花长椅','樱花茶桌','樱花盆景','樱花屏风']
+  // Order matches the original sticker ownership flags and the artwork atlas.
+  const paintings=[['草莓甜心',25],['蓝鲸邮局',40],['太阳花',50],['气球派对',60],['独角兽',80],['云端城堡',100]]
+  const artTypes=paintings.map((_,i)=>'painting-'+i)
   const items=[
     ['橡木书桌',0,25,[0,80,61]],['藤蔓书架',120,27],['贝壳沙发',150,23],['暖光床头柜',0,17,[0,42,60]],
     ['郁金香',0,18,[1,22,73]],['雏菊水壶',35,12],['藤编秋千',200,32],['柠檬树',95,23],
@@ -35,7 +38,8 @@ const Cottage = (() => {
     ['三角钢琴',180,29],['大提琴',80,19],['乐谱架',35,14],['小鼓',20,13],
     ...Nursery.plants.map(([,title])=>[title+'花盆',null,15]),
     ...themeNames.map((name,i)=>[name,null,[24,22,16,24][i%4]]),
-    ['星格橡木床',null,32]
+    ['星格橡木床',null,32],
+    ...paintings.map(([name,cost])=>[name,cost,16])
   ]
   const key=i=>i===14?'3-1':i===15?'3-2':'item-'+i
   const owned=(log,i)=>!items[i][1] || log.furniture.includes(key(i))
@@ -45,7 +49,7 @@ const Cottage = (() => {
     'nest','bowl','tower','basket','cup','medal','globe','clock',
     'couch','tea','floorLamp','radio','study','board','books','scope',
     'bench','sunflower','apple','fountain','piano','cello','score','drum',
-    ...Nursery.plants.map(([id])=>'bloom-'+id),...themeNames.map((_,i)=>'theme-'+i),'oakBed']
+    ...Nursery.plants.map(([id])=>'bloom-'+id),...themeNames.map((_,i)=>'theme-'+i),'oakBed',...artTypes]
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   function position(piece,room,x,y) {
     const r=items[types.indexOf(piece.type)][2]*piece.size/200
@@ -67,6 +71,7 @@ const Cottage = (() => {
       p.point=position(p,0,...layout[index])
     })
   }
+  const nextPieceId=home=>home.pieces.reduce((next,p)=>Math.max(next,p.id+1),16)
   function setup(log) {
     if(!Array.isArray(log.furniture)) log.furniture=[]
     if(!Array.isArray(log.placed)) log.placed=[]
@@ -76,7 +81,7 @@ const Cottage = (() => {
       log.pieces=[]
       const plan=Community.house(log)
       items.forEach((item,i)=>{
-        if(item[1]===null || !owned(log,i)) return
+        if(artTypes.includes(types[i]) || item[1]===null || !owned(log,i)) return
         let point=null
         if(Array.isArray(log.layout)) point=log.layout[i]
         else if(i>=14 && i===log.placed[3]+13) point={room:0,x:85,y:52}
@@ -118,6 +123,11 @@ const Cottage = (() => {
         ?position(p,a.room,a.x,a.y):null
       return true
     })
+    if(Array.isArray(log.stickers)) artTypes.forEach((type,i)=>{
+      if(log.stickers[i]!==true || log.pieces.some(p=>p.type===type)) return
+      const point=log.badge===i?{room:0,x:77,y:25}:null
+      log.pieces.push({id:nextPieceId(log),type,point,size:100})
+    })
   }
   function style(piece) {
     const {x,y}=piece.point
@@ -135,6 +145,8 @@ const Cottage = (() => {
     home.pieces.push(p)
   }
   function sprite(i,skin,upright=false) {
+    const art=artTypes.indexOf(types[i])
+    if(art>=0) return `<i class="houseSprite painting" style="background-position:${art%3*50}% ${art<3?0:100}%"></i>`
     const col=starter.indexOf(types[i])
     const plan=skin && Community.modularPlans.find(p=>p.id===skin)
     if(col>=0 && plan && plan.cell!==undefined) {
@@ -169,12 +181,12 @@ const Cottage = (() => {
     const cell=i%16
     return `<i class="houseSprite ${i>=16?'moreArt':''}" style="background-position:${i%4*100/3}% ${Math.floor(cell/4)*100/3}%" aria-hidden="true"></i>`
   }
-  function scene(log,badge,room,interactive,trial,selected,occupants='',plan=null) {
+  function scene(log,room,interactive,trial,selected,occupants='',plan=null) {
     const [wall,rug,plant]=furniture.map(([,choices],i)=>choices.findIndex((_,j)=>j===log.placed[i] && log.furniture.includes(i+'-'+j)))
     const pieces=trial?[...log.pieces,trial]:log.pieces
     return `<div class="myRoom view${room}${room===0 && plan?" houseArt "+plan.id:""}">
       ${room===0?`<div class="wallTint tint${wall}"></div><div class="wovenRug rug${rug}"></div>
-        <span class="wallSticker">${badge||'🌷'}</span><span class="potPlant">${['🌿','🌻','🌵'][plant]||'🌿'}</span>`:''}
+        <span class="potPlant">${['🌿','🌻','🌵'][plant]||'🌿'}</span>`:''}
       ${room===1 || room===6?weather(log):''}
       ${occupants}
       ${room===2 && interactive?`<div class="roomPet">${Outings.companion(log)}</div>`:''}
@@ -187,9 +199,9 @@ const Cottage = (() => {
       }).join('')}
     </div>`
   }
-  function preview(log,badge) {
+  function preview(log) {
     setup(log)
-    return scene(log,badge,0,false,null,null,'',Community.house(log))
+    return scene(log,0,false,null,null,'',Community.house(log))
   }
   function neighborhood(options,view) {
     const {log,students,esc,save}=options
@@ -214,8 +226,25 @@ const Cottage = (() => {
     }
     Community.street({...options,visit,preview,changeHouse,publicGarden},view)
   }
-  function open(options,owner=null,street={streetPosition:0},room=0) {
-    const {log,root,header,bind,leave,save,badge,students,esc,day}=options
+  function emblem(log) {
+    const art=Array.isArray(log.pieces)?log.pieces.filter(p=>artTypes.includes(p?.type)):[]
+    const legacy=Number.isInteger(log.badge) && log.stickers?.[log.badge]===true
+    const type=art.length?art.find(p=>p.point)?.type:legacy && artTypes[log.badge]
+    return type?sprite(types.indexOf(type)):''
+  }
+  function merchandise(log) {
+    setup(log)
+    const product=type=>{
+      const i=types.indexOf(type)
+      return {type,title:items[i][0],price:items[i][1],image:sprite(i)}
+    }
+    const art=artTypes.map(type=>({...product(type),piece:log.pieces.find(p=>p.type===type)}))
+    const pick=product(['swing','fountain','apple','floorLamp'][season(log)])
+    const furniture=types.slice(0,32).map(product).filter(p=>p.price)
+    return {art,pick,furniture}
+  }
+  function open(options,owner=null,street={streetPosition:0},room=0,shop=null) {
+    const {log,root,header,bind,leave,save,students,esc,day}=options
     leave()
     const showStreet=()=>neighborhood(options,street)
     if(owner && (!students.includes(owner) || owner.resident || !Community.house(owner.home))) return showStreet()
@@ -276,7 +305,7 @@ const Cottage = (() => {
           if(i===0) p.upright=upright.checked
           p.point=place.checked?position(p,0,...layout[i]):home.pieces.find(q=>q.id===p.id).point
         })
-        panel.querySelector('.suitePreview').innerHTML=scene({...home,pieces:draft},'',0,false,null,null,'',plan)
+        panel.querySelector('.suitePreview').innerHTML=scene({...home,pieces:draft},0,false,null,null,'',plan)
       }
       selects.forEach((el,i)=>{
         el.disabled=!pieces[i]
@@ -362,7 +391,7 @@ const Cottage = (() => {
       panel.className='houseLetter homeChooser'
       panel.setAttribute('aria-label','我的住宅主题')
       const themes=[{id:'',name:'最初的小屋'},...Community.plans]
-      let current=Community.house(log) || themes[0], draft
+      let current=shop?.plan || Community.house(log) || themes[0], draft
       panel.innerHTML=`<button class="closeLetter" aria-label="关闭">×</button>
         <div class="homeFilter"><strong>选一套自己的小屋</strong>
           <select aria-label="筛选住宅" id="homeGroup">
@@ -382,7 +411,7 @@ const Cottage = (() => {
         draft={...log,plan:current.id,pieces:snapshot()}
         setup(draft)
         if(current.modular && match.checked) styleStarter(draft.pieces,current)
-        pair.innerHTML=Community.thumbnail(draft)+preview(draft,badge())
+        pair.innerHTML=Community.thumbnail(draft)+preview(draft)
         panel.querySelector('.jobNote').textContent=current.work || ''
         apply.textContent='住进'+current.name
         for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.home===current.id))
@@ -407,16 +436,18 @@ const Cottage = (() => {
       }
       match.onchange=paint
       apply.onclick=()=>{
-        panel.close()
         const old=log.plan, pieces=log.pieces
         log.plan=draft.plan
         log.pieces=draft.pieces
         if(!save()) {
           log.plan=old
           log.pieces=pieces
-          return render('主题未保存，已恢复原来的布置')
+          panel.querySelector('.jobNote').textContent='主题未保存，已恢复原来的布置'
+          return
         }
         history.length=0
+        panel.close()
+        if(shop?.section==='house') return shop.back('已入住'+current.name)
         if(old!==log.plan) resetBedroom()
         room=category=0
         render(current.modular && draft.pieces.some(p=>p.type==='oakBed' && !p.point)?'新床在我的仓库里，可在装修时摆放':'已入住'+current.name)
@@ -657,7 +688,7 @@ const Cottage = (() => {
     }
     function currentScene() {
       return scene(owner?{...log,pieces:home.pieces,furniture:home.furniture,placed:home.placed}:log,
-        owner?'🌻':badge(),room,editing,trial,selected,editing?'':(owner && !room?Community.decorations(owner):'')+residents(),Community.house(home))
+        room,editing,trial,selected,editing?'':(owner && !room?Community.decorations(owner):'')+residents(),Community.house(home))
     }
     function switchRoom() {
       bedroom?.stop()
@@ -779,13 +810,19 @@ const Cottage = (() => {
       </div>`
       bind()
       if(!editing) roomNavigation()
-      if(street.fromDistrict) {
+      if(shop) {
+        const back=root.querySelector('#campusHome')
+        back.textContent='‹ 商城'
+        back.onclick=()=>shop.back()
+        root.querySelector('#wallet').onclick=()=>shop.back()
+      } else if(street.fromDistrict) {
         const back=root.querySelector('#campusHome')
         back.textContent='‹ 回社区'
         back.onclick=()=>options.returnDistrict(street.streetPosition ?? 0)
       }
       const actions=(attr,fn)=>root.querySelectorAll('[data-'+attr+']').forEach(b=>b.onclick=()=>fn(b.dataset[attr]))
       root.querySelector('#roomEdit').onclick=()=>{
+        if(shop && editing && (shop.product || owner)) return shop.back()
         editing=!editing
         if(editing && room===0 && Community.house(home)?.modular) {category=-1;warehouse=false}
         selected=null
@@ -824,13 +861,7 @@ const Cottage = (() => {
         audio.cue(cost?'treasure':'turn')
         room=0;selected=null;render('卧室换上了'+furniture[i][1][j])
       })
-      actions('buy',id=>{
-        if(trial || (items[id][1]||30)>log.coins) return
-        selected=home.pieces.reduce((next,p)=>Math.max(next,p.id+1),16) // IDs 0–15 are reserved for legacy saves.
-        trial={id:selected,type:types[id],size:100}
-        trial.point=vacancy(trial)
-        render(owner?'送给'+esc(owner.name)+'，确认后扣自己的币':'拖动试摆，确认购买才扣币')
-      })
+      actions('buy',id=>tryItem(+id))
       actions('move',id=>{
         const before=snapshot(), p=find(+id)
         p.point=p.point?.room===room?null:vacancy(p)
@@ -839,7 +870,7 @@ const Cottage = (() => {
       })
       actions('edit',action=>{
         const p=find(selected), before=snapshot()
-        if(action==='cancel') {trial=selected=null;return render()}
+        if(action==='cancel') {trial=selected=null;return shop?.product?shop.back():render()}
         if(action==='pay') {
           const cost=items[types.indexOf(p.type)][1]||30
           if(!trial || cost>log.coins) return
@@ -876,8 +907,15 @@ const Cottage = (() => {
       })
       root.querySelectorAll('button[data-piece]').forEach(enableDrag)
     }
+    function tryItem(id) {
+      if(trial || (items[id][1]||30)>log.coins) return
+      selected=nextPieceId(home) // IDs 0–15 are reserved for legacy saves.
+      trial={id:selected,type:types[id],size:100}
+      trial.point=vacancy(trial)
+      render(owner?'送给'+esc(owner.name)+'，确认后扣自己的币':'拖动试摆，确认购买才扣币')
+    }
     function vacancy(piece) {
-      const slots=[[16,74],[78,61],[50,52],[35,65],[68,77],[50,80]]
+      const slots=artTypes.includes(piece.type)?[[77,25],[22,25],[50,22],[36,42],[65,42],[10,48],[90,48]]:[[16,74],[78,61],[50,52],[35,65],[68,77],[50,80]]
       const reserved=[[63,82]]
       if(guest()) reserved.push([residentLeft()+9,75])
 
@@ -927,7 +965,26 @@ const Cottage = (() => {
         finish(before)
       }
     }
+    if(shop?.product) {
+      const {type,piece}=shop.product
+      editing=true
+      warehouse=artTypes.includes(type)
+      if(!warehouse) {
+        const group=Math.floor(types.indexOf(type)/4)
+        category=group>=4?group+1:group
+      }
+      if(!piece) return tryItem(types.indexOf(type))
+      selected=piece.id
+      if(piece.point) room=piece.point.room
+      else {
+        const before=snapshot()
+        piece.point=vacancy(piece)
+        return commit(before,'已挂上，拖动调整位置')
+      }
+    }
+    if(shop?.plan) return chooseHome()
     render(owner?'正在拜访'+esc(owner.name)+'的小屋':'')
+    if(shop && owner) root.querySelector('#letter').click()
   }
-  return {open,neighborhood,addBloom,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
+  return {open,emblem,merchandise,neighborhood,addBloom,preview,weather,words:seasons.flatMap(s=>s[2]),current:log=>seasons[season(log)]}
 })()

@@ -40,7 +40,8 @@ window.Rush = (() => {
     audioSettings()
     signal(car ? '粉色小猫车是你的！每打对一个键，就向前冲一段。' :
       '三条小路都要守住哦！先找亮着黄箭头的小虫。')
-    $('#arcade').innerHTML = `<div id="rush" class="${art}" data-phase="ready">
+    $('#arcade').innerHTML = `<div id="rush" class="play-world ${art}" data-phase="ready">
+      <div class="rush-setup">
       <div class="line game-top">
         <button class="pick" id="lobby">‹ 返回</button><h1>${ArcadeCatalog.get(game.art).name}</h1><small>${levels[d]}</small>
         ${car?'':'<button id="adventure">绘本冒险 ›</button>'}<span class="rush-best"></span>
@@ -60,6 +61,7 @@ window.Rush = (() => {
         <button class="circle" id="slower" aria-label="减速">−</button><b id="pace"></b>
         <button class="circle" id="faster" aria-label="加速">+</button>
       </div><button class="primary" id="launch">${icon('play')}按空格开始</button></div>
+      </div>
     </div>`
     $('#lobby').onclick = lobby
     if (g) $('#adventure').onclick = () => {
@@ -111,7 +113,7 @@ window.Rush = (() => {
     if (game.subject !== 'letters' && !game.items.length) return signal('请换一个有词语的分组。')
     const {g,d,lobby} = game
     root().innerHTML = `<div class="line game-top">
-        <button class="pick" id="lobby">‹ 返回</button><h1>${ArcadeCatalog.get(game.art).name}</h1><small>${levels[d]}</small>
+        <button class="pick" id="lobby">‹ 返回</button><h1>${ArcadeCatalog.get(game.art).name}<small>${levels[d]}</small></h1>
         <span id="standing"></span><span id="clock"></span>
         <button class="circle" id="pause" aria-label="暂停" title="暂停游戏（Esc）">${pauseIcon}</button>
       </div>
@@ -280,8 +282,9 @@ window.Rush = (() => {
     draw() {
       const item = game.words[game.index]
       const offset = game.offset
-      const start = Math.min(Math.max(0,offset-1),Math.max(0,item.keys.length-9))
-      $('#race-keys').innerHTML = [...item.keys.slice(start,start+9)].map((c,i)=>{
+      const rowSize = 9
+      const start = Math.floor(offset / rowSize) * rowSize
+      $('#race-keys').innerHTML = [...item.keys.slice(start,start+rowSize)].map((c,i)=>{
         const status = start+i === offset ? 'needed' : start+i<offset ? 'typed' : ''
         return `<b class="${status}" data-key="${c}">${c===' '?'空格':c}</b>`
       }).join('')

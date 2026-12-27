@@ -110,7 +110,7 @@ const Characters = (() => {
     const sporty=!dress&&[5,8,14].includes(p.cut)
     // Keep the bent elbow continuous behind the shirt. Only the hand pivots
     // above the hair, with its base tucked under the cuff at (13, 78).
-    const greeting=full&&!crop
+    const greeting=(full&&!crop)||detail==='desk'
     const puff=dress?!dress.long:[3,6,11,13].includes(p.cut)
     const waveSleeve=greeting?`<g class="raisedSleeve"><g id="${id}arm" stroke="${edge}">
       ${puff?`<path fill="#ffdab5" stroke="#954e42" d="M9 77Q9 101 20 98L29 94L24 86L18 89L17 77Z"/>
@@ -205,9 +205,12 @@ const Characters = (() => {
   function reading(p) {
     const face=Number.isInteger(p.avatar) && heads[p.avatar] ? p.avatar : p.face
     const hair=[0,4,1,2,2,7,3,4,8,10,9,11,9,18,1,11,4,3,5,1,7,2,8,11,9,10,18,12,2,1,11,18][face] ?? 8
-    const design=p.design || {hair,tone:[5,7,10,12].includes(face)?1:face===15?7:9}
+    const design=p.design || {hair,tone:[5,7,10,12].includes(face)?1:face===15?7:[9,0,1,8][face%4]}
     const [light,mid,dark]=Dresses.get(p.dress)?.tone || palettes[p.outfit] || palettes[0]
     const id='chair'+serial++
+    const clip=Classics.clip(p.clip)
+    const pin=clip || (!p.design && [2,3,6,8,16,20,23,28].includes(face)
+      ? '<path d="M-13 0H13" stroke="#ffdd84" stroke-width="7" stroke-linecap="round"/><path d="M0 -10L3 -3L11 -2L5 3L7 11L0 7L-7 11L-5 3L-11 -2L-3 -3Z" fill="#ff989a"/>':'')
     return `<svg class="reading" viewBox="0 0 100 142" aria-hidden="true" stroke="#643922" stroke-linejoin="round">
       <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="#ffda92"/><stop offset=".45" stop-color="#d68a46"/><stop offset="1" stop-color="#99542c"/></linearGradient></defs>
       <ellipse cx="50" cy="134" rx="35" ry="5" fill="#69351544" stroke="none"/>
@@ -216,9 +219,12 @@ const Characters = (() => {
       <path d="M28 71L18 58Q7 58 10 72L20 86H80L90 72Q93 58 82 58L72 71" fill="${mid}"/>
       <path d="M25 104L27 74Q50 53 73 74L75 104Z" fill="${mid}" stroke="${dark}"/>
       <path d="M29 72L50 87L71 72" stroke="${light}" stroke-width="4" fill="none"/>
+      <g class="readingHead">
       ${Faces.draw(design,'rear')}
+      ${pin?`<g transform="translate(72 30) rotate(25) scale(.7)" stroke="#844638">${pin}</g>`:''}
       ${!p.design && face===0?[23,77].map(x=>`<g transform="translate(${x} 23)" fill="#ed829c" stroke="#9a4057">
         <path d="M0 0Q-10 -11 -9 0T0 0Q10 -11 9 0T0 0Z"/><circle r="3" fill="#ffb2ba"/></g>`).join(''):''}
+      </g>
       <path d="M22 112L19 88Q50 80 81 88L78 112H73V99H27V112Z" fill="url(#${id})"/>
       <path d="M24 90Q50 84 76 90" fill="none" stroke="#ffdd9b" stroke-width="2"/>
       <circle cx="26" cy="94" r="1.5"/><circle cx="74" cy="94" r="1.5"/>
