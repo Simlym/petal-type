@@ -274,7 +274,7 @@ const Classroom = (() => {
     campus.bind()
     turnPages(()=>arrange(first))
     $('#seatDone').onclick=()=>begin(0)
-    $('#editPlan').onclick=()=>SeatPlan.edit(root,SeatPlan.valid(data.seatPlan)?data.seatPlan:null,desks.length,plan=>{
+    $('#editPlan').onclick=()=>SeatPlan.edit(root,SeatPlan.valid(data.seatPlan)?data.seatPlan:null,desks,plan=>{
       if(!saveClass({...data,seatPlan:plan})) return false
       data.seatPlan=plan
       start=0

@@ -296,3 +296,8 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
 #seatSearch div {display:grid;gap:.35em;max-height:50vh;overflow:auto}
 #seatSearch button {background:#f7ebd3;padding:.45em .8em}
 #seatSearch button:hover {background:#d6f3dc}
+#seatEditor {width:min(910px,96vw)}
+#seatEditor .planControls {flex-wrap:wrap;gap:.45em 1.2em}
+.planRow button {min-width:0;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:0}
+.planRow button[aria-pressed=true] {background:linear-gradient(#fff2cc,#ffd997);color:#623c1a}
+#previewPages {float:left;margin-top:-2.9em;font-size:.9em}

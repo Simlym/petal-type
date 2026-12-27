@@ -28,18 +28,20 @@ const SeatPlan=(()=>{
     }))
     return seats
   }
-  function edit(root,saved,count,save) {
+  function edit(root,saved,desks,save) {
+    const count=desks.length
     const dialog=document.createElement('dialog')
     dialog.id='seatEditor'
     dialog.setAttribute('aria-labelledby','seatHeading')
     dialog.innerHTML=`<h2 id="seatHeading">编辑座位布局</h2>
       <div class="planControls">
+        <label>预设<select id="preset"><option value="">选择布局</option><option value="2">双人同桌</option><option value="3">三人一组</option><option value="1">考试单桌</option></select></label>
         <label>排数<select id="planRows"></select></label>
         <label>列数<select id="planCols"></select></label>
         <label>每组列数<select id="planGroup"></select></label>
       </div>
       <p>从讲台开始排座。左侧可调每排座位数，点格子可添加或移除座位。</p>
-      <div class="planBoard">讲 台</div>
+      <div class="planBoard">讲 台</div><label id="previewPages">预览第<select id="previewPage"></select>页</label>
       <div id="planGrid"></div>
       <output id="planStatus" aria-live="polite"></output>
       <footer><button id="resetPlan">恢复自动排座</button><button id="cancelPlan">取消</button>
@@ -54,6 +56,19 @@ const SeatPlan=(()=>{
     }
     function status() {
       const total=positions(plan).length
+      const pages=total?Math.ceil(count/total):0
+      const page=find('previewPage'),current=Math.min(pages,+page.value||1)
+      find('previewPages').hidden=pages<=1
+      page.innerHTML=options(pages,current)
+      let i=(current-1)*total
+      grid.querySelectorAll('[data-cell]').forEach(cell=>{
+        const on=cell.getAttribute('aria-pressed')==='true'
+        const name=on?(desks[i++]?.name||'空座'):''
+        cell.textContent=name
+        const [r,c]=cell.dataset.cell.split(',').map(Number)
+        cell.title=(r+1)+' 排 '+(c+1)+' 列 '+name
+        cell.setAttribute('aria-label',cell.title)
+      })
       find('savePlan').disabled=!total
       find('planStatus').textContent=!total?'请至少保留一个座位':
         (auto?'自动排座 · ':'')+count+' 人 · 每页 '+total+' 座 · '+(count>total?'共 '+Math.ceil(count/total)+' 页':'空余 '+(total-count)+' 座')
@@ -69,6 +84,18 @@ const SeatPlan=(()=>{
           class="${c && c%plan.group===0?'aisle':''}"></button>`).join('')}
       </div>`).join('')
       status()
+    }
+    find('previewPage').onchange=status
+    find('preset').onchange=e=>{
+      const group=+e.target.value
+      if(!group) return
+      const cols=group===3?9:group===2?8:7
+      const rows=Math.max(1,Math.ceil(Math.min(count,45)/cols))
+      plan={group,grid:Array.from({length:rows},()=>Array(cols).fill(true))}
+      auto=false
+      e.target.value=''
+      find('previewPage').value='1'
+      render()
     }
     rows.onchange=cols.onchange=group.onchange=()=>{
       auto=false
