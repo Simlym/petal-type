@@ -288,3 +288,11 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
   #seatEditor {padding:12px 20px;font-size:14px;max-height:94vh}
   #planGrid {max-height:36vh}
 }
+.seatTools {position:absolute;top:2cqh;left:calc(1.4% + 5.4em);display:flex;gap:.5em}
+#undoSeat:disabled {opacity:.65;cursor:default}
+#seatSearch {width:min(420px,90vw);padding:1em}
+#seatSearch form {display:flex;gap:.5em;margin-bottom:.7em}
+#seatSearch input {flex:1;min-width:0;border:1px solid #bc9667;border-radius:.6em;padding:.45em}
+#seatSearch div {display:grid;gap:.35em;max-height:50vh;overflow:auto}
+#seatSearch button {background:#f7ebd3;padding:.45em .8em}
+#seatSearch button:hover {background:#d6f3dc}

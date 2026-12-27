@@ -256,15 +256,17 @@ const Classroom = (() => {
       }
       resize()
     }
-    $('#arrange').onclick=()=>arrange()
+    $('#arrange').onclick=()=>{swapHistory=[];arrange()}
     root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode))
   }
+  let swapHistory=[]
   function arrange(first=null,message='') {
     leave()
     updateSeats()
     const label=first===null?'拖动同学换座，或点选两个座位':'已选 '+esc(people[first].name)+'，再选一个座位'
     root.innerHTML=`<div class="classTabs styles">
       <button id="campusHome">‹ 地图</button>
+      <div class="seatTools"><button id="findSeat">找同学</button><button id="undoSeat" ${swapHistory.length?"":"disabled"}>撤销换座</button></div>
       <button id="editPlan">编辑布局</button>
       <strong>🪙 ${data.life.coins}</strong>
       ${campus.themeList().map(({name,icon,cost,active,owned},i)=>`<button data-style="${i}" aria-pressed="${active}" ${!owned && cost>data.life.coins?'disabled':''}>${icon}${name}${owned?'':'<small>'+cost+' 币</small>'}</button>`).join('')}
@@ -279,7 +281,38 @@ const Classroom = (() => {
       arrange(null,'座位布局已保存')
       return true
     })
-    function swap(a,b) {
+    $('#undoSeat').onclick=()=>{
+      const last=swapHistory.at(-1)
+      if(last) swap(last.a,last.b,true)
+    }
+    $('#findSeat').onclick=()=>{
+      const dialog=document.createElement('dialog')
+      dialog.id='seatSearch'
+      dialog.setAttribute('aria-label','找同学')
+      dialog.innerHTML='<form method="dialog"><input type="search" placeholder="姓名或拼音" aria-label="姓名或拼音" autofocus><button>关闭</button></form><div></div>'
+      root.append(dialog)
+      const input=dialog.querySelector('input'),results=dialog.querySelector('div')
+      input.oninput=()=>{
+        const q=input.value.trim()
+        results.replaceChildren()
+        desks.forEach((p,i)=>{
+          if(!p.name.includes(q) && !keys(p).includes(letters(q))) return
+          const slot=slots[i%capacity],button=document.createElement('button')
+          button.textContent=p.name+' · '+(desks.length>capacity?Math.floor(i/capacity)+1+'页 ':'')+(slot.row+1)+'排'+(slot.col+1)+'列'
+          button.onclick=()=>{
+            dialog.close()
+            start=pageOf(p)
+            arrange(people.indexOf(p))
+          }
+          results.append(button)
+        })
+        if(!results.childElementCount) results.textContent='没有找到这位同学'
+      }
+      dialog.onclose=()=>dialog.remove()
+      input.oninput()
+      dialog.showModal()
+    }
+    function swap(a,b,undo=false) {
       if(a===b) return arrange()
       const left=people[a],right=people[b]
       ;[people[a],people[b]]=[right,left]
@@ -287,6 +320,12 @@ const Classroom = (() => {
         ;[people[a],people[b]]=[left,right]
         return arrange(null,'换座未保存，请检查本机存储空间')
       }
+      if(undo) {
+        swapHistory.pop()
+        start=pageOf(left)
+        return arrange(null,'已撤销 '+esc(left.name)+' 和 '+esc(right.name)+' 的换座')
+      }
+      swapHistory.push({a,b})
       arrange(null,esc(left.name)+' 和 '+esc(right.name)+' 已换座')
     }
     root.querySelectorAll('.pupil').forEach(b=>{
