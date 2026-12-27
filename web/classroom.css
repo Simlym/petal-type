@@ -371,3 +371,5 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
 .photo .staffSeat span {outline:2px solid #edb749}
 @media(prefers-reduced-motion:reduce) {.photo .confetti {display:none}}
 body.still .photo .confetti {display:none}
+#classroom #saveGroup {background:#176a58;color:#fff;border:2px solid #f5d18a;box-shadow:0 3px #124b40}
+#saveGroup:disabled {opacity:.6}

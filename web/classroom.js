@@ -421,6 +421,53 @@ const Classroom = (() => {
         `<i style="left:${i*37%100}%;background:hsl(${i*85%360} 90% 70%);animation-delay:${i%9/10}s"></i>`).join('')+'</div>':''}
       </div><div class="classPrompt"></div>`
   }
+  // Use the same row order as the preview, independent of window size and zoom.
+  async function printClassPhoto() {
+    const stage=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    stage.setAttribute('viewBox','0 0 2400 1500')
+    stage.setAttribute('aria-hidden','true')
+    stage.style.position='fixed'
+    stage.style.left='-10000px'
+    const rows=[...root.querySelectorAll('.photoTier')]
+    const title=root.querySelector('.photoTitle strong').textContent
+    const date=root.querySelector('.photoTitle small').textContent
+    const gap=Math.min(405,1060/rows.length)
+    const step=Math.min(480,2180/Math.max(...rows.map(row=>row.childElementCount)))
+    const font=Math.min(43,step/4,gap*.23)
+    const heading=Math.min(64,1920/title.length)
+    const ribbon=Math.max(900,heading*title.length+110)
+    stage.innerHTML=`<defs></defs>
+      <rect x="18" y="18" width="2364" height="1464" rx="62" fill="none" stroke="#fff1c8" stroke-width="36"/>
+      <rect x="39" y="39" width="2322" height="1422" rx="44" fill="none" stroke="#a46432" stroke-width="6"/>
+      <g text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="bold">
+        <rect x="${1200-ribbon/2}" y="70" width="${ribbon}" height="152" rx="68" fill="#185e54" stroke="#ffe4a4" stroke-width="8"/>
+        <text x="1200" y="148" font-size="${heading}" fill="white">${esc(title)}</text>
+        <text x="1200" y="198" font-size="34" fill="#ffe6a7">班级合影　·　${esc(date)}</text>
+      </g>`
+    rows.forEach((row,r)=>{
+      const y=1420-(rows.length-r-1)*gap
+      const tier=document.createElementNS(stage.namespaceURI,'g')
+      tier.innerHTML=`<rect x="82" y="${y-font*1.4}" width="2236" height="${font*1.55}" rx="18" fill="#ab6337" stroke="#ffda98" stroke-width="7"/>`
+      Array.from(row.children).forEach((seat,c)=>{
+        const x=1200+(c-(row.childElementCount-1)/2)*step
+        const person=seat.querySelector('svg').cloneNode(true)
+        person.removeAttribute('class')
+        person.setAttribute('x',x-step/2)
+        person.setAttribute('y',y-gap*.98)
+        person.setAttribute('width',step)
+        person.setAttribute('height',gap*.98-font*1.18)
+        tier.append(person)
+        const name=seat.querySelector('span').textContent
+        const size=Math.min(font,step*.86/name.length)
+        tier.insertAdjacentHTML('beforeend',`<rect x="${x-step*.46}" y="${y-font*1.4}" width="${step*.92}" height="${font*1.4}" rx="${font*.6}" fill="#fff5d7"/>
+          <text x="${x}" y="${y-font*.7+size*.35}" font-size="${size}" font-weight="bold" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" fill="#583622">${esc(name)}</text>`)
+      })
+      stage.append(tier)
+    })
+    document.body.append(stage)
+    try { return await FashionShow.capture(stage,'art/field.png') }
+    finally { stage.remove() }
+  }
   function draw() {
     if(mode>=6) {
       life.draw(done,prompt)
@@ -449,7 +496,20 @@ const Classroom = (() => {
       panel.innerHTML = '<button>请先添加'+([1,2].includes(mode)?'同学':'班级成员')+'，点这里管理名单</button>'
       panel.firstChild.onclick = () => edit(data)
     } else if (photo()) {
-      panel.innerHTML = full ? '🌸 全班合影完成！每位伙伴都到齐啦。' : '点一点还没点亮的伙伴，打出姓名拼音，邀请大家来合影！'
+      panel.textContent = '点一点还没点亮的伙伴，打出姓名拼音，邀请大家来合影！'
+      if(full) {
+        panel.innerHTML='<span role="status">全员到齐，笑一笑！</span><button id="saveGroup">保存班级合影</button>'
+        const button=$('#saveGroup'),status=panel.querySelector('span')
+        button.onclick=async()=>{
+          button.disabled=true
+          status.textContent='正在制作合影…'
+          try {
+            const png=await printClassPhoto()
+            if(button.isConnected) status.textContent=await FashionShow.save(png)
+          } catch { status.textContent='合影保存失败，请重试' }
+          finally { button.disabled=false }
+        }
+      }
     } else if (!target() && !free()) {
       panel.innerHTML = `🎉 ${mode===2?'作业都送到啦':'点名完成'}！<button id="againClass">再来一轮</button><button id="seeClass">看看合影</button>`
       $('#againClass').onclick = () => begin(mode)

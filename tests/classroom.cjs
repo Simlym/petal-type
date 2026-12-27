@@ -85,6 +85,20 @@ async function check(browser) {
   await type('lian')
   await mode(3)
   assert.equal(await page.locator('.dim').count(),0)
+  const photoDownload=page.waitForEvent('download',{timeout:15000})
+  await click('#saveGroup')
+  const png=require('node:fs').readFileSync(await (await photoDownload).path())
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[2400,1500])
+  // A background-only export also has the right dimensions. Check the title ribbon.
+  const ribbon=await page.evaluate(async src=>{
+    const img=new Image()
+    img.src=src
+    await img.decode()
+    const ctx=document.createElement('canvas').getContext('2d')
+    ctx.drawImage(img,-850,-140)
+    return [...ctx.getImageData(0,0,1,1).data]
+  },'data:image/png;base64,'+png.toString('base64'))
+  assert.deepEqual(ribbon,[24,94,84,255])
   await page.reload()
   await click('.school[data-trip]')
   await mode(2)

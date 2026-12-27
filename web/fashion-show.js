@@ -14,9 +14,11 @@ const FashionShow=(()=>{
     })
     return sheets
   }
-  async function capture(stage){
+  async function capture(stage,background){
     // Freeze live joint transforms before any asynchronous image loading.
     const copy=stage.cloneNode(true)
+    copy.style.removeProperty("position")
+    copy.style.removeProperty("left")
     const joints=stage.querySelectorAll('g[class]')
     copy.querySelectorAll('g[class]').forEach((node,i)=>{
       const css=getComputedStyle(joints[i])
@@ -56,7 +58,25 @@ const FashionShow=(()=>{
     const canvas=document.createElement('canvas')
     canvas.width=W
     canvas.height=H
-    canvas.getContext('2d').drawImage(img,0,0)
+    const ctx=canvas.getContext('2d')
+    if(background){
+      // Local file previews cannot read a canvas containing file:// images.
+      if(location.protocol==='file:'){
+        const sky=ctx.createLinearGradient(0,0,0,H)
+        sky.addColorStop(0,'#aee6ff')
+        sky.addColorStop(.45,'#fff6cf')
+        sky.addColorStop(1,'#8cbd72')
+        ctx.fillStyle=sky
+        ctx.fillRect(0,0,W,H)
+      }else{
+        const scene=new Image()
+        scene.src=background
+        await scene.decode()
+        const width=scene.naturalWidth*H/scene.naturalHeight
+        ctx.drawImage(scene,(W-width)/2,0,width,H)
+      }
+    }
+    ctx.drawImage(img,0,0)
     return canvas.toDataURL('image/png')
   }
   async function save(src){
@@ -273,5 +293,5 @@ const FashionShow=(()=>{
     roster()
     draw()
   }
-  return {open}
+  return {open,capture,save}
 })()
