@@ -2,6 +2,7 @@
 // Classmates carry their own home in the roster, just like outfits and practice.
 // A plot follows its house. Street order is independent of classroom seats.
 const Community = (() => {
+  const nameOf=data=>data.communityName || '成长社区'
   const wishes=[
     ['sunflower','xiang ri kui pen zai'],['books','gu shi shu'],['drum','xiao gu'],
     ['scope','xing kong wang yuan jing'],['bowl','xiao yu shi wan'],['can','chu ju shui hu']
@@ -357,14 +358,21 @@ const Community = (() => {
         ${plaza?`<ellipse cx="${plaza[0]}" cy="${plaza[1]}" rx="110" ry="51" fill="url(#paving${section})" stroke="#ce9c65" stroke-width="3"/>`:''}
         ${paths([38,21],'url(#paving'+section+')')}
       </svg>
+      <span class="wings"></span>
       ${scenery.map(([cell,x,y,w])=>`<i style="left:${x/12}%;top:${y/6.6}%;width:${w/12}%;${sprite('green',cell,3,3)}"></i>`).join('')}
     </div>`
   }
-  function townBlocks(doors,blocks) {
+  const streetsigns=['樱花街','星光街','向日葵街','风铃街','月桂街','彩虹街']
+  function streetName(i) {
+    const number=Math.floor(i/streetsigns.length)
+    return streetsigns[i%streetsigns.length]+(number?' '+(number+1)+' 区':'')
+  }
+  function townBlocks(doors,blocks,name) {
     return blocks.map((layout,section)=>{
       const start=section*blockSize
       const houses=doors.slice(start,start+blockSize)
-      return `<div class="townBlock">${landscape(section,layout,houses.length)}${houses.join('')}</div>`
+      const sign=section?'':`<div class="townGate" aria-hidden="true"><b>${name}</b></div>`
+      return `<div class="townBlock">${landscape(section,layout,houses.length)}${sign}${houses.join('')}</div>`
     }).join('')
   }
   function street(options,view) {
@@ -381,9 +389,22 @@ const Community = (() => {
     const picker=`<select class="streetPicker" aria-label="切换街区" title="选择街区">
       ${Array.from({length:streets},(_,i)=>{
         const first=i*blockSize+1, last=Math.min(order.length,first+blockSize-1)
-        return `<option value="${i}">第 ${i+1} 街区 · ${first===last?first:first+'–'+last} 号</option>`
+        return `<option value="${i}">${streetName(i)} · ${first===last?first:first+'–'+last} 号</option>`
       }).join('')}</select>`
-    if(view.host) view.info.innerHTML=status+picker
+    const neighbors=order.flatMap((id,n)=>{
+      const p=occupants.get(id)
+      if(!p || p.resident) return []
+      const wish=p.home.wish && !p.home.pieces?.some(piece=>piece.type===p.home.wish)
+      const news=wish?'有心愿':p.home.taskDay===day()?'今日已互动':'去串门'
+      return [`<button data-neighbor="${n}">${n+1} 号 · ${esc(p.name)}<small>${news} ›</small></button>`]
+    })
+    const notice=`<button id="townNews" popovertarget="townBoard">公告栏</button>
+      <section popover id="townBoard" aria-label="社区公告栏">
+        <b>${esc(options.communityName)}</b>
+        <p>已入住 ${occupants.size-1} 户同学 · 待分配 ${pending.size} 栋</p>
+        ${neighbors.join('') || '<p>给同学选好小屋，就可以去串门啦！</p>'}
+      </section>`
+    if(view.host) view.info.innerHTML=status+picker+notice
     const doors=order.map((id,n)=>{
         const p=occupants.get(id)
         const plan=id===0?house(options.log):p?house(p.home):plotPlan(id), ready=pending.has(id)
@@ -397,7 +418,7 @@ const Community = (() => {
         const plaque=`${n+1} · ${houseName}`
         const [x,y]=blocks[Math.floor(n/blockSize)].plots[n%blockSize]
         const empty=n%3===0?sprite('green',7,3,3):sprite('extra',2+n%3,3,2)
-        return `<button ${action} ${available?'draggable="true"':''} data-door="${n}" class="townPlot ${plan?.id||'own'}${id===0?' residentHouse':''}${available?' built':''}" title="${houseName}"
+        return `<button ${action} ${available?'draggable="true"':''} data-door="${n}" class="townPlot ${p && !p.resident && p.home.taskDay!==day()?'awaitingVisit':''} ${plan?.id||'own'}${id===0?' residentHouse':''}${available?' built':''}" title="${houseName}"
           style="--x:${x/12}%;--y:${y/6.6}%" aria-label="${plaque} ${p?label+' ':''}${hint}">
           <i class="houseSprite" style="${exterior(plan)}"></i>
           ${available?figure:`<i class="construction" style="${empty}"></i>`}
@@ -405,15 +426,20 @@ const Community = (() => {
           <span><b>${label}</b><em>${hint}</em></span>
         </button>`
     })
-    root.innerHTML=(view.host?'':header('成长社区'))+`<div class="${view.host?'townStreet':'lifeHub village'}">
+    root.innerHTML=(view.host?'':header(esc(options.communityName)))+`<div class="${view.host?'townStreet':'lifeHub village'}">
       ${view.host?'<button class="mapSign west" id="backSchool"><b>回校园</b></button>':
-        `<div class="streetBar"><button id="ownHome">‹ 我的小屋</button>${status}${picker}<button id="classGarden">班级花园</button></div>`}
-      <div class="villageMap" aria-label="社区门牌">${townBlocks(doors,blocks)}</div>
+        `<div class="streetBar"><button id="ownHome">‹ 我的小屋</button>${status}${picker}${notice}<button id="classGarden">班级花园</button></div>`}
+      <div class="villageMap" aria-label="社区门牌">${townBlocks(doors,blocks,esc(options.communityName))}</div>
     </div>`
     if(!view.host) bind()
     const get=id=>root.querySelector('#'+id)
     const map=root.querySelector('.villageMap')
     const select=(view.info||root).querySelector('.streetPicker')
+    ;(view.info||root).querySelectorAll('[data-neighbor]').forEach(button=>button.onclick=()=>{
+      const n=+button.dataset.neighbor
+      view.streetPosition=Math.floor(n/blockSize)
+      visit(occupants.get(order[n]))
+    })
     // The campus and its streets share a single horizontal scroll position.
     const scroller=map.closest('.campusVista') || map
     const start=()=>view.host?2*scroller.clientWidth:0
@@ -677,5 +703,5 @@ const Community = (() => {
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
     })
   }
-  return {street,letter,plans,groups,thumbnail,modularPlans,decorations,points,wishes,host,taskName,task,house,ladder,address}
+  return {nameOf,street,letter,plans,groups,thumbnail,modularPlans,decorations,points,wishes,host,taskName,task,house,ladder,address}
 })()

@@ -103,6 +103,7 @@ async function check(browser) {
   await click('.school[data-trip]')
   assert.equal(await page.locator('#manage').count(),0)
   await click('#campusHome')
+  await click('#parentCenter')
   await click('#manage')
   await page.fill('#roster textarea','李安')
   await click('#parse')
@@ -223,9 +224,14 @@ async function check(browser) {
   for(const [width,height] of [[800,550],[900,610],[1280,720]]) {
     await page.setViewportSize({width,height})
     const initial=await layout()
+    const stage=await page.locator(".myRoom").boundingBox()
+    const tools=await page.locator(".roomNote").boundingBox()
+    const dock=await page.locator(".roomTabs").boundingBox()
+    assert.ok(stage.x+stage.width<=tools.x && stage.y+stage.height<=dock.y)
+    assert.ok(Math.abs(stage.x*2+stage.width-width)<1)
     assert.ok(await page.locator('.visitTools button').evaluateAll(buttons=>
       buttons.length===2 && buttons.every(b=>b.scrollWidth<=b.clientWidth) &&
-      buttons[0].offsetTop===buttons[1].offsetTop && buttons[0].offsetLeft<buttons[1].offsetLeft))
+      buttons[0].offsetLeft===buttons[1].offsetLeft && buttons[0].offsetTop+buttons[0].offsetHeight<=buttons[1].offsetTop))
     for(let i=0;i<8;i++) {
       await click('[data-room="'+i+'"]')
       assert.deepEqual(await layout(),initial)
@@ -233,7 +239,7 @@ async function check(browser) {
     }
   }
   await click('[data-room="0"]')
-  assert.ok(await page.isVisible('.roomTabs > .homeName'))
+  assert.ok(await page.isVisible('.lifeBar > .homeName'))
   assert.equal(await page.locator('#clearView,.myRoom #residentPicker').count(),0)
   await click('[data-type="lamp"]')
   assert.equal(await page.locator('.myRoom.evening').count(),1)

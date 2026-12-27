@@ -20,6 +20,24 @@ const Campus = (() => {
     5:['操场找朋友','邀请同学来跳绳','🤝'],closet:['换装小屋','挑头像、换衣服','🎀'],
     cottage:['我的成长小屋','布置八个房间，和同学、萌宠一起玩','🏡']
   }
+  // Small illustrated activity icons use the same palette on Windows and the web.
+  const tripArt={
+    0:'<path fill="#ffdf99" d="M4 11h24v17H4z"/><path fill="#ef8979" d="M2 12L16 3l14 9z"/><path fill="#9fded1" d="M13 28v-9h6v9M7 16h2v5H7zM23 16h2v5h-2z"/><circle cx="16" cy="12" r="3" fill="white"/>',
+    4:'<circle cx="16" cy="16" r="8" fill="#ffd05d"/><path d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2M13 17q3 4 6 0"/>',
+    5:'<path d="M6 12C5 34 27 34 26 12"/><path stroke="#cc5970" stroke-width="5" d="M6 12V5m20 7V5"/>',
+    6:'<path fill="#ffc65f" d="M10 5h12v8q0 8-6 8t-6-8zM10 8H4q0 8 6 8m12-8h6q0 8-6 8M16 21v5m-6 1h12"/>',
+    7:'<path fill="#ffefcb" d="M3 7h26v18H3z"/><path fill="#f9aea0" d="M3 7l13 11L29 7z"/>',
+    8:'<path fill="#b9dfed" d="M3 6q8-2 13 3 5-5 13-3v20q-8-2-13 2-5-4-13-2z"/><path d="M16 9v19M7 12h5m8 0h5M7 17h4m9 0h4"/>',
+    9:'<path fill="#ffe3a0" d="M5 5h22v17H15l-7 6v-6H5z"/><path stroke-width="3" d="M11 14h.1m5 0h.1m5 0h.1"/>',
+    10:'<path fill="#9cd485" d="M16 26V15Q4 17 3 5q13-1 13 10 3-10 13-8-1 10-13 10"/><path d="M8 27h16"/>',
+    11:'<circle cx="16" cy="16" r="13" fill="#f69b9c"/><circle cx="16" cy="16" r="8" fill="white"/><circle cx="16" cy="16" r="3" fill="#ffb32f"/>',
+    12:'<path fill="#ffbaad" d="M6 10h20l2 18H4z"/><path d="M11 13V8a5 5 0 0 1 10 0v5"/>',
+    13:'<path fill="#fffcdf" d="M5 16Q16 1 27 16z"/><path fill="#a7dbce" d="M3 16h26q-2 11-13 11T3 16z"/><path d="M17 11L28 3"/>',
+    14:'<path d="M7 23q9-19 18 0c0 7-6 3-9 3s-9 4-9-3z"/><circle cx="6" cy="13" r="3"/><circle cx="14" cy="7" r="3"/><circle cx="22" cy="8" r="3"/><circle cx="27" cy="15" r="3"/>',
+    15:'<circle cx="13" cy="13" r="10" fill="#bce6eb"/><path d="M21 21l7 7" stroke-width="5"/><path d="M8 13q0-4 4-5" stroke="white"/>',
+    16:'<path fill="#ffeec8" d="M5 16h22v12H5z"/><path d="M2 16L16 6l14 10zM12 28l4-11 4 11zM16 6V2h7l-7 4"/>',
+    closet:'<path d="M13 7a3 3 0 1 1 3 3v4L3 23q-1 3 2 3h22q3 0 2-3l-13-9"/>'
+  }
   const tasks = [
     {mode:4,title:'早安问好',goal:5},
     {mode:5,title:'邀请伙伴',goal:3},
@@ -56,6 +74,7 @@ const Campus = (() => {
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
+    const communityName=Community.nameOf(data)
     const people=data.people
     const save=()=>saveClass(data)
     const activity=id=>specials[id] || life().activity(id)
@@ -69,22 +88,23 @@ const Campus = (() => {
     }
     function choices(ids) {
       return ids.map(id=>{
-        const [title,hint,icon]=activity(id)
-        return `<button data-trip="${id}" title="${hint}">${id==='cottage'?Community.thumbnail(data.life):`<i aria-hidden="true">${icon}</i>`}${title}</button>`
+        const [title,hint]=activity(id)
+        return `<button data-trip="${id}" title="${hint}">${id==='cottage'?Community.thumbnail(data.life):`<svg class="tripArt" viewBox="0 0 32 32" aria-hidden="true">${tripArt[id]}</svg>`}${title}</button>`
       }).join('')
     }
-    function landmarks() {
+    function landmarks(stats) {
       return areas.map(({name,color,ids,x,y})=>{
         const style=`--x:${x}%;--y:${y}%;--area:${color}`
         const first=ids[0]
-        return `<button class="landmark${first===0?' school':''}" data-trip="${first}" style="${style}">
-          <span>${name}</span></button>`
+        const count=stats.filter(t=>!t.complete && t.goal && (ids.includes(t.mode) || (first===0 && [2,17].includes(t.mode)))).length
+        return `<button ${count?'title="还有 '+count+' 项今日任务"':''} class="landmark${first===0?' school':''}" data-trip="${first}" style="${style}">
+          <span ${count?'data-tasks="'+count+'"':''}>${name}</span></button>`
       }).join('')
     }
     function directory() {
-      const groups=[...areas,{name:'成长社区',color:'#176d59',ids:['cottage']}]
+      const groups=[...areas,{name:communityName,color:'#176d59',ids:['cottage']}]
       return groups.map(({name,color,ids})=>`<div class="directoryRow" style="--area:${color}">
-        <strong>${name}</strong>${choices(ids)}</div>`).join('')
+        <strong title="${esc(name)}">${esc(name)}</strong>${choices(ids)}</div>`).join('')
     }
     function bindTrips() {
       root.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>visit(b.dataset.trip))
@@ -124,13 +144,14 @@ const Campus = (() => {
       const returnDistrict=vista.querySelector('#returnDistrict')
       const west=vista.querySelector('.gardenHost')
       const bar=root.querySelector('.mapBar')
-      const dailyPanel=root.querySelector('#dailyPanel')
+      const panels=()=>root.querySelectorAll('.mapBar :popover-open,#dailyPanel:popover-open')
       const scenes=['garden','school','district']
       function syncScene(index) {
         if(bar.dataset.scene===scenes[index]) return
-        if(dailyPanel.matches(':popover-open')) dailyPanel.hidePopover()
+        panels().forEach(panel=>panel.hidePopover())
         bar.dataset.scene=scenes[index]
-        bar.querySelector('strong').textContent=['我的花园','快乐校园','成长社区'][index]
+        const title=bar.querySelector('strong')
+        title.textContent=title.title=['我的花园','快乐校园',communityName][index]
       }
       const slide=index=>vista.scrollTo({left:index*vista.clientWidth,
         behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('still')?'instant':'smooth'})
@@ -229,27 +250,33 @@ const Campus = (() => {
     function map({streetPosition,garden=false,waterBed}={}) {
       leave()
       const stats=daily(data)
+      const completed=stats.filter(t=>t.complete).length
       const trip=life().itinerary()
       root.innerHTML=`<div class="classTabs campusBar mapBar"><strong></strong>
-        <span class="schoolGroup">${esc(data.school)} · ${esc(data.group)}</span>
+        <span class="schoolGroup" title="${esc(data.school)} · ${esc(data.group)}">${esc(data.school)} · ${esc(data.group)}</span>
         <span class="gardenSummary"></span>
         <div class="districtInfo"></div>
         <button id="districtHome">我的小屋</button>
-        <button id="showTasks" popovertarget="dailyPanel">今日任务 ${stats.filter(t=>t.complete).length}/${stats.length} ▾</button>
+        <button id="showTasks" style="--done:${100*completed/stats.length}%" popovertarget="dailyPanel">今日任务 ${completed}/${stats.length} ▾</button>
         <button id="openLife">活动目录</button>
         <button id="mapAlbum">🪙 ${number(data.life.coins)} · 收藏册</button>
-        <button id="decorate">★ ${number(data.stars)}　装扮教室</button>
-        <button id="openReport">家长报告</button>
-        <button id="manage">${data.demo?'示例班级 · ':''}管理名单</button></div>
+        <button id="decorate">★ ${number(data.stars)} · 装扮</button>
+        <button id="parentCenter" popovertarget="parentPanel">家长中心 ${icon('down')}</button>
+        <div id="parentPanel" popover>
+          <b>家长中心</b>
+          <button id="manage">管理名单<small>${data.demo?'示例班级 · ':''}学校、班级、社区名称与备份</small></button>
+          <button id="openReport">家长报告<small>最近七天的校园练习</small></button>
+          <button id="allPractice">学习概览<small>各模块统计与易错键</small></button>
+        </div></div>
         <div class="campusVista"><section class="gardenSide" aria-label="我的花园">
           <div class="mapLawn gardenLawn" aria-hidden="true"></div><div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
         </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
-          ${landmarks()}
+          ${landmarks(stats)}
           <button class="landmark venue" id="musicHouse" style="--x:69.3%;--y:32.5%;--area:#546297"><span>音乐小屋</span></button>
         </div>
         <button class="mapSign west" id="toGarden"><b>去花园</b></button>
-        <button class="mapSign east" id="returnDistrict"><b>去社区</b></button>
+        <button class="mapSign east" id="returnDistrict" title="${esc(communityName)}"><b>${esc(communityName)}</b></button>
         <section class="daily" id="dailyPanel" popover aria-label="今日任务">
         <strong>今日任务<small>每项奖励一颗星</small></strong>
         <button id="dayPlan">${trip.label} ›</button>
@@ -257,7 +284,7 @@ const Campus = (() => {
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
         </section></div>
-        <section class="district" aria-label="成长社区"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div>
+        <section class="district" aria-label="${esc(communityName)}"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div>
           <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" src="art/game-center.png" alt=""><span>游戏中心</span></button>
         </section></div>`
       connectMap(streetPosition,garden,waterBed)
@@ -269,7 +296,8 @@ const Campus = (() => {
       $('#openLife').onclick=()=>life().hub()
       $('#openReport').onclick=()=>life().report()
       $('#decorate').onclick=()=>arrange()
-      $('#manage').onclick=()=>edit(data)
+      $('#allPractice').onclick=()=>{ $('#parentPanel').hidePopover();ParentReport.open() }
+      $('#manage').onclick=()=>{ $('#parentPanel').hidePopover();edit(data) }
     }
     let pose='idle',styleIndex=-1
     const {options}=Stylist

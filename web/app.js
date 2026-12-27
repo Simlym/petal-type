@@ -151,6 +151,7 @@ function showPage(name, index) {
   if (garden) name = 'classroom'
   page = name === 'song' && index == null ? 'library' : name
   memory = false
+  $('#focusPractice').hidden=page!=='learn'
   const exercise = ['learn','water','song'].includes(page)
   const nav = ['learn','vocab'].includes(page) ? page : 'classroom'
   for (const panel of document.querySelectorAll('main > section')) {
@@ -236,6 +237,12 @@ function hand(index) {
     '</g></svg>'
 }
 
+$('#focusPractice').onclick=()=>{
+  const on=document.body.classList.toggle('quietPractice')
+  $('#focusPractice').setAttribute('aria-pressed',String(on))
+  $('#focusPractice').textContent=on?'退出专注':'专注'
+  $('#focusPractice').blur()
+}
 function paint(miss = false) {
   const playing = demoIndex >= 0
   const pos = playing ? demoIndex : run.pos
@@ -246,6 +253,8 @@ function paint(miss = false) {
   const end = task.keys.length
   $('#total').innerHTML = '<b>' + run.pos + '</b> / ' + end
   $('.track div').style.width = (100 * run.pos / end) + '%'
+  $('.progress img').style.scale=page==='learn'?String(.68+.44*run.pos/end):''
+  $('#exercise').classList.toggle('tryAgain',page==='learn' && miss)
   $('#demo').innerHTML = playing ? icon('stop') + '停止' : icon('play') + '听示范'
   letters.innerHTML = [...task.keys.slice(start, start+8)].map((char, i) => {
     const n = start + i
@@ -281,6 +290,12 @@ function paint(miss = false) {
     toggle.textContent=state.fullHints?'始终提示':'自动提示'
     toggle.onclick=()=>{state.fullHints=!state.fullHints;save();paint()}
     prompt.append(toggle)
+    if(run.streak>=3) {
+      const streak=document.createElement('b')
+      streak.className='keyStreak'
+      streak.textContent='连对 '+run.streak+' 键'
+      prompt.append(streak)
+    }
   }
   if (musical() && !playing) {
     const selector = document.createElement('select')
@@ -407,8 +422,12 @@ function finish() {
     const accuracy=Math.round(100*run.pos/(run.pos+(run.errors||0)))
     const speed=run.ms>=1000?' · 每分钟 '+Math.round(run.pos*60000/run.ms)+' 键':''
     const best=state.lessonBest??={}
-    best[id]=Math.max(best[id]||0,accuracy)
-    result='<p>准确率 '+accuracy+'%'+speed+' · 最长连对 '+run.longest+' 键</p>'
+    const previous=best[id]
+    best[id]=Math.max(previous||0,accuracy)
+    const stars=accuracy>=95?3:accuracy>=80?2:1
+    const improvement=previous!=null && accuracy>previous?' · 比上次最佳高 '+(accuracy-previous)+' 个百分点':''
+    result=`<div class="lessonStars" aria-label="${stars} 颗星">${'★'.repeat(stars)}<span>${'☆'.repeat(3-stars)}</span></div>
+      <p>准确率 ${accuracy}%${speed} · 最长连对 ${run.longest} 键${improvement}</p>`
   }
   if (more) state[page] = next
   save()

@@ -4,24 +4,24 @@
 .campusBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#805735}
 .campusBar button{flex:none}
 #decorate{margin-left:auto;background:#ffe8ad;color:#945316}
-#decorate+#manage{margin-left:0}
 #campusHome,#arrange{background:#e1f1da;color:#286d54}
 .field,.dressing{position:relative;height:min(60vh,47cqw);margin:1.8vh auto 1.5vh;border:3px solid #916442;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden;background:url(art/campus.png) center/100% 100%}
 /* Keep the map aligned with the classroom when the toolbar text is smaller. */
-.mapBar{font-size:min(1em,1.68cqw)}
+.mapBar{font-size:clamp(15px,1.6cqw,19px);gap:.55em}
 .mapBar strong{flex:none;font-size:1em;padding:.44em .5em}
+.mapBar[data-scene="district"] > strong{max-width:22%}
+.mapBar > strong,.lifeBar > strong,.directoryRow strong,#community{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mapBar span{margin-right:auto;font-size:.92em}
-.mapBar button{font-size:.92em}
-.mapBar #manage{font-size:.8em}
-.mapBar #decorate,.mapBar #manage{margin-left:0}
-.mapBar:not([data-scene="school"]) :is(#openLife,#decorate,#openReport,#showTasks,#manage,.schoolGroup),
+.mapBar button{font-size:1em;min-height:2.55em}
+.mapBar #decorate{margin-left:0}
+.mapBar:not([data-scene="school"]) :is(#openLife,#decorate,#parentCenter,#showTasks,.schoolGroup),
 .mapBar:not([data-scene="district"]) :is(#districtHome,.districtInfo),
 .mapBar:not([data-scene="garden"]) .gardenSummary{display:none}
 .mapBar #districtHome{background:#227d68;color:white;box-shadow:inset 0 -3px #17634e}
 .mapBar .gardenSummary{color:#366544;font-weight:bold}
 .mapBar #showTasks{anchor-name:--taskButton;background:#ffea9f;color:#804720}
-.mapBar .districtInfo{display:flex;align-items:center;gap:1em;margin-right:auto;min-width:0}
-.mapBar .districtInfo .housingBar{width:auto;flex:none}
+.mapBar .districtInfo{display:flex;align-items:center;gap:.55em;margin-right:auto;min-width:0}
+.mapBar .districtInfo .housingBar{width:auto;flex:0 1 auto;min-width:0}
 .streetPicker{flex:none;padding:.3em .5em;color:#275e4b;background:#e8f3d6;
   border:1px solid #9ebc84;border-radius:.7em;font-size:.88em;line-height:1.25}
 .streetPicker:hover{background:#d7efbf}
@@ -42,7 +42,7 @@
 /* Keep the panorama's original colors. Only the falling particles belong on the map. */
 .campusMap .weather{background:none;opacity:.54}
 .campusMap .weather i{font-size:min(1.15cqw,2vh)}
-.landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(14px,min(1.65cqw,3.2cqh),28px);white-space:nowrap}
+.landmark{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;font-size:clamp(16px,min(1.8cqw,3.5cqh),28px);white-space:nowrap}
 .landmark span{position:relative;display:flex;align-items:center;gap:.5em;border-radius:1.25em;padding:.35em .92em;color:var(--area);background:linear-gradient(#fffffa,#fff4d8);border:.14em solid var(--area);font-weight:bold;line-height:1.4;box-shadow:0 .16em #704529,0 .3em .54em #57321d55;transition:transform .18s}
 .venue img{position:absolute;left:50%;bottom:57%;translate:-50% 0;width:min(15cqw,27cqh);filter:drop-shadow(0 .25em .18em #53330f55)}
 /* The music house is painted into the panorama. Keep its hit area above the sign. */
@@ -57,7 +57,7 @@
 .landmark:focus-visible{outline:3px solid white;outline-offset:3px;border-radius:1.2em}
 .directoryRow button{gap:.58em;padding:.53em .8em;justify-content:flex-start;font-size:.94em;border-radius:.7em}
 .directoryRow button:hover{background:#ffedbc;color:var(--area)}
-.directoryRow i{font-style:normal;font-size:1.16em}
+.directoryRow .tripArt{width:1.7em;height:1.7em;stroke:#70482e;stroke-width:1.85;fill:#efaaa5;filter:drop-shadow(0 2px 0 #a069381f)}
 .daily strong{color:#8d512e;font-size:1em}
 .daily small{display:block;font-size:.7em;color:#986b4d;font-weight:500}
 .daily button{display:block;padding:.42em .9em;background:#f6efd9;font-size:.92em}
@@ -337,3 +337,52 @@ body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;paddin
   background:#fff9eb;border-radius:1em;padding:.3em .75em;box-shadow:0 2px 4px #94523877}
 .townPlot[data-visit] span{min-width:4.8em;justify-content:center}
 .townPlot[data-visit] span:before{content:"";position:absolute;left:46%;top:100%;height:.7em;width:.46em;background:#965623;border-radius:0 0 .14em .14em}
+
+/* Campus shortcuts and popovers share the same paper and ink as the map. */
+#parentCenter{color:#37695e;background:#e4f1e6;anchor-name:--parents}
+#parentCenter svg{width:1em;height:1em}
+#parentPanel,#townBoard{position:fixed;inset:auto;margin:0;width:min(22em,92vw);max-height:65vh;overflow:auto;
+  padding:1em;background:var(--paper);color:var(--ink);border:2px solid #95613b;border-radius:18px;box-shadow:0 6px 20px #64341740;font-size:16px}
+#parentPanel{right:2vw;top:anchor(--parents bottom,18vh);margin-top:.45em}
+#parentPanel b,#townBoard b{display:block;font-size:1.17em;color:var(--pine);overflow-wrap:anywhere}
+#parentPanel button,#townBoard button{display:flex;width:100%;padding:.7em .9em;margin-top:.55em;background:#f5ebd6;
+  color:var(--ink);border-radius:12px;justify-content:space-between;gap:.25em;font-size:1em}
+#parentPanel button{align-items:start;flex-direction:column}
+#parentPanel small,#townBoard small{font-weight:500;color:#775330}
+#parentPanel button:hover,#townBoard button:hover{background:#dcefcf}
+.mapBar #showTasks{position:relative;overflow:hidden}
+#showTasks:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(to right,var(--pine) var(--done),#ddad52 var(--done))}
+.landmark span[data-tasks]:after{content:attr(data-tasks);position:absolute;right:-.65em;top:-.65em;width:1.5em;line-height:1.5;
+  text-align:center;font-size:.8em;background:#b63c58;color:white;border:2px solid #fff9ed;border-radius:50%;box-shadow:0 2px 3px #743e2740}
+#returnDistrict b{display:block;max-width:14vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#townNews{anchor-name:--news;color:#763d20;background:#ffeaad}
+#townBoard{top:anchor(--news bottom,23vh);margin-top:.45em;left:50%;transform:translateX(-50%)}
+#townBoard p{margin:.55em 0;font-weight:500}
+.townPlot.awaitingVisit:after{content:'✉';position:absolute;top:8%;right:6%;background:#fff6cf;border:2px solid white;
+  border-radius:50%;font-size:1.28em;width:1.55em;line-height:1.55;color:#a63257;box-shadow:0 2px 5px #75382955;pointer-events:none}
+.townPlot.awaitingVisit:is(:hover,:focus-visible):after{display:none}
+.townPlot[data-locked]:not(:hover,:focus-visible) em{display:none}
+.townBlock:first-child .townLandscape:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,#ffefaa44,transparent 50%)}
+@media(max-width:1080px){
+  .mapBar .districtInfo{gap:.35em}
+  .mapBar[data-scene=district] > strong{max-width:16%}
+}
+
+/* Wooden welcome sign above the first street, clear of the house hit areas. */
+.townGate{position:absolute;left:50%;top:1.6%;translate:-50% 0;max-width:25%;pointer-events:none;
+  font-size:clamp(13px,min(1.8cqw,3.4cqh),24px);filter:drop-shadow(0 3px 2px #51321755)}
+.townGate b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(#ffefbb,#ffd28d);
+  color:#73421e;border:2px solid #834420;box-shadow:inset 0 0 0 2px #fff6cc,0 3px #944f29;
+  border-radius:45% 45% .6em .6em / 35% 35% .55em .55em;padding:.27em 1.2em}
+.townGate:before,.townGate:after{content:"";position:absolute;bottom:-.34em;width:1.45em;height:1.45em;background:url(icon.svg) center/contain no-repeat}
+.townGate:before{left:-.58em;rotate:-18deg}
+.townGate:after{right:-.58em;rotate:18deg}
+.wings{position:absolute;left:21%;top:59%;width:2.4cqw;aspect-ratio:1;filter:drop-shadow(0 1px 1px #79422199)}
+.wings:before,.wings:after{content:"";position:absolute;inset:0 48% 34% 0;border-radius:90% 50% 20% 70%;rotate:-22deg;
+  background:radial-gradient(circle,#fff3b3 15%,#ff997c 23%,#df5785 80%);border:1px solid #fff8d2;box-shadow:0 .45cqw #ffcf62}
+.wings:after{scale:-1 1;rotate:22deg;inset-inline:48% 0}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .wings{animation:townFlight 9s ease-in-out infinite alternate}
+  @keyframes townFlight{0%{rotate:12deg}45%{translate:6cqw -5cqh;rotate:22deg}100%{translate:13cqw 1cqh;rotate:-15deg}}
+}

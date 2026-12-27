@@ -55,10 +55,6 @@
 @keyframes summerRain{from{top:-8%;transform:translateX(0)}to{top:102%;transform:translateX(-2cqw)}}
 #typingCoin{position:fixed;bottom:1em;right:1em;pointer-events:none;z-index:3000;padding:.55em 1em;border-radius:2em;background:#fff1bc;color:#814712;border:2px solid #d69843;font-weight:bold}
 .cottage.living{grid-template-columns:1fr}
-.living .roomPage{display:grid;grid-template-columns:1fr min(77%,104vh);align-items:center;gap:2cqw;margin:0 2cqw}
-.living .myRoom{grid-area:1/2/3/3}
-.living .roomTabs{flex-direction:column;align-self:end;gap:1.4vh}
-.living .roomNote{align-self:start;padding:1em .5em;line-height:1.7}
 .cottage:not(.living) .myRoom{width:min(100%,85vh);margin:auto}
 .cottage .houseShop{padding:.7em}
 .cottage .shopGrid .houseSprite{width:min(7.65cqw,10vh)}
@@ -98,13 +94,10 @@ div.roomPiece{pointer-events:none}
 .cottage .shopGrid .houseSprite{width:min(7cqw,9.3vh)}
 .cottage:not(.living) .roomTabs{gap:.25em;font-size:.94em}
 .cottage:not(.living) #roomEdit{padding:.4em 0}
-.living .roomPage{grid-template-columns:minmax(0,1fr) min(75%,104vh);grid-template-rows:auto auto}
-.living .roomTabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.75em .4em}
-.living .roomTabs :is(#roomEdit,#letter){grid-column:span 2;line-height:1.3;padding:.44em .8em}
-.living .roomNote{position:relative;padding:0;gap:.75em;min-width:0;grid-template-columns:minmax(0,1fr)}
+.living .roomNote{position:relative;min-width:0}
 .living .roomNote :is(select,button){width:100%;min-width:0;font:inherit;font-size:.94em;line-height:1.25;color:#73461f;background:#fff9e9;border:1px solid #cd9061;border-radius:.8em;padding:.48em .32em}
 .living .roomNote button{color:white;background:#227663;border-color:#206659}
-.living .roomMessage{position:absolute;left:62%;top:16%;z-index:1300}
+.living .roomMessage{position:absolute;left:50%;top:14%;z-index:1300}
 .living .roomPiece{cursor:pointer;touch-action:auto}
 .living .roomPiece:focus-visible{outline:3px dashed white}
 .myRoom:is(.evening)::after{content:"";position:absolute;inset:0;z-index:1250;background:radial-gradient(circle at 45% 58%,#ffb13d1a,#2d235f85 80%);pointer-events:none}
@@ -138,10 +131,9 @@ body[data-page=classroom] main:has(.village){width:96vw}
 .living .roomNote #community{background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60}
 .visitingHome .homeName{background:#fff0ed;border-color:#be7791;color:#8a3454}
 .visitingHome .roomTabs button[aria-pressed=true]{background:#974466;box-shadow:0 3px #73314c}
-.visitingHome .roomTabs #letter{background:#fff0ed;color:#8a3454;box-shadow:0 3px #c27787}
 .living .visitTools :is(#roomEdit,#invite){background:#fff8e6;color:#764322;border:0;box-shadow:0 3px #c78e60;padding-inline:0}
 .visitingHome .roomNote #returnHome{background:#974466;border-color:#803256}
-.roomTabs .homeName{height:2.65em;line-height:1.45;grid-column:1/-1;min-width:0;width:100%;color:#754122;background:#fff9ea;border:1px solid #cd9061;border-radius:.85em;font:inherit;font-size:.94em;padding:.5em .7em;text-overflow:ellipsis}
+.lifeBar .homeName{line-height:1.45;min-width:0;width:100%;color:#754122;background:#fff9ea;border:1px solid #cd9061;border-radius:.85em;font:inherit;font-size:.94em;padding:.5em .7em;text-overflow:ellipsis}
 .shopHead .homeName{max-width:40%;font-size:.9em}
 .roomMessage:not(:empty){z-index:1400}
 .houseLetter[open]{display:grid;justify-items:center;gap:.7em;padding:1.6em;width:min(95vw,32em);font-size:min(2.45vh,18px);overflow:auto}
@@ -366,3 +358,71 @@ body:not(.still) .living .view0 #resident[data-motion=run]{transition:none}
   body:not(.still) .view0 #resident[data-motion=sleep] .schoolHead{animation:softSleep 3.6s ease-in-out infinite}
   @keyframes softSleep{50%{transform:translateY(33.5px) rotate(1deg)}}
 }
+
+/* The scene keeps its 3:2 coordinate system so furniture and hit targets stay aligned. */
+body[data-page=classroom] main:has(#classroom > .living){width:100%;padding:0}
+#classroom:has(> .living){
+  --dock:clamp(66px,10vh,94px);
+  --available:calc(100dvh - var(--header) - var(--dock));
+  --rail:clamp(132px,15vw,222px);
+  --scene:min(calc(100vw - 2 * var(--rail) - 24px),calc(1.5 * (var(--available) - 26px)));
+  --side:calc((100vw - var(--scene)) / 4);
+  --label:clamp(14px,min(1.6vw,2.15vh),21px);
+  position:relative;height:calc(100dvh - var(--header));isolation:isolate
+}
+.lifeHub.cottage.living{font-size:var(--label);border:0;border-radius:0;box-shadow:none;background:#664232;margin:0;padding:0;height:100%;min-height:0}
+.living .roomPage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr var(--dock);place-items:center;gap:0;isolation:isolate}
+.roomSurround{position:absolute;inset:-24px;z-index:-1;filter:blur(15px) brightness(.77) saturate(.86);pointer-events:none}
+.living .myRoom{width:var(--scene);grid-row:1;border:3px solid #fff3d3;border-radius:1.35em;box-shadow:0 0 0 2px #884924,0 7px 16px #411e1766}
+#classroom:has(> .living) .lifeBar,.living:not(.viewing) .roomNote{
+  position:absolute;z-index:2;top:calc(var(--available) / 2);translate:-50% -50%;width:var(--rail);
+  display:flex;flex-direction:column;gap:.62em;font-size:var(--label);padding:.65em;
+  background:#fff9eaeF;border:2px solid #fff6de;border-radius:1.35em;box-shadow:0 4px 0 #75452988,0 8px 22px #4c29173b
+}
+#classroom:has(> .living) .lifeBar{left:var(--side)}
+.living:not(.viewing) .roomNote{left:calc(100% - var(--side))}
+#classroom:has(> .living) .lifeBar button,.living:not(.viewing) .roomNote button{
+  width:100%;padding:.5em .2em;min-height:2.7em;height:auto;border-radius:.9em;font-size:1em;line-height:1.35;gap:.18em
+}
+#classroom:has(> .living) .lifeBar strong{font-size:1.04em;padding:0;text-align:center;max-width:100%}
+#classroom:has(> .living) .lifeBar strong .houseIcon{display:block;margin:.15em auto .35em;width:3.4em;height:3.4em;border-radius:1em}
+#classroom:has(> .living) .lifeBar #chooseHome{display:flex;flex-direction:column;background:#f9ecd1;color:#724220}
+#classroom:has(> .living) #chooseHome span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#classroom:has(> .living) #chooseHome .houseIcon{width:2.8em;height:2.8em}
+#classroom:has(> .living) #chooseHome:after{font-size:.86em}
+#classroom:has(> .living) #wallet{white-space:normal;font-size:.92em}
+#classroom:has(> .living) #lifeReport{background:#efe7d7;color:#745632}
+.living .visitTools{display:contents}
+.living .roomNote #roomView svg{width:1.1em;height:1.1em}
+.living .roomNote #roomView{background:#216c5e;color:white;box-shadow:inset 0 -3px #15493f}
+.living .roomNote #roomEdit{background:#a33862;color:white;border:0;box-shadow:0 3px #802447}
+.living .roomNote #letter{white-space:normal}
+.living:not(.viewing) .roomNote #cottageMusic{white-space:normal;font-size:.88em}
+.living .roomNote #community{display:block;min-width:0;max-width:100%}
+.living .roomTabs{grid-row:2;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(5px,.7vw,12px);
+  padding:.48em 1vw .65em;background:linear-gradient(#fff9eafb,#ffeccdfc);border-top:2px solid #fff5da;box-shadow:0 -3px 14px #422c273b}
+.living .roomTabs button[data-room]{flex:1;max-width:9em;height:100%;min-width:0;border:2px solid #e2c59b;padding:.2em .38em;
+  gap:.38em;border-radius:1em;font-size:1.04em;box-shadow:0 3px #bf925d;white-space:nowrap}
+.living .roomTabs button[aria-pressed=true]{background:#206f5d;border-color:#165646;box-shadow:0 3px #104b3e;color:#fff}
+.living .roomTabs button i{height:90%;aspect-ratio:1.05;min-width:0;border-radius:.66em;box-shadow:inset 0 0 0 1px #6c381b45}
+.living .roomTabs :where(button i:not(.houseArt)){background:url(art/cottage-rooms.png) 0 0/200% 200%}
+.living .roomTabs [data-room]:nth-child(n+5) i{background-image:url(art/cottage-annex.png)}
+.living .roomTabs :is([data-room="1"],[data-room="5"]) i{background-position:100% 0}
+.living .roomTabs :is([data-room="2"],[data-room="6"]) i{background-position:0 100%}
+.living .roomTabs :is([data-room="3"],[data-room="7"]) i{background-position:100% 100%}
+.living .roomTabs button:hover,.living .roomNote button:hover,#classroom:has(> .living) .lifeBar button:hover{filter:brightness(1.06);outline:2px solid #f6ba54}
+.viewControls{display:none}
+body[data-page=classroom]:has(.living.viewing) > header,#classroom:has(.living.viewing) .lifeBar,
+.living.viewing :is(.roomTabs,.sceneChip,.roomMessage),.living.viewing .roomNote > :not(#roomView){display:none}
+#classroom:has(.living.viewing){height:100dvh}
+.living.viewing .roomPage{grid-template-rows:100dvh}
+.living.viewing .myRoom{width:min(100vw,150dvh);border:0;border-radius:0;box-shadow:0 0 40px #2e160e80}
+.living.viewing .roomNote,.living.viewing .viewControls{position:absolute;z-index:3;display:flex;align-items:center;gap:.6em;
+  padding:.28em;background:#3b251ad9;box-shadow:0 3px 15px #24140645;border-radius:2em;color:#fff9e7}
+.living.viewing .roomNote{top:1em;right:1em}
+.living.viewing .viewControls{bottom:1em;left:50%;translate:-50% 0}
+.living.viewing .viewControls b{min-width:4.2em;text-align:center}
+.living.viewing .viewControls button,.living.viewing .roomNote #roomView{background:var(--paper);color:#63381f;box-shadow:none;border:0;border-radius:2em}
+.living.viewing .viewControls button{width:1.7em;height:1.7em;font-size:1.55em}
+.living.viewing .roomNote #roomView{padding-inline:1.1em}
+.viewing.quietView :is(.viewControls,.roomNote):not(:hover,:focus-within){opacity:0;transition:opacity .3s}

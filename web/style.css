@@ -1,5 +1,5 @@
 :root {
-  --ink:#47392f; --sub:#806e5a; --leaf:#347653; --pink:#da4469;
+  --ink:#503e32; --paper:#fff9ed; --pine:#237d68; --sub:#806e5a; --leaf:#347653; --pink:#da4469;
   --header:clamp(58px,9vh,84px);
   --hero:clamp(95px,19vh,218px);
   --width:min(92vw,108vh,1040px);
@@ -278,3 +278,19 @@ body.still *,body.still *:after,body.still *:before {animation:none!important;tr
 #board:has(div:first-child:not([hidden])) div+div {margin-top:1.1vh}
 #hintMode,#peek {font-size:.8em;background:#f3ead8;padding:.3em .6em}
 #chapter {margin-bottom:12px}
+
+#focusPractice{padding:.5em .75em;background:#e4f1da;color:#256149;font-size:clamp(14px,1.9vh,18px);white-space:nowrap}
+#focusPractice[aria-pressed=true]{background:var(--pine);color:white}
+body.quietPractice[data-page=learn]{background:#eff4e9}
+.quietPractice[data-page=learn] :is(#today,.pet,#yarn){visibility:hidden}
+.quietPractice[data-page=learn] #speech:before{display:none}
+.keyStreak{position:absolute;right:1%;font-size:.78em;padding:.4em .72em;border-radius:1em;background:#ffedb6;color:#854311}
+.lessonStars{color:#d28314;font-size:1.8em;letter-spacing:.15em;line-height:1.15}
+.lessonStars span{color:#b49a72}
+.tryAgain kbd.lit{outline:3px solid #9f2253;outline-offset:3px}
+.tryAgain #guide strong{color:#aa2047;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .progress img{transition:scale .18s}
+  body:not(.still) .lessonStars{animation:bloomStars .36s ease-out}
+  @keyframes bloomStars{from{scale:.72;opacity:.4}}
+}

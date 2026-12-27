@@ -51,7 +51,7 @@ const Classroom = (() => {
     }))}
   function valid(d) {
     const short = s => typeof s === 'string' && s.trim() && s.length <= 30
-    return d && short(d.school) && short(d.group) && Array.isArray(d.people) &&
+    return d && short(d.school) && short(d.group) && (d.communityName===undefined || short(d.communityName)) && Array.isArray(d.people) &&
       d.people.length <= 200 && d.people.every(p => p && short(p.name) && p.name.length <= 10 &&
         roles.includes(p.role) && genders.includes(p.gender) && typeof p.lit === 'boolean' &&
         typeof p.py === 'string' && p.py.length <= 60 && /^[a-z]{1,40}$/.test(keys(p)))
@@ -345,6 +345,15 @@ const Classroom = (() => {
   }
   function key(e) {
     if (editor.open || root.querySelector('.houseLetter[open]')) return
+    const viewing=root.querySelector('.living.viewing')
+    if(viewing && !e.defaultPrevented && !e.isComposing) {
+      const control={Escape:'#roomView',ArrowLeft:'[data-step="-1"]',ArrowRight:'[data-step="1"]'}[e.key]
+      if(control) {
+        e.preventDefault()
+        viewing.querySelector(control).click()
+        return
+      }
+    }
     if (root.querySelector('.campusMap')) return campus.petKey(e)
     if (grading) return grading.key(e)
     const wearer=root.querySelector('#wearer')
@@ -424,8 +433,10 @@ const Classroom = (() => {
     editor.innerHTML = `<div class="rosterBar"><strong>班级档案</strong>
       <button id="backup">备份当前存档</button><button id="restore">恢复备份</button>
       <input type="file" accept=".json" hidden><button id="emptyClass">清空名单</button></div>
-      <div class="rosterBar"><label>学校 <input id="schoolName" maxlength="30"></label>
-      <label>班级 <input id="groupName" maxlength="30"></label></div>
+      <div class="rosterBar rosterNames"><label>学校 <input id="schoolName" maxlength="30"></label>
+      <label>班级 <input id="groupName" maxlength="30"></label>
+      <label>社区 <input id="communityName" maxlength="30" placeholder="成长社区"></label></div>
+      <div id="namePreview"></div>
       <textarea rows="2" placeholder="从 Excel 粘贴，每行一人，按姓名、性别、身份、拼音排列。只填姓名也可以。&#10;例如　陈思涵　女　同学　chen si han"></textarea>
       <div class="rosterBar"><button id="addRow">＋ 单个添加</button><button id="parse">粘贴到名单</button>
       <span id="warnings" role="status"></span></div>
@@ -468,10 +479,17 @@ const Classroom = (() => {
       })
       review()
     }
+    function previewNames() {
+      const value=id=>$(id).value.trim()
+      $('#namePreview').textContent=[value('#schoolName')||'学校',value('#groupName')||'班级',value('#communityName')||'成长社区'].join('  ·  ')
+    }
+    $('.rosterNames').oninput=previewNames
     function loadDraft(d) {
       draft=d
       $('#schoolName').value=d.school
       $('#groupName').value=d.group
+      $('#communityName').value=d.communityName ?? ''
+      previewNames()
       batch.value=''
       render()
     }
@@ -539,6 +557,8 @@ const Classroom = (() => {
       if (batch.value.trim()) return warn('请先点「粘贴到名单」')
       draft.school=$('#schoolName').value.trim()
       draft.group=$('#groupName').value.trim()
+      draft.communityName=$('#communityName').value.trim()
+      if (!draft.communityName) delete draft.communityName
       draft.demo=false
       if (!valid(draft)) return warn('请补全学校、班级、姓名和有效拼音')
       if (!saveClass(draft)) return warn('本机存储失败，请检查磁盘空间')

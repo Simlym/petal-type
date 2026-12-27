@@ -433,7 +433,7 @@ const Cottage = (() => {
     }
     function controls() {
       const canInvite=!owner && students.length>1
-      const community=`<button id="community">${canInvite?'':Community.thumbnail(log)}成长社区</button>`
+      const community=`<button id="community" title="${esc(options.communityName)}">${canInvite?'':Community.thumbnail(log)}${esc(options.communityName)}</button>`
       if(owner) return `<div class="visitTools"><button id="roomEdit">帮忙布置</button>${community}</div>
         <button id="returnHome">‹ 回到我家</button>`
       return `${canInvite?`<div class="visitTools" role="group" aria-label="好友">${community}<button id="invite">${visitor?'管理来客':'邀请同学'}</button></div>`:community}
@@ -684,6 +684,7 @@ const Cottage = (() => {
       pet.style.removeProperty('left')
       pet.style.removeProperty('bottom')
       stage.className=next.className
+      updateScenery()
       if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const backdrop=document.createElement('div')
         backdrop.className='oldBackdrop'
@@ -695,14 +696,75 @@ const Cottage = (() => {
       root.querySelector('.roomMessage').textContent=''
       living()
     }
+    let viewing=false
+    function updateScenery() {
+      const stage=root.querySelector('.myRoom')
+      root.querySelector('.roomSurround').style.background=getComputedStyle(stage).background
+      root.querySelector('.viewTitle').textContent=rooms[room]
+    }
+    function roomNavigation() {
+      const panel=root.querySelector('.living')
+      const toggle=panel.querySelector('#roomView')
+      const tabs=[...panel.querySelectorAll('[data-room]')]
+      panel.querySelector('.roomTabs').onkeydown=e=>{
+        const index=tabs.indexOf(e.target)
+        if(index<0 || !['ArrowLeft','ArrowRight'].includes(e.key)) return
+        e.preventDefault()
+        const next=tabs[(index+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length]
+        next.click()
+        next.focus({preventScroll:true})
+      }
+      const bar=root.querySelector('.lifeBar')
+      bar.querySelector('strong').after(panel.querySelector('.homeName'))
+      const note=panel.querySelector('.roomNote')
+      note.prepend(panel.querySelector('#letter')||panel.querySelector('#roomEdit'))
+      note.prepend(toggle)
+      // Sample the theme from the same CSS as the bedroom, including custom house plans.
+      const plan=Community.house(home)
+      if(plan) {
+        const thumb=tabs[0].querySelector('i')
+        thumb.className='houseArt '+plan.id
+        thumb.style.background=getComputedStyle(thumb).background
+        thumb.className=''
+      }
+      updateScenery()
+      let hideTimer
+      function reveal() {
+        clearTimeout(hideTimer)
+        panel.classList.remove('quietView')
+        if(viewing) hideTimer=setTimeout(()=>panel.classList.add('quietView'),2400)
+      }
+      function update() {
+        panel.classList.toggle('viewing',viewing)
+        const corners=viewing?'M3 8h5V3m8 0v5h5m0 8h-5v5M8 21v-5H3':'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6'
+        toggle.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${corners}"/></svg>${viewing?'退出欣赏':'欣赏房间'}`
+        toggle.title=viewing?'按 Esc 退出，左右方向键切换房间':'隐藏菜单，放大房间'
+        toggle.setAttribute('aria-pressed',String(viewing))
+        reveal()
+      }
+      toggle.onclick=()=>{viewing=!viewing;update()}
+      panel.onpointermove=panel.onpointerdown=()=>{if(viewing) reveal()}
+      for(const button of panel.querySelectorAll('[data-step]')) button.onclick=()=>{
+        tabs[(room+Number(button.dataset.step)+rooms.length)%rooms.length].click()
+        reveal()
+      }
+      update()
+    }
     function render(message='') {
       bedroom?.stop()
       bedroom=null
       const title=owner?esc(owner.name)+'的成长小屋':'我的成长小屋'
-      root.innerHTML=header(Community.thumbnail(home)+' '+title)+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
+      root.innerHTML=header((editing || owner?Community.thumbnail(home)+' ':'')+title)+`<div class="lifeHub cottage ${owner?'visitingHome':''} ${editing?'':'living'}">
         <div class="roomPage">
-          <div class="roomTabs">${editing?'':residentLabel()}
-            ${rooms.map((title,i)=>`<button data-room="${i}" aria-pressed="${room===i}" ${trial?'disabled':''}>${title}</button>`).join('')}
+          ${editing?'':`<div class="roomSurround" aria-hidden="true"></div>
+            <button id="roomView" aria-keyshortcuts="Escape"></button>
+            <div class="viewControls">
+              <button data-step="-1" aria-label="上一个房间">‹</button>
+              <b class="viewTitle" aria-live="polite"></b>
+              <button data-step="1" aria-label="下一个房间">›</button>
+            </div>`}
+          <div class="roomTabs" role="group" aria-label="选择房间">${editing?'':residentLabel()}
+            ${rooms.map((title,i)=>`<button data-room="${i}" aria-pressed="${room===i}" ${trial?'disabled':''}>${editing?'':'<i aria-hidden="true"></i>'}${title}</button>`).join('')}
             ${owner && !editing?`<button id="letter" aria-label="查看${esc(owner.name)}的心愿，友情 ${Community.points(owner)}">查看心愿　♥ ${Community.points(owner)}</button>`:
               `<button id="roomEdit" ${trial?'disabled':''}>${editing?'完成':'装修'}</button>`}</div>
           ${currentScene()}
@@ -716,6 +778,7 @@ const Cottage = (() => {
         </div>`:''}
       </div>`
       bind()
+      if(!editing) roomNavigation()
       if(street.fromDistrict) {
         const back=root.querySelector('#campusHome')
         back.textContent='‹ 回社区'

@@ -1,9 +1,13 @@
 .activityGrid{padding:1.6vh 3%;gap:1.3vh}
-.directory{display:grid;gap:1vh}
-.directoryRow{display:grid;align-items:center;grid-template-columns:14% repeat(4,1fr);gap:.6em;border-radius:1em;padding:min(.45em, .72vh) .65em;background:#fffcf3f7;box-shadow:0 3px #ae7545}
-@media(max-height:650px){.directoryRow button{padding-block:.32em}}
-.directoryRow strong{color:var(--area);text-align:center;border-right:2px solid #eadac0;font-size:1.06em}
-.directoryRow button{background:#f8ecd5}
+.directory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5vh 1.1cqw}
+.directoryRow{display:flex;flex-direction:column;gap:.5em;border-radius:1.15em;padding:.72em;background:#fffdf4fa;
+  box-shadow:0 3px #ae7545;border-top:5px solid var(--area);min-width:0}
+.directoryRow:nth-child(2){grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr 1fr}
+.directoryRow strong{color:var(--area);font-size:1.1em;grid-column:1/-1;padding-inline:.25em}
+.directoryRow button{background:color-mix(in srgb,var(--area) 8%,#fffcf0);flex:1;min-height:clamp(35px,5.9vh,65px);color:var(--ink)}
+.directoryRow:has(>button:only-of-type) button{flex-direction:column;justify-content:center}
+.directoryRow:has(>button:only-of-type) :is(.tripArt,.houseIcon){font-size:2.3em}
+@media(max-height:680px){.directoryRow{gap:.35em;padding:.5em}.directoryRow button{padding-block:.3em}}
 .scene12{background:linear-gradient(#ffe4ae35,#ffdda559),url(art/campus.png) center/cover}
 .awning{position:absolute;inset:0 0 auto;height:12%;background:repeating-linear-gradient(90deg,#ed785e 0 5%,#fff5d6 5% 10%);border-bottom:4px solid #9f5536;box-shadow:0 5px 8px #7c3f2845,inset 0 -7px #b3643030}
 .scene12 .lifePerson{bottom:-10%;height:94%;left:5%}
