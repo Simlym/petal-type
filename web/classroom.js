@@ -56,7 +56,7 @@ const Classroom = (() => {
         roles.includes(p.role) && genders.includes(p.gender) && typeof p.lit === 'boolean' &&
         typeof p.py === 'string' && p.py.length <= 60 && /^[a-z]{1,40}$/.test(keys(p)))
   }
-  let data, people, mode, start, queue, done, typed, chosen, peek, timer, responding, recall = false
+  let data, people, mode, start, queue, done, typed, chosen, peek, responding, recall = false
   function playerRoster(raw) {
     const archive=raw===null?structuredClone(demo):JSON.parse(raw)
     if(!valid(archive)) throw Error()
@@ -108,10 +108,28 @@ const Classroom = (() => {
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
   }
-  function leave() {
+  const playground=Playground.create(root)
+  const onField=n=>[5,6,16].includes(n)
+  let playChoice
+  function setupPlay(active=!!target()) {
+    playground.mount({
+      active,
+      restart:()=>begin(mode,playChoice),
+      exit:()=>campus.map(),
+      freeze:paused=>{
+        if(paused) Learning.pause()
+        else Learning.cue()
+        timer.freeze(paused)
+        life.freezeRunner(paused)
+      }
+    })
+  }
+  const timer=Playground.clock()
+  function leave(keepScreen=false) {
+    playground.leave(keepScreen===true)
     campus?.stopPet()
     grading=null
-    clearTimeout(timer)
+    timer.clear()
     responding=false
     life?.stop()
   }
@@ -126,7 +144,8 @@ const Classroom = (() => {
   function newPrompt() { attempt={}; Learning.cue() }
   function begin(n,chapter) {
     newPrompt()
-    leave()
+    leave(onField(n))
+    playChoice=chapter
     mode = n
     start = done = 0
     typed = ''
@@ -148,6 +167,7 @@ const Classroom = (() => {
     if(n>=6) {
       queue=life.prepare(n,chapter)
       if(queue) draw()
+      else if(n===16) setupPlay(false)
       return
     }
     queue = people.filter(p => ![2,5].includes(mode) || student(p))
@@ -221,9 +241,14 @@ const Classroom = (() => {
   function draw() {
     if(mode>=6) {
       life.draw(done,prompt)
+      if(onField(mode)) setupPlay()
       return
     }
-    if(mode>=4) return outdoors()
+    if(mode>=4) {
+      outdoors()
+      if(mode===5) setupPlay()
+      return
+    }
     const lit = people.filter(p => p.lit).length
     const full = people.length && lit === people.length
     const title = esc(data.school+' · '+data.group)
@@ -305,7 +330,7 @@ const Classroom = (() => {
       root.querySelectorAll('.classActions button').forEach(b=>b.disabled=true)
       if(done===queue.length-1) audio.win()
       else if(mode!==14) audio.cue(mode===6?'boost':'step')
-      timer=setTimeout(advance,900)
+      timer.start(advance,900)
       return
     }
     start = pageOf(p)
@@ -330,11 +355,11 @@ const Classroom = (() => {
     panel.querySelectorAll('button').forEach(b=>b.disabled=true)
     if(!free() && done===queue.length-1) audio.win()
     else audio.cue(prize?'treasure':mode===2?'flip':'step')
-    timer = setTimeout(advance,1100)
+    timer.start(advance,1100)
   }
   function advance() {
     newPrompt()
-    clearTimeout(timer)
+    timer.clear()
     responding=false
     if (!free()) done++
     chosen = null
@@ -345,6 +370,7 @@ const Classroom = (() => {
   }
   function key(e) {
     if (editor.open || root.querySelector('.houseLetter[open]')) return
+    if(playground.key(e)) return
     const viewing=root.querySelector('.living.viewing')
     if(viewing && !e.defaultPrevented && !e.isComposing) {
       const control={Escape:'#roomView',ArrowLeft:'[data-step="-1"]',ArrowRight:'[data-step="1"]'}[e.key]

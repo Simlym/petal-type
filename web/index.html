@@ -71,6 +71,8 @@
   <link rel="stylesheet" href="grading.css">
   <script defer src="homework.js"></script>
   <script defer src="grading.js"></script>
+  <link rel="stylesheet" href="playground.css">
+  <script defer src="playground.js"></script>
   <script defer src="classroom.js"></script>
   <link rel="stylesheet" href="daily.css">
   <script defer src="daily.js"></script>
@@ -158,6 +160,12 @@
 </main>
 <p id="saveError" hidden>进度暂时无法保存，仍可以继续练习。</p>
 <dialog><button id="dismiss" class="circle" title="关闭" aria-label="关闭"><svg><use href="#close"/></svg></button><article></article></dialog>
+<dialog id="playPause" aria-labelledby="pauseTitle">
+  <h2 id="pauseTitle">游戏暂停中</h2>
+  <button id="playResume" class="primary" autofocus>继续游戏</button>
+  <button id="playRestart">重新开始</button>
+  <button id="playLeave">返回校园地图</button>
+</dialog>
 <dialog id="roster"></dialog>
 <dialog id="profiles" aria-label="本地档案"></dialog>
 </body>

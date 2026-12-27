@@ -154,7 +154,7 @@ const SchoolLife = (() => {
       earn(amount)
       return '校园币 +'+amount+(drops?' · 水滴 +'+drops:'')
     }
-    function stop() { round=null;reset() }
+    function stop() { stepTimer.clear();round=null;reset() }
     function header(title,id) {
       return `<div class="classTabs campusBar lifeBar"><button id="campusHome">‹ 地图</button>
         ${id==null?`<strong>${title}</strong>`:campus.sceneTabs(id,title)}<button id="wallet" title="校园币 · 贴纸收藏册">🪙 ${log.coins} · 收藏册</button><button id="lifeHome">活动目录</button><button id="lifeReport">家长报告</button></div>`
@@ -398,7 +398,7 @@ const SchoolLife = (() => {
       }
       prompt()
     }
-    let stepTimer
+    const stepTimer=Playground.clock()
     function move(i,pos) {
       if(outing?.move) return outing.move(i,pos/letters(queue[i].py).length)
       if(mode!==6 || !$('.runner')) return
@@ -407,14 +407,13 @@ const SchoolLife = (() => {
       runner.style.left=(i%2?90-m*.81:9+m*.81)+'%'
       $('.meters').textContent=(i*100+m)+' / 400 米'
       if(!pos) {
-        clearTimeout(stepTimer)
+        stepTimer.clear()
         delete runner.dataset.step
         delete runner.dataset.motion
       } else if(state.animate && runner.dataset.step!==String(pos)) {
         runner.dataset.step=pos
         runner.dataset.motion='run'
-        clearTimeout(stepTimer)
-        stepTimer=setTimeout(()=>delete runner.dataset.motion,480)
+        stepTimer.start(()=>delete runner.dataset.motion,480)
       }
     }
     function success(i) {
@@ -436,7 +435,7 @@ const SchoolLife = (() => {
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }
-    return {homeworkHistory,save,hub,report,schedule,itinerary,album,cottage,district,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop}
+    return {homeworkHistory,save,hub,report,schedule,itinerary,album,cottage,district,activity:id=>activities[id-6],prepare,draw,press,complete,move,success,stop,freezeRunner:stepTimer.freeze}
   }
   return {open}
 })()

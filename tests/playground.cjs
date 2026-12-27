@@ -1,0 +1,87 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+
+async function check(browser) {
+  const page=await browser.newPage({viewport:{width:900,height:650}})
+  page.setDefaultTimeout(5000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  const click=s=>page.click(s)
+  const text=s=>page.textContent(s)
+  const esc=()=>page.keyboard.press('Escape')
+  const fits=async()=>{
+    assert.ok(await page.evaluate(()=>{
+      const bar=document.querySelector('.campusBar')
+      const scene=document.querySelector('.lifeScene,.field,.fairChoices')
+      return bar.scrollWidth<=bar.clientWidth && scene.clientHeight>=innerHeight*.8 &&
+        document.documentElement.scrollHeight<=innerHeight && document.documentElement.scrollWidth<=innerWidth
+    }))
+  }
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
+  await click('.landmark:has-text("操场")')
+  await fits()
+  const word=await text('.spelling div')
+  await page.keyboard.type(word[0])
+  await click('#playFull')
+  await page.waitForFunction(()=>!!document.fullscreenElement)
+  await click('#playFull')
+  await page.waitForFunction(()=>!document.fullscreenElement)
+  await esc()
+  await page.waitForSelector('#playPause[open]')
+  await page.keyboard.type(word.slice(1))
+  await esc()
+  await page.waitForSelector('#playPause',{state:'hidden'})
+  assert.equal(await text('.spelling em'),word[0])
+  await click('#playSound')
+  assert.equal(await page.getAttribute('#playSound','aria-label'),'打开声音')
+  await click('#playSound')
+  await click('[data-scene="6"]')
+  await fits()
+  await page.keyboard.type(await text('.spelling div'))
+  await click('#playHold')
+  await page.waitForTimeout(1150)
+  assert.equal(await text('.sceneTabs b'),'1 / 4')
+  await click('#playResume')
+  await page.waitForSelector('.returnLeg')
+  assert.equal(await text('.sceneTabs b'),'2 / 4')
+  await esc()
+  await click('#playRestart')
+  assert.equal(await text('.meters'),'0 / 400 米')
+  await click('[data-scene="16"]')
+  await fits()
+  await page.keyboard.press('3')
+  await fits()
+  await click('#playHold')
+  await page.keyboard.press('1')
+  assert.equal(await page.locator('.guess').count(),3)
+  await click('#playRestart')
+  assert.ok(await page.isVisible('.mystery'))
+  await page.setViewportSize({width:1920,height:1080})
+  await fits()
+  await page.evaluate(()=>{document.documentElement.requestFullscreen=()=>Promise.reject(new Error('denied'))})
+  await click('#playFull')
+  await page.waitForSelector('.playFocus')
+  await esc()
+  assert.equal(await text('#playFull'),'全屏')
+  await page.evaluate(()=>{
+    window.runtime={
+      WindowFullscreen(){window.entered=true},
+      WindowUnfullscreen(){window.entered=false}
+    }
+  })
+  await click('#playFull')
+  assert.equal(await page.evaluate(()=>window.entered),true)
+  await click('#playHold')
+  await click('#playLeave')
+  assert.equal(await page.evaluate(()=>window.entered),false)
+  assert.ok(await page.isVisible('.campusMap'))
+  assert.ok(await page.isVisible('header'))
+  assert.deepEqual(errors,[])
+  console.log('Passed playground layout, fullscreen, pause, restart, sound and exit.')
+}
+;(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+  try {await check(browser)} finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
