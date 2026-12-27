@@ -139,19 +139,19 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
   flex-wrap:wrap;justify-content:center;gap:.16em .6em;
   min-height:0;background:none;border:0;padding:0;box-shadow:none
 }
-.lesson .assignment {max-width:100%;color:#ffeb9b;font-size:1.22em}
+.lesson .assignment {max-width:100%;color:#ffeb9b;font-size:1.4em}
 .lesson .assignment:not(.focusName) {display:none}
 .lesson .assignment small {display:none}
 .lesson .spelling {max-width:100%}
-.lesson .spelling div {color:white;letter-spacing:.03em;font-size:1.15em}
+.lesson .spelling div {color:white;letter-spacing:.03em;font-size:1.3em}
 .lesson .spelling small {color:#fff9dc;margin-top:.24em;font-size:.85em}
 .lesson .assignment.focusName+.spelling {display:contents}
 .lesson .assignment.focusName+.spelling small {width:100%;order:1}
 .lesson .spelling em {color:#9bffb9}
 .lesson .spelling .syllable.now:has(mark) {background:#ffffff21}
 .lesson .syllable+.syllable:before {background:#ffefbf}
-.lesson .classActions {position:absolute;left:-38.6cqw;top:1.7cqh;flex-wrap:nowrap;max-width:none;font-size:.95em}
-.fromFront .classActions {left:-27.6cqw;top:10cqh}
+.lesson .classActions {position:absolute;left:-38.6cqw;top:.6cqh;flex-wrap:wrap;max-width:25cqw;font-size:1em}
+.fromFront .classActions {left:-27.6cqw;top:8.9cqh}
 .lesson .classPrompt button {padding:.35em .6em;color:#235747;background:#fff5cf;border-radius:1em;white-space:nowrap;box-shadow:0 2px #986133}
 .lesson .classPrompt button:hover {background:white}
 .lesson .copybook {position:absolute;left:-8%;font-size:.55em;text-shadow:none}
@@ -334,3 +334,7 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
 @keyframes studyNod {0%,37%,54%,100% {transform:none} 41%,49% {transform:translateY(5px) rotate(4deg)}}
 @keyframes studyLook {0%,74%,84%,100% {transform:none} 78%,81% {transform:translateX(-3px) rotate(-8deg)}}
 @keyframes studyPage {0%,22%,28%,100% {scale:1} 25% {scale:.24 1}}
+.lesson #locatePupil {display:block;width:100%;background:#166856;color:white;border-radius:1em;padding:0 .65em}
+.lesson .chalk:has(.focusName) .spelling small {color:#eee9cf}
+.lesson .pupil:not(.focusSeat) .portrait {filter:none}
+.lesson .classActions {width:25cqw;justify-content:center}

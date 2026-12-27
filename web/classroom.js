@@ -407,7 +407,7 @@ const Classroom = (() => {
     const cols = Math.min(10,Math.max(4,Math.ceil(Math.sqrt(list.length*2))))
     const rows = Math.max(1, Math.ceil(list.length/cols))
     const board = photo() ? full ? '全员到齐，笑一笑！' : `点亮了 ${lit} / ${people.length} 位伙伴` :
-      free() ? '今天想叫谁呀？' : `${modes.get(mode)}　${done} / ${queue.length}`
+      free() ? title : `${modes.get(mode)}　${done} / ${queue.length}`
     if(!photo()) tabs(room(board))
     else tabs(`
       <div class="room photo">
@@ -460,6 +460,14 @@ const Classroom = (() => {
       ${recall?'<button id="peek">看一眼</button>':''}
       ${free() && (typed||chosen)?'<button id="clearCall">重选</button>':''}</div>
       ${exact.length?`<div class="twins">${exact.map(p=>`<button data-pick="${people.indexOf(p)}">${esc(label(p))} · ${people.indexOf(p)+1}号</button>`).join('')}</div>`:''}`
+    root.querySelector('#locatePupil')?.remove()
+    if(mode<=2 && p && desks.includes(p) && start!==pageOf(p)) {
+      const jump=document.createElement('button')
+      jump.id='locatePupil'
+      jump.textContent='回到第 '+(pageOf(p)/capacity+1)+' 页'
+      jump.onclick=()=>{ start=pageOf(p);draw() }
+      root.querySelector('.turn').append(jump)
+    }
     $('#recall').onclick = () => { recall=!recall; peek=false; prompt() }
     if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
     if ($('#clearCall')) $('#clearCall').onclick = () => {
