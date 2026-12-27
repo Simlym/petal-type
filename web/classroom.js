@@ -347,7 +347,7 @@ const Classroom = (() => {
     const depth=fromFront?4-slot.depth:slot.depth
     const x=fromFront?49-offset*(5.3+depth*.91):52+offset*(4.52+depth*.9)
     const y=fromFront?33+11.25*depth+.72*depth**2:39+10*depth+.69*depth**2
-    return `data-row="${row+1}" data-column="${col+1}" style="--x:${x}%;--y:${y}%;--depth:${depth};--dw:${width};--dh:${height}"`
+    return `data-row="${row+1}" data-column="${col+1}" style="--x:${x}%;--y:${y}%;--depth:${depth};--wait:-${(row*3.29+col*1.77)%14}s;--dw:${width};--dh:${height}"`
   }
   function seating(list) {
     return list.map(p=>{
@@ -357,7 +357,7 @@ const Classroom = (() => {
       let location=''
       if(place==='pupil') {
         // Seat numbers always count from the blackboard. Rotate both axes for the teacher.
-        location=seatPosition(slots[desks.indexOf(p)-start])
+        location=seatPosition(slots[desks.indexOf(p)-start]) + ` data-idle="${(index*17+3)%7}"`
       }
       const standing=p===principal || (fromFront && p===teacher)
       return `<button class="seat ${place} ${standing?'standing':''} ${sleep?'asleep':''}" data-index="${index}"

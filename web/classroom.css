@@ -316,3 +316,21 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
   0%,100% {transform:rotate(-32deg)}
   22%,75% {transform:rotate(14deg)}
 }
+/* Stagger small gestures, keeping the desk and name tag fixed. */
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .lesson .pupil:not(.focusSeat,[data-swap],.answer) :is(.readingHead,.schoolHead) {
+    transform-origin:50px 74px
+  }
+  body:not(.still) .lesson .pupil[data-idle="0"]:not(.focusSeat,[data-swap],.answer) :is(.readingHead,.schoolHead) {
+    animation:studyNod 14s ease-in-out var(--wait) infinite
+  }
+  body:not(.still) .lesson .pupil[data-idle="3"]:not(.focusSeat,[data-swap],.answer) :is(.readingHead,.schoolHead) {
+    animation:studyLook 19s ease-in-out var(--wait) infinite
+  }
+  body:not(.still) .lesson .pupil:nth-child(odd)[data-idle="5"]:not(.focusSeat,[data-swap],.answer) .deskTop:after {
+    transform-origin:left center;animation:studyPage 18s ease-in-out var(--wait) infinite
+  }
+}
+@keyframes studyNod {0%,37%,54%,100% {transform:none} 41%,49% {transform:translateY(5px) rotate(4deg)}}
+@keyframes studyLook {0%,74%,84%,100% {transform:none} 78%,81% {transform:translateX(-3px) rotate(-8deg)}}
+@keyframes studyPage {0%,22%,28%,100% {scale:1} 25% {scale:.24 1}}
