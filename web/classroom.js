@@ -394,6 +394,33 @@ const Classroom = (() => {
     $('#prev').onclick=()=>turn(-1)
     $('#next').onclick=()=>turn(1)
   }
+  // Keep the roster and desk order intact. Only the photo uses a centred front row.
+  function classPhoto(title,full) {
+    const staff=people.filter(p=>!student(p))
+    const pupils=people.filter(student)
+    const n=people.length
+    const rows=Math.max(1,Math.ceil(Math.sqrt(n/3)))
+    const cols=Math.ceil(n/rows)
+    const front=Math.max(0,Math.ceil(n/rows)-staff.length)
+    const left=Math.floor(front/2)
+    const order=[...pupils.slice(front),...pupils.slice(0,left),...staff,...pupils.slice(left,front)]
+    const date=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})
+    let at=0
+    const tiers=Array.from({length:rows},(_,r)=>{
+      const count=Math.floor((n-at)/(rows-r))
+      const row=order.slice(at,at+count)
+      at+=count
+      return `<div class="photoTier">${row.map(p=>`<button class="seat ${student(p)?'':'staffSeat'} ${p.lit?'':'dim'}"
+        data-index="${people.indexOf(p)}" title="${esc(label(p))}" ${p.lit?'disabled':''}>
+        ${portrait(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`
+    }).join('')
+    return `<div class="room photo ${full?'complete':''}" style="--rows:${rows};--cols:${Math.max(cols,4)}">
+      <div class="photoTitle"><strong>${title}</strong><small>${full?date:'班级合影 · 已点亮 '+people.filter(p=>p.lit).length+' / '+n}</small></div>
+      <div class="seats">${tiers}</div>
+      ${full ? '<div class="confetti" aria-hidden="true">'+Array.from({length:42},(_,i)=>
+        `<i style="left:${i*37%100}%;background:hsl(${i*85%360} 90% 70%);animation-delay:${i%9/10}s"></i>`).join('')+'</div>':''}
+      </div><div class="classPrompt"></div>`
+  }
   function draw() {
     if(mode>=6) {
       life.draw(done,prompt)
@@ -403,24 +430,8 @@ const Classroom = (() => {
     const lit = people.filter(p => p.lit).length
     const full = people.length && lit === people.length
     const title = esc(data.school+' · '+data.group)
-    const list = people
-    const cols = Math.min(10,Math.max(4,Math.ceil(Math.sqrt(list.length*2))))
-    const rows = Math.max(1, Math.ceil(list.length/cols))
-    const board = photo() ? full ? '全员到齐，笑一笑！' : `点亮了 ${lit} / ${people.length} 位伙伴` :
-      free() ? title : `${modes.get(mode)}　${done} / ${queue.length}`
-    if(!photo()) tabs(room(board))
-    else tabs(`
-      <div class="room photo">
-        ${Campus.decor(data)}
-        <div class="chalk"><small>${title}</small><strong>${board}</strong></div>
-        <div class="seats" style="--cols:${cols};--rows:${rows}">
-        ${list.map(p=>`<button class="seat ${!p.lit?'dim':''}" data-index="${people.indexOf(p)}" title="${esc(label(p))}" ${p.lit?'disabled':''}>
-          ${portrait(p)}<span>${esc(label(p))}</span></button>`).join('')}
-        </div>
-        ${full ? '<div class="confetti" aria-hidden="true">'+Array.from({length:42},(_,i)=>
-          `<i style="left:${i*37%100}%;background:hsl(${i*85%360} 90% 70%);animation-delay:${i%9/10}s"></i>`).join('')+'</div>':''}
-      </div>
-      <div class="classPrompt"></div>`)
+    const board = free() ? title : `${modes.get(mode)}　${done} / ${queue.length}`
+    tabs(photo()?classPhoto(title,full):room(board))
     turnPages(draw)
     root.querySelectorAll('.seat[data-index]').forEach(b=> b.onclick = () => {
       if ((!free() && !photo()) || responding) return

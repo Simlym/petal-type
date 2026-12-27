@@ -40,12 +40,6 @@ body[data-page=classroom] main{width:min(96vw,150vh,1440px);padding:1.6vh 0}
 .classPrompt button,#roster button:not(#saveClass){background:#f7ebd5}
 .classPrompt button:hover,#roster button:hover,#manage:hover{background:#d2edc3;color:#296742}
 .twins{position:absolute;bottom:98%;padding:.45em;background:white;max-height:25vh;overflow:auto;border-radius:16px;box-shadow:0 2px 8px #553b1e44}
-.photo{background-color:#ffe2a7;background-size:100% min(59vh,48cqw);min-height:min(59vh,48cqw);height:auto;padding:min(23vh,19cqw) 4% 1.4em}
-.photo .chalk{top:min(7vh,5.8cqw)}
-.photo .seats{position:relative;inset:auto;gap:.5em 0;grid-auto-rows:min(14vh,11cqw)}
-.photo .seat span{background:#fff9e6;border:0;border-radius:1em;box-shadow:0 2px #cb8a55;font-size:min(1.8vh,1.42cqw)}
-.photo .dim .portrait{filter:brightness(.35) sepia(.7);opacity:.5}
-.photo .seat:disabled{cursor:default}
 #roster{width:min(94vw,930px);padding:22px;font-size:15px}
 .rosterBar{justify-content:space-between;margin:.5em 0}
 .rosterBar strong{font-size:1.4em}
@@ -67,10 +61,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 .room:not(.photo) .focusSeat span{background:#c7fff0;color:#145f54;box-shadow:0 0 0 3px #278067}
 .room:not(.photo) .seat span:before{display:none}
 .delivered{position:absolute;left:7%;top:35%;background:#269784;color:white;border:2px solid white;border-radius:4px;padding:0 .3em;transform:rotate(-12deg)}
-.photo{padding:min(20vh,16cqw) 3% .8em;background-size:100% 100%}
-.photo .seats{gap:0;grid-auto-rows:clamp(48px,calc(min(36vh,30cqw) / var(--rows)),17vh)}
-.photo .seat span{font-size:clamp(11px,calc(8vh / var(--rows)),16px);padding:0}
-.photo .portrait{bottom:24%;height:75%}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .confetti i{position:absolute;top:-15px;width:8px;height:14px;border-radius:3px;animation:paperFall 2.8s ease-in}
 @keyframes paperFall{to{top:110%;transform:translateX(-2em) rotate(640deg)}}
@@ -338,3 +328,46 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
 .lesson .chalk:has(.focusName) .spelling small {color:#eee9cf}
 .lesson .pupil:not(.focusSeat) .portrait {filter:none}
 .lesson .classActions {width:25cqw;justify-content:center}
+.room.photo {
+  height:auto;min-height:max(63vh,calc(72px * var(--rows) + 18vh));
+  background:#8db85e url(art/field.png) center/cover no-repeat;
+  border:6px solid #fff7e2;outline:2px solid #9c673a;overflow:hidden;
+  box-shadow:0 5px 0 #ac7244,0 9px 16px #6a3a2838
+}
+.room.photo.complete {border-color:#ffe4a0;box-shadow:0 5px #996436,inset 0 0 0 4px #fff8cc}
+.photoTitle {
+  position:absolute;top:3%;left:50%;transform:translateX(-50%);max-width:92%;
+  padding:.34em 1.6em;background:#175d53;color:white;border:2px solid #ffe2a3;
+  border-radius:2em;box-shadow:0 3px 0 #75442970;display:flex;align-items:center;gap:1em;
+  font-size:clamp(14px,2.5vh,24px);white-space:nowrap
+}
+.photoTitle strong {overflow:hidden;text-overflow:ellipsis}
+.photoTitle small {color:#ffedb1}
+.photo .seats {inset:auto 3% 4%;height:min(70%,calc(var(--rows) * 22vh));display:flex;flex-direction:column;justify-content:end}
+.photoTier {display:flex;height:calc(100% / var(--rows));justify-content:center;position:relative}
+.photoTier:before {
+  content:"";position:absolute;bottom:0;width:98%;height:46%;border-radius:.55em;
+  background:linear-gradient(#f9e1aa 0 30%,#ba7644 31%,#da9962 40%,#a9663d);
+  border:1px solid #955433;box-shadow:0 4px 5px #66331540;transform:perspective(35vh) rotateX(17deg)
+}
+.photo .seat {width:calc(96% / var(--cols));max-width:none;padding:0}
+.photo .seat:disabled {cursor:default;opacity:1}
+.photo .seat .portrait {height:80%;bottom:20%;filter:drop-shadow(0 1px 2px #603b3080)}
+.photo .dim .portrait {filter:grayscale(1) brightness(1.28) contrast(.58) drop-shadow(0 0 2px white)}
+.photo .dim:hover .portrait,.photo .dim:focus-visible .portrait {filter:grayscale(.35)}
+.photo .seat span {
+  background:#fff8da;border:0;border-radius:1em;box-shadow:0 2px #a15b30;
+  font-size:clamp(11px,calc(8vh / var(--rows)),17px);padding:0 .12em;bottom:1%;
+  width:94%;left:3%;color:#5b381e;line-height:1.35
+}
+.photo .seat span:before {display:none}
+.photo .seat:disabled span {background:#186556;color:white}
+.photo .dim:is(:hover,:focus-visible) span {background:#ffde7c;outline:2px solid white}
+.photo + .classPrompt {min-height:9vh}
+.photo .staffSeat:before {
+  content:"";position:absolute;inset:38% 10% 12%;border:2px solid #865431;
+  background:linear-gradient(#efbb75,#bb743f);border-radius:12px 12px 4px 4px
+}
+.photo .staffSeat span {outline:2px solid #edb749}
+@media(prefers-reduced-motion:reduce) {.photo .confetti {display:none}}
+body.still .photo .confetti {display:none}
