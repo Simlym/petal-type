@@ -301,3 +301,18 @@ body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
 .planRow button {min-width:0;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:0}
 .planRow button[aria-pressed=true] {background:linear-gradient(#fff2cc,#ffd997);color:#623c1a}
 #previewPages {float:left;margin-top:-2.9em;font-size:.9em}
+.lesson .pupil.answer .rollReply {clip-path:inset(-30% -30% -13%);transform:translateY(-20%)}
+.lesson .rollReply .shoeShadow {display:none}
+.lesson .rollReply .chest {animation:none}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .lesson .pupil.answer .rollReply {animation:rollRise 1.04s ease-in-out both}
+  body:not(.still) .rollReply :is(.raisedSleeve,.schoolGreeting) {transform-origin:34px 87px;animation:rollHand 1s ease-out both}
+}
+@keyframes rollRise {
+  0%,100% {transform:translateY(-7%);clip-path:inset(-30% -30% 0)}
+  26%,71% {transform:translateY(-26%);clip-path:inset(-30% -30% -16%)}
+}
+@keyframes rollHand {
+  0%,100% {transform:rotate(-32deg)}
+  22%,75% {transform:rotate(14deg)}
+}

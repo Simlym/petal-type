@@ -46,6 +46,7 @@ async function check(browser) {
   assert.equal(await page.textContent('.spelling em'),'chen')
   await type('sihan')
   assert.equal(await page.textContent('.answer span'),'陈思涵')
+  assert.ok(await page.isVisible('.answer .rollReply .schoolGreeting'))
   assert.equal(await page.locator('#manage').count(),0)
   const legacy=await saved()
   legacy.people=legacy.people.slice(0,12)

@@ -510,6 +510,14 @@ const Classroom = (() => {
     const seat = root.querySelector(`[data-index="${people.indexOf(p)}"]`)
     if(mode>=4) seat.classList.add('invited')
     seat.classList.add('answer')
+    if(mode<=1 && student(p)) {
+      // Reveal the uniform below the waist as the pupil rises behind the desk.
+      const figure=seat.querySelector('.portrait')
+      figure.outerHTML=portrait(p,true,'desk')
+      const standing=seat.querySelector('.figure')
+      standing.setAttribute('viewBox','-5 -3 110 112')
+      standing.setAttribute('class','portrait figure rollReply')
+    }
     if(mode>=4) $('.talk').textContent=mode===4?'早上好，'+p.name+'！':'好呀，我来了！'
     else seat.insertAdjacentHTML('beforeend', `<b>${waking?'上课啦！':mode===2?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
     const panel = $('.classPrompt')
