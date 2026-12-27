@@ -32,6 +32,29 @@ const Nursery=(()=>{
     const table=key=>Object.fromEntries(counts(key).map((n,i)=>[plants[i][0],n]))
     return {beds,seeds:table('seeds'),harvest:table('harvest'),stock:table('stock'),shared:table('shared')}
   }
+  const rainbowUnlocked=g=>plants.slice(0,7).every(([id])=>num(g?.harvest?.[id]))
+  function seedCatalog(log) {
+    const g=log.nursery
+    return plants.map(([id,name,price,water],i)=>({
+      id,name,price,water,image:flower(i),count:num(g?.seeds?.[id]),
+      locked:id==='rainbow' && !rainbowUnlocked(g)
+    }))
+  }
+  function buySeed(log,id,save) {
+    const item=seedCatalog(log).find(p=>p.id===id)
+    if(!item?.price || item.locked || log.coins<item.price) return '无法购买这包种子'
+    const previous=log.nursery
+    log.nursery=read(previous)
+    log.nursery.seeds[id]++
+    log.coins-=item.price
+    if(!save()) {
+      log.nursery=previous
+      log.coins+=item.price
+      return '保存失败，未扣币'
+    }
+    audio.cue('treasure')
+    return '已购买 1 包'+item.name+'种子，花费 '+item.price+' 校园币'
+  }
   function grant(log,seeds) {
     const garden=read(log.nursery)
     for(const i of seeds) garden.seeds[plants[i][0]]++
@@ -219,7 +242,7 @@ const Nursery=(()=>{
       const free=!kinds && !g.beds.some(Boolean)
       const packet=i=>g.seeds[plants[i][0]]
       const price=i=>(packet(i) || (free && i===0))?0:plants[i][2]
-      const basicComplete=plants.slice(0,7).every(([id])=>g.harvest[id])
+      const basicComplete=rainbowUnlocked(g)
       const parents=i=>plants[i][4]?.map(index=>plants[index])
       const unlocked=i=>packet(i)>0 || (parents(i)?parents(i).every(([id])=>g.stock[id]>0):i!==7 || basicComplete)
       function seedLabel(i) {
@@ -527,5 +550,5 @@ const Nursery=(()=>{
     waterBed=null
     if(!host) modal.showModal()
   }
-  return {plants,art,flower,open,grant}
+  return {plants,art,flower,open,grant,seedCatalog,buySeed}
 })()

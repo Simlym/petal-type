@@ -22,13 +22,13 @@ const Grading = (() => {
     select.value=mathGrade
     select.onchange=()=>restart(Number(select.value))
   }
-  function open({root,pupils,shuffle,esc,letters,segmented,life,finish,mathGrade,restart}) {
+  function open({root,pupils,shuffle,esc,letters,segmented,life,finish,mathGrade,restart,manage}) {
     root.insertAdjacentHTML('beforeend','<div class="gradeCourse"></div><div class="gradeDesk"></div><div class="classPrompt gradeTools"></div>')
     const desk=root.querySelector('.gradeDesk'), tools=root.querySelector('.gradeTools')
     if(!pupils.length) {
       desk.innerHTML='<strong>还没有作业本，请先在管理名单里添加同学。</strong>'
       tools.innerHTML='<button>管理名单</button>'
-      tools.firstChild.onclick=()=>root.querySelector('#manage').click()
+      tools.firstChild.onclick=manage
       return null
     }
     drawCourse(root.querySelector('.gradeCourse'),mathGrade,restart)

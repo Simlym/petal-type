@@ -110,7 +110,7 @@ const Characters = (() => {
     const sporty=!dress&&[5,8,14].includes(p.cut)
     // Keep the bent elbow continuous behind the shirt. Only the hand pivots
     // above the hair, with its base tucked under the cuff at (13, 78).
-    const greeting=full&&!crop
+    const greeting=(full&&!crop)||detail==='desk'
     const puff=dress?!dress.long:[3,6,11,13].includes(p.cut)
     const waveSleeve=greeting?`<g class="raisedSleeve"><g id="${id}arm" stroke="${edge}">
       ${puff?`<path fill="#ffdab5" stroke="#954e42" d="M9 77Q9 101 20 98L29 94L24 86L18 89L17 77Z"/>

@@ -45,12 +45,13 @@ window.Arcade = (() => {
     round = {d, game, art:game.art, subject:GameRecords.type(game.art,d),
       correct:0, attempts:0, elapsed:0, goal:game.goals[d], progress:0, score:0, streak:0, jumps:0, paused:false}
     audioSettings()
-    root().innerHTML = `<div class="line game-top">
-      <button class="pick" id="lobby">‹ 返回</button><h1>${game.name}</h1><small>${levels[d]}</small>
+    root().innerHTML = `<div class="play-world"><div class="line game-top">
+      <button class="pick" id="lobby">‹ 返回</button><h1>${game.name}<small>${levels[d]}</small></h1>
+      <span id="mission"></span>
       <span id="goal"></span><button id="pause" class="circle" title="暂停或继续（Esc）" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg></button>
-      </div><div class="arena"><div id="field" class="scene ${game.art}"></div>
+      </div><div class="arena"><div id="field" class="scene ${game.art}"><div class="play-space"></div></div>
       <div id="rest" hidden><button class="primary" id="continue">${icon('play')}继续游戏</button></div></div>
-      <div class="game-foot"><b id="score"></b><span id="mission"></span><b id="combo"></b></div>`
+      <div class="game-foot"><b id="score"></b><b id="combo"></b></div></div>`
     $('#lobby').onclick = mount
     $('#pause').onclick = togglePause
     $('#continue').onclick = togglePause
@@ -90,12 +91,13 @@ window.Arcade = (() => {
     consecutive++
     signal(consecutive % 3 ? (!earned ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？') : '完成三轮啦，伸伸手，看看远处吧。')
     const result = (game.verb || '完成了')+' '+goal+' '+game.unit
-    root().innerHTML = `<div class="game-end">
+    root().innerHTML = `<div class="play-world victory"><div class="game-end">
       <div class="medal">${star}</div><h2>${result}！</h2>
       <p>${game.name} · ${levels[d]}　<b>${score} 分</b>　${message}</p>
       <div class="roundStats">${GameRecords.labels[subject]}　${metrics.speed} 正确键/分　准确率 ${PracticeStats.percent(metrics)}</div>
       <div class="choices"><button id="lobby">换个游戏</button><button id="replay" class="primary">再玩一次</button>
-      ${d+1<levels.length ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div>`
+      ${d+1<levels.length ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div></div>`
+    $('.play-world').style.backgroundImage = 'url("'+game.background+'")'
     $('#lobby').onclick = mount
     $('#replay').onclick = () => start(game)
     if ($('#harder')) $('#harder').onclick = () => { state.difficulty++; save(); start(game) }
@@ -201,7 +203,7 @@ window.Arcade = (() => {
         el.className = 'falling'
         el.style.left = 100*(i+.5)/n + '%'
         el.innerHTML = star + '<b></b>'
-        $('#field').append(el)
+        $('.play-space').append(el)
         const s = {el}
         round.stars.push(s)
         this.spawn(s)
@@ -239,7 +241,7 @@ window.Arcade = (() => {
       round.cells = shuffle(['ASDFGHJKL','ERUIASDFJKL;', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'][round.d]).slice(0, 3*round.width)
       round.at = round.width
       round.steps = 0
-      const field = $('#field')
+      const field = $('.play-space')
       field.style.setProperty('--cols', round.width)
       field.innerHTML = '<div class="pads">' + round.cells.map(c =>
         `<div class="pad" data-letter="${c}"><b>${c}</b></div>`).join('') + '</div><div class="jumper">' + frog + '</div>'
@@ -294,7 +296,7 @@ window.Arcade = (() => {
       round.queue = Learning.prefer(shuffle(words[round.d]),q=>Learning.wordScore(roadItem(q)),2).slice(0, round.goal)
       round.offset = 0
       round.mistakes = 0
-      $('#field').innerHTML = `<div class="postcard"><div>${letter}<strong></strong></div><div id="spelling"></div></div>
+      $('.play-space').innerHTML = `<div class="postcard"><div>${letter}<strong></strong></div><div id="spelling"></div></div>
         <div class="postbox"><i></i>✉</div><div class="courier">${cat}${letter}</div>`
       $('#mission').textContent = ['跟着粉色字母拼英文','用英文键盘打拼音，不用选字','记得用空格分开单词哦！'][round.d]
       this.draw()

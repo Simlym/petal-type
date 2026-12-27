@@ -13,11 +13,9 @@
 .wovenRug{position:absolute;left:21%;top:68%;width:58%;height:27%;border-radius:50%;background:repeating-radial-gradient(ellipse,#f6c067 0 3%,#facf86 4% 6%);border:.55cqw double #b97944;box-shadow:0 .35cqw .45cqw #64371777,inset 0 0 0 .65cqw #fff0be;opacity:.88}
 .rug1{filter:hue-rotate(-50deg)}
 .rug2{filter:hue-rotate(155deg)}
-.myRoom .wallSticker,.myRoom .potPlant{position:absolute;translate:-50% -50%;line-height:1;filter:drop-shadow(0 2px 1px #683a2133)}
-.myRoom .wallSticker{left:77.45%;top:25.3%;font-size:4.35cqw;background:#fff1d1;width:5.4cqw;height:6cqw;display:grid;place-items:center;border-radius:.25cqw}
+.myRoom .potPlant{position:absolute;translate:-50% -50%;line-height:1;filter:drop-shadow(0 2px 1px #683a2133)}
 .myRoom .potPlant{left:57%;top:39.5%;font-size:4.5cqw}
 .myRoom .potPlant:after{content:"";position:absolute;top:85%;left:23%;width:54%;height:35%;background:linear-gradient(#9a5233 22%,#dc8860 23%,#aa5d38);clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
-.album .wallSticker{z-index:1100}
 .roomPet{position:absolute;left:43%;bottom:12%;width:22%;height:39%}
 .honors{position:absolute;left:34%;top:17%;width:33%;height:24%;display:grid;text-align:center;align-content:center;color:#fff6d5;font-size:3.2cqw}
 .honors strong{color:#ffd771;letter-spacing:.12em}
@@ -198,7 +196,6 @@ i.houseIcon{background:url(art/village-houses.png) 0 0/300% 200%}
 .houseArt.music .potPlant{left:61%;top:45%}
 .housing progress{width:85%;accent-color:#197963}
 
-.houseArt .wallSticker{display:none}
 
 /* Journey homes have bare walls and a separate movable bed. */
 .facade:is(.igloo,.mill,.gardenCourt,.pumpkin,.balloon,.submarine){background-image:url(art/village-journey.png)}
@@ -426,3 +423,5 @@ body[data-page=classroom]:has(.living.viewing) > header,#classroom:has(.living.v
 .living.viewing .viewControls button{width:1.7em;height:1.7em;font-size:1.55em}
 .living.viewing .roomNote #roomView{padding-inline:1.1em}
 .viewing.quietView :is(.viewControls,.roomNote):not(:hover,:focus-within){opacity:0;transition:opacity .3s}
+
+.houseSprite.painting{background-image:url(art/wall-art.png);background-size:300% 200%}

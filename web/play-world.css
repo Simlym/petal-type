@@ -1,0 +1,177 @@
+/* Let each activity own the area below the site navigation. */
+body[data-page=arcade] main:has(#arcade:not([hidden]) .play-world) {
+  --hud:clamp(58px,9vh,90px);
+  position:relative;width:100%;height:calc(100dvh - var(--header));padding:0
+}
+#arcade:has(.play-world) {
+  width:100%;height:100%;padding:0;border:0;border-radius:0;box-shadow:none;
+  --u:min(1.5vh,1.12vw,19px)
+}
+.play-world {
+  position:relative;isolation:isolate;height:100%;overflow:hidden;
+  background-position:center;background-size:cover;
+  animation:enterWorld .28s ease-out
+}
+@keyframes enterWorld {from {opacity:.65}}
+.play-world .arena,.play-world .rush-stage {
+  position:absolute;inset:0;height:auto;margin:0;border:0;border-radius:0
+}
+.play-world .scene {background-size:cover;background-position:center}
+.play-space {position:absolute;inset:var(--hud) 0;isolation:isolate}
+.play-world>.game-top,.play-world>.game-foot,.play-world>.live {
+  position:absolute;z-index:2;left:2%;right:2%;display:flex;align-items:center;
+  height:var(--hud);gap:clamp(8px,1vw,22px);font-size:clamp(16px,2.25vh,25px)
+}
+.play-world>.game-top {top:0}
+.play-world>.game-foot,.play-world>.live {bottom:0;pointer-events:none}
+.play-world>.game-top h1,.play-world #mission,.play-world #goal,.play-world #standing,
+.play-world .game-foot b,.play-world .live span,main:has(#arcade:not([hidden]) .play-world) #speech {
+  width:auto;background:#fffdf2f2;border:2px solid #754929b3;border-radius:1.5em;
+  padding:.36em .92em;box-shadow:0 3px 0 #48221638,inset 0 2px white;
+  white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums
+}
+.play-world>.game-top h1 {font-size:1.12em;display:flex;align-items:center;gap:.55em;padding:.22em .4em .22em .8em}
+.play-world>.game-top small {background:#f9e6af;color:#784116;font-size:.7em;font-weight:bold}
+.play-world #mission {margin-left:auto;font-size:.9em}
+.play-world #goal,.play-world #standing {font-size:1.1em}
+.play-world #score:before {content:"★ ";color:#f3ab23}
+.play-world #combo,.play-world #velocity {margin-left:auto}
+.play-world #pause {width:2.3em;height:2.3em;background:#fff9dd;border-color:#94643e;box-shadow:0 3px #784421}
+.play-world #pause:hover {background:#ffdf86}
+main:has(#arcade:not([hidden]) .play-world) .friend {
+  position:absolute;z-index:3;bottom:0;left:50%;transform:translateX(-50%);
+  height:var(--hud);padding:0;align-items:center;pointer-events:none
+}
+main:has(#arcade:not([hidden]) .play-world) .friend .pet,main:has(#arcade:not([hidden]) .play-world) #speech:before {display:none}
+main:has(#arcade:not([hidden]) .play-world) #speech {
+  margin:0;max-width:65vw;font-size:clamp(15px,2.1vh,23px);text-align:center;white-space:normal;
+  padding-left:2.7em;background:#fffdf2f2 url(cat.svg) .55em center/1.9em auto no-repeat
+}
+main:has(#arcade:not([hidden]) .live) #speech {max-width:40vw;font-size:clamp(14px,1.9vh,21px)}
+.play-world .live span {font-size:.85em;padding-inline:.65em}
+.play-world #rest {z-index:1}
+.play-world:has(#rest:not([hidden])) :is(.scene *,.play-space:before,.play-space:after) {animation-play-state:paused}
+.play-world .postcard {top:6%;min-width:28%}
+.play-world .postcard strong {font-size:clamp(21px,3.3vh,42px)}
+.play-world #spelling b {font-size:min(5.1vh,4vw,68px)}
+.play-world #spelling b.space {font-size:min(3.2vh,2.45vw,44px)}
+.play-world .pad {font-size:calc(3.9 * var(--u));box-shadow:0 5px #34734a,0 10px 0 #124b5333,inset 0 5px #c4f592}
+.play-world .pad.near {box-shadow:0 0 20px #fffa7a,0 5px #548941,inset 0 5px #f5ffbc}
+.sky .play-space:before,.pond .play-space:before,.road .play-space:before {
+  content:"";position:absolute;pointer-events:none
+}
+.sky .play-space:before {
+  top:3%;left:78%;width:13%;height:3px;background:linear-gradient(90deg,white,transparent);
+  border-radius:100%;filter:drop-shadow(0 0 5px #bbfaff);animation:meteor 6s infinite both
+}
+@keyframes meteor {
+  0%,30%,100% {opacity:0}
+  0% {transform:rotate(-25deg)}
+  6% {opacity:1}
+  30%,100% {transform:translate(-50vw,23vw) rotate(-25deg)}
+}
+.pond .play-space:before {
+  top:60%;left:5%;width:7%;aspect-ratio:3;border-radius:50%;border:3px solid #fff9;
+  box-shadow:0 0 0 8px #ffffff35;animation:ripple 3s infinite
+}
+@keyframes ripple {from {scale:.3} to {scale:1.6;opacity:0}}
+.road .play-space:before {
+  bottom:9%;left:8%;right:8%;border-bottom:clamp(3px,.6vh,8px) dashed #fff8ce;
+  filter:drop-shadow(0 2px 1px #73452580)
+}
+
+.play-world.orchard {background-image:url(art/orchard.webp)}
+.play-world .rush-track {height:100%;border:0;border-radius:0}
+.play-world.rally .rush-stage {bottom:calc(var(--hud) + 12vh)}
+.play-world.rally {background-color:#245875;background-image:linear-gradient(#245875,#123953)}
+.rally:is([data-phase=ready],[data-phase=result]) {background-image:url(art/rally.webp)}
+.play-world #race-banner {top:var(--hud);font-size:clamp(16px,2.5vh,32px)}
+.play-world #race-keys {height:11vh;max-width:min(90vw,152vh);margin:1vh auto 0}
+.play-world #race-keys b {font-size:min(5.4vh,4vw)}
+.play-world #race-keys b[data-key=" "] {font-size:min(3vh,2.6vw)}
+.play-world .kart {width:min(17vh,10vw)}
+.play-world.rally .rush-track:before,.play-world.rally .rush-track:after {
+  right:-8%;animation:laneMotion 1.2s linear infinite;animation-play-state:paused
+}
+.rally[data-phase=playing] .rush-track:before,.rally[data-phase=playing] .rush-track:after {
+  animation-play-state:running
+}
+@keyframes laneMotion {to {transform:translateX(-7%)}}
+.play-world .guard {width:min(12vh,10vw)}
+.play-world .bug-tag {font-size:min(3.9vh,calc(20vw / var(--word-size)))}
+.play-world .bug img {height:8.6vh}
+.play-world #hold,.play-world #count-in {border-radius:0}
+.play-world:is(.victory,[data-phase=ready],[data-phase=result]) {
+  display:grid;place-items:center;padding:2vh 0 var(--hud);overflow:auto
+}
+.play-world:is(.victory,[data-phase=ready],[data-phase=result]):before {
+  content:"";position:absolute;inset:0;background:#25143859;backdrop-filter:blur(4px);z-index:-1
+}
+#arcade .play-world :is(.game-end,.rush-end,.rush-setup) {
+  width:min(92vw,115vh,1280px);padding:clamp(16px,3.5vh,48px);
+  background:#fffdf4f7;border:3px solid #795130;border-radius:28px;
+  box-shadow:0 7px #ba7944,0 10px #674229,0 20px 46px #23112952,inset 0 0 0 6px #ffe8ae;
+  font-size:clamp(16px,2.25vh,26px);animation:reward .38s ease-out
+}
+@keyframes reward {from {transform:translateY(16px) scale(.92);opacity:0}}
+.play-world .brief-picture {height:30vh}
+.play-world .rush-end img,.play-world .medal {height:16vh;width:auto}
+.play-world .medal {width:16vh}
+@media(max-width:1050px),(max-height:670px) {
+  .play-world>.game-top,.play-world>.live {gap:7px;font-size:15px}
+  .play-world .live span {padding-inline:.45em}
+  .play-world .brief-picture {height:25vh}
+  .play-world .rush-setup .game-top {flex-wrap:wrap}
+  .play-world #mission {padding-inline:.55em}
+}
+@media(max-width:800px) {
+  .play-world #mission {display:none}
+  .play-world>.live {display:grid;grid-template-columns:auto 1fr auto;gap:0}
+  .play-world #velocity,.play-world #aim {grid-column:3;grid-row:1}
+  .play-world #aim {grid-row:2}
+  .play-world #chain {grid-column:1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce) {
+  .play-world,.play-world .play-space:before,#arcade .play-world :is(.rush-setup,.game-end,.rush-end) {animation:none}
+}
+
+/* Keep the typing reward clear of the next playable key and the coach. */
+body[data-page=arcade]:has(.play-world) #typingCoin {
+  top:calc(var(--header) + clamp(29px,4.5vh,45px));bottom:auto;
+  left:50%;right:auto;transform:translate(-50%,-50%);white-space:nowrap;
+  font-size:clamp(13px,1.8vh,20px)
+}
+body:has(#typingCoin:not([hidden])) .play-world #mission {visibility:hidden}
+.play-world .scene.sky {background-position:center bottom}
+.play-world .scene.road {background-position:center 82%}
+.sky .play-space:after {
+  content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;
+  background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/17% 41%,
+    radial-gradient(circle,#ffe7a2 1.5px,transparent 3px) 12% 15%/29% 59%;
+  animation:starlight 2.6s ease-in-out infinite alternate
+}
+@keyframes starlight {from {opacity:.2} to {opacity:.85}}
+.pond .play-space:after {
+  content:"";position:absolute;right:4%;top:18%;width:min(5vw,8vh);aspect-ratio:2.2;
+  background:radial-gradient(circle at 18% 44%,#694334 4%,transparent 5%),
+    linear-gradient(105deg,#ffad58 28%,#fff1bf 29% 42%,#fa874d 43%);
+  clip-path:polygon(0 50%,10% 20%,30% 5%,51% 13%,73% 40%,100% 0,91% 50%,100% 100%,73% 60%,51% 87%,30% 95%,10% 80%);
+  rotate:-85deg;opacity:.65;animation:swimPond 16s ease-in-out infinite
+}
+@keyframes swimPond {
+  0% {top:18%;rotate:-85deg}
+  45% {top:84%;rotate:-99deg}
+  50% {top:84%;rotate:85deg}
+  95% {top:18%;rotate:99deg}
+  100% {top:18%;rotate:275deg}
+}
+.play-world.victory .medal {position:relative}
+.play-world.victory .medal:after {
+  content:"✦";color:#ffb32a;position:absolute;top:10%;left:-35%;font-size:4vh;
+  text-shadow:23vh 5vh #ffb32a,20vh -1vh #ff8776,-2vh 6vh #76c799;
+  animation:starlight .85s infinite alternate
+}
+@media(prefers-reduced-motion:reduce) {
+  .play-world .play-space:after,.play-world.victory .medal:after,
+  .play-world.rally .rush-track:before,.play-world.rally .rush-track:after {animation:none}
+}

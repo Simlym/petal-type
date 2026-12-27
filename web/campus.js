@@ -2,6 +2,7 @@
 // The classroom owns the roster and typing session. These views use the same people.
 const Campus = (() => {
   const themes = ['原木','樱花','海洋','星空','彩虹']
+  const prices = [0,50,100,150,200]
   const stickers = ['','🌸','🐳','🌙','🌈']
   const today = () => new Date().toDateString()
   const number = n => Number.isSafeInteger(n) && n>=0 ? n : 0
@@ -63,17 +64,24 @@ const Campus = (() => {
     if(!task.complete || data.rewards?.[mode]===date) return ''
     if(!data.rewards || typeof data.rewards!=='object' || Array.isArray(data.rewards)) data.rewards={}
     data.rewards[mode]=date
-    data.stars=number(data.stars)+1
     const log=data.life??={}
     Nursery.grant(log,[Math.floor(Math.random()*4)])
     log.drops=number(log.drops)+2
-    return '★ 完成「'+task.title+'」，获得一颗星和园艺礼包（种子 ×1、水滴 ×2）！'
+    return '完成「'+task.title+'」，种子 +1、水滴 +2！'
   }
   function decor(data) {
     const n=index(data.decor,themes)
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
   function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
+    // Older saves unlocked every theme up through their star count.
+    const legacy=number(data.stars)
+    const owned=Array.isArray(data.unlockedThemes)?data.unlockedThemes:[]
+    data.unlockedThemes=themes.map((_,i)=>i).filter(i=>i<=legacy || i===data.decor || owned.includes(i))
+    if(Object.hasOwn(data,'stars')) {
+      delete data.stars
+      saveClass(data)
+    }
     const communityName=Community.nameOf(data)
     const people=data.people
     const save=()=>saveClass(data)
@@ -159,7 +167,7 @@ const Campus = (() => {
         slide(1)
         origin.focus({preventScroll:true})
       }
-      const updateBalance=()=>$('#mapAlbum').textContent='🪙 '+number(data.life.coins)+' · 收藏册'
+      const updateBalance=()=>$('#mapMall').textContent='🪙 '+number(data.life.coins)+' · 校园商城'
       const load=()=>{
         if(!district.firstElementChild) life().district({host:district,homeButton:bar.querySelector('#districtHome'),info:bar.querySelector('.districtInfo'),
           back:()=>back(returnDistrict),updateBalance})
@@ -259,8 +267,7 @@ const Campus = (() => {
         <button id="districtHome">我的小屋</button>
         <button id="showTasks" style="--done:${100*completed/stats.length}%" popovertarget="dailyPanel">今日任务 ${completed}/${stats.length} ▾</button>
         <button id="openLife">活动目录</button>
-        <button id="mapAlbum">🪙 ${number(data.life.coins)} · 收藏册</button>
-        <button id="decorate">★ ${number(data.stars)} · 装扮</button>
+        <button id="mapMall">🪙 ${number(data.life.coins)} · 校园商城</button>
         <button id="parentCenter" popovertarget="parentPanel">家长中心 ${icon('down')}</button>
         <div id="parentPanel" popover>
           <b>家长中心</b>
@@ -278,7 +285,7 @@ const Campus = (() => {
         <button class="mapSign west" id="toGarden"><b>去花园</b></button>
         <button class="mapSign east" id="returnDistrict" title="${esc(communityName)}"><b>${esc(communityName)}</b></button>
         <section class="daily" id="dailyPanel" popover aria-label="今日任务">
-        <strong>今日任务<small>每项奖励一颗星</small></strong>
+        <strong>今日任务<small>每项 +10 币，首项再奖 50 币</small></strong>
         <button id="dayPlan">${trip.label} ›</button>
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
@@ -291,11 +298,10 @@ const Campus = (() => {
       bindTrips()
       $('#musicHouse').onclick=()=>showPage('musicRoom')
       $('#gameBuilding').onclick=()=>showPage('arcade')
-      $('#mapAlbum').onclick=life().album
+      $('#mapMall').onclick=()=>life().mall($('.mapBar').dataset.scene==='garden'?'garden':'art')
       $('#dayPlan').onclick=life().schedule
       $('#openLife').onclick=()=>life().hub()
       $('#openReport').onclick=()=>life().report()
-      $('#decorate').onclick=()=>arrange()
       $('#allPractice').onclick=()=>{ $('#parentPanel').hidePopover();ParentReport.open() }
       $('#manage').onclick=()=>{ $('#parentPanel').hidePopover();edit(data) }
     }
@@ -521,35 +527,41 @@ const Campus = (() => {
       $('#wearDone').onclick=()=>begin(0)
     }
 
-    function arrange(start=0,first=null) {
-      leave()
-      const stars=number(data.stars)
-      const pages=Math.max(1,Math.ceil(people.length/12))
-      const list=people.slice(start,start+12)
-      root.innerHTML=bar('调座位 · 装扮教室')+`<div class="room">${decor(data)}
-        <div class="chalk"><small>选两个座位交换，自动保存</small><strong>${first===null?'想和谁坐一起？':'已选 '+esc(people[first].name)}</strong></div>
-        <div class="turn"><button id="prev">‹</button>${1+start/12} / ${pages}<button id="next">›</button></div>
-        <div class="seats" style="--cols:${Math.min(6,Math.ceil(list.length/2)||1)}">
-        ${list.map((p,i)=>`<button class="seat ${first===start+i?'focusSeat':''}" data-swap="${start+i}">${portrait(p)}<span>${start+i+1} · ${esc(p.name)}</span></button>`).join('')}</div></div>
-        <div class="classPrompt styles"><strong>★ ${stars}</strong>
-        ${themes.map((t,i)=>`<button data-style="${i}" aria-pressed="${index(data.decor,themes)===i}" ${stars<i?'disabled':''}>${stickers[i]}${t}${stars<i?' '+i+'★':''}</button>`).join('')}
-        <button id="seatDone">回教室</button></div>`
-      bind()
-      $('#prev').onclick=()=>arrange((start+12*(pages-1))%(12*pages),first)
-      $('#next').onclick=()=>arrange((start+12)%(12*pages),first)
-      $('#seatDone').onclick=()=>begin(0)
-      root.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{
-        const j=+b.dataset.swap
-        if(first===null) return arrange(start,j)
-        ;[people[first],people[j]]=[people[j],people[first]]
-        save()
-        arrange(start)
-      })
-      root.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{
-        data.decor=+b.dataset.style
-        save()
-        arrange(start,first)
-      })
+    function themeList() {
+      return themes.map((name,i)=>({name,icon:stickers[i],cost:prices[i],
+        owned:data.unlockedThemes.includes(i),active:index(data.decor,themes)===i}))
+    }
+    function applyTheme(i,done) {
+      const theme=themeList()[i]
+      if(!theme || theme.active) return
+      const cost=theme.owned?0:theme.cost
+      const commit=()=>{
+        if(data.life.coins<cost) return
+        const old=data.decor
+        if(cost) data.unlockedThemes.push(i)
+        data.life.coins-=cost
+        data.decor=i
+        if(!save()) {
+          data.decor=old
+          data.life.coins+=cost
+          if(cost) data.unlockedThemes.pop()
+          return done('保存失败，未扣币')
+        }
+        done('已换上'+theme.name+'主题'+(cost?' · −'+cost+' 币':''))
+      }
+      if(!cost) return commit()
+      if(data.life.coins<cost) return
+      const panel=document.createElement('dialog')
+      panel.className='houseLetter'
+      panel.innerHTML=`<strong>${theme.icon} ${theme.name}教室</strong>
+        <div>花 ${cost} 校园币永久解锁并换上？</div>
+        <div>购买后还剩 ${data.life.coins-cost} 币，以后免费切换。</div>
+        <div><button id="cancelTheme">取消</button> <button id="buyTheme">确认解锁</button></div>`
+      root.append(panel)
+      panel.onclose=()=>panel.remove()
+      panel.querySelector('#cancelTheme').onclick=()=>panel.close()
+      panel.querySelector('#buyTheme').onclick=()=>{panel.close();commit()}
+      panel.showModal()
     }
     function petKey(e) {
       const vista=root.querySelector('.campusVista')
@@ -559,7 +571,7 @@ const Campus = (() => {
       }
       if(vista && vista.scrollLeft<=1.5*vista.clientWidth) return pet?.key(e)
     }
-    return {map,stopPet,petKey,arrange,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
+    return {themeList,applyTheme,map,stopPet,petKey,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }
   return {open,record,decor}
 })()

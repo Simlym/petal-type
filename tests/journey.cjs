@@ -65,7 +65,7 @@ async function check(browser) {
   assert.ok(await page.isVisible('[data-trip="cottage"] .houseIcon.dino'))
   await click('[data-trip="cottage"]')
   await click('#wallet')
-  assert.ok(await page.isVisible('.albumPreview .myRoom.dino'))
+  assert.ok(await page.isVisible('.mallPreview .myRoom.dino'))
   await click('#visitRoom')
   assert.ok(await page.isVisible('.myRoom.dino image[href="art/beds-wonder.png"]'))
   assert.ok(await page.isVisible('.lifeBar .houseIcon.dino'))

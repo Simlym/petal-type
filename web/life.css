@@ -4,18 +4,27 @@
 .campusBar:has(#openLife) button{padding-inline:.78em}
 .lifeBar #wallet{margin-left:auto;background:#ffebae;color:#814b1a}
 .lifeBar strong:has(.houseIcon){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.album.lifeHub{padding:2vh 3%;min-height:76vh}
-.albumBody{display:grid;grid-template-columns:min(40%,52vh) 1fr;gap:2cqw;align-items:stretch}
-.albumPreview{align-self:center;border-radius:1.3em;background:#fffdf1;box-shadow:0 5px #946744}
-.albumPreview>div:last-child{display:flex;align-items:center;justify-content:space-between;padding:.65em;color:#206c60;font-size:.92em}
+.mall.lifeHub{padding:1.25vh 2%;gap:1.6vh;min-height:74vh;justify-content:space-between;background:linear-gradient(130deg,#fff0ce,#f8d7af);font-size:min(1.8cqw,2.35vh)}
+.mall>.lifeWelcome{padding:.35em 1em}
+.mallNav{display:flex;min-height:10vh;gap:.6em}
+.mallNav>*{flex:1;background:#fffdf2;color:#744622;border-radius:1em;padding:.45em;box-shadow:0 3px #b58259;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mallNav [aria-pressed=true]{background:#217966;color:white;box-shadow:0 3px #135649}
+.mallNav small{display:block;font-size:.8em;margin-top:.18em}
+.mallNav #seasonPick{flex:2.3;flex-direction:row;background:#ffedac;gap:.4em}
+#seasonPick i{width:3em}
+.mallBody{display:grid;grid-template-columns:min(39%,50vh) 1fr;gap:2cqw;align-items:center}
+.mallPreview{border-radius:1.3em;background:#fffdf1;box-shadow:0 4px #946744}
+.mallPreview .lifeWelcome{padding:.5em .8em;box-shadow:none}
+.mallPreview p{margin:0;padding:.55em 1em;line-height:1.5;color:#704424}
 #visitRoom{background:#dff2dc;color:#206c60;padding:.5em .7em;border-radius:1em;white-space:nowrap}
-.album .lifeCards button{min-height:0;padding:.45em .14em;gap:.3em}
-.album .lifeCards strong{font-size:1.1em}
-.album .lifeCards small{background:#ffedb7;color:#814b1a;padding:.32em .65em;border-radius:2em;font-weight:bold}
-.album button.owned[aria-pressed=false] small{background:#d9efe5;color:#165f53}
-.album button[aria-pressed=true]{border-color:#197963;box-shadow:inset 0 0 0 2px #197963,0 6px #156451}
-.album button[aria-pressed=true] small{background:#197963;color:white}
-.album>small{text-align:center;padding:.5em;background:#fff9e8;border-radius:1em}
+.mall .lifeCards{gap:2.6vh 1.2cqw}
+.mall .lifeCards button{min-height:0;padding:.6em .14em;gap:.25em}
+.mall .painting{width:min(10cqw,11.7vh);filter:drop-shadow(0 2px 2px #76472855)}
+.mall .lifeCards strong{font-size:1.08em}
+.mall .lifeCards small{background:#ffedb7;color:#814b1a;padding:.32em .65em;border-radius:2em;font-weight:bold}
+.mall .lifeCards .owned small{background:#d9efe5;color:#165f53}
+.mall .lifeCards button:disabled{filter:none}
+.mall .lifeCards button:disabled small{background:#ede8df;color:#715845}
 .lifeHub,.lifeScene,.lifeReport{position:relative;margin:1.8vh auto 1.5vh;border:3px solid #94633e;box-shadow:0 4px #855435;border-radius:24px;overflow:hidden}
 .lifeHub{background:linear-gradient(#fff2cc2b,#fcefb392),url(art/field.png) center/cover;min-height:68vh;display:flex;flex-direction:column;justify-content:space-evenly;gap:2vh;padding:2.5vh 5%}
 .lifeWelcome{display:flex;align-items:center;justify-content:space-between;padding:.6em 1.3em;border-radius:1.2em;background:#fffdf1f5;color:#316454;box-shadow:0 3px #88613b7a}
@@ -124,3 +133,33 @@
  .campusBar:has(.sceneTabs) button{padding-inline:.58em}
  .sceneTabs{gap:.18em}
 }
+.lifeWelcome .houseSprite.painting{display:inline-block;vertical-align:middle;width:1.55em;margin-right:.35em}
+
+.mallNav button small{font-weight:500}
+.mallNav button{white-space:nowrap}
+.mall .lifeCards .houseSprite,.mall .lifeCards .houseIcon{width:min(10cqw,11.7vh);height:auto;aspect-ratio:1}
+.mall>.lifeCards{grid-auto-rows:24vh}
+.mall>.lifeCards strong{max-width:96%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mall .lifeCards [aria-pressed=true]{border-color:#197963;box-shadow:inset 0 0 0 2px #197963,0 6px #156451}
+.mall .lifeCards [aria-pressed=true] small{background:#197963;color:white}
+.mall .themeSample{position:relative;width:min(17cqw,21vh);aspect-ratio:1.9;background:url(art/classroom.png) top/cover;border-radius:1em;overflow:hidden;pointer-events:none}
+.mall .classDecor{font-size:.5em;border-radius:2em}
+.mall .classDecor span{font-size:2.2em;left:15%}
+.mall .classDecor span+span{left:73%}
+.mallPages{white-space:nowrap}
+.mall>.lifeWelcome button{font-size:.9em;background:#227d68;color:white;padding:.45em .65em;border-radius:1em}
+.mall>.lifeWelcome button:disabled{opacity:.5}
+.mallEmpty{background:#fff9ec;border-radius:1.3em;text-align:center;padding:1.2em}
+.seedCounter{display:grid;gap:2vh;color:#704022}
+.seedOffers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.65vh 1cqw}
+.seedOffers button{display:flex;align-items:center;gap:.45em;background:linear-gradient(#fffdf5,#ffe9c7);color:inherit;border:1px solid #c38a50;border-radius:1.15em;box-shadow:0 3px #bc824b;padding:.55em .25em;min-height:17vh}
+.seedOffers button:enabled:hover{outline:2px solid #25806a}
+.seedOffers .botanical{width:min(9cqw,12vh)}
+.seedOffers small,.seedStock small{display:block;font-weight:500;margin:.15em 0;color:#85613d;font-size:.8em}
+.seedOffers b{display:block;font-size:.84em;border-radius:2em;padding:.32em .6em;background:#197962;color:white}
+.seedOffers :disabled b{color:#805533;background:#f5dfbc}
+.seedStock{display:flex;align-items:center;gap:1em;background:#fffcef;border-radius:1em;padding:.5em 1em;min-height:10vh}
+.seedStock strong{color:#236853;white-space:nowrap}
+.seedStock>div{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .85em;font-size:.9em;max-height:10vh;overflow:auto}
+.seedStock span{display:flex;align-items:center;white-space:nowrap;gap:.25em;font-weight:bold}
+.seedStock .botanical{width:2.1em}
