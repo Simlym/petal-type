@@ -14,7 +14,7 @@ body[data-page=classroom] main:has(#playTools){width:100%;padding:0}
 #classroom:has(#playTools) .campusBar{
   grid-area:1/1;align-self:start;z-index:6;height:var(--bar);
   padding:0 2vw;background:linear-gradient(#18476355,transparent);
-  border:0;border-radius:0;box-shadow:none;font-size:clamp(14px,min(1.9vw,2.4vh),22px)
+  border:0;border-radius:0;box-shadow:none;font-size:clamp(14px,min(1.72vw,2.32vh),22px)
 }
 #classroom:has(#playTools) :is(#wallet,#lifeReport){display:none}
 #classroom:has(#playTools):has(.lifeScene):not(:has(.lifeResult)) #lifeHome{display:none}
@@ -22,7 +22,7 @@ body[data-page=classroom] main:has(#playTools){width:100%;padding:0}
 #playTools{margin-left:auto}
 #classroom:has(#playTools) .campusBar :is(button,.sceneTabs b){
   border-radius:2em;background:#fff9e9;color:#654227;box-shadow:0 3px #80482788;
-  padding:.44em .8em;white-space:nowrap;margin:0
+  padding:.44em .63em;white-space:nowrap;margin:0
 }
 #classroom:has(#playTools) .campusBar button:hover{background:#ffdf92}
 #classroom:has(#playTools) .campusBar button[aria-pressed=true]{background:#126b65;color:white}
@@ -49,9 +49,85 @@ body[data-page=classroom] main:has(#playTools){width:100%;padding:0}
   #classroom:has(#playTools) .campusBar{gap:.3em;padding-inline:1vw}
   #classroom:has(#playTools) .campusBar :is(button,.sceneTabs b){padding-inline:.48em}
 }
-@media(max-width:640px){
+
+/* Level picker and live feedback */
+#playLevels{width:min(470px,94vw);padding:1.3em}
+#playLevels h2{margin:.2em 0 .7em;color:#146960}
+#playLevels button{padding:.75em 1em;background:#f5e8cf}
+#playLevels [data-level]{width:100%;margin:.3em 0;justify-content:start;text-align:left}
+#playLevels [aria-pressed=true]{background:#156b61;color:white}
+#playLevels button:hover{outline:3px solid #ffba47}
+#playLevels b{min-width:3em;font-size:1.1em}
+#playLevels p{font-size:.95em;color:#805434}
+#playCombo{background:#143f55ed;color:white;font-weight:bold;border-radius:2em;padding:.42em .8em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#playCombo.streak{background:#ffdc6b;color:#713610;box-shadow:0 0 0 2px white}
+@media(max-width:860px){
+  #classroom:has(#playTools) .campusBar button{padding-inline:.38em}
+}
+@media(max-width:740px){
   #classroom:has(#playTools){--bar:96px}
   #classroom:has(#playTools) .campusBar{flex-wrap:wrap;align-content:center}
   #classroom:has(#playTools) .sceneTabs{order:1;width:100%;justify-content:center}
   #classroom:has(#playTools) #lifeHome{display:none}
 }
+
+/* The result stays in the scene so the jumping friends remain visible. */
+.playStats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em;width:100%;font-size:clamp(14px,min(1.8vw,2.3vh),21px);font-weight:500}
+.playStats>div{border-radius:.8em;background:#fff0ce;color:#73441e;padding:.38em .25em;white-space:nowrap}
+.playStats b{display:block;font-size:1.28em;color:#116459;font-variant-numeric:tabular-nums}
+.playStats small{grid-column:1/-1;font-size:1em;color:#72451f}
+.playtime .talk:has(.playStats){width:min(65%,740px);top:calc(var(--bar) + 1%);padding:.4em 1em;border-radius:1em;font-size:1.08em}
+.playtime .talk .playStats{margin-top:.35em}
+.playtime .jumping{top:46%}
+.playtime .rope{height:21%;bottom:15%;animation-duration:1.18s}
+.playtime .talk:has(.playStats){z-index:3}
+.playtime .crowd:not(.jumping){top:42%;bottom:10%}
+.playtime .crowd .buddy .figure{bottom:11%}
+.playtime :is(.team,.crowd) .buddy:is(:focus-visible,:hover) span{max-width:none;z-index:3}
+.still .playtime .rope{animation:none}
+@media(prefers-reduced-motion:reduce){.playtime .rope{animation:none}}
+.scene6 .lifeResult,.scene16 .lifeResult:has(.playStats){right:50%;translate:50% -50%;top:55%;width:min(76%,780px);font-size:1.1em;gap:.65em;padding:1em}
+.scene6 .lifeResult>span{font-size:2em}
+#classroom:has(.playStats) .classPrompt button:last-child,#anotherTrip{background:#166c61;color:white}
+
+.fairHost{position:absolute;left:12%;bottom:10%;width:20%;height:42%;pointer-events:none}
+.fairHost .figure{width:100%;height:100%;stroke:none;filter:drop-shadow(0 4px 3px #48281733)}
+.stall1 .fairHost{left:1%;bottom:42%;width:13%;height:26%}
+.stall1 .fairHost:before{
+  content:'';position:absolute;bottom:-2%;left:-12%;width:118%;height:13%;
+  background:repeating-linear-gradient(90deg,#db9759 0 16%,#8e512b 16% 17%);
+  border:2px solid #95542f;border-radius:5px;box-shadow:0 5px #904721,0 10px #125b7855;
+  transform:skewX(15deg)
+}
+.stall2 .fairHost{left:1%;bottom:5%;width:15%;height:33%;z-index:1}
+.stall2:has(.fairHost) .mystery{left:14%}
+
+/* Larger groups use the full lawn. Leave a stable hit area as each child approaches. */
+.playtime .friends:is(.team,.crowd){inset-inline:2%;gap:1%}
+.playtime .team .buddy{width:18%}
+.playtime .crowd .buddy{width:11%}
+.playtime :is(.team,.crowd) .buddy span{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding-inline:.4em;font-size:clamp(12px,1.65vw,20px)}
+.playtime .buddy .figure{transform-origin:50% 100%;scale:calc(1 + var(--approach,0) * .09)}
+.playtime .buddy.answer:before{content:'♥';position:absolute;top:0;right:8%;color:#db3458;font-size:2em;text-shadow:0 0 4px white}
+.scene6 .exchange{background:repeating-linear-gradient(-45deg,#ffdf72 0 12px,#fff6d3 12px 24px);border-inline:2px solid white}
+.scene6 .nextRunner{bottom:18%;height:41%;width:14%;left:94%}
+.scene6.returnLeg .nextRunner{left:6%}
+.scene6 .nextRunner small{top:-1.5em}
+.scene6 .nextRunner .figure{transform:scaleX(-1)}
+.scene6.returnLeg .nextRunner .figure{transform:none}
+.scene6 .finishTape:before{content:'';position:absolute;top:11%;left:-220%;width:540%;height:5%;background:#ffcb32;border-block:2px solid #fff8dc}
+.scene6.lifeDone .finishTape:before{opacity:0}
+.scene6 .runner{z-index:1}
+.scene6 .meters{z-index:2}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .playtime .buddy .figure{transition:scale .24s ease-out}
+  body:not(.still) .playtime .buddy.answer:before{animation:playHeart 1s ease-out both}
+  body:not(.still) .scene6 .nextRunner[data-motion=run]{animation:takeBaton .52s ease-out both}
+  body:not(.still) .scene6.lifeDone .finishTape:before{animation:breakTape .65s ease-out both}
+  body:not(.still) .scene16.lifeDone .fairSign .playing{animation:stampWon .45s ease-out}
+  body:not(.still) #playCombo.streak{animation:stampWon .3s ease-out}
+}
+@keyframes playHeart{from{translate:0 40%;opacity:0}30%{opacity:1}to{translate:0 -75%;opacity:.1}}
+@keyframes takeBaton{from{translate:-50% -20%}to{translate:-50% 0}}
+@keyframes breakTape{0%,25%{opacity:1}to{opacity:0;rotate:55deg;translate:0 60px}}
+@keyframes stampWon{50%{scale:1.15}}

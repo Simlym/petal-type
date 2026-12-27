@@ -223,9 +223,10 @@ const Outings = (() => {
     ]]
   ]
   const stallArt=i=>`<img alt="" src="art/${['wishes','goldfish','lantern'][i]}.svg">`
-  function fair({choice,log,num,item,shuffle}) {
+  function fair({choice,log,num,item,shuffle,students,level=1}) {
+    const host=students[choice] || students[0]
     const [title,,,pool]=stalls[choice]
-    const turns=shuffle(pool.slice()).slice(0,4)
+    const turns=shuffle(pool.slice()).slice(0,[3,4,6][level])
     const riddles=choice===2
     const queue=turns.map(t=>item(riddles?t[1]:t))
     log.stamps=stalls.map((_,i)=>num(log.stamps?.[i]))
@@ -233,7 +234,8 @@ const Outings = (() => {
       queue,
       draw(i) {
         const sign=`<div class="fairSign">${title}${queue.map((q,j)=>`<b class="${j<i?'won':j===i?'playing':''}">${j<i?'✓':j+1}</b>`).join('')}</div>`
-        return `<div class="fairGround stall${choice}">${sign}
+        const greeter=host?`<div class="fairHost" aria-hidden="true" data-motion="${state.animate?'idle':''}">${Characters.draw(host,true)}</div>`:''
+        return `<div class="fairGround stall${choice}">${sign}${greeter}
           ${riddles?`<div class="mystery">${stallArt(2)}<div><small>猜一猜，这是什么？</small>
           <strong>${turns[i][0]}</strong></div></div>`:`
           ${choice===1?'<div class="fishNet">🪣</div>':''}
@@ -243,6 +245,8 @@ const Outings = (() => {
       puzzle:riddles?(i,panel,prompt)=>puzzle(turns[i].slice(1),shuffle,panel,prompt):null,
       move(i,fraction) {
         $(riddles?'.mystery':'.fairTarget').style.setProperty('--progress',fraction)
+        const greeter=$('.fairHost')
+        if(greeter && state.animate) greeter.dataset.motion=fraction===1?'jump':fraction>=.5?'wave':'idle'
       },
       success(i) {
         if(i===queue.length-1) log.stamps[choice]++

@@ -110,15 +110,19 @@ const Classroom = (() => {
   }
   const playground=Playground.create(root)
   const onField=n=>[5,6,16].includes(n)
-  let playChoice
+  let playChoice,score
+  const initials=()=>mode===6 && score?.level===0
+  const inputKeys=p=>initials()?syllables(p).map(s=>s[0]).join(''):keys(p)
+  const recalling=()=>score?score.recall:recall
   function setupPlay(active=!!target()) {
     playground.mount({
-      active,
-      restart:()=>begin(mode,playChoice),
+      active,score,mode,
+      restart:()=>{saveClass(data);begin(mode,playChoice)},
       exit:()=>campus.map(),
       freeze:paused=>{
         if(paused) Learning.pause()
         else Learning.cue()
+        if(active) score.freeze(paused)
         timer.freeze(paused)
         life.freezeRunner(paused)
       }
@@ -127,6 +131,7 @@ const Classroom = (() => {
   const timer=Playground.clock()
   function leave(keepScreen=false) {
     playground.leave(keepScreen===true)
+    score=null
     campus?.stopPet()
     grading=null
     timer.clear()
@@ -146,6 +151,10 @@ const Classroom = (() => {
     newPrompt()
     leave(onField(n))
     playChoice=chapter
+    if(onField(n)) {
+      score=Playground.round(data.life,n,chapter)
+      score.recall=score.level===2 && n!==16
+    }
     mode = n
     start = done = 0
     typed = ''
@@ -165,7 +174,7 @@ const Classroom = (() => {
       return
     }
     if(n>=6) {
-      queue=life.prepare(n,chapter)
+      queue=life.prepare(n,chapter,score?.level)
       if(queue) draw()
       else if(n===16) setupPlay(false)
       return
@@ -177,7 +186,7 @@ const Classroom = (() => {
         const day=new Date().toDateString()
         const seen=p=>Number(p.visits?.[mode]===day)
         queue.sort((a,b)=>seen(a)-seen(b))
-        queue=queue.slice(0,mode===4?5:3)
+        queue=queue.slice(0,mode===4?5:[3,5,8][score.level])
         fieldOrder=shuffle(queue.slice())
       }
     }
@@ -202,8 +211,8 @@ const Classroom = (() => {
     root.innerHTML=campus.bar(done+' / '+queue.length,mode)+`
       <div class="field ${gate?'morning':'playtime'}">
         ${Cottage.weather(data.life)}
-        <strong class="talk">${queue.length?task:'先在名单里添加同学吧'}</strong>
-        <div class="friends ${!p && !gate ? 'jumping' : ''}">${group.map(q=>`<button class="buddy ${gate && q===p?'invited':queue.indexOf(q)<done?'joined':''}" data-index="${people.indexOf(q)}" ${gate||!p?'disabled':''}>
+        <strong class="talk">${queue.length?task:'先在名单里添加同学吧'}${score?.summary||''}</strong>
+        <div class="friends ${group.length>5?'crowd':group.length>3?'team':''} ${!p && !gate ? 'jumping' : ''}">${group.map(q=>`<button class="buddy ${gate && q===p?'invited':queue.indexOf(q)<done?'joined':''}" ${!gate && p && state.animate?'data-motion="idle"':''} data-index="${people.indexOf(q)}" ${gate||!p?'disabled':''}>
           ${portrait(q,true)}<span>${badge(q)}</span></button>`).join('')}</div>
         ${!gate && !p && queue.length?'<div class="rope"></div>':''}
       </div><div class="classPrompt"></div>`
@@ -240,7 +249,7 @@ const Classroom = (() => {
   }
   function draw() {
     if(mode>=6) {
-      life.draw(done,prompt)
+      life.draw(done,prompt,score?.summary)
       if(onField(mode)) setupPlay()
       return
     }
@@ -302,28 +311,41 @@ const Classroom = (() => {
   function prompt(message='') {
     const exact = free() && !chosen && typed ? matches().filter(p=>keys(p)===typed) : []
     const p = target() || (typed && matches()[0])
-    const show = !recall || peek
+    const show = !recalling() || peek
+    const hint=initials()?'每个字只打拼音首字母':'用英文键盘，不打空格和声调，ü 按 V'
+    const spelling=initials()?{py:inputKeys(p),name:''}:p
     $('.classPrompt').innerHTML = `<div class="assignment">${mode===2?'<b class="copybook">作业本</b>':''}
       <div>${p?esc(p.name):'自由点名'}<small>${p && show?esc(p.py):mode>=6?'打出拼音':'打出姓名拼音'}</small></div></div>
-      <div class="spelling"><div>${p && (typed || show) ? segmented(p,show):p?(mode>=6?'试着拼出拼音':'试着拼出这个名字'):'直接打字，或点选一位伙伴'}</div>
-      <small role="status">${message || (exact.length>1?'有同音的名字，点选一位吧':exact.length?'按回车确认，或继续输入':free()&&!chosen&&typed?'继续输入，随时可以换一位伙伴':'用英文键盘，不打空格和声调，ü 按 V')}</small></div>
-      <div class="classActions"><button id="recall">${recall?'默写':'跟打'} ⇄</button>
-      ${recall?'<button id="peek">看一眼</button>':''}
+      <div class="spelling"><div>${p && (typed || show) ? segmented(spelling,show):p?(mode>=6?'试着拼出拼音':'试着拼出这个名字'):'直接打字，或点选一位伙伴'}</div>
+      <small role="status">${message || (exact.length>1?'有同音的名字，点选一位吧':exact.length?'按回车确认，或继续输入':free()&&!chosen&&typed?'继续输入，随时可以换一位伙伴':hint)}</small></div>
+      <div class="classActions"><button id="recall">${recalling()?'默写':'跟打'} ⇄</button>
+      ${recalling()?'<button id="peek">看一眼</button>':''}
       ${free() && (typed||chosen)?'<button id="clearCall">重选</button>':''}</div>
       ${exact.length?`<div class="twins">${exact.map(p=>`<button data-pick="${people.indexOf(p)}">${esc(label(p))} · ${people.indexOf(p)+1}号</button>`).join('')}</div>`:''}`
-    $('#recall').onclick = () => { recall=!recall; peek=false; prompt() }
+    $('#recall').onclick = () => {
+      if(score) score.recall=!score.recall
+      else recall=!recall
+      peek=false
+      prompt()
+    }
     if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
     if ($('#clearCall')) $('#clearCall').onclick = () => begin(0)
     root.querySelectorAll('[data-pick]').forEach(b=> b.onclick = () => finishCall(people[+b.dataset.pick]))
     root.querySelectorAll('.seat').forEach(b=>b.classList.toggle('focusSeat',people[+b.dataset.index]===p))
-    if(mode>=6) life.move(done,typed.length)
+    if(mode===5) {
+      const buddy=root.querySelector('.buddy[data-index="'+people.indexOf(p)+'"]')
+      if(typed) buddy.classList.add('invited')
+      buddy.style.setProperty('--approach',typed.length/keys(p).length)
+    }
+    if(mode>=6) life.move(done,typed.length,inputKeys(p).length)
   }
   function finishCall(p) {
     if (responding) return
     responding = true
     chosen = p
     if(mode>=6) {
-      life.complete(p,done===queue.length-1)
+      life.complete(p,done===queue.length-1,false,mode,initials())
+      if(score && done===queue.length-1) score.finish(queue.length)
       if(people.includes(p)) p.lit=true
       prompt()
       life.success(done)
@@ -337,6 +359,7 @@ const Classroom = (() => {
     p.lit = true
     const prize=Campus.record(data,p,mode)
     const coins=life.complete(p,!free() && done===queue.length-1,!!prize,mode)
+    if(score && done===queue.length-1) score.finish(queue.length)
     saveClass(data)
     if(mode>=4) prompt()
     else draw()
@@ -422,33 +445,43 @@ const Classroom = (() => {
     }
     if (e.key==='Backspace') {
       attempt.guided=true
+      if(score && typed) {
+        score.breakCombo()
+        playground.update()
+      }
       typed=typed.slice(0,-1)
       return prompt()
     }
     const pool = target() ? [target()] : matches()
     if (e.key==='Enter') {
-      const exact = pool.filter(p=>keys(p)===typed)
+      const exact = pool.filter(p=>inputKeys(p)===typed)
       if (exact.length===1) finishCall(exact[0])
       else if (exact.length>1) prompt('有同音的名字，点选一位吧')
       return
     }
     const next = typed+e.key.toLowerCase()
-    const options = pool.filter(p=>keys(p).startsWith(next))
+    const options = pool.filter(p=>inputKeys(p).startsWith(next))
     const q=target() || (pool.length===1 ? pool[0] : null)
-    const item=q ? {text:people.includes(q)?'':q.name,keys:keys(q).toUpperCase(),pinyin:syllables(q).join(' ')} : null
+    // Initials count as key practice only. Do not grade the full name or its syllables.
+    const expected=q?inputKeys(q).toUpperCase():''
+    const item=q && !initials() ? {text:people.includes(q)?'':q.name,keys:expected,pinyin:syllables(q).join(' ')} : null
     Learning.press({module:'campus',course:String(mode),campus:true,attempt,item,pos:typed.length,
-      actual:e.key.toUpperCase(),target:item?.keys[typed.length] ?? null,correct:options.length>0,
-      hinted:peek,recall:recall && !peek})
-    life.press(q,typed.length,options.length>0)
+      actual:e.key.toUpperCase(),target:expected[typed.length] ?? null,correct:options.length>0,
+      hinted:peek,recall:recalling() && !peek})
+    life.press(initials()?null:q,typed.length,options.length>0)
+    if(score) {
+      score.press(options.length>0)
+      playground.update()
+    }
     if (!options.length) {
-      if ((mode===14 || mode===16) && (!recall || peek)) {
-        return prompt('再试一次，下一键是 '+keys(target())[typed.length].toUpperCase())
+      if ((mode===14 || mode===16) && (!recalling() || peek)) {
+        return prompt('再试一次，下一键是 '+inputKeys(target())[typed.length].toUpperCase())
       }
       return prompt('这个字母不太对，再试一试吧！')
     }
     typed=next
     audio.hit(typed.length)
-    if (options.length===1 && keys(options[0])===typed) return finishCall(options[0])
+    if (options.length===1 && inputKeys(options[0])===typed) return finishCall(options[0])
     if (mode<6 && start!==pageOf(options[0])) { start=pageOf(options[0]); draw() }
     else prompt()
   }

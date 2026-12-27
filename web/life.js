@@ -127,9 +127,9 @@ const SchoolLife = (() => {
       if(round) round.earned+=amount
       record('earned',amount)
     }
-    function complete(q,last=false,daily=false,activity=mode) {
+    function complete(q,last=false,daily=false,activity=mode,initials=false) {
       record('finished')
-      if(q && !mistakes.has(q)) {
+      if(q && !initials && !mistakes.has(q)) {
         const r=practice(q)
         const score=Learning.wordPriority(studyItem(q))
         r.weight=score===undefined ? Math.max(0,num(r.weight)-1) : Math.floor(score/2)
@@ -293,7 +293,7 @@ const SchoolLife = (() => {
       bind()
       root.querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>begin(n,+b.dataset.option))
     }
-    function prepare(n,c) {
+    function prepare(n,c,level) {
       mode=n
       if(n===10 && c==null) {story();return null}
       const activity=Outings.list[n-12]
@@ -306,7 +306,7 @@ const SchoolLife = (() => {
       round={keys:0,errors:0,earned:0,drops:0}
       outing=null
       if(activity) {
-        outing=activity.start({log,num,choose,shuffle,students,item,esc,choice:c})
+        outing=activity.start({log,num,choose,shuffle,students,item,esc,choice:c,level})
         queue=outing.queue
       } else if(n===6) {
         const team=Learning.prefer(shuffle(students.slice()),rank,2)
@@ -338,7 +338,7 @@ const SchoolLife = (() => {
       }
       return queue
     }
-    function draw(i,prompt) {
+    function draw(i,prompt,summary) {
       const q=queue[i]
       const title=mode===10?chapters[chapter][0]:nameOf(mode)
       root.innerHTML=header(q?(startAt+i+1)+' / '+(startAt+queue.length):'',mode)+
@@ -349,9 +349,9 @@ const SchoolLife = (() => {
         const empty=!queue.length
         const message=empty?(mode===11?'没有待复习的内容啦！':'请先在班级名单中添加同学。'):
           outing?outing.result():['四棒接力成功！','包裹送到啦！','校园词语练完啦！','对话完成！','这一章读完啦！','复习完成！'][mode-6]
-        scene.innerHTML=`<div class="lifeResult"><span>${outing?.souvenir?.() || (empty?'🌼':mode===6?'🏆':'🎉')}</span><strong>${message}</strong>
-          <div>${empty?'':reward+'　校园币 +'+round.earned+'　准确率 '+rate(round)}</div>
-          ${empty?'':`<small>💧 水滴 +${round.drops} · 可在「我的花园」浇花</small>`}</div>`
+        const details=summary || (empty?'':`<div>${reward}　校园币 +${round.earned}　准确率 ${rate(round)}</div>
+          <small>💧 水滴 +${round.drops} · 可在「我的花园」浇花</small>`)
+        scene.innerHTML=`<div class="lifeResult"><span>${outing?.souvenir?.() || (empty?'🌼':mode===6?'🏆':'🎉')}</span><strong>${message}</strong>${details}</div>`
         panel.innerHTML=`<button id="goLife">活动目录</button><button id="dayPlan">${itinerary().label}</button>${empty?mode===11?'<button data-life="8">练校园词语</button>':'<button id="openRoster">管理名单</button>':
           `<button data-life="${mode}">${mode===10?'故事目录':mode===11?'查看待练项':Outings.list[mode-12]?.options?'再选一次':'再来一轮'}</button>`}`
         if(outing?.souvenir) {
@@ -375,8 +375,8 @@ const SchoolLife = (() => {
         scene.classList.toggle('returnLeg',i%2===1)
         const next=queue[i+1]
         scene.innerHTML=`<div class="relayTeam">${queue.map((runner,j)=>`<span class="${j===i?'activeLeg':''}">${j<i?'✓':j+1+'棒'}　${esc(runner.name)}</span>`).join('')}</div>
-          <div class="finishLine"></div>
-          ${next?`<div class="nextRunner">${Characters.draw(next,true)}<small>下一棒</small></div>`:''}
+          <div class="finishLine ${next?'exchange':'finishTape'}"></div>
+          ${next?`<div class="nextRunner" ${state.animate?'data-motion="wave"':''}>${Characters.draw(next,true)}<small>下一棒</small></div>`:''}
           <div class="runner">${Characters.draw(q,true)}</div>
           <strong class="meters"></strong>`
         const grip=scene.querySelector(i%2?'.runner .near .forearm':'.runner .far .forearm')
@@ -399,12 +399,14 @@ const SchoolLife = (() => {
       prompt()
     }
     const stepTimer=Playground.clock()
-    function move(i,pos) {
-      if(outing?.move) return outing.move(i,pos/letters(queue[i].py).length)
+    function move(i,pos,length) {
+      if(outing?.move) return outing.move(i,pos/length)
       if(mode!==6 || !$('.runner')) return
-      const m=Math.floor(100*pos/letters(queue[i].py).length)
+      const m=Math.floor(100*pos/length)
       const runner=$('.runner')
       runner.style.left=(i%2?90-m*.81:9+m*.81)+'%'
+      const teammate=$('.nextRunner')
+      if(teammate && state.animate) teammate.dataset.motion=m>=70?'run':'wave'
       $('.meters').textContent=(i*100+m)+' / 400 米'
       if(!pos) {
         stepTimer.clear()
