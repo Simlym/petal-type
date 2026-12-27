@@ -2,7 +2,7 @@ nav [data-page=classroom] svg {color:#dc8143}
 @media(max-width:1220px){nav button{padding-inline:.48em;gap:5px}nav{gap:3px}}
 @media(max-width:962px){nav svg{display:none}}
 body[data-page=classroom] .friend{display:none}
-body[data-page=classroom] main{width:min(96vw,150vh,1440px);padding:1.6vh 0}
+body[data-page=classroom] main{width:100%;padding:0}
 #classroom{font-size:clamp(15px,2.2vh,21px);container-type:inline-size}
 .classTabs,.classPrompt,.rosterBar{display:flex;align-items:center;gap:.6em}
 .classTabs,.classPrompt{background:#fffcf1;border:2px solid #926448;border-radius:22px;padding:.4em .65em;box-shadow:0 4px #c28a56,0 6px #855838}
@@ -78,7 +78,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 #roster .rosterRows{min-height:6em}
 /* The classroom occupies the same viewport as an arcade activity. */
 body[data-page=classroom]:has(#classroom .lesson.expanded) header {display:none}
-body[data-page=classroom] main:has(#classroom .lesson) {width:100%;padding:0}
 #classroom:has(> .lesson) {
   position:relative;height:calc(100dvh - var(--header));container-type:size;
   --unit-room:min(1cqh,.74cqw)

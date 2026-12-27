@@ -1,0 +1,51 @@
+body:is([data-page=classroom],[data-page=musicRoom],[data-page=library],[data-page=studio],[data-page=song],[data-page=arcade]) header .bar {
+  width:100%;
+  padding-inline:clamp(10px,1.5vw,36px);
+}
+
+/* The map, classroom, furnished rooms and playground have their own viewport
+   layouts. Other campus activities stack a toolbar, scene and optional prompt. */
+#classroom:not([hidden]):has(> :is(.lifeHub,.lifeScene,.lifeReport,.field,.dressing,.gradeDesk,.photo,.showRoom)):not(:has(> .living,#playTools)) {
+  display:flex;
+  flex-direction:column;
+  min-height:calc(100dvh - var(--header));
+  background:#fff9eb;
+
+  > :is(.classTabs,.classPrompt,.gradeCourse,.lifeHub,.lifeScene,.lifeReport,.field,.dressing,.gradeDesk,.photo,.showRoom) {
+    margin:0;
+    width:100%;
+    border-inline:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+  > :is(.classTabs,.gradeCourse,.classPrompt) {
+    padding-inline:clamp(10px,1.5vw,36px);
+    border-block:0;
+  }
+  > .classTabs {border-bottom:2px solid #b58a61}
+  > .classPrompt {border-top:2px solid #b58a61;min-height:13dvh}
+  > :is(.lifeHub,.lifeScene,.lifeReport,.field,.dressing,.gradeDesk,.photo,.showRoom) {
+    flex-grow:1;
+    border-block:0;
+  }
+  > .photo {outline:0}
+  > .photo + .classPrompt {min-height:9dvh}
+  > .lifeScene:is(.scene7,.scene8,.scene9,.scene10,.scene11) {background-size:cover}
+  > .morning {background-size:cover;background-position:left center}
+  > .dressing .tryOn {max-width:54vh}
+  > .showRoom {gap:0}
+  > .showRoom :is(.showLeft,.castPanel) {border:0;border-radius:0;box-shadow:none}
+  > .showRoom .castPanel {border-left:2px solid #b58a61}
+}
+
+/* Keep keyboard spacing proportional to the window height on wide displays. */
+body:is([data-page=library],[data-page=studio],[data-page=song]) main {
+  width:100%;
+  padding-bottom:0;
+}
+body:is([data-page=library],[data-page=studio],[data-page=song]) main > .sheet {
+  border-inline:0;
+  border-radius:0;
+  box-shadow:none;
+}
+body[data-page=song] #board {padding-block:min(2.1vw,2.1vh) min(2.65vw,2.65vh)}

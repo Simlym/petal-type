@@ -112,7 +112,6 @@ div.roomPiece{pointer-events:none}
 }
 @keyframes roomWalk{0%,12%,90%,100%{left:56%}35%,50%{left:73%}70%,77%{left:48%}}
 
-body[data-page=classroom] main:has(.village){width:96vw}
 .lifeHub.village{padding:1vh .8cqw;gap:1vh;background:#fff0cd;font-size:clamp(13px,1.55cqw,22px);height:76vh;justify-content:flex-start}
 .streetBar,.giftRow,.housingBar{display:flex;align-items:center;justify-content:center;gap:.7em}
 .streetBar{flex-wrap:wrap;gap:.5em}
@@ -357,7 +356,6 @@ body:not(.still) .living .view0 #resident[data-motion=run]{transition:none}
 }
 
 /* The scene keeps its 3:2 coordinate system so furniture and hit targets stay aligned. */
-body[data-page=classroom] main:has(#classroom > .living){width:100%;padding:0}
 #classroom:has(> .living){
   --dock:clamp(66px,10vh,94px);
   --available:calc(100dvh - var(--header) - var(--dock));

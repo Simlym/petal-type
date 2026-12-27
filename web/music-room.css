@@ -10,7 +10,7 @@ body:is([data-page=musicRoom],[data-page=library],[data-page=song],[data-page=st
 body[data-page=musicRoom] .friend{display:none}
 body[data-page=musicRoom] main{width:100%;padding:0;display:grid;place-items:center;height:calc(100vh - var(--header))}
 #musicRoom{
-  position:relative;width:min(100%,calc((100vh - var(--header))*2.05));height:min(100%,72vw);
+  position:relative;width:100%;height:min(100%,72vw);
   background:url(art/music-room.webp) center/100% 100% no-repeat;
   font-size:clamp(14px,min(1.5vw,2.65vh),26px);box-shadow:0 0 24px #4e372b44
 }

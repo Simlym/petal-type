@@ -249,25 +249,21 @@
 
 /* Only the campus home uses the window-sized panorama. The sign positions
    and pet coordinates stay relative to the original central illustration. */
-body[data-page=classroom] main:has(#classroom > .campusVista) {width:100%;padding:0}
 #classroom:has(> .campusVista) {display:flex;flex-direction:column;height:calc(100dvh - var(--header))}
 #classroom:has(> .campusVista) .mapBar {border-radius:0;border-inline:0;box-shadow:none;padding-inline:1.5vw}
-.campusVista {position:relative;container-type:size;flex:1;min-height:0;display:flex;overflow:hidden;background:#c3e6b0;
-  --gutter:max(0px,50cqw - 102.5vh)}
+.campusVista {position:relative;container-type:size;flex:1;min-height:0;display:flex;overflow:hidden;background:#c3e6b0}
 .campusVista.panning,.campusVista.panning * {cursor:grabbing;user-select:none}
 .schoolSide,.district,.gardenSide {flex:0 0 100%;min-width:0;position:relative;isolation:isolate;overflow:hidden}
 .schoolSide {z-index:1}
-.campusVista .campusMap {width:min(100%,205vh);height:100%;margin:0 auto;border:0;border-radius:0;box-shadow:none}
-/* Extend both lawns into the wide-screen margins of the school illustration. */
+.campusVista .campusMap {width:100%;height:100%;margin:0;border:0;border-radius:0;box-shadow:none}
 .district,.gardenSide {overflow:visible}
 .districtHost {height:100%}
 .district>.mapPal,.district #backSchool{margin-left:var(--street-offset,0px)}
 .townStreet .villageMap{overflow:visible}
 .townStreet {height:100%;display:flex;flex-direction:column;user-select:none}
-/* Each panel shows one contiguous third of the panorama. On wide screens
-   the outer thirds stretch into the gutters without moving school landmarks. */
+/* Use equal-width thirds so the artwork joins at the panel boundaries. */
 .mapLawn,.campusVista .campusMap {background:url(art/campus-panorama.png) center/300% 100% no-repeat}
-.mapLawn {position:absolute;top:0;width:calc(100% + var(--gutter));height:100%;
+.mapLawn {position:absolute;top:0;width:100%;height:100%;
   z-index:-1;pointer-events:none}
 .gardenLawn {left:0;background-position:left center}
 .districtLawn {right:0;background-position:right center}
