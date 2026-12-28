@@ -211,10 +211,12 @@ const Classroom = (() => {
       score.recall=score.level===2 && n!==16
     }
     mode = n
+    if(n!==2) delivery=0
     fromFront=n===1
     teacher=people.find(p=>p.role==='老师')
     principal=people.find(p=>p.role==='校长')
     updateSeats()
+    if(plan.group>=plan.grid[0].length) delivery=0
     awake=new Set()
     start = done = 0
     typed = ''
@@ -662,6 +664,27 @@ const Classroom = (() => {
     button.onclick=tour
     patrolTimer=setTimeout(tour,18000)
   }
+  let delivery=0
+  const deliveryLabels=['快速分发','课代表发作业','课代表收作业']
+  function homework() {
+    const room=root.querySelector('.lesson')
+    const button=document.createElement('button')
+    button.id='delivery'
+    button.textContent=deliveryLabels[delivery]+' ⇄'
+    button.disabled=responding
+    button.onclick=()=>{
+      delivery=(delivery+1)%deliveryLabels.length
+      draw()
+    }
+    room.append(button)
+    if(!delivery || !target()) return
+    const rep=queue.at(-1)
+    const desk=p=>room.querySelector('.pupil[data-index="'+people.indexOf(p)+'"]')
+    const seat=desk(target())
+    if(!seat || rep===target()) return
+    const route=ClassAisle.path(plan,project,+seat.dataset.column-1)
+    ClassAisle.deliver(room,route,seat,rep,desk(rep),responding)
+  }
   function draw() {
     stopPatrol()
     if(mode>=6) {
@@ -677,8 +700,9 @@ const Classroom = (() => {
     const lit = people.filter(p => p.lit).length
     const full = people.length && lit === people.length
     const title = esc(data.school+' · '+data.group)
-    const board = free() ? title : `${modes.get(mode)}　${done} / ${queue.length}`
+    const board = free() ? title : `${mode===2 && delivery?deliveryLabels[delivery]:modes.get(mode)}　${done} / ${queue.length}`
     tabs(photo()?classPhoto(title,full):room(board))
+    if(mode===2 && queue.length>1 && plan.group<plan.grid[0].length) homework()
     turnPages(draw)
     root.querySelectorAll('.seat[data-index]').forEach(b=> b.onclick = () => {
       if (challenge || (!free() && !photo()) || responding) return
@@ -711,7 +735,7 @@ const Classroom = (() => {
         }
       }
     } else if (!target() && !free()) {
-      panel.innerHTML = `🎉 ${mode===2?'作业都送到啦':'点名完成'}！<button id="againClass">再来一轮</button><button id="seeClass">看看合影</button>`
+      panel.innerHTML = `🎉 ${mode===2?delivery===2?'作业都收齐啦':'作业都送到啦':'点名完成'}！<button id="againClass">再来一轮</button><button id="seeClass">看看合影</button>`
       $('#againClass').onclick = () => begin(mode)
       $('#seeClass').onclick = () => begin(3)
     } else prompt()
@@ -828,12 +852,19 @@ const Classroom = (() => {
       standing.setAttribute('class','portrait figure rollReply')
     }
     if(mode>=4) $('.talk').textContent=mode===4?'早上好，'+p.name+'！':'好呀，我来了！'
-    else seat.insertAdjacentHTML('beforeend', `<b>${waking || challenge?.task.nap?'上课啦！':mode===2 || challenge?.task.book?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
+    else seat.insertAdjacentHTML('beforeend', `<b>${waking || challenge?.task.nap?'上课啦！':mode===2 && delivery===2?'交好啦！':mode===2 || challenge?.task.book?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
     const panel = $('.classPrompt')
     if (mode===2 || challenge?.task.book) {
       const book = $('.copybook')
-      const a = book.getBoundingClientRect(), b = seat.getBoundingClientRect()
-      if (state.animate) book.animate([{},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.bottom-a.bottom}px) rotate(-12deg) scale(.72)`}],{duration:640,fill:'forwards',easing:'ease-in-out'})
+      const rep=root.querySelector('.delivering')
+      const origin=book.getBoundingClientRect()
+      const frame=element=>{
+        const rect=element.getBoundingClientRect()
+        return {transform:`translate(${rect.left+rect.width/2-origin.left-origin.width/2}px,${rect.top+rect.height/2-origin.top-origin.height/2}px) rotate(-12deg) scale(.72)`}
+      }
+      const frames=[rep?frame(rep):{},frame(seat)]
+      if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        book.animate(delivery===2?frames.reverse():frames,{duration:640,fill:'forwards',easing:'ease-in-out'})
     }
     panel.querySelector('.spelling small').textContent = (prize || '✓ '+p.name+' 已点亮')+'　'+coins
     panel.querySelectorAll('button').forEach(b=>b.disabled=true)

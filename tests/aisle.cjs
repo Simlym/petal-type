@@ -36,6 +36,18 @@ async function check(browser) {
   await click('#arrange')
   assert.equal(await page.locator('#patrol').count(),0)
   await click('#seatDone')
+  await click('[data-mode="2"]')
+  for(const title of ['课代表发作业','课代表收作业']) {
+    await click('#delivery')
+    assert.ok((await page.textContent('.chalk strong')).includes(title))
+    assert.equal(await page.locator('.delivering').count(),1)
+    await page.keyboard.type(await page.textContent('.spelling div'))
+    await page.waitForSelector('.answer')
+    await page.clock.fastForward(1200)
+  }
+  await click('#delivery')
+  assert.equal(await page.locator('.delivering').count(),0)
+  await click('[data-mode="0"]')
   await page.emulateMedia({reducedMotion:'reduce'})
   await click('#viewLesson')
   assert.equal(await page.locator('#patrol').count(),0)

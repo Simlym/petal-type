@@ -411,3 +411,5 @@ body.still .photo .confetti {display:none}
 #classInvite button:first-child {background:#236453;color:white}
 #classInvite small {color:#745234}
 .lesson #eventStatus {font-size:1em;white-space:nowrap}
+.lesson #delivery {position:absolute;left:1.5%;top:21%;z-index:3;padding:.5em .7em;border-radius:.75em;color:#215e50;background:#fff5cc;font-size:clamp(12px,2.1cqh,18px)}
+.delivering:not(.walking) :is(.stride,.shoulder,.schoolBody) {animation:none}

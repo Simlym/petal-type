@@ -1,12 +1,13 @@
 'use strict'
 // Follow a gap between desk groups in the current camera's projection.
 const ClassAisle=(()=>{
-  function path(plan,project) {
+  function path(plan,project,column) {
     const cols=plan.grid[0].length
     const gaps=[]
     for(let c=plan.group;c<cols;c+=plan.group) gaps.push(c)
     if(!gaps.length) return []
-    const col=gaps[Math.floor(Math.random()*gaps.length)]
+    const col=column===undefined?gaps[Math.floor(Math.random()*gaps.length)]:
+      gaps.reduce((a,b)=>Math.abs(a-.5-column)<Math.abs(b-.5-column)?a:b)
     const all=SeatPlan.positions(plan,true)
     return plan.grid.map((_,r)=>{
       const left=all[r*cols+col-1],right=all[r*cols+col]
@@ -67,5 +68,23 @@ const ClassAisle=(()=>{
       parseFloat(seat.style.getPropertyValue('--y'))-parseFloat(point.top))
     return seats.reduce((a,b)=>distance(a)<distance(b)?a:b)
   }
-  return {path,walk,idle,beside}
+  function deliver(room,route,seat,rep,source,responding) {
+    const y=parseFloat(seat.style.getPropertyValue('--y'))
+    const steps=route.filter(step=>parseFloat(step.top)<=y+.01)
+    const last=steps.at(-1)
+    if(!last) return
+    source?.classList.add('onTour')
+    const actor=document.createElement('div')
+    actor.className='aisleWalker delivering'
+    actor.setAttribute('aria-hidden','true')
+    actor.innerHTML=Characters.draw(rep,true)+'<b>课代表</b>'
+    Object.assign(actor.style,last)
+    room.append(actor)
+    if(!responding && state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      actor.classList.add('walking')
+      actor.animate([{...steps[0],top:'27%',left:'50%'},{...steps[0],top:'27%'},...steps],
+        {duration:400+steps.length*170,easing:'ease-out'}).onfinish=()=>actor.classList.remove('walking')
+    }
+  }
+  return {path,walk,idle,beside,deliver}
 })()
