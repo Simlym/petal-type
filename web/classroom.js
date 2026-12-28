@@ -229,6 +229,7 @@ const Classroom = (() => {
       const pupils=shuffle(people.filter(student)).sort((a,b)=>seen(a)-seen(b)).slice(0,5)
       tabs()
       grading=Grading.open({root,pupils,manage:campus.manage,shuffle,esc,letters,segmented,life,mathGrade:chapter,restart:grade=>begin(n,grade),finish(p,q,last){
+        ClassGrowth.add(data.life)
         const prize=Campus.record(data,p,n)
         const coins=life.complete(q,last,!!prize,n)
         saveClass(data)
@@ -535,6 +536,7 @@ const Classroom = (() => {
         `<button class="seat floorSpot" data-floor="${slot.cell}" aria-label="搬到第${slot.row+1}排第${slot.col+1}列" ${seatPosition(slot)}>＋</button>`).join(''):''
     return `<div class="room lesson ${fromFront?'fromFront':'fromBack'} ${expanded?'expanded':''}">
       ${Campus.decor(data)}
+      ${editing?"":ClassGrowth.badge(data.life)}
       <div class="chalk"><strong>${board}</strong><div class="classPrompt"></div></div>
       ${pages>1 ? `<div class="turn"><button id="prev" aria-label="上一页">‹</button>${1+start/capacity} / ${pages}<button id="next" aria-label="下一页">›</button></div>`:''}
       <div class="seats">${seating(seated.concat(staff),slots)}${floor}</div>
@@ -562,7 +564,7 @@ const Classroom = (() => {
     const front=Math.max(0,Math.ceil(n/rows)-staff.length)
     const left=Math.floor(front/2)
     const order=[...pupils.slice(front),...pupils.slice(0,left),...staff,...pupils.slice(left,front)]
-    const date=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})
+    const date=(ClassGrowth.level(data.life)===6?'梦想班级 · ':'')+new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})
     let at=0
     const tiers=Array.from({length:rows},(_,r)=>{
       const count=Math.floor((n-at)/(rows-r))
@@ -721,6 +723,7 @@ const Classroom = (() => {
     const board = free() ? (recess?'课间 · '+esc(data.group):title) : `${mode===2 && delivery?deliveryLabels[delivery]:modes.get(mode)}　${done} / ${queue.length}`
     tabs(photo()?classPhoto(title,full):room(board))
     if(mode===2 && queue.length>1 && plan.group<plan.grid[0].length) homework()
+    if(!photo()) $('#classGrowth').onclick=()=>ClassGrowth.show(root,data.life)
     turnPages(draw)
     root.querySelectorAll('.seat[data-index]').forEach(b=> b.onclick = () => {
       if (challenge || (!free() && !photo()) || responding) return
@@ -850,6 +853,7 @@ const Classroom = (() => {
     }
     start = pageOf(p)
     p.lit = true
+    if(mode<=2) ClassGrowth.add(data.life)
     const prize=Campus.record(data,p,mode)
     const coins=life.complete(p,!free() && done===queue.length-1,!!prize,mode)
     if(score && done===queue.length-1) score.finish(queue.length)
@@ -898,6 +902,7 @@ const Classroom = (() => {
       const round=challenge
       if(++round.index===round.list.length) {
         endChallenge()
+        ClassGrowth.add(data.life,3)
         const result=ClassEvents.reward(data,saveClass,round.elapsed/round.letters*1.25)
         audio.win()
         chosen=null

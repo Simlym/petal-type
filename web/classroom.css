@@ -419,3 +419,18 @@ body.still .photo .confetti {display:none}
 .lesson .chatting:nth-child(odd) b {left:0;translate:-78% 0}
 .lesson .chatting:nth-child(even) b {left:100%;translate:-18% 0}
 .lesson .chatting:hover b {background:#fff2a7}
+.lesson #classGrowth {position:absolute;left:1.5%;bottom:2%;z-index:3;background:#154c3d;color:#fff5c8;border:1px solid #ffda7a;border-radius:2em;font-size:clamp(11px,1.9cqh,17px);padding:.25em .7em}
+.lesson .classPrizes {position:absolute;inset:0;pointer-events:none;font-size:min(3.2cqw,5cqh);filter:drop-shadow(0 3px 2px #6f3e2180)}
+.classPrizes span {position:absolute;left:1%;top:39%}
+.classPrizes span:nth-child(2) {top:6%;left:26%}
+.classPrizes span:nth-child(3) {top:43%;left:94%}
+.classPrizes span:nth-child(4) {top:32%;left:94%}
+#growthBoard {text-align:center;width:min(420px,92vw);padding:1.4em;color:#275847}
+#growthBoard h2 {margin:.1em}
+#growthBoard progress {display:block;width:90%;margin:.65em auto;accent-color:#248464}
+#growthBoard ol {padding:0}
+#growthBoard li {display:grid;grid-template-columns:1.3fr 1fr .6fr;padding:.45em .8em;border-radius:.7em;margin:.3em 0;align-items:center;text-align:left;background:#f3eeea;color:#78685a}
+#growthBoard li.earned {background:#e1f1d4;color:#225739}
+#growthBoard li b {text-align:right}
+#growthBoard p {font-size:.9em}
+#growthBoard button {background:#216651;color:white;padding:.55em 1.6em;border-radius:1em}
