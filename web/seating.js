@@ -14,7 +14,7 @@ const SeatPlan=(()=>{
       grid.every(row=>Array.isArray(row) && row.length===grid[0].length && row.length>=group &&
         row.length<=maxCols && row.every(v=>typeof v==='boolean')) && grid.some(row=>row.includes(true))
   }
-  function positions({grid,group}) {
+  function positions({grid,group},includeFloor=false) {
     const rows=grid.length, cols=grid[0].length
     const spaces=Math.floor((cols-1)/group)
     const span=cols+spaces*.65
@@ -22,11 +22,39 @@ const SeatPlan=(()=>{
     const height=4/Math.max(4,rows-1)
     const seats=[]
     grid.forEach((line,row)=>line.forEach((enabled,col)=>{
-      if(!enabled) return
+      if(!enabled && !includeFloor) return
       const offset=(col+.65*Math.floor(col/group)-(span-1)/2)*width
-      seats.push({row,col,offset,width,height,depth:2+(row-(rows-1)/2)*height})
+      seats.push({cell:row*cols+col,row,col,offset,width,height,depth:2+(row-(rows-1)/2)*height})
     }))
     return seats
+  }
+  // Each page keeps its own desk locations, independent of the roster and camera.
+  function ordered(plan,start) {
+    const slots=positions(plan)
+    const cells=plan.locations?.[start]
+    if(!Array.isArray(cells)) return slots
+    const remaining=new Map(slots.map(slot=>[slot.cell,slot]))
+    const result=[]
+    for(const cell of cells) {
+      if(!remaining.has(cell)) continue
+      result.push(remaining.get(cell))
+      remaining.delete(cell)
+    }
+    return result.concat([...remaining.values()])
+  }
+  function move(plan,start,index,cell,singlePage) {
+    const next=structuredClone(plan)
+    const cells=ordered(plan,start).map(slot=>slot.cell)
+    const old=cells[index],target=cells.indexOf(cell)
+    if(target<0) {
+      if(!singlePage) return
+      const cols=plan.grid[0].length
+      next.grid[Math.floor(old/cols)][old%cols]=false
+      next.grid[Math.floor(cell/cols)][cell%cols]=true
+    } else cells[target]=old
+    cells[index]=cell
+    next.locations={...plan.locations,[start]:cells}
+    return next
   }
   function edit(root,saved,desks,save) {
     const count=desks.length
@@ -40,7 +68,7 @@ const SeatPlan=(()=>{
         <label>列数<select id="planCols"></select></label>
         <label>每组列数<select id="planGroup"></select></label>
       </div>
-      <p>从讲台开始排座。左侧可调每排座位数，点格子可添加或移除座位。</p>
+      <p>从讲台开始排座。左侧可调每排座位数，虚线处不摆课桌。改变行列或增减位置会重新排座。</p>
       <div class="planBoard">讲 台</div><label id="previewPages">预览第<select id="previewPage"></select>页</label>
       <div id="planGrid"></div>
       <output id="planStatus" aria-live="polite"></output>
@@ -60,18 +88,20 @@ const SeatPlan=(()=>{
       const page=find('previewPage'),current=Math.min(pages,+page.value||1)
       find('previewPages').hidden=pages<=1
       page.innerHTML=options(pages,current)
-      let i=(current-1)*total
+      const start=Math.max(0,current-1)*total
+      const names=new Map(ordered(plan,start).map((slot,i)=>[slot.cell,desks[start+i]?.name]))
       grid.querySelectorAll('[data-cell]').forEach(cell=>{
         const on=cell.getAttribute('aria-pressed')==='true'
-        const name=on?(desks[i++]?.name||'空座'):''
+        const name=on?names.get(+cell.dataset.index)||'':''
+        cell.classList.toggle('floor',on && !name)
         cell.textContent=name
         const [r,c]=cell.dataset.cell.split(',').map(Number)
-        cell.title=(r+1)+' 排 '+(c+1)+' 列 '+name
+        cell.title=(r+1)+' 排 '+(c+1)+' 列 '+(name||'地板')
         cell.setAttribute('aria-label',cell.title)
       })
       find('savePlan').disabled=!total
       find('planStatus').textContent=!total?'请至少保留一个座位':
-        (auto?'自动排座 · ':'')+count+' 人 · 每页 '+total+' 座 · '+(count>total?'共 '+Math.ceil(count/total)+' 页':'空余 '+(total-count)+' 座')
+        (auto?'自动排座 · ':'')+count+' 人 · 每页 '+Math.min(total,count)+' 座 · '+(count>total?'共 '+pages+' 页':'不摆桌 '+(total-count)+' 处')
     }
     function render() {
       const n=plan.grid[0].length
@@ -80,7 +110,7 @@ const SeatPlan=(()=>{
       group.innerHTML=options(n,plan.group)
       grid.innerHTML=plan.grid.map((line,r)=>`<div class="planRow">
         <label>第 ${r+1} 排<select data-count="${r}">${options(n,line.filter(Boolean).length,0)}</select> 座</label>
-        ${line.map((on,c)=>`<button data-cell="${r},${c}" aria-label="第 ${r+1} 排第 ${c+1} 列" aria-pressed="${on}"
+        ${line.map((on,c)=>`<button data-index="${r*n+c}" data-cell="${r},${c}" aria-label="第 ${r+1} 排第 ${c+1} 列" aria-pressed="${on}"
           class="${c && c%plan.group===0?'aisle':''}"></button>`).join('')}
       </div>`).join('')
       status()
@@ -99,6 +129,7 @@ const SeatPlan=(()=>{
     }
     rows.onchange=cols.onchange=group.onchange=()=>{
       auto=false
+      if(+rows.value!==plan.grid.length || +cols.value!==plan.grid[0].length) delete plan.locations
       plan.group=Math.min(+group.value,+cols.value)
       plan.grid=Array.from({length:+rows.value},(_,r)=>Array.from({length:+cols.value},(_,c)=>plan.grid[r]?.[c]??true))
       render()
@@ -107,6 +138,7 @@ const SeatPlan=(()=>{
       const r=+e.target.dataset.count
       const n=+e.target.value, line=plan.grid[r], left=Math.floor((line.length-n)/2)
       auto=false
+      delete plan.locations
       plan.grid[r]=line.map((_,c)=>c>=left && c<left+n)
       render()
       grid.querySelectorAll('select')[r].focus()
@@ -117,6 +149,7 @@ const SeatPlan=(()=>{
       auto=false
       const [r,c]=button.dataset.cell.split(',').map(Number)
       const line=plan.grid[r]
+      delete plan.locations
       line[c]=!line[c]
       button.setAttribute('aria-pressed',line[c])
       grid.querySelectorAll('select')[r].value=line.filter(Boolean).length
@@ -150,7 +183,7 @@ const SeatPlan=(()=>{
       suppressClick=true
       seat.classList.add('dragSeat')
       seat.style.transform=`translate(${dx}px,${dy}px)`
-      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-swap]')
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-swap],[data-floor]')
       if(target!==active.target) {
         active.target?.classList.remove('dropSeat')
         active.target=target
@@ -165,12 +198,12 @@ const SeatPlan=(()=>{
       seat.classList.remove('dragSeat')
       seat.style.transform=''
       target?.classList.remove('dropSeat')
-      if(target && e.type==='pointerup') swap(+seat.dataset.swap,+target.dataset.swap)
+      if(target && e.type==='pointerup') swap(+seat.dataset.swap,target)
     }
     container.onpointercancel=container.onlostpointercapture=container.onpointerup=end
     container.addEventListener('click',e=>{
       if(suppressClick && e.detail) e.stopPropagation()
     },true)
   }
-  return {automatic,valid,positions,edit,enableDrag}
+  return {automatic,valid,positions,ordered,move,edit,enableDrag}
 })()

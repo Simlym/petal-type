@@ -77,11 +77,11 @@ const Classroom = (() => {
     catch { $('#saveError').hidden = false; return false }
   }
   let campus, fieldOrder, life, grading, awake, expanded=false, fromFront
-  let desks, teacher, principal, slots, capacity
+  let desks, teacher, principal, plan, capacity
   function updateSeats() {
     desks=people.filter(p=>p!==teacher && p!==principal)
-    slots=SeatPlan.positions(SeatPlan.valid(data.seatPlan)?data.seatPlan:SeatPlan.automatic(desks.length))
-    capacity=slots.length
+    plan=SeatPlan.valid(data.seatPlan)?data.seatPlan:SeatPlan.automatic(desks.length)
+    capacity=SeatPlan.positions(plan).length
   }
   function mount(home=true,waterBed) {
     leave()
@@ -292,14 +292,16 @@ const Classroom = (() => {
   function arrange(first=null,message='') {
     leave()
     updateSeats()
-    const label=first===null?'拖动同学换座，或点选两个座位':'已选 '+esc(people[first].name)+'，再选一个座位'
+    const space=desks.length<=capacity?plan.grid.length*plan.grid[0].length>desks.length:start+capacity>desks.length
+    const label=first===null?(space?'拖到虚线处搬桌，拖到同学处换座':'拖动同学换座，或点选两个座位'):
+      '已选 '+esc(people[first].name)+(space?'，点虚线处搬桌或点同学换座':'，再选一个座位')
     root.innerHTML=`<div class="classTabs styles">
       <button id="campusHome">‹ 地图</button>
       <div class="seatTools"><button id="findSeat">找同学</button><button id="undoSeat" ${swapHistory.length?"":"disabled"}>撤销换座</button></div>
       <button id="editPlan">编辑布局</button>
       <strong>🪙 ${data.life.coins}</strong>
       ${campus.themeList().map(({name,icon,cost,active,owned},i)=>`<button data-style="${i}" aria-pressed="${active}" ${!owned && cost>data.life.coins?'disabled':''}>${icon}${name}${owned?'':'<small>'+cost+' 币</small>'}</button>`).join('')}
-      <button id="seatDone">回教室</button></div>`+room(message||label)
+      <button id="seatDone">回教室</button></div>`+room(message||label,true)
     campus.bind()
     turnPages(()=>arrange(first))
     $('#seatDone').onclick=()=>begin(0)
@@ -307,12 +309,19 @@ const Classroom = (() => {
       if(!saveClass({...data,seatPlan:plan})) return false
       data.seatPlan=plan
       start=0
-      arrange(null,'座位布局已保存')
+      swapHistory=[]
+      arrange()
       return true
     })
     $('#undoSeat').onclick=()=>{
       const last=swapHistory.at(-1)
-      if(last) swap(last.a,last.b,true)
+      if(!last) return
+      if(!('plan' in last)) return swap(last.a,last.b,true)
+      if(!saveClass({...data,seatPlan:last.plan})) return arrange(null,'撤销未保存')
+      data.seatPlan=last.plan
+      swapHistory.pop()
+      start=last.start
+      arrange(null,'已撤销搬桌')
     }
     $('#findSeat').onclick=()=>{
       const dialog=document.createElement('dialog')
@@ -324,7 +333,9 @@ const Classroom = (() => {
       input.oninput=()=>{
         const q=input.value.trim()
         results.replaceChildren()
+        let slots
         desks.forEach((p,i)=>{
+          if(i%capacity===0) slots=SeatPlan.ordered(plan,i)
           if(!p.name.includes(q) && !keys(p).includes(letters(q))) return
           const slot=slots[i%capacity],button=document.createElement('button')
           button.textContent=p.name+' · '+(desks.length>capacity?Math.floor(i/capacity)+1+'页 ':'')+(slot.row+1)+'排'+(slot.col+1)+'列'
@@ -366,7 +377,21 @@ const Classroom = (() => {
         swap(first,j)
       }
     })
-    SeatPlan.enableDrag(root.querySelector('.seats'),swap)
+    function drop(a,target) {
+      if(target.dataset.swap!==undefined) return swap(a,+target.dataset.swap)
+      const index=desks.indexOf(people[a])-start
+      if(index<0 || index>=capacity) return arrange(a,'请在同一页内搬桌')
+      const next=SeatPlan.move(plan,start,index,+target.dataset.floor,desks.length<=capacity)
+      if(!next) return
+      if(!saveClass({...data,seatPlan:next})) return arrange(null,'搬桌未保存，请检查本机存储空间')
+      swapHistory.push({plan:data.seatPlan,start})
+      data.seatPlan=next
+      arrange(null,esc(people[a].name)+' 搬到了第 '+target.dataset.row+' 排 '+target.dataset.column+' 列')
+    }
+    root.querySelectorAll('[data-floor]').forEach(b=>{
+      b.onclick=()=>first===null?arrange(null,'先点一位同学，再点虚线处搬桌'):drop(first,b)
+    })
+    SeatPlan.enableDrag(root.querySelector('.seats'),drop)
     root.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{
       campus.applyTheme(+b.dataset.style,message=>arrange(first,message))
     })
@@ -378,7 +403,7 @@ const Classroom = (() => {
     const y=fromFront?33+11.25*depth+.72*depth**2:39+10*depth+.69*depth**2
     return `data-row="${row+1}" data-column="${col+1}" style="--x:${x}%;--y:${y}%;--depth:${depth};--wait:-${(row*3.29+col*1.77)%14}s;--dw:${width};--dh:${height}"`
   }
-  function seating(list) {
+  function seating(list,slots) {
     return list.map(p=>{
       const index=people.indexOf(p)
       const place=p===teacher?'lectern':p===principal?'visitor':'pupil'
@@ -398,17 +423,20 @@ const Classroom = (() => {
         ${mode===2 && queue.indexOf(p)>=0 && queue.indexOf(p)<done?'<b class="delivered">✓</b>':''}</button>`
     }).join('')
   }
-  function room(board) {
+  function room(board,editing=false) {
     const pages=Math.ceil(desks.length/capacity)
     const staff=fromFront && !free()?[]:[teacher,principal].filter(Boolean)
     const seated=desks.slice(start,start+capacity)
-    const vacant=SeatPlan.valid(data.seatPlan)?slots.slice(seated.length).map(slot=>
-      `<div aria-hidden="true" class="seat vacant" ${seatPosition(slot)}><div class="deskTop"></div></div>`).join(''):''
+    const slots=SeatPlan.ordered(plan,start)
+    const occupied=new Set(slots.slice(0,seated.length).map(slot=>slot.cell))
+    const floor=editing && desks.length?SeatPlan.positions(plan,pages===1)
+      .filter(slot=>!occupied.has(slot.cell)).map(slot=>
+        `<button class="seat floorSpot" data-floor="${slot.cell}" aria-label="搬到第${slot.row+1}排第${slot.col+1}列" ${seatPosition(slot)}>＋</button>`).join(''):''
     return `<div class="room lesson ${fromFront?'fromFront':'fromBack'} ${expanded?'expanded':''}">
       ${Campus.decor(data)}
       <div class="chalk"><strong>${board}</strong><div class="classPrompt"></div></div>
       ${pages>1 ? `<div class="turn"><button id="prev" aria-label="上一页">‹</button>${1+start/capacity} / ${pages}<button id="next" aria-label="下一页">›</button></div>`:''}
-      <div class="seats">${seating(seated.concat(staff))}${vacant}</div>
+      <div class="seats">${seating(seated.concat(staff),slots)}${floor}</div>
       ${!teacher && !fromFront?'<div class="seat lectern emptyDesk"><div class="deskTop"></div><span>讲台</span></div>':''}
     </div>`
   }

@@ -236,16 +236,22 @@ body[data-page=classroom]:has(#classroom .lesson.expanded) header {display:none}
 
 /* Seating editor and pointer sorting */
 #classroom:has(.lesson) #editPlan {position:absolute;top:2cqh;right:1.4%;background:#227c69;color:white}
-.lesson .seat:is(.pupil,.vacant) {
+.lesson .seat:is(.pupil,.floorSpot) {
   width:calc((4.25 + var(--depth)*.85)*var(--dw)*1cqw);
   height:calc((9.4 + var(--depth)*1.32)*var(--dh)*1cqh);
   font-size:clamp(10px,calc((1.65 + var(--depth)*.12)*var(--unit-room)*min(var(--dw),var(--dh))),22px)
 }
-.fromFront .seat:is(.pupil,.vacant) {
+.fromFront .seat:is(.pupil,.floorSpot) {
   width:calc((4.85 + var(--depth)*.83)*var(--dw)*1cqw);
   height:calc((11 + var(--depth)*1.25)*var(--dh)*1cqh)
 }
-.lesson .seat.vacant {pointer-events:none;opacity:.78}
+.room.lesson .seat.floorSpot:before {display:none}
+.room.lesson .seat.floorSpot {
+  display:grid;place-items:center;padding:0;color:#145e4c;font-weight:bold;
+  border:2px dashed #276953;border-radius:12%;background:#fffadd85!important
+}
+.room.lesson .seat.floorSpot:is(:hover,:focus-visible,.dropSeat) {background:#caffdeed!important}
+.planRow button.floor[aria-pressed=true] {background:#fff9eb;border:1px dashed #4c8b76;box-shadow:none}
 .room.lesson .pupil:is(:hover,:focus-visible,.focusSeat,.dropSeat) span {
   max-width:none;font-size:max(13px,1em);padding-inline:.4em
 }
