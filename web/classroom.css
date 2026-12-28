@@ -397,3 +397,7 @@ body.still .photo .confetti {display:none}
 .aisleWalker .stride {animation:showStep .76s var(--offset,0s) ease-in-out infinite}
 .aisleWalker .shoulder {animation:showArm .76s var(--offset,0s) ease-in-out infinite}
 .aisleWalker .schoolBody {animation:runBounce .38s ease-in-out infinite}
+.lesson .pupilNote,.aisleWalker b {position:absolute;left:50%;translate:-50% 0;bottom:92%;padding:.22em .55em;white-space:nowrap;background:#fff9d8;color:#175846;border-radius:.7em;box-shadow:0 2px 5px #54231144}
+.lesson .pupil:is(.asking,.napping) {z-index:2}
+.lesson .napping svg {rotate:9deg;translate:0 9%}
+.aisleWalker b {bottom:19%;font-size:clamp(8px,1.1cqw,15px);border-radius:.2em;border-left:3px solid #207062}

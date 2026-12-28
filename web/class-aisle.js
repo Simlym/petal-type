@@ -34,5 +34,38 @@ const ClassAisle=(()=>{
     animation.onfinish=stop
     return stop
   }
-  return {path,walk}
+  function idle(room,route,people,kind) {
+    const pupils=[...room.querySelectorAll('.pupil')].filter(b=>people[b.dataset.index].role==='同学')
+    if(!pupils.length) return
+    if(kind==='duty' && route.length>1) {
+      const nearest=beside(pupils,route.at(-1))
+      return walk(room,route.reverse(),nearest,people[nearest.dataset.index],true)
+    }
+    const seat=pupils[Math.floor(Math.random()*pupils.length)]
+    const old=seat.querySelector('svg')
+    const nap=kind==='nap'
+    const note=document.createElement('strong')
+    note.className='pupilNote'
+    note.textContent=nap?'Z z …':'我来！'
+    seat.append(note)
+    seat.classList.add(nap?'napping':'asking')
+    if(!nap) {
+      old.outerHTML=Characters.draw(people[seat.dataset.index],false,'desk')
+      seat.dataset.motion='wave'
+    }
+    return ()=>{
+      note.remove()
+      seat.classList.remove('napping','asking')
+      if(!nap) {
+        seat.querySelector('svg').replaceWith(old)
+        delete seat.dataset.motion
+      }
+    }
+  }
+  function beside(seats,point) {
+    const distance=seat=>Math.hypot(parseFloat(seat.style.getPropertyValue('--x'))-parseFloat(point.left),
+      parseFloat(seat.style.getPropertyValue('--y'))-parseFloat(point.top))
+    return seats.reduce((a,b)=>distance(a)<distance(b)?a:b)
+  }
+  return {path,walk,idle,beside}
 })()

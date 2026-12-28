@@ -143,9 +143,12 @@ const Classroom = (() => {
     })
   }
   const timer=Playground.clock()
-  let patrolTimer,stopWalk
+  let patrolTimer,stopWalk,pupilTimer,stopPupil
   function stopPatrol() {
     clearTimeout(patrolTimer)
+    clearTimeout(pupilTimer)
+    stopPupil?.()
+    stopPupil=null
     stopWalk?.()
     stopWalk=null
   }
@@ -592,7 +595,23 @@ const Classroom = (() => {
   function patrol() {
     stopPatrol()
     const room=root.querySelector('.lesson')
-    if(!room || !free() || chosen || typed || responding || !teacher) return
+    if(!room || !free() || chosen || typed || responding) return
+    let turn=0
+    function activity() {
+      if(!room.isConnected) return
+      if(!document.hidden && !document.querySelector('dialog[open]') && !room.querySelector('.aisleWalker')) {
+        const kind=['wave','nap','duty'][turn++%3]
+        stopPupil=ClassAisle.idle(room,ClassAisle.path(plan,project),people,kind)
+      }
+      pupilTimer=setTimeout(()=>{
+        stopPupil?.()
+        stopPupil=null
+        pupilTimer=setTimeout(activity,8500)
+      },room.querySelector(".aisleWalker")?13500:5200)
+    }
+    if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      pupilTimer=setTimeout(activity,8000)
+    if(!teacher) return
     const route=ClassAisle.path(plan,project)
     if(!route.length || !state.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const button=document.createElement('button')
@@ -600,7 +619,10 @@ const Classroom = (() => {
     button.textContent='老师巡视'
     room.append(button)
     const tour=()=>{
-      stopPatrol()
+      clearTimeout(patrolTimer)
+      stopWalk?.()
+      stopPupil?.()
+      stopPupil=null
       if(!room.isConnected || document.hidden || document.querySelector('dialog[open]')) return
       const source=room.querySelector('.lectern')
       stopWalk=ClassAisle.walk(room,ClassAisle.path(plan,project),source,teacher)
