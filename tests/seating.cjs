@@ -63,6 +63,16 @@ async function check(browser){
   assert.equal(await count('.pupil'),45)
   assert.equal(await count('[data-floor]'),3)
   assert.equal(await count('.vacant'),0)
+  await click('[data-swap="0"]')
+  await click('#quickSeat')
+  await click('#lockDesk')
+  assert.equal(await count('.lockedDesk'),1)
+  await click('#quickSeat')
+  await click('#shuffleDesks')
+  const shuffled=(await saved()).people
+  assert.equal(shuffled[0].deskRank,0)
+  assert.ok(shuffled.filter(p=>p.role==="同学").some((p,i)=>p.deskRank!==i))
+  await click('#undoSeat')
   const original=(await saved()).people
   const moved='.pupil[data-row="6"][data-column="8"]'
   await page.dragAndDrop('[data-swap="0"]','[data-floor="47"]')
@@ -73,6 +83,10 @@ async function check(browser){
   assert.equal(await count('[data-floor="47"]'),1)
   await page.tap('[data-swap="0"]')
   await page.tap('[data-floor="47"]')
+  await click('#quickSeat')
+  await click('#packDesks')
+  assert.equal(await count('[data-floor="47"]'),1)
+  await click('#undoSeat')
   await click('#seatDone')
   assert.equal(await count('[data-floor],.vacant'),0)
   await page.reload()

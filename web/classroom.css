@@ -378,3 +378,14 @@ body[data-page=classroom]:has(#classroom .lesson.expanded) header {display:none}
 body.still .photo .confetti {display:none}
 #classroom #saveGroup {background:#176a58;color:#fff;border:2px solid #f5d18a;box-shadow:0 3px #124b40}
 #saveGroup:disabled {opacity:.6}
+
+#seatOptions {width:min(360px,92vw);text-align:center;padding:1.4em}
+#seatOptions h2 {margin:0;color:#286957}
+#seatOptions button {display:block;margin:.5em auto;width:100%;padding:.6em;background:#fff0d1;border-radius:.7em}
+#seatOptions button:hover {background:#c7fff0}
+#seatOptions button:disabled {opacity:.55}
+#seatOptions #shuffleDesks {background:#227c69;color:white}
+#seatOptions p,#seatOptions small {font-size:.88em;color:#76583d}
+#seatOptions form {margin-top:1em}
+.lesson .lockedDesk span:after {content:'🔒';position:absolute;right:0;bottom:105%;background:#fff6d6;border-radius:50%}
+.room.lesson .lockedDesk span {overflow:visible}

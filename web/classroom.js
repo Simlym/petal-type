@@ -299,7 +299,7 @@ const Classroom = (() => {
       '已选 '+esc(people[first].name)+(space?'，点虚线处搬桌或点同学换座':'，再选一个座位')
     root.innerHTML=`<div class="classTabs styles">
       <button id="campusHome">‹ 地图</button>
-      <div class="seatTools"><button id="findSeat">找同学</button><button id="undoSeat" ${swapHistory.length?"":"disabled"}>撤销换座</button></div>
+      <div class="seatTools"><button id="findSeat">找同学</button><button id="quickSeat">快捷排座</button><button id="undoSeat" ${swapHistory.length?"":"disabled"}>撤销</button></div>
       <button id="editPlan">编辑布局</button>
       <strong>🪙 ${data.life.coins}</strong>
       ${campus.themeList().map(({name,icon,cost,active,owned},i)=>`<button data-style="${i}" aria-pressed="${active}" ${!owned && cost>data.life.coins?'disabled':''}>${icon}${name}${owned?'':'<small>'+cost+' 币</small>'}</button>`).join('')}
@@ -327,6 +327,48 @@ const Classroom = (() => {
       swapHistory.pop()
       start=last.start
       arrange(null,'已撤销搬桌')
+    }
+    $('#quickSeat').onclick=()=>{
+      const dialog=document.createElement('dialog')
+      dialog.id='seatOptions'
+      dialog.setAttribute('aria-label','快捷排座')
+      const selected=first===null?null:people[first]
+      const movable=desks.filter(p=>!p.seatLocked)
+      dialog.innerHTML=`<h2>快捷排座</h2>
+        <p>全班 ${desks.length} 人 · 已锁定 ${desks.length-movable.length} 人</p>
+        <button id="lockDesk" ${selected?'':'disabled'}>${selected?(selected.seatLocked?'解锁 ':'锁定 ')+esc(selected.name):'先选一位同学再锁定'}</button>
+        <button id="shuffleDesks" ${movable.length<2?'disabled':''}>随机换座</button>
+        <button id="nameOrder">按名单顺序排座</button>
+        <p>锁定的同学不参与以上两种排座，仍可手动换座。</p>
+        <button id="packDesks">空地集中到最后</button>
+        <small>保留同学顺序，重新摆放所有课桌。</small>
+        <form method="dialog"><button>返回</button></form>`
+      root.append(dialog)
+      dialog.onclose=()=>dialog.remove()
+      dialog.showModal()
+      $('#lockDesk').onclick=()=>{
+        selected.seatLocked=!selected.seatLocked
+        if(!saveClass(data)) {
+          selected.seatLocked=!selected.seatLocked
+          return arrange(null,'锁定状态未保存')
+        }
+        arrange(null,esc(selected.name)+(selected.seatLocked?' 已锁定':' 已解锁'))
+      }
+      function reorder(list) {
+        let i=0
+        saveOrder(desks.map(p=>p.seatLocked?p:list[i++]),'已重新排座，可撤销')
+      }
+      $('#shuffleDesks').onclick=()=>{
+        const list=shuffle([...movable])
+        if(list.every((p,i)=>p===movable[i])) list.push(list.shift())
+        reorder(list)
+      }
+      $('#nameOrder').onclick=()=>reorder(people.filter(p=>movable.includes(p)))
+      $('#packDesks').onclick=()=>{
+        const next={...plan,locations:{}}
+        if(desks.length<=capacity) next.grid=plan.grid.map(row=>row.map(()=>true))
+        saveLayout(next,'空地已集中到最后，可撤销')
+      }
     }
     $('#findSeat').onclick=()=>{
       const dialog=document.createElement('dialog')
@@ -377,6 +419,7 @@ const Classroom = (() => {
     root.querySelectorAll('.pupil').forEach(b=>{
       const j=+b.dataset.index
       b.dataset.swap=j
+      if(people[j].seatLocked) b.classList.add("lockedDesk")
       b.classList.toggle('focusSeat',first===j)
       b.onclick=()=>{
         if(first===null) return arrange(j)
@@ -389,10 +432,13 @@ const Classroom = (() => {
       if(index<0 || index>=capacity) return arrange(a,'请在同一页内搬桌')
       const next=SeatPlan.move(plan,start,index,+target.dataset.floor,desks.length<=capacity)
       if(!next) return
+      saveLayout(next,esc(people[a].name)+' 搬到了第 '+target.dataset.row+' 排 '+target.dataset.column+' 列')
+    }
+    function saveLayout(next,message) {
       if(!saveClass({...data,seatPlan:next})) return arrange(null,'搬桌未保存，请检查本机存储空间')
       swapHistory.push({plan:data.seatPlan,start})
       data.seatPlan=next
-      arrange(null,esc(people[a].name)+' 搬到了第 '+target.dataset.row+' 排 '+target.dataset.column+' 列')
+      arrange(null,message)
     }
     root.querySelectorAll('[data-floor]').forEach(b=>{
       b.onclick=()=>first===null?arrange(null,'先点一位同学，再点虚线处搬桌'):drop(first,b)
