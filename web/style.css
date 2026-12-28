@@ -120,7 +120,7 @@ dialog::backdrop {background:#29251961;backdrop-filter:blur(3px)}
 #dismiss {position:absolute;right:20px;top:20px;width:36px;height:36px}
 h2 {font-size:26px;margin-bottom:20px}
 p {line-height:1.8;color:#74624d}
-#saveError {position:fixed;bottom:0;background:white}
+#saveError {position:fixed;bottom:0;background:white;pointer-events:none}
 dialog:has(.settingsPanel) {width:min(510px,94vw);padding:22px 30px 26px}
 .settingsPanel h2 {margin-bottom:10px}
 .options label {display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;min-height:58px;cursor:pointer}

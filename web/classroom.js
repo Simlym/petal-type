@@ -80,6 +80,8 @@ const Classroom = (() => {
   let desks, teacher, principal, plan, capacity
   function updateSeats() {
     desks=people.filter(p=>p!==teacher && p!==principal)
+    const rank=p=>Number.isInteger(p.deskRank)?p.deskRank:Infinity
+    desks.sort((a,b)=>rank(a)-rank(b))
     plan=SeatPlan.valid(data.seatPlan)?data.seatPlan:SeatPlan.automatic(desks.length)
     capacity=SeatPlan.positions(plan).length
   }
@@ -316,7 +318,10 @@ const Classroom = (() => {
     $('#undoSeat').onclick=()=>{
       const last=swapHistory.at(-1)
       if(!last) return
-      if(!('plan' in last)) return swap(last.a,last.b,true)
+      if(last.order) {
+        start=last.start
+        return saveOrder(last.order,'已撤销换座',true)
+      }
       if(!saveClass({...data,seatPlan:last.plan})) return arrange(null,'撤销未保存')
       data.seatPlan=last.plan
       swapHistory.pop()
@@ -352,21 +357,22 @@ const Classroom = (() => {
       input.oninput()
       dialog.showModal()
     }
-    function swap(a,b,undo=false) {
-      if(a===b) return arrange()
-      const left=people[a],right=people[b]
-      ;[people[a],people[b]]=[right,left]
+    function saveOrder(order,message,undo=false) {
+      const previous=desks.map(p=>p.deskRank)
+      order.forEach((p,i)=>p.deskRank=i)
       if(!saveClass(data)) {
-        ;[people[a],people[b]]=[left,right]
+        desks.forEach((p,i)=>p.deskRank=previous[i])
         return arrange(null,'换座未保存，请检查本机存储空间')
       }
-      if(undo) {
-        swapHistory.pop()
-        start=pageOf(left)
-        return arrange(null,'已撤销 '+esc(left.name)+' 和 '+esc(right.name)+' 的换座')
-      }
-      swapHistory.push({a,b})
-      arrange(null,esc(left.name)+' 和 '+esc(right.name)+' 已换座')
+      if(undo) swapHistory.pop()
+      else swapHistory.push({order:desks,start})
+      arrange(null,message)
+    }
+    function swap(a,b) {
+      if(a===b) return arrange()
+      const left=people[a],right=people[b]
+      const order=desks.map(p=>p===left?right:p===right?left:p)
+      saveOrder(order,esc(left.name)+' 和 '+esc(right.name)+' 已换座')
     }
     root.querySelectorAll('.pupil').forEach(b=>{
       const j=+b.dataset.index
