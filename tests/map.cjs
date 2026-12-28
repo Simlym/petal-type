@@ -103,6 +103,8 @@ async function check(browser) {
     for(const id of group){
       if(id!==group[0]) await click('[data-scene="'+id+'"]')
       await page.waitForSelector(places[id])
+      assert.ok(await page.isHidden('body > header'),name+' '+id)
+      assert.equal((await page.locator('.classTabs').boundingBox()).y,0,name+' '+id)
       assert.equal(await page.textContent('#campusHome'),'‹ 地图')
       if(id!==0){
         const tabs=page.locator('.sceneTabs')
@@ -114,6 +116,7 @@ async function check(browser) {
       }
     }
     await click('#campusHome')
+    assert.ok(await page.isVisible('body > header'),name)
   }
   const name='星光<花园>&小镇'
   await click('#parentCenter')

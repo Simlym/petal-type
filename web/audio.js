@@ -33,6 +33,7 @@ window.PetalAudio = (() => {
   })
   // One call per event. Notes are [delay, semitones above C4, duration, gain, pitch bend].
   const cues = {
+    schoolBell: [[0,12,.75,.065],[.35,7,.95,.06]],
     // Leave room for the last keystroke before answering it.
     step: [[.085,12,.24,.059],[.155,16,.33,.048]],
     settle: [[0,7,.35,.055],[.16,4,.43,.05],[.32,0,.62,.048]],

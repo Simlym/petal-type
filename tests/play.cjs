@@ -97,14 +97,16 @@ async function check(browser) {
     }
   }
   assert.match(await text('#arcade-badges'), /9\s*\/\s*15/)
-  await click('[data-game="0"]')
   await click('#settings')
   assert.equal(await page.inputValue('select[name="theme"]'), 'auto')
   assert.equal(await page.inputValue('[name=loopMode]'), 'list')
   assert.equal(await page.inputValue('[name=musicVolume]'), '37')
   assert.equal(await page.inputValue('[name=effectsVolume]'), '65')
   await click('#ok')
+  await click('[data-game="0"]')
+  await click('#pause')
   assert(await page.isVisible('#continue'))
+  await click('#lobby')
   await nav('learn')
   assert.equal(await text('#total b'), '2')
 
@@ -139,6 +141,7 @@ async function check(browser) {
   await click('[data-song="0"]')
   await type('f')
   assert.equal(await text('#total b'), '1')
+  await click('#pick')
   await nav('learn')
   assert.equal(await text('#total b'), '2')
   await nav('song')

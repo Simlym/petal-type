@@ -99,6 +99,7 @@ async function check(browser) {
   assert.equal(ambiguous.module,'sky')
   assert.equal(ambiguous.target,null)
   assert.equal(ambiguous.correct,false)
+  await click('#lobby')
   await click('[data-page=learn]')
   const original=await read()
   await click('#profileButton')

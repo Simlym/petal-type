@@ -18,11 +18,10 @@ const Outings = (() => {
       queue:customers.length?orders.flatMap(order=>names(order.goods).map(item)):[],
       draw(i) {
         const {who,goods}=orders[Math.floor(i/2)]
-        return `<div class="awning"></div>
-          <div class="lifePerson">${Characters.draw(who,true)}</div>
-          <div class="shopSlip"><small>第 ${Math.floor(i/2)+1} 单　·　${esc(who.name)}</small>
+        return `<div class="customer"><div class="lifePerson">${Characters.draw(who,true)}</div></div>
+          <div class="shopSlip"><small>${esc(who.name)}　·　第 ${Math.floor(i/2)+1} 单</small>
             <strong>我想买${names(goods).join('和')}。</strong>
-            <div class="itemRow">${goods.map(([name,icon],j)=>`<div class="${j===i%2?'picked':j<i%2?'packed':''}"><span>${icon}</span>${name}</div>`).join('')}</div>
+            <div class="itemRow">${goods.map(([name,icon],j)=>`<div class="${j===i%2?'picked':j<i%2?'packed':''}"><span>${icon}</span>${name}<b>${j===i%2?"正在打包":j<i%2?"✓ 已装袋":"待打包"}</b></div>`).join('')}</div>
           </div>
           <div class="shopDesk"><b>${['','实习店员','小小店长','明星店长'][level()]}　·　已送出 ${log.sales} 单</b>
             <div class="paperBag"><span>${i%2?goods[0][1]:''}</span>花瓣小店</div></div>`
@@ -57,7 +56,7 @@ const Outings = (() => {
     return {
       queue:[...names(dishes),'谢谢您'].map(item),
       draw(i) {
-        return `<div class="lifePerson">${friend?Characters.draw(friend,true):'<img src="cat.svg" alt="花花">'}</div>
+        return `<div class="customer"><div class="lifePerson">${friend?Characters.draw(friend,true):'<img src="cat.svg" alt="花花">'}</div></div>
           <div class="lunchSlip"><small>${who} 的午餐</small>
           <strong>${i<4?'请给我一份'+dishes[i][0]+'。':'接过餐盘，和食堂阿姨说声谢谢吧！'}</strong>
           <div class="tray">${dishes.map(([name,icon],j)=>`<div class="${j===i?'serving':''}">

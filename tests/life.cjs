@@ -75,6 +75,7 @@ async function check(browser) {
   }
   const {drops,coins}=(await read()).life
   assert.equal(drops,9)
+  await click('#goLife')
   await openActivity(page,'garden')
   await click('[data-sow="0"]')
   await click('[data-seed="0"]')

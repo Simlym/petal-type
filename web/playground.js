@@ -74,16 +74,15 @@ const Playground = (() => {
     }
   }
 
-  function create(root) {
-    const menu=document.getElementById('playPause')
-    const levels=document.getElementById('playLevels')
-    let session, screen='', frozen=[], ticker
+  function fullscreen(root,selector) {
+    let screen=''
     function syncScreen() {
-      const button=root.querySelector('#playFull')
+      const button=root.querySelector(selector)
+      root.classList.toggle('playFocus',!!screen)
       if(!button) return
       button.setAttribute('aria-pressed',String(!!screen))
       button.textContent=screen==='focus'?'退出专注':screen?'退出全屏':'全屏'
-      root.classList.toggle('playFocus',!!screen)
+      button.toggleAttribute('data-focus',screen==='focus')
     }
     document.addEventListener('fullscreenchange',()=>{
       if(screen==='browser' && !document.fullscreenElement) {
@@ -115,6 +114,17 @@ const Playground = (() => {
       }
       syncScreen()
     }
+    function bind() {
+      root.querySelector(selector).onclick=toggle
+      syncScreen()
+    }
+    return {bind,restore,active:()=>!!screen}
+  }
+  function create(root) {
+    const menu=document.getElementById('playPause')
+    const levels=document.getElementById('playLevels')
+    const screen=fullscreen(root,'#playFull')
+    let session, frozen=[], ticker
     function pause(dialog=menu) {
       if(!session || menu.open || levels.open || (!session.active && dialog===menu)) return
       session.freeze(true)
@@ -137,7 +147,7 @@ const Playground = (() => {
       if(menu.open || levels.open) return true
       if(e.key!=='Escape' || e.isComposing) return false
       e.preventDefault()
-      if(screen) restore()
+      if(screen.active()) screen.restore()
       else pause()
       return true
     }
@@ -184,8 +194,7 @@ const Playground = (() => {
       sound.onclick=()=>{document.getElementById('sound').click();syncSound()}
       syncSound()
       if(session.active) root.querySelector('#playHold').onclick=()=>pause()
-      root.querySelector('#playFull').onclick=toggle
-      syncScreen()
+      screen.bind()
       levels.oncancel=menu.oncancel=e=>{e.preventDefault();resume()}
       menu.querySelector('#playResume').onclick=resume
       menu.querySelector('#playRestart').onclick=session.restart
@@ -198,10 +207,10 @@ const Playground = (() => {
       if(menu.open) menu.close()
       frozen=[]
       session=null
-      if(!keepScreen) restore()
+      if(!keepScreen) screen.restore()
       root.querySelector('#playTools')?.remove()
     }
     return {mount,leave,key,update}
   }
-  return {create,clock,round}
+  return {create,clock,round,fullscreen}
 })()

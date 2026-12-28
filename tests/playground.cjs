@@ -12,6 +12,7 @@ async function check(browser) {
   const text=s=>page.textContent(s)
   const esc=()=>page.keyboard.press('Escape')
   const fits=async()=>{
+    assert.ok(await page.isHidden('body > header'))
     assert.ok(await page.evaluate(()=>{
       const bar=document.querySelector('.campusBar')
       const scene=document.querySelector('.lifeScene,.field,.fairChoices')

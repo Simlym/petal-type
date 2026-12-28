@@ -407,9 +407,8 @@ body:not(.still) .living .view0 #resident[data-motion=run]{transition:none}
 .living .roomTabs :is([data-room="3"],[data-room="7"]) i{background-position:100% 100%}
 .living .roomTabs button:hover,.living .roomNote button:hover,#classroom:has(> .living) .lifeBar button:hover{filter:brightness(1.06);outline:2px solid #f6ba54}
 .viewControls{display:none}
-body[data-page=classroom]:has(.living.viewing) > header,#classroom:has(.living.viewing) .lifeBar,
+#classroom:has(.living.viewing) .lifeBar,
 .living.viewing :is(.roomTabs,.sceneChip,.roomMessage),.living.viewing .roomNote > :not(#roomView){display:none}
-#classroom:has(.living.viewing){height:100dvh}
 .living.viewing .roomPage{grid-template-rows:100dvh}
 .living.viewing .myRoom{width:min(100vw,150dvh);border:0;border-radius:0;box-shadow:0 0 40px #2e160e80}
 .living.viewing .roomNote,.living.viewing .viewControls{position:absolute;z-index:3;display:flex;align-items:center;gap:.6em;

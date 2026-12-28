@@ -22,12 +22,30 @@ const ClassGrowth=(()=>{
     const panel=document.createElement('dialog')
     panel.id='growthBoard'
     panel.setAttribute('aria-label','班级荣誉墙')
-    panel.innerHTML=`<h2>班级荣誉墙</h2>
-      <strong>Lv.${rank} · ${levels[rank-1][1]} · ${total} 成长值</strong>
-      <progress max="${next?.[0]||200}" value="${total}"></progress>
-      <p>${next?'再得 '+(next[0]-total)+' 点，解锁'+next[3]:'全班已集齐六项荣誉！'}</p>
-      <ol>${levels.map(([n,name,icon,item])=>`<li class="${total>=n?'earned':''}"><span>${icon} ${name}</span><small>${item}</small><b>${total>=n?'✓':n+' 点'}</b></li>`).join('')}</ol>
-      <p>每次点名、收发或批改一本作业 +1<br>完成一次课堂小事件额外 +3</p>
+    const records=ClassEvents.tasks.map(task=>{
+      const score=ClassEvents.recordFor(log,task.id)
+      return score?`<li><span>${task.icon} ${task.name}</span><small>${score.bestLetters} 字母</small><b>${score.best.toFixed(1)} 秒</b></li>`:''
+    }).join('')
+    panel.innerHTML=`<div class="growthHero">
+        <h2>班级荣誉墙</h2>
+        <strong><b>Lv.${rank}</b> ${levels[rank-1][1]}</strong>
+        <div class="growthMeter"><progress aria-label="成长值" max="${Math.max(total,next?.[0]||200)}" value="${total}"></progress>
+          <span>${total} 成长值</span></div>
+        <p>${next?'再得 <b>'+(next[0]-total)+'</b> 点，解锁「'+next[3]+'」':'全班已集齐六项荣誉！'}</p>
+      </div>
+      <div class="growthSwitch">
+        <label><input type="radio" name="growthView" checked>班级荣誉 · ${rank}/${levels.length}</label>
+        ${records?'<label><input type="radio" name="growthView" id="showBests">挑战最佳纪录</label>':''}
+      </div>
+      <div class="growthPages" tabindex="0">
+        <div class="growthAwards">
+          <ol>${levels.map(([n,name,icon,item])=>`<li class="${total>=n?'earned':''}">
+            <span aria-hidden="true">${icon}</span><strong>${name}</strong><small>${item}</small>
+            ${total>=n?'<b aria-label="已获得">✓</b>':'<b>'+n+' 点</b>'}</li>`).join('')}</ol>
+          <p>点名一次、收发或批改一本作业 <b>+1</b><br>完成课堂小事件额外 <b>+3</b></p>
+        </div>
+        ${records?`<ol class="growthBests">${records}</ol>`:''}
+      </div>
       <form method="dialog"><button>回教室</button></form>`
     root.append(panel)
     panel.onclose=()=>panel.remove()

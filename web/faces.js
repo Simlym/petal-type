@@ -125,6 +125,7 @@ const Faces = (()=>{
       ${eyes===1||eyes===5?'':`<g class="schoolLids" opacity="0">${eyes===2?closed:pair(closed)}</g>`}
       ${eyes===2?'<g transform="translate(100 0) scale(-1 1)">'+closed+'</g>':''}
       <path d="M49 58Q50 59 51 58" stroke="#e89c80" fill="none"/>
+      <path class="restingMouth" display="none" d="M46 64Q50 66 54 64" fill="none" stroke-width="1.6"/>
       <g class="schoolMouth">${mouths[smile]}
         ${smile===1||smile===5?`<g class="schoolSpeech" opacity="0">${mouths[0]}</g>`:''}
       </g>

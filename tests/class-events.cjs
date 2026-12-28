@@ -17,36 +17,101 @@ async function check(browser) {
   const log=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petalType.classroom.v1')).life)
   await page.clock.install()
   await click('#classEvent')
-  await click('[value=skip]')
+  await click('[data-action="1"]')
   assert.equal(await page.locator('#eventStatus').count(),0)
-  for(let round=0;round<4;round++) {
-    await click('#classEvent')
-    await click(round?'[value=practice]':'[value=timed]')
+  const games=['nap','wave','missing','cat','plane','duty','check','party','riddle','nap']
+  for(const [i,id] of games.entries()) {
+    await click('#eventAlbum')
+    await click('[data-game="'+id+'"]')
+    await click('[data-action="0"]')
     await page.waitForSelector('#eventStatus')
-    if(!round) {
+    if(['cat','duty','riddle'].includes(id)) await click('.pupil')
+    if(id==='missing') {
+      await page.clock.fastForward(2300)
+      assert.equal(await page.locator('.pupil.gone').count(),1)
+    }
+    if(!i) {
       await page.clock.fastForward(61000)
       assert.match(await page.textContent('#eventStatus'),/时间到/)
     }
     await page.keyboard.type('xiaoyu')
-    await page.waitForSelector('#classEvent')
-    assert.equal((await log()).classBonus.count,Math.min(3,round+1))
+    await page.clock.fastForward(1200)
+    await page.waitForSelector('.classCard dl')
+    assert.equal((await log()).classBonus.count,Math.min(3,i+1))
+    assert.ok((await log()).classRecords[id].best>0)
+    if(i===9) assert.equal(await page.locator('.newBest').count(),1)
+    await click('[data-action="1"]')
   }
   await click('#classEvent')
-  await click('[value=timed]')
-  await page.waitForSelector('#eventStatus')
+  await click('[data-action="0"]')
   await page.keyboard.press('Escape')
-  await click("#classGrowth")
-  assert.equal((await log()).classGrowth,16)
-  assert.equal(await page.locator("#growthBoard .earned").count(),2)
-  await click("#growthBoard button")
+  await click('#classGrowth')
+  assert.equal((await log()).classGrowth,40)
+  assert.equal(await page.locator('#growthBoard .earned').count(),3)
+  await click('#growthBoard button')
+  await click('#schoolDay')
+  await page.keyboard.type('xiaoyu')
+  await page.clock.fastForward(1200)
+  await click('#backClass')
+  await click('#schoolDay')
+  await click('#nextStage')
+  if(await page.locator('.classCard').count()) await click('[data-action="1"]')
+  await page.keyboard.type('xiaoyu')
+  await page.clock.fastForward(1200)
+  await click('#nextStage')
+  if(await page.locator('.classCard').count()) await click('[data-action="1"]')
+  await page.waitForSelector('.gradePage')
+  assert.match(await page.textContent('.gradeCourse'),/小老师/)
+  for(let i=0;i<3;i++) {
+    await page.keyboard.press('j')
+    if((await page.textContent('.gradeTools')).includes('再看看')) {
+      await page.keyboard.press('f')
+      await page.keyboard.type(await page.textContent('.gradeTools .spelling'))
+    }
+  }
+  await page.waitForSelector('.gradePage.ready')
+  await page.keyboard.press('Enter')
+  await click('.gradeYes')
+  await page.waitForSelector('.classCard')
+  assert.match(await page.textContent('.classCard'),/下课啦/)
+  assert.equal((await log()).classRun,undefined)
+  await click('[data-action="0"]')
   await click('#campusHome')
   await click('#parentCenter')
   await click('#toggleEvents')
   await page.reload()
   await click('.school[data-trip]')
   assert.equal(await page.locator('#classEvent').count(),0)
+  // Repeat with three seats to exercise transitions within a timed round.
+  await page.evaluate(()=>{
+    const name='petalType.classroom.v1'
+    const d=JSON.parse(localStorage.getItem(name))
+    d.life.noEvents=false
+    d.people.push(...['小花','小明'].map((name,i)=>({name,py:i?'xiao ming':'xiao hua',role:'同学',gender:'女',lit:false})))
+    localStorage.setItem(name,JSON.stringify(d))
+  })
+  await page.reload()
+  await click('.school[data-trip]')
+  for(const id of ['check','plane','cat','missing']) {
+    await click('#eventAlbum')
+    await click('[data-game="'+id+'"]')
+    await click('[data-action="0"]')
+    for(let j=0;j<3;j++) {
+      if(id==='cat') await click('.pupil:has(.eventToken)')
+      const name=await page.textContent('.focusSeat span')
+      if(id==='missing') {
+        await page.clock.fastForward(2300)
+        assert.equal(await page.textContent('.gone span'),'')
+        assert.equal(await page.getAttribute('.gone','title'),null)
+      }
+      await page.keyboard.type({'小明':'xiaoming','小花':'xiaohua','小雨':'xiaoyu'}[name])
+      await page.clock.fastForward(1200)
+    }
+    await page.waitForSelector('.classCard dl')
+    await click('[data-action="1"]')
+  }
   assert.deepEqual(errors,[])
-  console.log('Passed small class, timeout, practice, reward cap, exit and parental setting.')
+  console.log('Passed nine challenges, classroom stages, timeout, record, reward cap, exit and parental setting.')
 }
 ;(async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})

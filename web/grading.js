@@ -22,7 +22,7 @@ const Grading = (() => {
     select.value=mathGrade
     select.onchange=()=>restart(Number(select.value))
   }
-  function open({root,pupils,shuffle,esc,letters,segmented,life,finish,mathGrade,restart,manage}) {
+  function open({root,pupils,shuffle,esc,letters,segmented,life,finish,mathGrade,restart,manage,guided}) {
     root.insertAdjacentHTML('beforeend','<div class="gradeCourse"></div><div class="gradeDesk"></div><div class="classPrompt gradeTools"></div>')
     const desk=root.querySelector('.gradeDesk'), tools=root.querySelector('.gradeTools')
     if(!pupils.length) {
@@ -31,7 +31,8 @@ const Grading = (() => {
       tools.firstChild.onclick=manage
       return null
     }
-    drawCourse(root.querySelector('.gradeCourse'),mathGrade,restart)
+    if(guided) root.querySelector('.gradeCourse').textContent='小老师 · 批改一本作业'
+    else drawCourse(root.querySelector('.gradeCourse'),mathGrade,restart)
     const subject=mathGrade?'math':School.subject()
     const zh=subject==='zh'
     const title={zh:'语文',en:'英语',math:'数学'}[subject]
@@ -137,7 +138,7 @@ const Grading = (() => {
       desk.querySelector('.gradeStudent').classList.add('happy')
       desk.querySelector('aside:last-child b').textContent='已批改 · '+(book+1)+' / '+pupils.length
       desk.querySelector('aside:first-child').textContent=last()?'全部批完啦！':'待批改 · '+(pupils.length-book-1)
-      tools.innerHTML=`<div role="status">${last()?'本轮订正了 '+corrected+' 题！ ':''}${reward}</div><button class="gradeYes">${last()?'再来一轮':'下一本 ↵'}</button>`
+      tools.innerHTML=`<div role="status">${last()?'本轮订正了 '+corrected+' 题！ ':''}${reward}</div><button class="gradeYes">${last()?(guided?'下课啦':'再来一轮'):'下一本 ↵'}</button>`
       tools.querySelector('button').onclick=()=>{if(last()) return restart(mathGrade); book++; turn()}
     }
     function key(e) {

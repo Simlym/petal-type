@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
+ <defs>
+  <linearGradient id="gold"><stop stop-color="#ffb12f"/><stop offset=".3" stop-color="#fff09a"/><stop offset=".7" stop-color="#ffcb42"/><stop offset="1" stop-color="#ef8e1e"/></linearGradient>
+  <path id="spark" d="M0-9 Q1-1 7 0 Q1 1 0 9 Q-1 1-7 0 Q-1-1 0-9"/>
+ </defs>
+ <circle cx="80" cy="56" r="50" fill="#ffffff" opacity=".08"/>
+ <g fill="#ffdf82"><use href="#spark" x="21" y="29"/><use href="#spark" x="135" y="12"/><use href="#spark" x="123" y="80"/>
+ <circle cx="37" cy="78" r="3"/><circle cx="144" cy="52" r="2"/><circle cx="48" cy="9" r="2"/></g>
+ <g transform="rotate(9 80 55)" stroke-linejoin="round">
+  <path d="M55 28H36Q36 55 62 56M105 28H124Q124 55 98 56" fill="none" stroke="#ffca50" stroke-width="6"/>
+  <path d="M74 62H86L87 77 99 83H61L73 77Z" fill="url(#gold)"/>
+  <path d="M49 20H111Q109 68 80 68T49 20" fill="url(#gold)"/>
+  <rect x="46" y="16" width="68" height="8" rx="4" fill="#ffe583"/>
+  <path d="M80 29L84 37 94 38 87 45 89 55 80 50 71 55 73 45 66 38 76 37Z" fill="#ed8621" stroke="#fff2ac" stroke-width="2"/>
+  <rect x="57" y="82" width="46" height="13" rx="4" fill="#9d5136" stroke="#723f30" stroke-width="2"/>
+  <rect x="69" y="85" width="22" height="6" rx="2" fill="#ffdd71"/>
+ </g>
+</svg>

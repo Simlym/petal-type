@@ -1,6 +1,5 @@
 /* Keep the scene under the controls. Reserve the bottom row for variable-length
    answers so that names, the relay distance and the guessing buttons never overlap. */
-body[data-page=classroom]:has(#playTools) > header{display:none}
 #classroom:has(#playTools){
   display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;
   background:linear-gradient(#f78a61,#df643f);isolation:isolate;

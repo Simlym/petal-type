@@ -14,6 +14,9 @@ async function check(browser) {
     if(selector) await click(selector)
     const stage=page.locator(scene)
     await stage.waitFor()
+    const game=['class','grading','photo','gate','dialogue','mail','words','story','detective','pets','review','lunch','shop','closet','fashion','song','studio'].includes(name) || name.endsWith('-game')
+    assert.equal(await page.isHidden('body > header'),game,name)
+    if(game) assert.equal(await page.locator('main').evaluate(el=>el.getBoundingClientRect().top),0,name)
     for(const [width,height] of [[900,650],[2560,1080],[1920,1080]]) {
       await page.setViewportSize({width,height})
       const panel=['.gardenSide','.campusMap','.district'].indexOf(scene)

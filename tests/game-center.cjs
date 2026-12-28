@@ -42,9 +42,8 @@ async function check(browser) {
     for (const [width,height] of [[900,610],[2560,1080],[1366,768]]) {
       await page.setViewportSize({width,height})
       const bounds=await surface.boundingBox()
-      const header=await page.locator('header').boundingBox()
-      const available=height-header.height
-      assert.ok(bounds.width>=width*.98 && bounds.height>=available*(art==='rally' ? .73 : .98),
+      assert.ok(await page.isHidden('body > header'))
+      assert.ok(bounds.width>=width*.98 && bounds.height>=height*(art==='rally' ? .73 : .98),
         art+' should fill the game area at '+width)
       assert.ok(await page.locator('#pause,#lobby,.falling,.pad,.postcard,.kart,.bug-tag,#race-keys b,#speech').evaluateAll(nodes=>
         nodes.every(el=>{
@@ -55,6 +54,7 @@ async function check(browser) {
     await page.locator('.play-world').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
     await capture(art)
     await page.click('#lobby')
+    assert.ok(await page.isVisible('body > header'))
   }
   await page.click('#backDistrict')
   await page.waitForSelector('.mapBar[data-scene=district]')

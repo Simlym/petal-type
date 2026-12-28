@@ -1,4 +1,4 @@
-/* Let each activity own the area below the site navigation. */
+/* Let each activity own the entire window. */
 body[data-page=arcade] main:has(#arcade:not([hidden]) .play-world) {
   --hud:clamp(58px,9vh,90px);
   position:relative;width:100%;height:calc(100dvh - var(--header));padding:0

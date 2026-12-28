@@ -1,3 +1,12 @@
+/* Keep the same viewport across activity tabs, including chapter and option pickers. */
+body[data-page=classroom]:has(#classroom > :is(.lesson,.photo,.gradeDesk,.showRoom,.living.viewing)),
+body[data-page=classroom]:has(#classroom > .campusBar > .sceneTabs,.houseLetter[open] .classPrompt),
+body[data-page=arcade]:has(#arcade > :is(.play-world,.story-field)),
+body:is([data-page=water],[data-page=song],[data-page=studio]) {
+  --header:0px;
+  > header {display:none}
+}
+
 body:is([data-page=classroom],[data-page=musicRoom],[data-page=library],[data-page=studio],[data-page=song],[data-page=arcade]) header .bar {
   width:100%;
   padding-inline:clamp(10px,1.5vw,36px);

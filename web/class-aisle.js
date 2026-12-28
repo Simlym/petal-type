@@ -43,24 +43,17 @@ const ClassAisle=(()=>{
       return walk(room,route.reverse(),nearest,people[nearest.dataset.index],true)
     }
     const seat=pupils[Math.floor(Math.random()*pupils.length)]
-    const old=seat.querySelector('svg')
     const nap=kind==='nap'
     const note=document.createElement('strong')
     note.className='pupilNote'
     note.textContent=nap?'Z z …':'我来！'
     seat.append(note)
     seat.classList.add(nap?'napping':'asking')
-    if(!nap) {
-      old.outerHTML=Characters.draw(people[seat.dataset.index],false,'desk')
-      seat.dataset.motion='wave'
-    }
+    if(!nap && room.classList.contains('fromFront')) seat.dataset.motion='wave'
     return ()=>{
       note.remove()
       seat.classList.remove('napping','asking')
-      if(!nap) {
-        seat.querySelector('svg').replaceWith(old)
-        delete seat.dataset.motion
-      }
+      if(!nap) delete seat.dataset.motion
     }
   }
   function beside(seats,point) {
