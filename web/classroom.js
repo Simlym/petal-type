@@ -143,7 +143,14 @@ const Classroom = (() => {
     })
   }
   const timer=Playground.clock()
+  let patrolTimer,stopWalk
+  function stopPatrol() {
+    clearTimeout(patrolTimer)
+    stopWalk?.()
+    stopWalk=null
+  }
   function leave(keepScreen=false) {
+    stopPatrol()
     playground.leave(keepScreen===true)
     score=null
     campus?.stopPet()
@@ -448,11 +455,16 @@ const Classroom = (() => {
       campus.applyTheme(+b.dataset.style,message=>arrange(first,message))
     })
   }
-  function seatPosition(slot) {
-    const {row,col,offset,width,height}=slot
+  function project(slot) {
+    const {offset}=slot
     const depth=fromFront?4-slot.depth:slot.depth
     const x=fromFront?49-offset*(5.3+depth*.91):52+offset*(4.52+depth*.9)
     const y=fromFront?33+11.25*depth+.72*depth**2:39+10*depth+.69*depth**2
+    return {x,y,depth}
+  }
+  function seatPosition(slot) {
+    const {row,col,width,height}=slot
+    const {x,y,depth}=project(slot)
     return `data-row="${row+1}" data-column="${col+1}" style="--x:${x}%;--y:${y}%;--depth:${depth};--wait:-${(row*3.29+col*1.77)%14}s;--dw:${width};--dh:${height}"`
   }
   function seating(list,slots) {
@@ -577,7 +589,28 @@ const Classroom = (() => {
     try { return await FashionShow.capture(stage,'art/field.png') }
     finally { stage.remove() }
   }
+  function patrol() {
+    stopPatrol()
+    const room=root.querySelector('.lesson')
+    if(!room || !free() || chosen || typed || responding || !teacher) return
+    const route=ClassAisle.path(plan,project)
+    if(!route.length || !state.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const button=document.createElement('button')
+    button.id='patrol'
+    button.textContent='老师巡视'
+    room.append(button)
+    const tour=()=>{
+      stopPatrol()
+      if(!room.isConnected || document.hidden || document.querySelector('dialog[open]')) return
+      const source=room.querySelector('.lectern')
+      stopWalk=ClassAisle.walk(room,ClassAisle.path(plan,project),source,teacher)
+      patrolTimer=setTimeout(tour,45000)
+    }
+    button.onclick=tour
+    patrolTimer=setTimeout(tour,18000)
+  }
   function draw() {
+    stopPatrol()
     if(mode>=6) {
       life.draw(done,prompt,score?.summary)
       if(onField(mode)) setupPlay()
@@ -631,6 +664,10 @@ const Classroom = (() => {
     } else prompt()
   }
   function prompt(message='') {
+    if(free()) {
+      root.querySelector('#patrol')?.remove()
+      patrol()
+    }
     const exact = free() && !chosen && typed ? matches().filter(p=>keys(p)===typed) : []
     const p = target() || (typed && matches()[0])
     const show = !recalling() || peek

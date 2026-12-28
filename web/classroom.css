@@ -389,3 +389,11 @@ body.still .photo .confetti {display:none}
 #seatOptions form {margin-top:1em}
 .lesson .lockedDesk span:after {content:'🔒';position:absolute;right:0;bottom:105%;background:#fff6d6;border-radius:50%}
 .room.lesson .lockedDesk span {overflow:visible}
+.lesson #patrol {position:absolute;top:21%;left:1.5%;font-size:clamp(12px,2.1cqh,18px);border-radius:1em;background:#fff4d8;color:#205948;padding:.4em .7em;z-index:3}
+.lesson .onTour :is(.portrait,.figure,.reading,.snore) {visibility:hidden}
+.lesson .aisleWalker {position:absolute;translate:-50% -100%;pointer-events:none;z-index:2}
+.aisleWalker .figure {display:block;width:100%;height:auto}
+.aisleWalker .far {--offset:-.38s}
+.aisleWalker .stride {animation:showStep .76s var(--offset,0s) ease-in-out infinite}
+.aisleWalker .shoulder {animation:showArm .76s var(--offset,0s) ease-in-out infinite}
+.aisleWalker .schoolBody {animation:runBounce .38s ease-in-out infinite}
