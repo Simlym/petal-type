@@ -86,5 +86,30 @@ const ClassAisle=(()=>{
         {duration:400+steps.length*170,easing:'ease-out'}).onfinish=()=>actor.classList.remove('walking')
     }
   }
-  return {path,walk,idle,beside,deliver}
+  function recess(room,route,people) {
+    const seats=[...room.querySelectorAll('.pupil')].filter(b=>people[b.dataset.index].role==='同学')
+    const chats=['一起跳绳吗？','好呀！','我也来！']
+    const points=route.length?route:[{left:'20%',top:'33%',width:'5%'},{left:'26%',top:'33%',width:'5%'}]
+    const offset=Math.max(0,Math.floor((points.length-3)/2))
+    let last=-Infinity
+    for(const point of points.slice(offset)) {
+      const y=parseFloat(point.top)
+      if(route.length && y-last<10) continue
+      if(!seats.length || !chats.length) break
+      last=y
+      const desk=beside(seats,point)
+      seats.splice(seats.indexOf(desk),1)
+      const p=people[desk.dataset.index]
+      const button=document.createElement('button')
+      button.className='aisleWalker chatting'
+      button.setAttribute('aria-label','和'+p.name+'聊天')
+      button.innerHTML=Characters.draw(p,true)+'<b>'+chats.shift()+'</b>'
+      Object.assign(button.style,point)
+      button.dataset.motion='wave'
+      button.onclick=()=>desk.click()
+      room.append(button)
+      desk.classList.add('onTour')
+    }
+  }
+  return {path,walk,idle,beside,deliver,recess}
 })()

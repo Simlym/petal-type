@@ -211,6 +211,7 @@ const Classroom = (() => {
       score.recall=score.level===2 && n!==16
     }
     mode = n
+    recess=false
     if(n!==2) delivery=0
     fromFront=n===1
     teacher=people.find(p=>p.role==='老师')
@@ -507,7 +508,7 @@ const Classroom = (() => {
     return list.map(p=>{
       const index=people.indexOf(p)
       const place=p===teacher?'lectern':p===principal?'visitor':'pupil'
-      const sleep=free() && !fromFront && p===teacher && !awake.has(p)
+      const sleep=free() && !recess && !fromFront && p===teacher && !awake.has(p)
       let location=''
       if(place==='pupil') {
         // Seat numbers always count from the blackboard. Rotate both axes for the teacher.
@@ -628,7 +629,24 @@ const Classroom = (() => {
   function patrol() {
     stopPatrol()
     const room=root.querySelector('.lesson')
-    if(!room || !free() || chosen || typed || responding) return
+    if(!room || !free()) return
+    room.querySelector('#recess')?.remove()
+    room.querySelectorAll('.chatting').forEach(b=>b.remove())
+    room.querySelectorAll('.onTour').forEach(b=>b.classList.remove('onTour'))
+    if(chosen || typed || responding || challenge) return
+    const toggle=document.createElement('button')
+    toggle.id='recess'
+    toggle.textContent=recess?'上课啦':'去课间'
+    toggle.setAttribute('aria-pressed',recess)
+    toggle.onclick=()=>{
+      recess=!recess
+      draw()
+    }
+    room.append(toggle)
+    if(recess) {
+      ClassAisle.recess(room,ClassAisle.path(plan,project),people)
+      return
+    }
     let turn=0
     function activity() {
       if(!room.isConnected) return
@@ -664,7 +682,7 @@ const Classroom = (() => {
     button.onclick=tour
     patrolTimer=setTimeout(tour,18000)
   }
-  let delivery=0
+  let delivery=0,recess=false
   const deliveryLabels=['快速分发','课代表发作业','课代表收作业']
   function homework() {
     const room=root.querySelector('.lesson')
@@ -700,7 +718,7 @@ const Classroom = (() => {
     const lit = people.filter(p => p.lit).length
     const full = people.length && lit === people.length
     const title = esc(data.school+' · '+data.group)
-    const board = free() ? title : `${mode===2 && delivery?deliveryLabels[delivery]:modes.get(mode)}　${done} / ${queue.length}`
+    const board = free() ? (recess?'课间 · '+esc(data.group):title) : `${mode===2 && delivery?deliveryLabels[delivery]:modes.get(mode)}　${done} / ${queue.length}`
     tabs(photo()?classPhoto(title,full):room(board))
     if(mode===2 && queue.length>1 && plan.group<plan.grid[0].length) homework()
     turnPages(draw)
@@ -758,7 +776,7 @@ const Classroom = (() => {
     const spelling=initials()?{py:inputKeys(p),name:''}:p
     const sleeping=root.querySelector('.asleep')
     const wake=sleeping && p===people[+sleeping.dataset.index]
-    const hint=initials()?'每个字只打拼音首字母':wake?'打出老师的姓名拼音，叫醒老师吧！':!p && sleeping?'试试打出老师的姓名拼音，叫醒老师吧！':'用英文键盘，不打空格和声调，ü 按 V'
+    const hint=free() && recess && !p?'点过道里的同学，打出名字和他们打招呼':initials()?'每个字只打拼音首字母':wake?'打出老师的姓名拼音，叫醒老师吧！':!p && sleeping?'试试打出老师的姓名拼音，叫醒老师吧！':'用英文键盘，不打空格和声调，ü 按 V'
     $('.classPrompt').innerHTML = `<div class="assignment${p && mode<=2?' focusName':''}">${mode===2 || challenge?.task.book?'<b class="copybook">作业本</b>':''}
       <div>${p?esc(p.name):'自由点名'}<small>${p && show?esc(p.py):mode>=6?'打出拼音':'打出姓名拼音'}</small></div></div>
       <div class="spelling"><div>${p && (typed || show) ? segmented(spelling,show):p?(mode>=6?'试着拼出拼音':'试着拼出这个名字'):'直接打字，或点选一位伙伴'}</div>

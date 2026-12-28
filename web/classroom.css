@@ -413,3 +413,9 @@ body.still .photo .confetti {display:none}
 .lesson #eventStatus {font-size:1em;white-space:nowrap}
 .lesson #delivery {position:absolute;left:1.5%;top:21%;z-index:3;padding:.5em .7em;border-radius:.75em;color:#215e50;background:#fff5cc;font-size:clamp(12px,2.1cqh,18px)}
 .delivering:not(.walking) :is(.stride,.shoulder,.schoolBody) {animation:none}
+.lesson #recess {position:absolute;left:1.5%;top:29%;z-index:3;padding:.4em .7em;border-radius:1em;color:#235b53;background:#ffecb5;font-size:clamp(12px,2.1cqh,18px)}
+.lesson .chatting {background:none;pointer-events:auto;cursor:pointer;padding:0;min-width:0}
+.lesson .chatting b {bottom:76%;font-size:clamp(10px,1.08cqw,17px);background:#fffcef;border:1px solid #86653d;border-radius:1em}
+.lesson .chatting:nth-child(odd) b {left:0;translate:-78% 0}
+.lesson .chatting:nth-child(even) b {left:100%;translate:-18% 0}
+.lesson .chatting:hover b {background:#fff2a7}
