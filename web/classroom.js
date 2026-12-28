@@ -127,7 +127,7 @@ const Classroom = (() => {
   let playChoice,score
   const initials=()=>mode===6 && score?.level===0
   const inputKeys=p=>initials()?syllables(p).map(s=>s[0]).join(''):keys(p)
-  const recalling=()=>score?score.recall:recall
+  const recalling=()=>challenge?!!challenge.task.recall:score?score.recall:recall
   function setupPlay(active=!!target()) {
     playground.mount({
       active,score,mode,
@@ -143,6 +143,36 @@ const Classroom = (() => {
     })
   }
   const timer=Playground.clock()
+  let challenge,challengeClock,inviteTimer
+  function endChallenge() {
+    clearInterval(challengeClock)
+    clearTimeout(inviteTimer)
+    challenge=null
+  }
+  function offerChallenge() {
+    clearTimeout(inviteTimer)
+    root.querySelector('#classEvent')?.remove()
+    const pupils=people.filter(student)
+    if(challenge || data.life.noEvents || !pupils.length || chosen || typed || responding) return
+    const button=document.createElement('button')
+    button.id='classEvent'
+    button.textContent='课堂小事件'
+    root.querySelector('.lesson').append(button)
+    inviteTimer=setTimeout(()=>{
+      if(button.isConnected && !document.hidden && !document.querySelector('dialog[open]')) {
+        button.textContent='✦ 来挑战吧！'
+        button.classList.add('inviting')
+      }
+    },120000+Math.random()*120000)
+    button.onclick=()=>ClassEvents.open(root,data,pupils,shuffle,keys,round=>{
+      challenge=round
+      chosen=round.list[0]
+      start=pageOf(chosen)
+      newPrompt()
+      draw()
+      challengeClock=ClassEvents.clock(round,root)
+    })
+  }
   let patrolTimer,stopWalk,pupilTimer,stopPupil
   function stopPatrol() {
     clearTimeout(patrolTimer)
@@ -153,6 +183,7 @@ const Classroom = (() => {
     stopWalk=null
   }
   function leave(keepScreen=false) {
+    endChallenge()
     stopPatrol()
     playground.leave(keepScreen===true)
     score=null
@@ -650,7 +681,7 @@ const Classroom = (() => {
     tabs(photo()?classPhoto(title,full):room(board))
     turnPages(draw)
     root.querySelectorAll('.seat[data-index]').forEach(b=> b.onclick = () => {
-      if ((!free() && !photo()) || responding) return
+      if (challenge || (!free() && !photo()) || responding) return
       const p = people[+b.dataset.index]
       if (photo()) begin(0)
       chosen = p
@@ -689,6 +720,13 @@ const Classroom = (() => {
     if(free()) {
       root.querySelector('#patrol')?.remove()
       patrol()
+      offerChallenge()
+    }
+    if(challenge) {
+      const board=root.querySelector('.chalk strong')
+      board.id='eventStatus'
+      if(!board.textContent.includes(challenge.task.name)) board.textContent=challenge.task.name
+      message ||= challenge.task.book?'拼对名字送出作业本':challenge.task.nap?'拼出名字叫醒同学':'拼出这位同学的姓名'
     }
     const exact = free() && !chosen && typed ? matches().filter(p=>keys(p)===typed) : []
     const p = target() || (typed && matches()[0])
@@ -697,7 +735,7 @@ const Classroom = (() => {
     const sleeping=root.querySelector('.asleep')
     const wake=sleeping && p===people[+sleeping.dataset.index]
     const hint=initials()?'每个字只打拼音首字母':wake?'打出老师的姓名拼音，叫醒老师吧！':!p && sleeping?'试试打出老师的姓名拼音，叫醒老师吧！':'用英文键盘，不打空格和声调，ü 按 V'
-    $('.classPrompt').innerHTML = `<div class="assignment${p && mode<=2?' focusName':''}">${mode===2?'<b class="copybook">作业本</b>':''}
+    $('.classPrompt').innerHTML = `<div class="assignment${p && mode<=2?' focusName':''}">${mode===2 || challenge?.task.book?'<b class="copybook">作业本</b>':''}
       <div>${p?esc(p.name):'自由点名'}<small>${p && show?esc(p.py):mode>=6?'打出拼音':'打出姓名拼音'}</small></div></div>
       <div class="spelling"><div>${p && (typed || show) ? segmented(spelling,show):p?(mode>=6?'试着拼出拼音':'试着拼出这个名字'):'直接打字，或点选一位伙伴'}</div>
       <small role="status">${message || (exact.length>1?'有同音的名字，点选一位吧':exact.length?'按回车确认，或继续输入':free()&&!chosen&&typed?'继续输入，随时可以换一位伙伴':hint)}</small></div>
@@ -720,7 +758,12 @@ const Classroom = (() => {
       prompt()
     }
     if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
+    if(challenge) {
+      $('#recall').hidden=true
+      $('#clearCall').textContent='退出挑战'
+    }
     if ($('#clearCall')) $('#clearCall').onclick = () => {
+      if(challenge) return begin(0)
       newPrompt()
       chosen=null
       typed=''
@@ -736,7 +779,8 @@ const Classroom = (() => {
         if(person!==p && figure.matches('.portrait')) figure.outerHTML=Characters.reading(person)
       }
       b.classList.toggle('focusSeat',person===p)
-      if(person===p && student(person) && mode!==2) b.dataset.motion='wave'
+      if(challenge && person===p && challenge.task.nap) b.classList.add('napping')
+      if(person===p && student(person) && mode!==2 && !challenge?.task.nap) b.dataset.motion='wave'
       else delete b.dataset.motion
     })
     if(mode===5) {
@@ -784,9 +828,9 @@ const Classroom = (() => {
       standing.setAttribute('class','portrait figure rollReply')
     }
     if(mode>=4) $('.talk').textContent=mode===4?'早上好，'+p.name+'！':'好呀，我来了！'
-    else seat.insertAdjacentHTML('beforeend', `<b>${waking?'上课啦！':mode===2?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
+    else seat.insertAdjacentHTML('beforeend', `<b>${waking || challenge?.task.nap?'上课啦！':mode===2 || challenge?.task.book?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
     const panel = $('.classPrompt')
-    if (mode===2) {
+    if (mode===2 || challenge?.task.book) {
       const book = $('.copybook')
       const a = book.getBoundingClientRect(), b = seat.getBoundingClientRect()
       if (state.animate) book.animate([{},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.bottom-a.bottom}px) rotate(-12deg) scale(.72)`}],{duration:640,fill:'forwards',easing:'ease-in-out'})
@@ -801,6 +845,24 @@ const Classroom = (() => {
     newPrompt()
     timer.clear()
     responding=false
+    if(challenge) {
+      const round=challenge
+      if(++round.index===round.list.length) {
+        endChallenge()
+        const result=ClassEvents.reward(data,saveClass,round.elapsed/round.letters*1.25)
+        audio.win()
+        chosen=null
+        typed=''
+        peek=false
+        draw()
+        return prompt(result)
+      }
+      chosen=round.list[round.index]
+      typed=''
+      peek=false
+      start=pageOf(chosen)
+      return draw()
+    }
     if (!free()) done++
     chosen = null
     typed = ''
@@ -855,6 +917,7 @@ const Classroom = (() => {
     }
     if (!free() && !target()) return
     if (e.key==='Escape') {
+      if(challenge) return begin(0)
       newPrompt()
       typed=''
       chosen=null

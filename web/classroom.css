@@ -401,3 +401,13 @@ body.still .photo .confetti {display:none}
 .lesson .pupil:is(.asking,.napping) {z-index:2}
 .lesson .napping svg {rotate:9deg;translate:0 9%}
 .aisleWalker b {bottom:19%;font-size:clamp(8px,1.1cqw,15px);border-radius:.2em;border-left:3px solid #207062}
+.lesson #classEvent {position:absolute;right:1.5%;top:11%;padding:.48em .8em;background:#215e50;color:#fff6cb;border-radius:2em;z-index:3;font-size:clamp(12px,2.25cqh,20px)}
+.lesson:has(.turn) #classEvent {top:19%}
+.lesson #classEvent.inviting {background:#ffe584;color:#693606;box-shadow:0 0 12px #fffdc1}
+#classInvite {text-align:center;width:min(460px,94vw);padding:1.5em;color:#544329}
+#classInvite h2 {color:#236453;margin:.35em auto}
+#classInvite form {display:flex;gap:.4em;justify-content:center;flex-wrap:wrap;margin:1em auto}
+#classInvite button {padding:.6em .8em;border-radius:.75em;background:#ffeabc}
+#classInvite button:first-child {background:#236453;color:white}
+#classInvite small {color:#745234}
+.lesson #eventStatus {font-size:1em;white-space:nowrap}

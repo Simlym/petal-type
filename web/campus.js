@@ -272,6 +272,7 @@ const Campus = (() => {
         <div id="parentPanel" popover>
           <b>家长中心</b>
           <button id="manage">管理名单<small>${data.demo?'示例班级 · ':''}学校、班级、社区名称与备份</small></button>
+          <button id="toggleEvents" aria-pressed="${!data.life.noEvents}">课堂小事件<small>${data.life.noEvents?'已关闭':'已开启'} · 点击切换</small></button>
           <button id="openReport">家长报告<small>最近七天的校园练习</small></button>
           <button id="allPractice">学习概览<small>各模块统计与易错键</small></button>
         </div></div>
@@ -303,6 +304,12 @@ const Campus = (() => {
       $('#openLife').onclick=()=>life().hub()
       $('#openReport').onclick=()=>life().report()
       $('#allPractice').onclick=()=>{ $('#parentPanel').hidePopover();ParentReport.open() }
+      $('#toggleEvents').onclick=()=>{
+        data.life.noEvents=!data.life.noEvents
+        if(!saveClass(data)) data.life.noEvents=!data.life.noEvents
+        $('#toggleEvents').setAttribute('aria-pressed',!data.life.noEvents)
+        $('#toggleEvents small').textContent=(data.life.noEvents?'已关闭':'已开启')+' · 点击切换'
+      }
       $('#manage').onclick=()=>{ $('#parentPanel').hidePopover();edit(data) }
     }
     let pose='idle',styleIndex=-1
