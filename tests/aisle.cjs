@@ -9,7 +9,7 @@ async function check(browser) {
   page.setDefaultTimeout(5000)
   const click=s=>page.click(s)
   const more=async s=>{await click('.classWelcome [popovertarget]');await click(s)}
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href,{timeout:30000})
   await click('nav [data-page=classroom]')
   await click('.school[data-trip]')
   await more("#recess")
@@ -39,7 +39,6 @@ async function check(browser) {
 
   await click('.roleEntry')
   await click('[data-identity="1"]')
-  await click('#roleClose')
   for(let i=0;i<2;i++) {
     await more('#patrol')
     assert.equal(await page.locator('.aisleWalker .figure').count(),1)

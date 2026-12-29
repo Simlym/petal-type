@@ -71,7 +71,12 @@ const SchoolTime=(()=>{
     if(valid(data.timetable)) rows=data.timetable.map((r,i)=>({...r,label:initial[i].label}))
     let timer,button,board,original,last,face,teacherLabel,originalTeacher
     const current=()=>state(rows,now())
-    let lastMinute,poster
+    let lastMinute,poster,showAction
+    function travel(){
+      const place=current().place
+      if(place===1) showPage('musicRoom')
+      else begin([0,null,5,13,8,4][place])
+    }
     function refresh(force=true) {
       const d=now(),s=state(rows,d)
       const m=minute(d)
@@ -87,7 +92,11 @@ const SchoolTime=(()=>{
       const switched=last!==s.key
       if(last && last!==s.key && !document.hidden) audio.cue('schoolBell')
       last=s.key
-      if(button) button.textContent=(clock?.rate===0?'Ⅱ ':clock?'▶ ':'')+s.stamp+' · '+s.name+' › 课表'
+      if(button) {
+        button.textContent=(clock?.rate===0?'Ⅱ ':clock?'▶ ':'')+s.stamp+' · '+s.name
+        button.title='查看课表'+(s.next?' · 接下来 '+s.next:'')
+      }
+      showAction?.(s,places[s.place],travel)
       if(poster) {
         const i=day(d)
         const lessons=rows.filter(r=>typeof r.label==='number')
@@ -136,8 +145,9 @@ const SchoolTime=(()=>{
       last=null
       root.querySelector('.schoolPlanner')?.remove()
     }
-    function attach(host,chalk=null) {
+    function attach(host,chalk=null,action=null) {
       stop()
+      showAction=action
       board=chalk
       original=board?.innerHTML
       const room=host.closest('.lesson')
@@ -156,11 +166,24 @@ const SchoolTime=(()=>{
       teacherLabel=room?.querySelector('.lectern > span')
       originalTeacher=teacherLabel?.textContent
       button=null
-      if(host!==room) {
+      if(!room || room.classList.contains('classLobby')) {
         button=document.createElement('button')
         button.className='schoolClock'
         button.onclick=()=>planner()
-        host.prepend(button)
+        if(room) room.append(button)
+        else {
+          const strip=document.createElement('div')
+          strip.className='timeRoute'
+          const go=document.createElement('button')
+          go.className='followTime'
+          go.onclick=travel
+          showAction=(s,place)=>{
+            go.textContent='去'+place+' ›'
+            go.title='空格 · '+s.name+(s.next?'　接下来 '+s.next:'')
+          }
+          strip.append(button,go)
+          host.prepend(strip)
+        }
       }
       refresh()
       timer=setInterval(()=>refresh(false),1000)
@@ -222,10 +245,8 @@ const SchoolTime=(()=>{
         find('#nextLesson').onclick=()=>change(nextLesson(rows,now()))
         find('#tomorrow').onclick=()=>{const t=now();t.setDate(t.getDate()+1);change(t)}
         find('#goSchool').onclick=()=>{
-          const place=current().place
           close()
-          if(place===1) showPage('musicRoom')
-          else begin([0,null,5,13,8,4][place])
+          travel()
         }
         if(view==='clock') return
         bindWeek()
@@ -235,6 +256,7 @@ const SchoolTime=(()=>{
           tabs.forEach(t=>t.setAttribute('aria-pressed',t===b))
           const choices=find('.gameChoices')
           choices.innerHTML=SchoolQuiz.names[n].map(name=>'<button>'+name+' ›</button>').join('')
+          ClassKeys.planner(box)
           choices.querySelectorAll('button').forEach((el,k)=>el.onclick=()=>play(n,k))
         })
         tabs[(s.game||1)-1].click()

@@ -13,7 +13,37 @@ const SchoolQuiz=(()=>{
     ['千山鸟飞绝','万径人踪灭'],['小时不识月','呼作白玉盘']
   ]
   const opposite=[['高','低'],['远','近'],['冷','热'],['快','慢'],['轻','重'],['开','关'],['左','右'],['长','短']]
+  // Draw only from the current book. A unit selection belongs to its own language.
+  const last=new Map()
+  function textbook(n,shuffle) {
+    const lang=n===1?'zh':'en',book=School.book()
+    const unit=School.subject()===lang && !Materials.active()?state.group:''
+    const all=(n===1?SchoolChinese:SchoolEnglish).filter(w=>w.book===book)
+    const selected=unit?all.filter(w=>w.unit===unit):[]
+    const pool=selected.length?selected:all
+    if(!pool.length) return
+    const id=[lang,book,unit].join('/')
+    const batch=shuffle(pool.slice())
+    if(batch.length>1 && batch[0].keys===last.get(id)) batch.push(batch.shift())
+    last.set(id,batch[0].keys)
+    while(batch.length<5) batch.push(...shuffle([...pool]))
+    return batch.slice(0,5).map(w=>[book+' · '+w.unit+'　'+w.text,w.keys.toLowerCase(),null,w])
+  }
   function questions(n,k,shuffle) {
+    if((!k && n===1 || k<=1 && n===3) && typeof School!=='undefined') {
+      const batch=textbook(n,shuffle)
+      if(batch && !k) return batch
+      if(batch) return batch.map(([,,,item])=>{
+        const other=[...new Set(batch.map(row=>row[3].text))].filter(t=>t!==item.text)
+        if(other.length<2) {
+          for(const w of SchoolEnglish) {
+            if(w.book===item.book && w.text!==item.text && !other.includes(w.text)) other.push(w.text)
+            if(other.length===2) break
+          }
+        }
+        return [item.word,item.text,shuffle([item.text,...shuffle(other).slice(0,2)])]
+      })
+    }
     const random=max=>Math.floor(Math.random()*max)
     if(n===2) return Array.from({length:5},()=>{
       const a=random(50)+1,b=random(50)+1
@@ -36,6 +66,23 @@ const SchoolQuiz=(()=>{
       return [prompt,row[index],shuffle([...choices,row[index]])]
     })
   }
+  function distractor(batch) {
+    const answer=batch[0][1]
+    if(/^\d+$/.test(answer)) return String(Number(answer)+1)
+    return batch.find(row=>row[1]!==answer)?.[1]||answer+'x'
+  }
+  function track(input,item,hinted=false) {
+    if(!item) return
+    const attempt={}
+    Learning.cue()
+    input.addEventListener('input',e=>{
+      if(e.isComposing || e.inputType!=='insertText' || !/^[a-z]$/i.test(e.data||'')) return
+      const pos=input.selectionStart-1
+      if(pos<0 || pos>=item.keys.length) return
+      Learning.press({module:'campus',campus:true,course:'class/'+item.book,attempt,item,pos,
+        target:item.keys[pos],actual:e.data.toUpperCase(),recall:true,hinted:hinted || !!input.dataset.hinted})
+    })
+  }
   function play({n,k,screen,find,main,shuffle,log,save}) {
     const round=questions(n,k,shuffle)
     let i=0
@@ -50,14 +97,15 @@ const SchoolQuiz=(()=>{
         find('#again').onclick=()=>play({n,k,screen,find,main,shuffle,log,save})
         return
       }
-      const [prompt,answer,choices]=round[i]
+      const [prompt,answer,choices,item]=round[i]
       screen(names[n][k]+' · '+(i+1)+' / 5',`<section class="quizCard"><progress value="${i}" max="5"></progress>
         <h2>${prompt}</h2>${choices?'<div></div>':`<form><input aria-label="答案" required autocomplete="off" spellcheck="false" placeholder="${n===1?'输入拼音，不加声调':n===2?'输入数字':'输入英文单词'}"><button>提交</button></form>`}
         <output aria-live="polite"></output></section>`,main)
       const check=value=>{
         if(value.trim().toLowerCase()!==answer) {
           find('output').textContent='再试一次！提示：'+answer
-          find('input')?.select()
+          const input=find('input')
+          if(input) {input.dataset.hinted='true';input.select()}
           return
         }
         i++
@@ -68,13 +116,15 @@ const SchoolQuiz=(()=>{
         button.textContent=choice
         button.onclick=()=>check(choice)
         find('.quizCard div').append(button)
+        ClassKeys.mark(button,String(find('.quizCard div').childElementCount))
       }
       else {
+        track(find('input'),item)
         find('input').focus()
         find('form').onsubmit=e=>{e.preventDefault();check(find('input').value)}
       }
     }
     draw()
   }
-  return {names,questions,play}
+  return {names,questions,play,track,distractor}
 })()

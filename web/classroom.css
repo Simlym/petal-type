@@ -504,7 +504,7 @@ body.still .photo .confetti {display:none}
   position:static;border-radius:.7em;padding:.48em 1em;background:#fff8e4;color:#73442a;
   border:2px solid #ab6938;box-shadow:0 3px #8d4c2b;font-size:clamp(12px,2.15cqh,23px)
 }
-.classWelcome #schoolDay {background:#146452;color:white;font-size:clamp(14px,2.7cqh,28px);border-color:#0f5145;box-shadow:0 3px #0e483e}
+.classWelcome #classAction {background:#146452;color:white;font-size:clamp(14px,2.7cqh,28px);border-color:#0f5145;box-shadow:0 3px #0e483e}
 
 .classLobby .turn {left:2%;right:auto}
 .lesson.rollBook .chalk {
@@ -595,7 +595,8 @@ body:not(.still) .newBest {animation:popIn .45s}
 .room.lesson[data-game] .pupil.remember span {background:#ffed92;border-color:#ad601f;color:#63370e}
 .room.lesson[data-game] .answer.replyLeft b {left:auto;right:76%}
 .room.lesson[data-game] .answer b {z-index:4;pointer-events:none}
-.room.lesson[data-game] .visitor {left:10%;top:32%;pointer-events:none}
+.room.lesson[data-game] .visitor {left:16%;top:35%;height:17%;pointer-events:none}
+.lesson .visitor:before {content:"";position:absolute;left:25%;right:25%;bottom:3%;height:9%;background:#6535094d;border-radius:50%;filter:blur(2px);z-index:-1}
 .room.lesson[data-game] .classActions {left:auto;right:-22cqw;top:10cqh}
 .room.lesson[data-game=riddle] .chalk {
   background:radial-gradient(ellipse at top,#346649,#184434);text-shadow:0 1px 2px #132c26;
@@ -703,3 +704,5 @@ body:not(.still) .newBest {animation:popIn .45s}
 #classMore button:hover,.classWelcome button:hover {filter:brightness(.94)}
 .atRecess .pupil:not(.myDesk,:hover,:focus-visible)>span {opacity:0}
 .atRecess .pupil.onTour>span {opacity:0}
+.lesson .pupil:focus-visible {outline:3px solid #075e52;outline-offset:2px;box-shadow:0 0 0 5px #fff7be;border-radius:12%}
+.classLobby.fromFront>.schoolClock {max-width:14%;right:11%;font-size:clamp(11px,1.9cqh,20px)}

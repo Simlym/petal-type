@@ -50,7 +50,7 @@ const SchoolRoles=(()=>{
       if(person && entry.closest('.classLobby')){
         entry.insertAdjacentHTML('afterbegin',Characters.thumbnail(person.avatar??person.face,person.clip,person.design))
       }
-      entry.title=title()+' · 切换身份'+(w?' · '+stages[w.stage]:'')
+      entry.title=title()+' · 1 学生 / 2 老师 / 3 校长'+(w?' · '+stages[w.stage]:'')
       entry.setAttribute('aria-label',entry.title)
       const flag=root.querySelector('.classLobby .roleFlag')
       if(flag) {
@@ -83,6 +83,33 @@ const SchoolRoles=(()=>{
       }
       update()
     }
+    function persist({nextRole=role,list,coins=0,event=festival,earned=[0,0,0]},done,report){
+      const updated=list?{...records,[me.schoolId]:list}:records
+      const scores={...points}
+      keys.forEach((key,i)=>{if(key) scores[key]+=earned[i]})
+      const next={active:roles[nextRole],records:updated,festival:event,points:scores}
+      const balance=log.coins+coins
+      if(!saveClass({...data,life:{...log,roles:next,coins:balance}})){
+        report('没有保存成功，请检查本机存储空间后重试。')
+        return
+      }
+      festival=event
+      role=nextRole
+      Object.assign(points,scores)
+      log.roles=next
+      log.coins=balance
+      if(list) records[me.schoolId]=list
+      const wallet=root.querySelector('#mapMall')
+      if(wallet) wallet.textContent='🪙 '+balance+' · 校园商城'
+      update()
+      done()
+    }
+    function switchTo(nextRole){
+      if(nextRole===role || !roles[nextRole]) return
+      persist({nextRole},()=>{
+        if(root.querySelector('.classLobby')) refreshRoom()
+      },msg=>alert(msg))
+    }
     function open(start,called){
       const box=document.createElement('dialog')
       box.className='rolePanel'
@@ -99,35 +126,16 @@ const SchoolRoles=(()=>{
           <button id="roleClose">关闭</button></header>${html}<output role="status"></output>`
         on('#roleBack',back)
         on('#roleClose',close)
+        ClassKeys.roles(box)
         box.scrollTop=0
       }
-      function commit({nextRole=role,list,coins=0,event=festival,earned=[0,0,0]},done){
-        const updated=list?{...records,[me.schoolId]:list}:records
-        const scores={...points}
-        keys.forEach((key,i)=>{if(key) scores[key]+=earned[i]})
-        const next={active:roles[nextRole],records:updated,festival:event,points:scores}
-        const balance=log.coins+coins
-        if(!saveClass({...data,life:{...log,roles:next,coins:balance}})){
-          find('output').textContent='没有保存成功，请检查本机存储空间后重试。'
-          return
-        }
-        festival=event
-        role=nextRole
-        Object.assign(points,scores)
-        log.roles=next
-        log.coins=balance
-        if(list) records[me.schoolId]=list
-        const wallet=root.querySelector('#mapMall')
-        if(wallet) wallet.textContent='🪙 '+balance+' · 校园商城'
-        update()
-        done()
-      }
+      const commit=(changes,done)=>persist(changes,done,msg=>find('output').textContent=msg)
       function change(w,coins=0){
         const earned=w.stage===3?[3,2,0]:w.stage===4?[0,0,2]:[0,0,0]
         commit({list:[w,...history().slice(1)],coins,earned},home)
       }
       const action=(id,label)=>`<button id="${id}">${label}</button>`
-      const currentSubject=()=>schedule.current().game||1
+      const currentSubject=()=>schedule.current().game||(School.subject()==='zh'?1:3)
       const options=n=>subjects.slice(1).map((v,i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${v}</option>`).join('')
       function home(){
         const w=me && work(),s=schedule.current()
@@ -156,7 +164,6 @@ const SchoolRoles=(()=>{
             if(!root.querySelector('.classLobby')) return home()
             close()
             refreshRoom()
-            open()
           })
         })
         on('#addStudent',()=>{close();manage()})
@@ -214,7 +221,7 @@ const SchoolRoles=(()=>{
           ${action('reroll','换一组')}<ol class="taskSheet"></ol>
           ${action('assignWork','确认布置')}`)
         function generate(){
-          tasks=SchoolQuiz.questions(+find('select').value,0,shuffle).slice(0,3)
+          tasks=SchoolQuiz.questions(+find('select').value,0,shuffle).slice(0,3).map(([q,a])=>[q,a])
           find('ol').innerHTML=tasks.map(([q,a])=>`<li>${esc(q)} <b>${esc(a)}</b></li>`).join('')
         }
         find('select').onchange=generate
@@ -308,26 +315,31 @@ const SchoolRoles=(()=>{
           find('output').textContent=[missing.length?'还要带 '+missing.join('、'):'',extra.length?'取出 '+extra.join('、'):''].join(' ').trim()||'全部正确！明天的书包准备好了。'
         })
       }
-      function recite(teacher,pupil){
-        const n=currentSubject(),bank=SchoolQuiz.questions(n,0,shuffle),[q,a]=bank[0]
+      function recite(teacher,pupil,fresh=false){
+        const n=currentSubject(),bank=(!fresh && pals.takeQuestion())||SchoolQuiz.questions(n,0,shuffle),[q,a,,item]=bank[0]
         const chosen=pupil||shuffle([...pupils])[0]
         const correct=Math.random()*100<chosen.npc.values[8+n]
-        const response=correct?a:n===2?String(+a+1):bank[1][1]
+        const response=correct?a:SchoolQuiz.distractor(bank)
         screen(subjects[n]+(teacher?' · 课堂提问':' · 举手回答'),`
           <div class="roleBoard"><h2>${esc(q)}</h2>
-          ${teacher?'<p>'+esc(chosen.name)+' 回答「'+esc(response)+'」</p>':'<p>'+esc(me.name)+'，请你来回答。'+['','请输入拼音','请输入数字','请输入英文'][n]+'</p>'}</div>
+          ${teacher?'<p>'+esc(chosen.name)+' 回答「'+esc(response)+'」</p>':'<p>'+esc(me.name)+'，请你来回答。'+['','输入无声调拼音，ü 用 v','输入数字','输入英文单词'][n]+'，按回车提交。</p>'}</div>
           ${teacher?action('yesAnswer','回答正确')+action('noAnswer','再想一想'):'<form><input required aria-label="回答" autocomplete="off"><button>回答</button></form>'}
-          <div id="another"></div>`)
+          <div id="another"></div>`,start==='call'?null:home)
         function result(ok){
+          if(find('#nextAsk')) return
           find('output').textContent=(ok?'判断正确！答案是 ':'参考答案是 ')+a
           if(!teacher && ok) find('output').textContent='答对啦！'
           box.querySelectorAll('#yesAnswer,#noAnswer,form button').forEach(b=>b.disabled=true)
-          find('#another').innerHTML=action('nextAsk','再来一题')
-          on('#nextAsk',()=>recite(teacher))
+          find('#another').innerHTML=action('nextAsk','再来一题 · 回车')
+          on('#nextAsk',()=>recite(teacher,null,true))
+          if(find('input')) find('input').readOnly=true
+          find('#nextAsk').focus()
         }
         on('#yesAnswer',()=>result(correct))
         on('#noAnswer',()=>result(!correct))
-        if(!teacher){
+        if(teacher) find('#yesAnswer').focus()
+        else {
+          SchoolQuiz.track(find('input'),item)
           find('input').focus()
           find('form').onsubmit=e=>{e.preventDefault();result(matches(find('input').value,a))}
         }
@@ -351,9 +363,11 @@ const SchoolRoles=(()=>{
       else if(start==='awards') awards()
       else if(start==='desk' && role===0) desk()
       else home()
+      const preferred=find('form input,#yesAnswer')
       box.showModal()
+      preferred?.focus()
     }
-    return {attach,open,get active(){return roles[role]},call(p){
+    return {attach,open,switchTo,get active(){return roles[role]},call(p){
       if(role===1 || (role===0 && p===me)) open('call',p)
       else if(role===2) pals.open(p)
       else return false

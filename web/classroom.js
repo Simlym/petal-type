@@ -177,6 +177,7 @@ const Classroom = (() => {
     const box=document.createElement('dialog')
     box.className='classCard'
     box.innerHTML=content+'<footer>'+actions.map(([label],i)=>`<button data-action="${i}">${label}</button>`).join('')+'</footer>'
+    ClassKeys.card(box)
     root.append(box)
     box.onclick=e=>{
       const button=e.target.closest('button')
@@ -248,19 +249,19 @@ const Classroom = (() => {
     room.dataset.role=role
     room.classList.toggle('atRecess',recess)
     const teaching=role==='老师', inspecting=role==='校长'
-    const primary=teaching?(resume?'继续上课 · '+(run.at+1)+'/'+run.steps.length:'开始上课'):inspecting?'巡视校园':'我的课桌'
+    const primary=teaching?(resume?'继续上课 · '+(run.at+1)+'/'+run.steps.length:'开始上课'):inspecting?'校园活动':'我的课桌'
     const game=i=>`<button data-mode="${i}">${modes.get(i)}</button>`
     board.innerHTML=`<small>${esc(data.school)} · ${esc(data.group)}</small>
       <strong>${recess?'课间十分钟':teaching?'今天我当小老师':inspecting?'班级巡视':'我的班级'}</strong>
       <div>${!desks.length?'先添加同学，开始上课吧':recess?'点点过道里的同学，打个招呼吧':teaching?'点名 → 收发作业 → 批改作业':inspecting?'查看出勤与班级成长':'点点同学，认识新朋友'}</div>`
     room.insertAdjacentHTML('beforeend',`
       <div class="classWelcome">
+        <button id="classAction" aria-keyshortcuts="Space"></button>
         <button id="schoolDay">${recess?'回到课堂':desks.length?primary:'管理名单'}</button>
-        ${teaching?game(1):inspecting?'<button id="holdFestival">校园活动</button>':game(0)}
         <button popovertarget="classMore">更多 ▴</button>
       </div>
       <div id="classMore" popover>
-        ${teaching?game(2)+game(17):''}
+        ${teaching?game(1)+game(2)+game(17):inspecting?'':game(0)}
         ${role==='学生'?'':'<button id="arrange">调座位</button>'+game(0)}
         ${featured?`<button id="classEvent">${featured.icon} ${featured.name} ›</button>`:''}
       </div>
@@ -268,17 +269,40 @@ const Classroom = (() => {
     wallPhoto(room)
     room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
     if($('#arrange')) $('#arrange').onclick=()=>{swapHistory=[];arrange()}
-    if(inspecting) $('#holdFestival').onclick=()=>identities.open('festival')
     $('#schoolDay').onclick=()=>{
       if(recess) {recess=false;draw();return}
       if(!people.some(student)) return edit(data)
-      if(!teaching) return identities.open(inspecting?'inspect':'desk')
+      if(!teaching) return identities.open(inspecting?'festival':'desk')
       if(!resume) return startCourse()
       runStage(run)
     }
     pals.attach(room,true,identities.call)
     identities.attach(room)
-    schedule.attach($('#classMore'),recess?null:board)
+    // The clock can change the invitation, never interrupt an answer or force a trip.
+    schedule.attach(room,recess?null:board,(s,place,travel)=>{
+      const action=$('#classAction')
+      let label=teaching?'课堂提问':inspecting?'巡视校园':'举手回答'
+      let run=()=>identities.open(inspecting?'inspect':'call')
+      if(s.place!==0 && s.remaining) {
+        label='去'+place
+        run=travel
+      } else if(!desks.length) {
+        label='添加同学'
+        run=()=>edit(data)
+      } else if(recess) {
+        label='同学录'
+        run=()=>pals.open()
+      } else if(s.name==='课间') {
+        label='去课间'
+        run=()=>$('#recess')?.click()
+      } else if(s.name==='午休' && !inspecting && !data.life.noEvents) {
+        label='午睡大作战'
+        run=()=>launch(ClassEvents.tasks.find(t=>t.id==='nap'))
+      }
+      action.textContent=label
+      action.title=s.next?'接下来 '+s.next:label
+      action.onclick=run
+    })
     room.querySelector('.openPals')?.classList.add('deskBook')
     $('#classMore').addEventListener('click',e=>{
       if(e.target.closest('button') && e.currentTarget.matches(':popover-open')) e.currentTarget.hidePopover()
@@ -376,7 +400,7 @@ const Classroom = (() => {
       const hint=kind==='riddle'?`从讲台往后第 ${seat.dataset.row} 排，左起第 ${seat.dataset.clue} 个座位`:kind==='cat'?'点击小猫藏身的课桌':'点击冒出对话泡的同学'
       seat.classList.remove('focusSeat')
       delete seat.dataset.motion
-      panel.innerHTML='<b>'+hint+'</b><small role="status"></small>'
+      panel.innerHTML='<b>'+hint+'</b><small role="status">方向键选座，回车确认</small>'
       root.querySelectorAll('.pupil').forEach(el=>el.onclick=()=>{
         if(!r.waiting) return
         if(el!==seat) {panel.querySelector('small').textContent='再找找看';return}
@@ -521,9 +545,11 @@ const Classroom = (() => {
     const p=target()
     const group=gate && p ? [p] : fieldOrder
     const badge=q=>esc(label(q))+(group.some(other=>other!==q && q.name===other.name)?' · '+(people.indexOf(q)+1)+'号':'')
+    const role=identities.active
+    const gateLine=role==='校长'?'校门巡视 · 确认'+(p?badge(p):'')+'到校':role==='老师'?'迎接'+(p?badge(p):'')+'入校':'早上好，一起进校吧！'
+    const fieldLine=role==='校长'?'检查跳绳队员名单':role==='老师'?'请同学排好队，准备跳绳':'邀请同学来跳绳'
     const task=!p ? (gate?'大家都到校啦！':'伙伴到齐，一起跳绳吧！') :
-      gate ? (student(p)?'早上好，一起进校吧！':'早上好，今天也要加油哦！') :
-      '邀请'+badge(p)+'来跳绳吧！'
+      gate ? gateLine : fieldLine+' · '+badge(p)
     root.innerHTML=campus.bar(done+' / '+queue.length,mode)+`
       <div class="field ${gate?'morning':'playtime'}">
         ${Cottage.weather(data.life)}
@@ -573,7 +599,10 @@ const Classroom = (() => {
       ${lesson?'<button id="expandLesson"></button>':''}</div>`+content
     campus.bind()
     if(lesson) lessonScreen.bind()
-    if(!lobby) $('#backClass').onclick=home
+    if(!lobby) {
+      $('#backClass').onclick=home
+      ClassKeys.mark($('#backClass'),'0')
+    }
     root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
   }
   let swapHistory=[]
@@ -593,6 +622,7 @@ const Classroom = (() => {
     campus.bind()
     turnPages(()=>arrange(first))
     $('#seatDone').onclick=()=>begin(0)
+    ClassKeys.mark($('#seatDone'),'0')
     $('#editPlan').onclick=()=>SeatPlan.edit(root,SeatPlan.valid(data.seatPlan)?data.seatPlan:null,desks,plan=>{
       if(!saveClass({...data,seatPlan:plan})) return false
       data.seatPlan=plan
@@ -730,6 +760,7 @@ const Classroom = (() => {
       b.onclick=()=>first===null?arrange(null,'先点一位同学，再点虚线处搬桌'):drop(first,b)
     })
     SeatPlan.enableDrag(root.querySelector('.seats'),drop)
+    if(first!==null) root.querySelector('.focusSeat')?.focus({preventScroll:true})
     root.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{
       campus.applyTheme(+b.dataset.style,message=>arrange(first,message))
     })
@@ -1010,6 +1041,7 @@ const Classroom = (() => {
     if(lobby) {
       welcome()
       patrol()
+      ClassKeys.lobby(root.querySelector('.classLobby'),identities,schedule)
       return
     }
     if (!queue.length) {
@@ -1096,6 +1128,7 @@ const Classroom = (() => {
     if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
     if(course || challenge) $('#recall').hidden=true
     if(challenge) $('#clearCall').remove()
+    if(mode<=2) ClassKeys.practice(root.querySelector('.lesson'))
     if ($('#clearCall')) $('#clearCall').onclick = () => {
       newPrompt()
       chosen=null
@@ -1212,8 +1245,32 @@ const Classroom = (() => {
     if (mode<6 && target()) start = pageOf(target())
     draw()
   }
+  function moveSeat(key) {
+    const seats=[...root.querySelectorAll('.lesson .pupil:not(:disabled),.lesson .floorSpot,.photo .seat:not(:disabled)')]
+    // Rebuilding the room during a swap can release native button focus.
+    const current=seats.includes(document.activeElement)?document.activeElement:seats.find(s=>s.matches('[data-swap].focusSeat'))
+    if(!current) return (seats.find(s=>s.matches('.myDesk'))||seats[0])?.focus()
+    const dx={ArrowLeft:-1,ArrowRight:1}[key]||0
+    const dy={ArrowUp:-1,ArrowDown:1}[key]||0
+    const center=el=>{
+      const rect=el.getBoundingClientRect()
+      return [rect.x+rect.width/2,rect.y+rect.height/2]
+    }
+    const [x,y]=center(current)
+    let best=Infinity,next
+    for(const seat of seats) {
+      const [u,v]=center(seat)
+      const along=dx*(u-x)+dy*(v-y),across=Math.abs(dy*(u-x)-dx*(v-y))
+      const sameRow=seat.dataset.row?seat.dataset.row===current.dataset.row:seat.parentElement===current.parentElement
+      if(along<1 || (dx ? !sameRow : sameRow)) continue
+      const cost=along+across*.75
+      if(cost<best) {best=cost;next=seat}
+    }
+    next?.focus({preventScroll:true})
+  }
   function key(e) {
-    if (editor.open || root.querySelector('dialog[open]')) return
+    if(!editor.open && ClassKeys.key(root,e)) return
+    if (e.defaultPrevented || editor.open || root.querySelector('dialog[open]')) return
     if(playground.key(e)) return
     if(e.key==='Escape' && !e.isComposing && lessonScreen.active()) {
       e.preventDefault()
@@ -1229,8 +1286,46 @@ const Classroom = (() => {
         return
       }
     }
+    const onMap=root.querySelector('.mapBar[data-scene="school"]')
+    const inRoom=root.querySelector('.classLobby')
+    const arranging=root.querySelector('#seatDone')
+    const picking=challenge?.waiting && ['cat','duty','riddle'].includes(ClassEvents.phase(challenge))
+    const seatNavigation=inRoom || picking || arranging || root.querySelector('.photo')
+    if((seatNavigation || onMap) && !e.defaultPrevented && !e.isComposing && e.keyCode!==229 &&
+       !e.repeat && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey &&
+       !root.querySelector(':popover-open') && !e.target.closest('input,textarea,select,[contenteditable]')) {
+      if(seatNavigation && /^Arrow(Up|Down|Left|Right)$/.test(e.key)) {
+        e.preventDefault()
+        return moveSeat(e.key)
+      }
+      if(!inRoom && !onMap && !picking) {
+        if(e.key==='Escape') {
+          e.preventDefault()
+          return (arranging || $('#backClass')).click()
+        }
+        return
+      }
+      if(picking) {
+        if(e.key==='Escape') home()
+        return
+      }
+      if(/^[123]$/.test(e.key)) {
+        e.preventDefault()
+        return identities.switchTo(Number(e.key)-1)
+      }
+      if(e.key===' ' && !e.target.closest('button,a')) {
+        e.preventDefault()
+        return root.querySelector(inRoom?'#classAction':'.followTime')?.click()
+      }
+      if(inRoom && e.key==='Escape') {
+        e.preventDefault()
+        return $('#campusHome').click()
+      }
+    }
     if (root.querySelector('.campusMap')) return campus.petKey(e)
     if (grading) return grading.key(e)
+    if(lobby && (e.defaultPrevented || e.keyCode===229 || e.isComposing ||
+       root.querySelector(':popover-open') || e.target.closest('input,textarea,select,[contenteditable]'))) return
     if(lobby && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[a-z]$/i.test(e.key)) begin(0,'free')
     if(lobby && e.key==='Enter' && !document.activeElement.matches('button')) {
       e.preventDefault()

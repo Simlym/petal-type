@@ -69,8 +69,13 @@ const Classmates=(()=>{
       const action=place===6?'在家休息':free?['课间聊天','练琴','运动','吃饭','阅读','散步','休息','照顾花草'][place]:s.name
       return {place,action,energy,hunger,interest,focus,mood:energy<55?'有点累':relation(p).values[0]>=50?'很开心':'轻松'}
     }
-    let timer
-    function stop(){clearInterval(timer);root.querySelector('.palBook')?.remove()}
+    let timer,liveQuestion
+    function takeQuestion(){
+      const current=schedule.current(),q=liveQuestion
+      liveQuestion=null
+      if(q && q.key===current.key && q.game===current.game) return q.batch
+    }
+    function stop(){liveQuestion=null;clearInterval(timer);root.querySelector('.palBook')?.remove()}
     function attach(host,room=false,callPupil) {
       stop()
       if(!me) return
@@ -91,31 +96,34 @@ const Classmates=(()=>{
       const call=document.createElement('button')
       call.className='palCall'
       host.append(call)
-      let speaker,question,snapshot,step=0
+      let speaker,batch,snapshot,step=0
       function tick(){
         if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
         const s=schedule.current()
         const lesson=s.game
-        if(snapshot!==s.key) step=0
+        if(snapshot!==s.key+':'+lesson) step=0
         const phase=step++%3
-        if(!phase || snapshot!==s.key) {
-          snapshot=s.key
+        if(!phase) {
+          snapshot=s.key+':'+lesson
           const pool=lesson?seats.map(el=>data.people[el.dataset.index]).filter(p=>p!==me && p.role==='同学') : peers
           const weight=p=>random(0,100)+p.npc.values[1]+(lesson?status(p).focus:p.npc.values[6]+relation(p).values[0])
           speaker=(pool.length?pool:peers).map(p=>[p,weight(p)]).sort((a,b)=>b[1]-a[1])[0][0]
-          question=lesson?SchoolQuiz.questions(s.game,1,shuffle)[0]:null
+          batch=lesson && !data.life.noEvents?SchoolQuiz.questions(s.game,0,shuffle):null
+          liveQuestion=batch?{key:s.key,game:lesson,batch}:null
         }
         host.querySelectorAll('.palBubble').forEach(el=>el.remove())
         if(data.life.noEvents){call.hidden=true;return}
         const p=speaker,v=p.npc.values
         let caption,mark
         if(lesson){
-          const [prompt,answer,choices]=question
+          const [prompt,answer,,item]=batch[0]
+          if(phase===2) liveQuestion=null
           const correct=random(1,100)<=(status(p).focus+v[8+s.game])/2
-          const reply=correct?answer:choices?.find(t=>t!==answer)??String(Number(answer)+1)
+          const reply=correct?answer:SchoolQuiz.distractor(batch)
           mark=['💭','🙋',correct?'⭐':'💡'][phase]
           const called=step%9===8
-          caption=called?me.name+'，请回答 ›':[prompt,p.name+' 举手了！',p.name+' 答「'+reply+'」'+(correct?' ✓':' · 正解 '+answer)][phase]
+          const cue=item?(s.game===1?'拼音 · ':'英文 · ')+item.text:prompt
+          caption=called?me.name+'，请回答 ›':[cue,p.name+' 举手了！',p.name+' 答「'+reply+'」'+(correct?' ✓':' · 正解 '+answer)][phase]
           call.onclick=()=>{if(!callPupil?.(called?me:p)) open(p,'学习')}
         } else {
           const bond=relation(p).values
@@ -360,11 +368,12 @@ const Classmates=(()=>{
             show(mode+' · '+activityNames[n]+' '+(i+1)+'/3',`<div class="palHero">${avatar(p)}<b>${name(p)} · ${race?'我们比比谁答对得多！':team?'我来帮你找线索！':'请你教教我吧！'}</b></div>
               <h2>${prompt}</h2><p>${assisting?'搭档提示：'+answer.slice(0,Math.ceil(answer.length/2))+'…':['输入拼音，不加声调','输入数字','输入英文单词'][n-1]||'输入拼音，不加声调'}</p>
               <form><input required autocomplete="off" aria-label="我的答案"><button>提交答案</button></form>`,()=>card(p))
+            SchoolQuiz.track(find('input'),questions[i][3],assisting)
             find('input').focus()
             find('form').onsubmit=e=>{
               e.preventDefault()
               const right=find('input').value.trim().toLowerCase()===answer
-              if(!race && !right){find('output').textContent='提示：'+answer+'，再试一次吧';find('input').select();return}
+              if(!race && !right){find('output').textContent='提示：'+answer+'，再试一次吧';find('input').dataset.hinted='true';find('input').select();return}
               points+=Number(right)
               rival+=Number(success)
               i++
@@ -389,7 +398,7 @@ const Classmates=(()=>{
       else card(person)
       box.showModal()
     }
-    return {open,attach,stop,relay:([p,partner],kind,saved)=>open(p,null,{partner,kind,saved}),location:p=>locations[status(p).place],deskMate:()=>open(neighbor())}
+    return {open,attach,stop,takeQuestion,relay:([p,partner],kind,saved)=>open(p,null,{partner,kind,saved}),location:p=>locations[status(p).place],deskMate:()=>open(neighbor())}
   }
   return {prepare,create,connect}
 })()

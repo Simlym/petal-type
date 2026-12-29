@@ -1,10 +1,21 @@
-.schoolSide > .schoolClock {
+.timeRoute {
+  display:flex;align-items:stretch;
   position:absolute;top:2%;left:50%;transform:translateX(-50%);z-index:4;
   background:#155e54;color:#fff9dc;border:3px solid #fff6cf;border-radius:2em;
-  padding:.5em 1.2em;font-size:clamp(14px,1.45vw,22px);box-shadow:0 3px 0 #774a29aa;white-space:nowrap
+  font-size:clamp(12px,1.4vw,22px);box-shadow:0 3px 0 #774a29aa;white-space:nowrap
 }
 .campusMap .scheduled span {outline:4px solid #ffda65;outline-offset:2px}
-.lesson .classWelcome .schoolClock {background:#e1f6ed;color:#135748;border-color:#347563;line-height:1.35}
+.timeRoute button {background:none;color:inherit;font:inherit;font-weight:bold;padding:.48em .85em;border:none;border-radius:2em}
+.timeRoute .followTime {background:#ffdb87;color:#593411}
+.classLobby>.schoolClock {
+  position:absolute;right:13%;top:2%;z-index:4;max-width:20%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:clamp(12px,2.1cqh,21px);border-radius:2em;background:#155e54;color:#fff9dc;border:2px solid #fff6cf;
+  padding:.5em .8em;box-shadow:0 3px #774a2980
+}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.still) .classLobby {animation:enterRoom .28s ease-out}
+}
+@keyframes enterRoom {from{opacity:.55}to{opacity:1}}
 dialog.schoolPlanner {
   width:min(880px,94vw);max-height:88vh;box-sizing:border-box;padding:clamp(14px,2vw,28px);
   border:3px solid #906244;border-radius:24px;color:#4c382d;background:#fffaf0;font-size:clamp(14px,1.4vw,19px);

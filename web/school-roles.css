@@ -63,3 +63,14 @@ dialog.rolePanel {
 .rolePanel .roleBoard p {color:#fff9e4}
 .rolePanel #schoolFestival {margin-top:.75em;background:#e2f2e7;color:#185c4d;border-color:#8dbb9b}
 .deskView .schoolDial {position:absolute;left:49.65%;top:0;width:4.95%;height:13.6%;border-width:2px}
+
+/* Keep the classroom visible while answering. */
+dialog.rolePanel:has(#another) {
+  width:min(580px,94vw);padding:1em;border:3px solid #895732;
+  box-shadow:0 5px #613f2e,0 16px 50px #39281852;text-align:center
+}
+.rolePanel:has(#another)::backdrop {background:#102e2840;backdrop-filter:none}
+.rolePanel:has(#another) .roleBoard {margin:.75em 0;padding:.7em}
+.rolePanel:has(#another) output:empty {display:none}
+.rolePanel:has(#another) input {width:min(60%,20em);letter-spacing:.1em}
+.rolePanel:has(#another) button:focus-visible {outline:3px solid #11715c;outline-offset:2px}
