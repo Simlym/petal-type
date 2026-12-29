@@ -243,7 +243,7 @@ const Cottage = (() => {
     const furniture=types.slice(0,32).map(product).filter(p=>p.price)
     return {art,pick,furniture}
   }
-  function open(options,owner=null,street={streetPosition:0},room=0,shop=null) {
+  function open(options,owner=null,street={streetPosition:0},room=0,shop=null,invited=null) {
     const {log,root,header,bind,leave,save,students,esc,day}=options
     leave()
     const showStreet=()=>neighborhood(options,street)
@@ -359,7 +359,7 @@ const Cottage = (() => {
           <small>${cost>log.coins?'差 '+(cost-log.coins)+' 币':cost+' 币试摆'}</small></button>`
       }).join('')}</div>`
     }
-    let visitor=null
+    let visitor=students.includes(invited) && !invited.resident?invited:null
     const player=students.find(p=>p.resident===true) || students[0]
     const door=Community.address(students,log,owner)
     const guest=()=>owner || player
@@ -534,7 +534,7 @@ const Cottage = (() => {
           guestButton.querySelector('small').textContent=visitor.name+' · '+Community.taskName(log,room,day)
           guestButton.onclick=()=>{
             if(log.visits?.[room]===day()) return note('今天已完成，换个房间再试试吧！')
-            Community.task({root,log,visitor,room,esc,day,save,render})
+            Community.task({root,log,visitor,room,esc,day,save,render,data:options.data})
           }
         }
       }

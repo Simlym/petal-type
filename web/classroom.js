@@ -76,7 +76,7 @@ const Classroom = (() => {
     try { Profiles.store.setItem(storage, JSON.stringify(d)); return true }
     catch { $('#saveError').hidden = false; return false }
   }
-  let schedule, campus, fieldOrder, life, grading, fromFront
+  let pals, schedule, campus, fieldOrder, life, grading, fromFront
   let desks, teacher, principal, plan, capacity
   function updateSeats() {
     desks=people.filter(p=>p!==teacher && p!==principal)
@@ -87,8 +87,11 @@ const Classroom = (() => {
   }
   function mount(home=true,waterBed) {
     leave()
+    let isNew
     try {
-      data = JSON.parse(Profiles.store.getItem(storage)) ?? structuredClone(demo)
+      const stored=Profiles.store.getItem(storage)
+      isNew=stored===null
+      data = JSON.parse(stored) ?? structuredClone(demo)
       if (!valid(data)) throw Error()
     } catch {
       root.innerHTML = '班级档案无法读取，原存档已保留。<button>从备份恢复</button>'
@@ -115,9 +118,27 @@ const Classroom = (() => {
       if (!choices.includes(p.face)) p.face = choices.reduce((a,b)=>counts[a]<=counts[b]?a:b)
       counts[p.face]++
     }
-    if(Faces.separate(people) || legacyDemo) saveClass(data)
+    const migrated=Classmates.prepare(data)
+    if((Faces.separate(people) || legacyDemo || migrated) && !isNew) saveClass(data)
     schedule=SchoolTime.create({root,data,saveClass,begin,esc,shuffle})
-    campus=Campus.open({schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
+    pals=Classmates.create({data,root,isNew,schedule,saveClass,esc,shuffle,visit:p=>life.cottage(p),
+      go:id=>{
+        if(id===1) return showPage('musicRoom')
+        if(id===6) return life.cottage()
+        if(id===7) return campus.map({garden:true})
+        begin([0,null,5,13,8,4][id])
+      },
+      neighbor(){
+        const list=people.filter(student).sort((a,b)=>(a.deskRank??Infinity)-(b.deskRank??Infinity))
+        const layout=SeatPlan.valid(data.seatPlan)?data.seatPlan:SeatPlan.automatic(list.length)
+        const size=SeatPlan.positions(layout).length
+        const index=list.indexOf(player),offset=index-index%size
+        const slots=SeatPlan.ordered(layout,offset),mine=slots[index-offset]
+        const pos=slots.findIndex(s=>s.row===mine.row && Math.abs(s.col-mine.col)===1 &&
+          Math.floor(s.col/layout.group)===Math.floor(mine.col/layout.group))
+        return pos<0?null:list[offset+pos]
+      }})
+    campus=Campus.open({pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
@@ -225,6 +246,7 @@ const Classroom = (() => {
       const guide=room.querySelector('.lectern')
       guide.insertAdjacentHTML('beforeend','<b class="teacherNote">'+(resume?'接着上次的课吧！':'今天请你来帮忙！')+'</b>')
     }
+    pals.attach(room,true)
     schedule.attach(room.querySelector(".classWelcome"),recess?null:board)
     if(featured) {
       $('#classEvent').onclick=()=>launch(featured)
@@ -361,6 +383,7 @@ const Classroom = (() => {
     if(!keepLesson && lessonScreen.active()) lessonScreen.restore()
     playground.leave(keepScreen===true)
     score=null
+    pals?.stop()
     schedule?.stop()
     campus?.stopPet()
     grading=null
@@ -1359,7 +1382,7 @@ const Classroom = (() => {
     file.onchange=async()=>{
       if (!file.files.length) return
       try {
-        if (file.files[0].size>500000) throw Error()
+        if (file.files[0].size>8*1024*1024) throw Error()
         const d=JSON.parse(await file.files[0].text())
         if (!valid(d)) throw Error()
         loadDraft(d)

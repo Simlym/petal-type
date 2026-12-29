@@ -1,0 +1,369 @@
+'use strict'
+const Classmates=(()=>{
+  const traits=['活泼度','主动性','专注力','热心度','好奇心','竞争意识','社交意愿','责任感','幽默感']
+  const skills=['语文','数学','英语','打字','体育','音乐','美术','科学','生活']
+  const bonds=['友好度','默契度','信任度','竞争度','学习互助','玩伴值','熟悉度']
+  const hobbies=['阅读','运动','音乐','绘画','科学','种植']
+  const gifts=['小猫贴纸','彩色铅笔','星星卡片','向日葵']
+  const types=['活泼开朗','积极主动','安静认真','热心助人','充满好奇','喜欢挑战','喜欢交友','认真负责','幽默风趣']
+  const levels=['初次认识','普通同学','熟悉同学','好朋友','亲密好友','最佳伙伴']
+  const level=n=>levels[[10,30,50,70,90,101].findIndex(v=>n<v)]
+  const random=(min,max)=>min+Math.floor(Math.random()*(max-min+1))
+  const score=n=>Number.isInteger(n) && n>=0 && n<=100
+  const pair=(a,b)=>[a.schoolId,b.schoolId].sort().join(':')
+  const initial=()=>({values:[10,0,0,0,0,0,0],history:[]})
+  const fresh=()=>({values:Array.from({length:18},()=>random(30,90)),locks:[],grow:true,
+    hobby:random(0,5),gift:random(0,3),job:'',birthday:''})
+  function validProfile(n) {
+    return n && Array.isArray(n.values) && n.values.length===18 && n.values.every(score) &&
+      Array.isArray(n.locks) && n.locks.every(v=>Number.isInteger(v)&&v>=0&&v<18) &&
+      Number.isInteger(n.hobby) && hobbies[n.hobby] && Number.isInteger(n.gift) && gifts[n.gift] &&
+      typeof n.job==='string' && typeof n.birthday==='string'
+  }
+  function prepare(data) {
+    const before=JSON.stringify([data.people,data.friendships])
+    const ids=new Set()
+    for(const p of data.people.filter(p=>p.role==='同学')){
+      if(typeof p.schoolId!=='string' || !/^[a-z0-9-]{8,60}$/.test(p.schoolId) || ids.has(p.schoolId))
+        p.schoolId=Array.from(crypto.getRandomValues(new Uint32Array(4)),v=>v.toString(36)).join('-')
+      ids.add(p.schoolId)
+      if(!validProfile(p.npc)) p.npc=fresh()
+    }
+    data.friendships=Object.fromEntries(Object.entries(data.friendships||{}).filter(([key,r])=>{
+      const [a,b,...rest]=key.split(':')
+      return !rest.length && ids.has(a) && ids.has(b) && a<b && Array.isArray(r?.values) &&
+        r.values.length===7 && r.values.every(score) && Array.isArray(r.history) &&
+        r.history.length<=12 && r.history.every(v=>typeof v==='string' && v.length<=120)
+    }))
+    return before!==JSON.stringify([data.people,data.friendships])
+  }
+  function connect(data,a,b,message,deltas) {
+    const key=pair(a,b),previous=data.friendships[key]||initial()
+    data.friendships[key]={
+      values:previous.values.map((v,i)=>Math.min(100,v+(deltas[i]||0))),
+      history:[SchoolTime.now().toLocaleDateString('zh-CN')+' · '+message,...previous.history].slice(0,12)
+    }
+  }
+  function create({data,root,isNew,schedule,saveClass,esc,shuffle,visit,neighbor,go}) {
+    const students=data.people.filter(p=>p.role==='同学')
+    const me=students.find(p=>p.resident)
+    const relation=(p,a=me)=>data.friendships[pair(a,p)]||initial()
+    const labels=p=>types.map((t,i)=>[t,p.npc.values[i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(v=>v[0]).join(' · ')
+    const locations=['教学楼','音乐教室','操场','食堂','图书馆','校门口','成长小屋','花园']
+    function status(p,s=schedule.current()) {
+      const d=SchoolTime.now(),hour=d.getHours(),v=p.npc.values
+      const free=['课间','周末自由活动','自由活动','社团活动'].includes(s.name)
+      let place=s.place
+      if(['放学','上学前'].includes(s.name) || free && (hour<7 || hour>=18)) place=6
+      else if(free) place=s.name==='课间' && v[0]<60?0:[4,2,1,0,4,7][p.npc.hobby]
+      const energy=Math.max(15,95-(hour%6)*9+(s.name==='午休'?5:0))
+      const hunger=90-(hour<12?Math.max(0,hour-7):hour<18?hour-12:hour-18)*12
+      const interest=s.game?v[8+s.game]:v[4]
+      const focus=Math.round((v[2]+energy+interest)/3)
+      const action=place===6?'在家休息':free?['课间聊天','练琴','运动','吃饭','阅读','散步','休息','照顾花草'][place]:s.name
+      return {place,action,energy,hunger,interest,focus,mood:energy<55?'有点累':relation(p).values[0]>=50?'很开心':'轻松'}
+    }
+    let timer
+    function stop(){clearInterval(timer);root.querySelector('.palBook')?.remove()}
+    function attach(host,room=false) {
+      stop()
+      if(!me) return
+      const book=document.createElement('button')
+      book.className='openPals'
+      book.textContent='同学录'
+      book.onclick=()=>open()
+      host.append(book)
+      const call=document.createElement('button')
+      call.className='palCall'
+      host.append(call)
+      const seats=room?[...host.querySelectorAll('.pupil[data-index]')]:[]
+      const mine=seats.find(el=>data.people[el.dataset.index]===me)
+      mine?.classList.add('myDesk')
+      const peers=students.filter(p=>p!==me)
+      if(!peers.length) {call.remove();return}
+      // Show a small sample of the class moving between landmarks.
+      const points=[[51,57],[64,43],[78,62],[74,77],[25,49],[24,77],[50,77],[9,62]]
+      const walkers=room?[]:peers.slice(0,5).map(p=>{
+        const el=document.createElement('div')
+        el.className='palWalker'
+        el.setAttribute('aria-hidden','true')
+        el.innerHTML=Characters.draw(p,true)
+        host.append(el)
+        return el
+      })
+      function move(s) {
+        const seen=new Map()
+        walkers.forEach((el,i)=>{
+          const place=status(peers[i],s).place
+          const [x,y]=points[place],index=seen.get(place)||0
+          seen.set(place,index+1)
+          el.style.left=x+[0,-4,4,-8,8][index]+'%'
+          el.style.top=y+(index%2)*3+'%'
+        })
+      }
+      let speaker,question,snapshot,step=0
+      function tick(){
+        if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
+        const s=schedule.current()
+        const lesson=room && s.game
+        move(s)
+        if(snapshot!==s.key) step=0
+        const phase=step++%3
+        if(!phase || snapshot!==s.key) {
+          snapshot=s.key
+          const pool=lesson?seats.map(el=>data.people[el.dataset.index]).filter(p=>p!==me && p.role==='同学') : peers
+          const weight=p=>random(0,100)+p.npc.values[1]+(lesson?status(p).focus:p.npc.values[6]+relation(p).values[0])
+          speaker=(pool.length?pool:peers).map(p=>[p,weight(p)]).sort((a,b)=>b[1]-a[1])[0][0]
+          question=lesson?SchoolQuiz.questions(s.game,1,shuffle)[0]:null
+        }
+        host.querySelectorAll('.palBubble').forEach(el=>el.remove())
+        if(data.life.noEvents){call.hidden=true;return}
+        const p=speaker,v=p.npc.values
+        let caption,mark
+        if(lesson){
+          const [prompt,answer,choices]=question
+          const correct=random(1,100)<=(status(p).focus+v[8+s.game])/2
+          const reply=correct?answer:choices?.find(t=>t!==answer)??String(Number(answer)+1)
+          mark=['💭','🙋',correct?'⭐':'💡'][phase]
+          caption=[prompt,p.name+' 举手了！',p.name+' 答「'+reply+'」'+(correct?' ✓':' · 正解 '+answer)][phase]
+          call.onclick=()=>open(p,'学习')
+        } else {
+          const bond=relation(p).values
+          const invite=v[5]+bond[3]>v[3]+bond[1]?'比赛':v[4]+bond[2]>v[6]+bond[5]?'互助':'合作'
+          caption=p.name+' 邀你'+invite+' ›'
+          mark='👋'
+          call.onclick=()=>open(p,invite)
+        }
+        call.textContent=caption
+        call.title=caption
+        const seat=seats.find(el=>data.people[el.dataset.index]===p)
+        if(seat && !seat.querySelector('.eventToken')) {
+          const bubble=document.createElement('span')
+          bubble.className='palBubble'
+          bubble.textContent=mark
+          bubble.onclick=e=>{e.stopPropagation();open(p)}
+          seat.append(bubble)
+        }
+      }
+      tick()
+      timer=setInterval(tick,4000)
+    }
+    function open(person,invite) {
+      if(!me) return
+      // An untouched sample class must not create a roster in a new player profile.
+      if(isNew && saveClass(data)) isNew=false
+      const box=document.createElement('dialog')
+      box.className='palBook'
+      box.setAttribute('aria-label','我的同学录')
+      root.append(box)
+      box.onclose=()=>box.remove()
+      const find=s=>box.querySelector(s)
+      const on=(s,fn)=>find(s).onclick=fn
+      const avatar=p=>'<div class="palFace">'+Characters.draw(p)+'</div>'
+      const name=p=>esc(p.name)+(students.some(q=>q!==p && q.name===p.name)?' · '+(students.indexOf(p)+1)+'号':'')
+      const friend=p=>p===me?'我':level(relation(p).values[0])
+      function show(title,content,back) {
+        box.innerHTML=`<header>${back?'<button id="palBack">‹ 返回</button>':''}<strong>${title}</strong><button id="palClose">关闭</button></header>
+          ${content}<output role="status"></output>`
+        if(back) on('#palBack',back)
+        on('#palClose',()=>box.close())
+        box.scrollTop=0
+      }
+      function commit(change,next){
+        const old=students.map(p=>structuredClone(p.npc)),links=structuredClone(data.friendships)
+        change()
+        if(saveClass(data)) return next()
+        students.forEach((p,i)=>p.npc=old[i])
+        data.friendships=links
+        find('output').textContent='本机保存失败，请检查存储空间'
+      }
+      const mate=neighbor()
+      function list(){
+        show('我的同学录 · '+students.length+' 人',`
+          <div class="palTools"><input placeholder="搜索姓名" aria-label="搜索姓名"><select aria-label="筛选同学"><option>全班</option><option>好友</option><option>同桌</option><option>有共同回忆</option></select>
+          <button id="palBatch">批量设置</button></div><section class="palGrid"></section>`)
+        function filter(){
+          const mode=find('select').selectedIndex
+          const grid=find('.palGrid')
+          grid.innerHTML=[me,...students.filter(p=>p!==me)].filter(p=>p.name.includes(find('input').value) &&
+            [true,p!==me && relation(p).values[0]>=50,p===mate,relation(p).history.length][mode]).map(p=>`
+            <button data-pal="${students.indexOf(p)}">${avatar(p)}<span><b>${name(p)}</b> · ${friend(p)}
+            <small>${p===mate?'同桌 · ':''}${locations[status(p).place]} · ${hobbies[p.npc.hobby]}</small></span></button>`).join('')||'这里还没有同学'
+          grid.querySelectorAll('button').forEach(b=>b.onclick=()=>card(students[b.dataset.pal]))
+        }
+        find('input').oninput=filter
+        find('select').onchange=filter
+        on('#palBatch',batch)
+        filter()
+      }
+      function batch(){
+        show('全班虚拟属性',`<p>只随机生成未锁定的数值，保留关系和回忆。</p>
+          <form>能力范围 <input type="number" min="0" max="100" value="30" required> 至 <input type="number" min="0" max="100" value="90" required>
+          <label><input type="checkbox"> 同时随机性格</label><button>确认应用到全班</button></form>`,list)
+        find('form').onsubmit=e=>{
+          e.preventDefault()
+          const [a,b,all]=e.target.elements
+          if(+a.value>+b.value) return find('output').textContent='最低值不能大于最高值'
+          commit(()=>students.forEach(({npc:n})=>n.values=n.values.map((v,i)=>n.locks.includes(i)?v:i>=9?random(+a.value,+b.value):all.checked?random(20,95):v)),list)
+        }
+      }
+      const stats=(keys,v)=>keys.map((key,i)=>`<label>${key}<meter min="0" max="100" value="${v[i]}"></meter> ${v[i]}</label>`).join('')
+      function card(p,notice=''){
+        const self=p===me,n=p.npc,r=relation(p),s=status(p)
+        const friends=students.filter(q=>q!==p && q!==me && (relation(q,p).history.length || relation(q,p).values[0]>=50 || q.npc.hobby===n.hobby))
+          .sort((a,b)=>relation(b,p).values[0]-relation(a,p).values[0]).slice(0,4)
+        const titles=['学习搭档','课间玩伴','竞赛伙伴'].filter((_,i)=>r.values[[4,5,3][i]]>=20)
+        show(name(p)+' · '+friend(p),`
+          <section class="palHero">${avatar(p)}<div><b>${p===mate?'我的同桌 · ':''}${labels(p)}</b>
+          <p>${esc(n.job)||'学生'} · ${hobbies[n.hobby]} · 喜欢${gifts[n.gift]} ${esc(n.birthday)}</p>
+          <small>${locations[s.place]} · ${esc(s.action)} · ${s.mood}　精力 ${s.energy}　饱腹 ${s.hunger}　专注 ${s.focus}　兴趣 ${s.interest}</small></div>
+          <button id="palEdit">调整属性</button></section>
+          <p class="palNotice">${esc(notice)}</p>
+          ${self?'<p>可在个人档案里切换主角。关系与回忆随每一对同学保存。</p>':`
+          <div class="palTools"><button id="palChat">聊天</button><button id="palGift">送礼物</button>
+          <button id="palHelp">互助</button><button id="palTeam">合作</button><button id="palRace">比赛</button>
+          <button id="palHome">邀请做客</button><button id="palGo">去${locations[s.place]}</button></div>
+          <h3>与${name(me)}的关系 ${titles.join(' · ')}</h3><div class="palStats">${stats(bonds,r.values)}</div>
+          <details ${notice?'open':''}><summary>共同回忆 · ${r.history.length}</summary>${r.history.map(h=>'<p>'+esc(h)+'</p>').join('')}</details>`}
+          <details><summary>性格与能力 · 虚拟游戏设定</summary><div class="palStats">${stats([...traits,...skills],n.values)}</div></details>
+          <h3>朋友圈</h3>${!self && students.length>=3?'<button id="palGroup">三人接力</button> ':''}${friends.map(q=>`<button data-peer="${students.indexOf(q)}">${name(q)} · ${relation(q,p).values[0]>=50?'好友':relation(q,p).history.length?'队友':'同好'}</button>`).join(' ')||'还没有结识同好'}`,list)
+        box.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>card(students[b.dataset.peer]))
+        on('#palEdit',()=>edit(p))
+        if(self) return
+        if(find('#palGroup')) on('#palGroup',()=>{
+          const partner=friends[0]||students.find(q=>q!==me && q!==p)
+          choose(p,'接力',partner)
+        })
+        on('#palGo',()=>{box.close();go(s.place)})
+        on('#palHome',()=>{box.close();visit(p)})
+        on('#palChat',()=>chat(p))
+        on('#palGift',()=>gift(p))
+        for(const [id,mode] of [['Help','互助'],['Team','合作'],['Race','比赛']]) on('#pal'+id,()=>choose(p,mode))
+      }
+      function edit(p){
+        const n=structuredClone(p.npc),r=relation(p)
+        const options=(items,value)=>items.map((t,i)=>`<option value="${i}" ${value===i?'selected':''}>${t}</option>`).join('')
+        const inputs=(items,values,lock)=>items.map((t,i)=>`<label>${t}<input type="number" aria-label="${t}" min="0" max="100" required value="${values[i]}">
+          ${lock?`<input type="checkbox" aria-label="锁定${t}" ${n.locks.includes(i)?'checked':''}>`:''}</label>`).join('')
+        show('调整属性 · '+name(p),`<form><div class="palTools">
+          <label>职务 <input id="palJob" maxlength="10" value="${esc(n.job)}"></label>
+          <label>生日 <input id="palBirth" maxlength="5" placeholder="月-日" value="${esc(n.birthday)}"></label>
+          <label>兴趣 <select id="palHobby">${options(hobbies,n.hobby)}</select></label>
+          <label>喜欢 <select id="palLike">${options(gifts,n.gift)}</select></label></div>
+          <h3>游戏设定 · 0～100，勾选锁定自动变化</h3>
+          <div class="palTools"><select id="palType"><option value="">性格模板</option>${options(types,-1)}</select>
+          <button type="button" id="palRandom">随机生成</button><button type="button" id="palReset">恢复均衡</button>
+          <label><input type="checkbox" id="palGrow" ${n.grow?'checked':''}>自然成长</label></div>
+          <div class="palStats" id="palValues">${inputs([...traits,...skills],n.values,true)}</div>
+          ${p===me?'':'<h3>与我的关系</h3><div class="palStats" id="palLinks">'+inputs(bonds,r.values,false)+'</div>'}
+          <button id="palSave">保存属性</button></form>`,()=>card(p))
+        const fields=[...box.querySelectorAll('#palValues input[type=number]')]
+        function fill(fn){fields.forEach((el,i)=>{if(!el.nextElementSibling.checked) el.value=fn(i)})}
+        on('#palRandom',()=>fill(()=>random(30,90)))
+        on('#palReset',()=>fill(()=>60))
+        find('#palType').onchange=e=>{if(e.target.value!=='') fill(i=>i>=9?fields[i].value:i===+e.target.value?100:50)}
+        find('form').onsubmit=e=>{
+          e.preventDefault()
+          n.values=fields.map(el=>+el.value)
+          n.locks=fields.flatMap((el,i)=>el.nextElementSibling.checked?[i]:[])
+          n.job=find('#palJob').value
+          n.birthday=find('#palBirth').value
+          n.hobby=+find('#palHobby').value
+          n.gift=+find('#palLike').value
+          n.grow=find('#palGrow').checked
+          commit(()=>{
+            p.npc=n
+            if(p!==me) data.friendships[pair(me,p)]={...r,values:[...box.querySelectorAll('#palLinks input')].map(el=>+el.value)}
+          },()=>card(p,'已保存游戏属性'))
+        }
+      }
+      function reward(p,text,change,skill,partner){
+        commit(()=>{
+          connect(data,me,p,text,change)
+          if(partner){
+            connect(data,me,partner,text,change)
+            connect(data,p,partner,text,change)
+          }
+          if(skill) for(const q of [me,p,partner].filter(Boolean)){
+            const i=8+skill,n=q.npc
+            if(n.grow && !n.locks.includes(i)) n.values[i]=Math.min(100,n.values[i]+1)
+          }
+        },()=>card(p,text+' · 友好度 '+relation(p).values[0]))
+      }
+      function chat(p){
+        const topic=hobbies[p.npc.hobby]
+        show('和'+name(p)+'聊天',`<div class="palHero">${avatar(p)}<b>我最喜欢${topic}，你呢？</b></div>
+          <button id="palYes">下次一起吧</button> <button id="palShare">我喜欢${hobbies[me.npc.hobby]}</button>`,()=>card(p))
+        on('#palYes',()=>reward(p,'约好一起'+topic,[2,1,1,0,0,1,2]))
+        on('#palShare',()=>reward(p,'互相分享了兴趣爱好',[1,0,2,0,0,0,3]))
+      }
+      function gift(p){
+        show('送一张手绘卡片',gifts.map((g,i)=>`<button data-gift="${i}">${g}</button>`).join(' '),()=>card(p))
+        box.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{
+          const favorite=+b.dataset.gift===p.npc.gift
+          reward(p,'送出'+b.textContent+(favorite?'，是最喜欢的图案！':'，收到了谢谢！'),[favorite?4:1,0,1,0,0,0,1])
+        })
+      }
+      function choose(p,mode,partner){
+        show(name(p)+(partner?'、'+name(partner):'')+' · '+mode,'<p>选一门课，和同学完成三题挑战。</p>'+skills.slice(0,3).map((t,i)=>`<button data-duo="${i+1}">${t}</button>`).join(' '),()=>card(p))
+        box.querySelectorAll('[data-duo]').forEach(b=>b.onclick=()=>play(p,mode,+b.dataset.duo,partner))
+      }
+      function play(p,mode,n,partner){
+        const questions=SchoolQuiz.questions(n,0,shuffle).slice(0,3)
+        let i=0,points=0,rival=0
+        const race=mode==='比赛',team=mode==='合作'||!!partner,bond=relation(p).values
+        function draw(){
+          const [prompt,answer]=questions[i]
+          const actor=partner && i===2?partner:p
+          const chance=Math.round((actor.npc.values[8+n]*3+status(actor).focus)/4)
+          if(partner && i!==1) {
+            const right=random(1,100)<=chance
+            show('接力 · '+(i+1)+'/3',`<div class="palHero">${avatar(actor)}<b>${name(actor)}${right?' 答出了 '+answer:' 需要你帮忙'}</b></div>
+              <h2>${prompt}</h2><button id="passBaton">${right?'传给下一棒':'帮忙作答'}</button>`,()=>card(p))
+            on('#passBaton',()=>{
+              if(!right) return answerTurn()
+              i++
+              if(i===3) finish()
+              else draw()
+            })
+            return
+          }
+          answerTurn()
+          function answerTurn(){
+            const success=random(1,100)<=chance
+            const assisting=team && random(1,100)<=Math.min(100,chance+bond[1]/2+bond[4]/5)
+            show(mode+' · '+skills[n-1]+' '+(i+1)+'/3',`<div class="palHero">${avatar(p)}<b>${name(p)} · ${race?'我们比比谁答对得多！':team?'我来帮你找线索！':'请你教教我吧！'}</b></div>
+              <h2>${prompt}</h2><p>${assisting?'搭档提示：'+answer.slice(0,Math.ceil(answer.length/2))+'…':['输入拼音，不加声调','输入数字','输入英文单词'][n-1]}</p>
+              <form><input required autocomplete="off" aria-label="我的答案"><button>提交答案</button></form>`,()=>card(p))
+            find('input').focus()
+            find('form').onsubmit=e=>{
+              e.preventDefault()
+              const right=find('input').value.trim().toLowerCase()===answer
+              if(!race && !right){find('output').textContent='提示：'+answer+'，再试一次吧';find('input').select();return}
+              points+=Number(right)
+              rival+=Number(success)
+              i++
+              const report=race?'我 '+points+' ∶ '+rival+' '+name(p):'共同完成 '+i+' 题'
+              show(mode+' · '+report,`<h2>${right?'答对啦！':'再接再厉'} ${answer}</h2>
+                <p>${name(p)}${race?success?'也答出了 '+answer:'还在思考':team?'和你击掌庆祝！':'说「我学会了！」'}</p>
+                <button id="palNext">${i<3?'下一题':'完成挑战'}</button>`,()=>card(p))
+              on('#palNext',()=>i<3?draw():finish())
+            }
+          }
+        }
+        function finish(){
+          reward(p,skills[n-1]+mode+(race?' · '+points+' 比 '+rival:'完成'),
+            race?[1,0,0,3,1,1,1]:team?[2,4,1,0,1,2,1]:[2,1,3,0,3,0,1],n,partner)
+        }
+        draw()
+      }
+      if(!person) list()
+      else if(invite && invite!=='学习') choose(person,invite)
+      else if(invite) play(person,'互助',schedule.current().game||1)
+      else card(person)
+      box.showModal()
+    }
+    return {open,attach,stop}
+  }
+  return {prepare,create,connect}
+})()

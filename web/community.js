@@ -671,7 +671,7 @@ const Community = (() => {
   function taskName(log,room,day) {
     return log.visits?.[room]===day()?'✓ 已完成':errands[room][0]
   }
-  function task({root,log,visitor,room,esc,day,save,render}) {
+  function task({root,log,visitor,room,esc,day,save,render,data}) {
     const [title,hint,a,first,b,second]=errands[room]
     const panel=document.createElement('dialog')
     panel.className='houseLetter visitPanel'
@@ -688,11 +688,18 @@ const Community = (() => {
     spelling(panel,'visit',[{name:a,py:first},{name:b,py:second}],()=>{
       panel.close()
       const old=log.visits, home=visitor.home
+      const player=data?.people.find(p=>p.resident)
+      const previous=data?.friendships
+      if(player && previous){
+        data.friendships={...previous}
+        Classmates.connect(data,player,visitor,'小屋做客 · '+title,[1,2,1,0,0,3,1])
+      }
       log.visits={...old,[room]:day()}
       visitor.home={...home,hearts:points(visitor)+1}
       log.coins+=5
       log.drops++
       if(!save()) {
+        if(previous) data.friendships=previous
         log.visits=old
         visitor.home=home
         log.coins-=5

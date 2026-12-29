@@ -309,9 +309,9 @@ const SchoolLife = (() => {
       bind()
       campus.bindTrips()
     }
-    const homeOptions={communityName:Community.nameOf(data),log,shuffle,root,header,bind,leave,save,students,esc,begin,letters,day,manage:campus.manage,
+    const homeOptions={data,communityName:Community.nameOf(data),log,shuffle,root,header,bind,leave,save,students,esc,begin,letters,day,manage:campus.manage,
       returnDistrict:streetPosition=>campus.map({streetPosition})}
-    const cottage=()=>Cottage.open(homeOptions)
+    const cottage=guest=>Cottage.open(homeOptions,null,undefined,0,null,guest)
     const district=view=>Cottage.neighborhood(homeOptions,view)
     function report() {
       leave()

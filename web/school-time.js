@@ -305,7 +305,7 @@ const SchoolTime=(()=>{
       box.showModal()
       if(view==='quiz' && current().game) play(current().game,0)
     }
-    return {attach,stop}
+    return {attach,stop,current}
   }
-  return {create,defaults,state,nextLesson,valid}
+  return {create,defaults,state,nextLesson,valid,now}
 })()

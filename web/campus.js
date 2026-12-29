@@ -73,7 +73,7 @@ const Campus = (() => {
     const n=index(data.decor,themes)
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
-  function open({schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
+  function open({pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     // Older saves unlocked every theme up through their star count.
     const legacy=number(data.stars)
     const owned=Array.isArray(data.unlockedThemes)?data.unlockedThemes:[]
@@ -272,6 +272,7 @@ const Campus = (() => {
         <div id="parentPanel" popover>
           <b>家长中心</b>
           <button id="manage">管理名单<small>${data.demo?'示例班级 · ':''}学校、班级、社区名称与备份</small></button>
+          <button id="managePals">同学属性<small>性格、能力与关系</small></button>
           <button id="toggleEvents" aria-pressed="${!data.life.noEvents}">课堂小事件<small>${data.life.noEvents?'已关闭':'已开启'} · 点击切换</small></button>
           <button id="openReport">家长报告<small>最近七天的校园练习</small></button>
           <button id="allPractice">学习概览<small>各模块统计与易错键</small></button>
@@ -297,6 +298,12 @@ const Campus = (() => {
         </section></div>`
       connectMap(streetPosition,garden,waterBed)
       schedule.attach(root.querySelector(".schoolSide"))
+      pals.attach(root.querySelector('.schoolSide'))
+      $('#managePals').onclick=()=>{
+        $('#parentPanel').hidePopover()
+        if(people.some(p=>p.resident)) pals.open()
+        else edit(data)
+      }
       bindTrips()
       $('#musicHouse').onclick=()=>showPage('musicRoom')
       $('#gameBuilding').onclick=()=>showPage('arcade')
