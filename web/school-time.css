@@ -1,0 +1,64 @@
+.schoolSide > .schoolClock {
+  position:absolute;top:2%;left:50%;transform:translateX(-50%);z-index:4;
+  background:#155e54;color:#fff9dc;border:3px solid #fff6cf;border-radius:2em;
+  padding:.5em 1.2em;font-size:clamp(14px,1.45vw,22px);box-shadow:0 3px 0 #774a29aa;white-space:nowrap
+}
+.campusMap .scheduled span {outline:4px solid #ffda65;outline-offset:2px}
+.lesson .classWelcome .schoolClock {background:#e1f6ed;color:#135748;border-color:#347563;line-height:1.35}
+dialog.schoolPlanner {
+  width:min(880px,94vw);max-height:88vh;box-sizing:border-box;padding:clamp(14px,2vw,28px);
+  border:3px solid #906244;border-radius:24px;color:#4c382d;background:#fffaf0;font-size:clamp(14px,1.4vw,19px);
+  box-shadow:0 6px #805336,0 16px 60px #33261566;overscroll-behavior:contain;overflow:auto
+}
+.schoolPlanner::backdrop {background:#112e326b}
+.schoolPlanner :is(header,.plannerLine,.nowCard,.clockTools,.subjectTabs,.gameChoices,label) {
+  display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap
+}
+.schoolPlanner :is(h2,h3) {margin:.4em 0;color:#165948}
+.schoolPlanner h2 {font-size:1.4em}
+.schoolPlanner :is(input,select,button) {font:inherit;border-radius:12px;padding:.47em .7em;min-width:0;max-width:100%;box-sizing:border-box}
+.schoolPlanner :is(input,select) {background:white;border:1px solid #bba98e;color:#42382a}
+.schoolPlanner button {background:#f9e8c8;color:#634124;box-shadow:none;font-weight:bold;border:1px solid transparent}
+.schoolPlanner button:hover {border-color:#9c6730;background:#ffda87}
+.schoolPlanner button:disabled {opacity:.5}
+.schoolPlanner :is([aria-pressed=true],#applyTime,form button:not([type])) {background:#186855;color:white}
+.schoolPlanner .nowCard {background:#195f53;color:white;padding:.8em;border-radius:16px;margin:.65em 0}
+.schoolPlanner .nowCard button {background:#ffdb78}
+.schoolPlanner .clockTools {justify-content:start;font-size:.9em}
+.schoolPlanner .plannerLine {margin-top:.8em}
+.schoolPlanner :is(.subjectTabs,.gameChoices) button {flex:1}
+.schoolPlanner .gameChoices {margin:.55em 0 1em}
+.schoolPlanner .gameChoices button {background:#e0f2e9;color:#155749}
+.schoolPlanner table {margin-top:.6em;width:100%;table-layout:fixed;font-size:.9em}
+.schoolPlanner th:first-child {width:7em}
+.schoolPlanner th small {display:block;font-weight:normal}
+.schoolPlanner td button {width:100%;padding:.6em .1em;overflow-wrap:anywhere}
+.schoolPlanner td.today button {background:#d9efe6;color:#17594b}
+.schoolPlanner label {max-width:32em;margin:.7em auto}
+.schoolPlanner form {text-align:center}
+.schoolPlanner output {display:block;margin:.8em;color:#9d4329}
+.schoolPlanner .quizCard {text-align:center;padding:2em 0}
+.schoolPlanner .quizCard h2 {font-size:2em;margin:1em 0}
+.schoolPlanner .quizCard button {margin:.35em;font-size:1.2em}
+.schoolPlanner progress {accent-color:#25826e;width:70%}
+/* The painted face in lesson-front.png stretches with the room. */
+.classLobby .wallClock {
+  position:absolute;left:49.8%;top:.12%;width:4.65%;height:7.55%;
+  border-radius:50%;border:.42cqh solid #985527;box-shadow:0 .27cqh .45cqh #66370c80;
+  background:radial-gradient(ellipse closest-side,#573825 8%,#fff6db 10% 79%,transparent 80%),
+    repeating-conic-gradient(#633e25 0 3deg,#fff6db 3deg 30deg)
+}
+.wallClock:before,.wallClock:after {
+  content:'';position:absolute;bottom:50%;left:47%;width:6%;height:26%;border-radius:30%;
+  background:#512f20;transform-origin:50% 100%;transform:rotate(var(--hour))
+}
+.wallClock:after {height:39%;width:4%;transform:rotate(var(--minute))}
+.lunchBreak .pupil .reading {transform:translateY(8%) rotate(-11deg)}
+.lunchBreak .pupil .schoolEyes {animation:none;opacity:0}
+.lunchBreak .pupil .schoolLids {animation:none;opacity:1}
+.betweenClasses .pupil:nth-child(odd) .reading {transform:translateX(9%) rotate(9deg)}
+.betweenClasses .pupil:nth-child(even) .reading {transform:translateX(-9%) rotate(-9deg)}
+.schoolPlanner .subjectTabs button[aria-pressed=true] {background:#186855;color:#fff}
+.schoolPlanner .quizCard button {min-width:4em}
+.lesson .chalk .quickQuiz {font:inherit;color:#fffbea;text-decoration:underline;text-underline-offset:.18em}
+.lesson .chalk .quickQuiz:hover {background:#164d42;color:#ffe095}

@@ -73,7 +73,7 @@ const Campus = (() => {
     const n=index(data.decor,themes)
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
-  function open({root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
+  function open({schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     // Older saves unlocked every theme up through their star count.
     const legacy=number(data.stars)
     const owned=Array.isArray(data.unlockedThemes)?data.unlockedThemes:[]
@@ -296,6 +296,7 @@ const Campus = (() => {
           <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" src="art/game-center.png" alt=""><span>游戏中心</span></button>
         </section></div>`
       connectMap(streetPosition,garden,waterBed)
+      schedule.attach(root.querySelector(".schoolSide"))
       bindTrips()
       $('#musicHouse').onclick=()=>showPage('musicRoom')
       $('#gameBuilding').onclick=()=>showPage('arcade')

@@ -76,7 +76,7 @@ const Classroom = (() => {
     try { Profiles.store.setItem(storage, JSON.stringify(d)); return true }
     catch { $('#saveError').hidden = false; return false }
   }
-  let campus, fieldOrder, life, grading, fromFront
+  let schedule, campus, fieldOrder, life, grading, fromFront
   let desks, teacher, principal, plan, capacity
   function updateSeats() {
     desks=people.filter(p=>p!==teacher && p!==principal)
@@ -116,7 +116,8 @@ const Classroom = (() => {
       counts[p.face]++
     }
     if(Faces.separate(people) || legacyDemo) saveClass(data)
-    campus=Campus.open({root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
+    schedule=SchoolTime.create({root,data,saveClass,begin,esc,shuffle})
+    campus=Campus.open({schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
@@ -224,6 +225,7 @@ const Classroom = (() => {
       const guide=room.querySelector('.lectern')
       guide.insertAdjacentHTML('beforeend','<b class="teacherNote">'+(resume?'接着上次的课吧！':'今天请你来帮忙！')+'</b>')
     }
+    schedule.attach(room.querySelector(".classWelcome"),recess?null:board)
     if(featured) {
       $('#classEvent').onclick=()=>launch(featured)
       $('#eventAlbum').onclick=()=>panel('<h2>班级趣事簿</h2><small>选择一项挑战，收集个人纪录</small><section>'+ClassEvents.album(log)+'</section>',[['回教室',()=>{}]])
@@ -359,6 +361,7 @@ const Classroom = (() => {
     if(!keepLesson && lessonScreen.active()) lessonScreen.restore()
     playground.leave(keepScreen===true)
     score=null
+    schedule?.stop()
     campus?.stopPet()
     grading=null
     timer.clear()
