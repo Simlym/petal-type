@@ -64,18 +64,35 @@ const SchoolTime=(()=>{
     if(valid(data.timetable)) rows=data.timetable.map((r,i)=>({...r,label:initial[i].label}))
     let timer,button,board,original,note,originalNote,last,face,teacherLabel,originalTeacher
     const current=()=>state(rows,now())
-    let lastMinute
+    let lastMinute,poster
     function refresh(force=true) {
       const d=now(),s=state(rows,d)
+      const m=minute(d)
+      if(face) {
+        const seconds=d.getSeconds()
+        face.title=s.stamp+' · 点击调整时间'
+        face.setAttribute('aria-label',face.title)
+        for(const dial of root.querySelectorAll('.schoolDial')) {
+          dial.style.setProperty('--hour',(m+seconds/60)*.5+'deg')
+          dial.style.setProperty('--minute',(d.getMinutes()+seconds/60)*6+'deg')
+          dial.style.setProperty('--second',seconds*6+'deg')
+        }
+        const readout=root.querySelector('#wallTime')
+        if(readout) readout.textContent=s.stamp+':'+pad(seconds)
+      }
       if(!force && lastMinute===s.stamp && last===s.key) return
       lastMinute=s.stamp
       const switched=last!==s.key
       if(last && last!==s.key && !document.hidden) audio.cue('schoolBell')
       last=s.key
       button.textContent=(clock?.rate===0?'Ⅱ ':clock?'▶ ':'')+s.stamp+' · '+s.name+' › 课表'
-      if(face) {
-        face.style.setProperty('--hour',minute(d)*.5+'deg')
-        face.style.setProperty('--minute',d.getMinutes()*6+'deg')
+      if(poster) {
+        const i=day(d)
+        const lessons=rows.filter(r=>typeof r.label==='number')
+        const grid=lessons.some(r=>r.cells[i].name)?lessons.map(r=>
+          `<span class="${m>=r.start && m<r.end?'inClass':''}">${esc(r.cells[i].name)||'—'}</span>`).join(''):
+          '<em>自由活动</em>'
+        poster.innerHTML=`<b>${days[i]} · 课程表 ›</b>${grid}`
       }
       const pin=root.querySelector('.campusMap .scheduled')
       const target=(s.remaining || s.name==='放学') && root.querySelector(['.landmark.school','#musicHouse','.landmark[data-trip="5"]','.landmark[data-trip="13"]','.landmark[data-trip="8"]','.landmark[data-trip="4"]'][s.place])
@@ -94,15 +111,22 @@ const SchoolTime=(()=>{
         if(board.innerHTML!==html) {
           board.innerHTML=html
           const launch=board.querySelector('.quickQuiz')
-          if(launch) launch.onclick=()=>planner(true)
+          if(launch) launch.onclick=()=>planner('quiz')
         }
         if(note) note.textContent=s.game?'来试试随堂挑战！':originalNote
       }
       const status=root.querySelector('#schoolStatus')
+      root.querySelectorAll('.schoolPlanner tbody tr').forEach((tr,j)=>{
+        const row=rows[j]
+        for(const td of tr.querySelectorAll('td')) {
+          const today=td.cellIndex===day(d)+1
+          td.classList.toggle('today',today)
+          td.classList.toggle('inClass',today && m>=row.start && m<row.end)
+        }
+      })
       if(status) {
         root.querySelector('#goSchool').textContent='前往'+places[s.place]+' ›'
         if(switched && s.game) root.querySelector('[data-subject="'+s.game+'"]')?.click()
-        if(switched) root.querySelectorAll('.schoolPlanner td').forEach(td=>td.classList.toggle('today',td.cellIndex===day(d)+1))
       }
       if(status) status.textContent=s.stamp+' · '+s.period+' '+s.name+' · '+places[s.place]+(s.remaining?' · 剩 '+s.remaining+' 分钟':'')+(s.next?'　接下来 '+s.next:'')
     }
@@ -116,12 +140,17 @@ const SchoolTime=(()=>{
       board=chalk
       original=board?.innerHTML
       const room=host.closest('.lesson')
-      face=null
+      face=poster=null
       if(room) {
-        face=document.createElement('div')
-        face.className='wallClock'
-        face.setAttribute('aria-hidden','true')
-        room.append(face)
+        face=document.createElement('button')
+        face.className='wallClock schoolDial'
+        face.innerHTML='<i></i>'
+        face.onclick=()=>planner('clock')
+        poster=document.createElement('button')
+        poster.className='wallSchedule'
+        poster.title='查看和编辑一周课程表'
+        poster.onclick=()=>planner('week')
+        room.append(face,poster)
       }
       teacherLabel=room?.querySelector('.lectern > span')
       originalTeacher=teacherLabel?.textContent
@@ -134,7 +163,7 @@ const SchoolTime=(()=>{
       refresh()
       timer=setInterval(()=>refresh(false),1000)
     }
-    function planner(quick=false) {
+    function planner(view='all') {
       const box=document.createElement('dialog')
       box.className='schoolPlanner'
       box.setAttribute('aria-label','校园时间与课表')
@@ -148,9 +177,21 @@ const SchoolTime=(()=>{
       }
       const find=s=>box.querySelector(s)
       function main() {
-        const d=now(),s=state(rows,d),i=day(d)
+        const d=now(),s=state(rows,d)
         const jump=nextLesson(rows,d)
-        screen('校园时间 · '+(clock?clock.rate?clock.rate+' 倍速':'暂停':'跟随系统'),`
+        const week=`
+          <div class="plannerLine"><h3>我的一周</h3><button id="editHours">调整作息</button></div>
+          <small>点击格子添加、修改或删除课程。周末默认自由活动。</small>
+          <table><thead><tr><th>作息</th>${days.map(day=>'<th>'+day+'</th>').join('')}</tr></thead>
+          <tbody>${rows.map((r,j)=>`<tr><th>${typeof r.label==='number'?'第'+r.label+'节':r.label}<small>${time(r.start)}–${time(r.end)}</small></th>
+          ${r.cells.map((c,k)=>`<td><button data-row="${j}" data-day="${k}" title="${places[c.place]} ${esc(c.teacher)}">${esc(c.name)||'＋'}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`
+        if(view==='week') {
+          screen('班级课程表',week)
+          bindWeek()
+          refresh()
+          return
+        }
+        const controls=`
           <section class="nowCard"><b id="schoolStatus"></b>
           <button id="goSchool">前往${places[s.place]} ›</button></section>
           <div class="clockTools"><input aria-label="日期时间" type="datetime-local" value="${dateKey(d)}T${time(minute(d))}" required>
@@ -158,14 +199,16 @@ const SchoolTime=(()=>{
           <button id="applyTime">应用</button><button id="systemTime">跟随系统</button>
           <button id="pauseTime">${clock?.rate===0?'继续':'暂停'}</button>
           <button id="nextLesson" ${jump?'':'disabled'}>下一节</button><button id="tomorrow">明天</button></div>
+`
+        const title='校园时间 · '+(clock?clock.rate?clock.rate+' 倍速':'暂停':'跟随系统')
+        if(view==='clock') {
+          screen(title,`<div class="clockPreview"><div class="schoolDial" aria-hidden="true"><i></i></div>
+            <b id="wallTime"></b></div>${controls}`)
+        } else screen(title,controls+`
           <div class="plannerLine"><h3>随堂挑战</h3><small>每轮 5 题 · 全部答对 +5 校园币</small></div>
           <div class="subjectTabs">${[1,2,3].map(n=>`<button data-subject="${n}">${games[n]}</button>`).join('')}</div>
           <div class="gameChoices"></div>
-          <div class="plannerLine"><h3>我的一周</h3><button id="editHours">调整作息</button></div>
-          <small>点击格子添加、修改或删除课程。周末默认自由活动。</small>
-          <table><thead><tr><th>作息</th>${days.map(day=>'<th>'+day+'</th>').join('')}</tr></thead>
-          <tbody>${rows.map((r,j)=>`<tr><th>${typeof r.label==='number'?'第'+r.label+'节':r.label}<small>${time(r.start)}–${time(r.end)}</small></th>
-          ${r.cells.map((c,k)=>`<td class="${k===i?'today':''}"><button data-row="${j}" data-day="${k}" title="${places[c.place]} ${esc(c.teacher)}">${esc(c.name)||'＋'}</button></td>`).join('')}</tr>`).join('')}</tbody></table>`)
+          ${week}`)
         refresh()
         const change=(date,rate=clock?.rate??1)=>{setClock(date,rate);main()}
         find('#applyTime').onclick=()=>{
@@ -182,8 +225,8 @@ const SchoolTime=(()=>{
           if(place===1) showPage('musicRoom')
           else begin([0,null,5,13,8,4][place])
         }
-        find('#editHours').onclick=hours
-        box.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>edit(+b.dataset.row,+b.dataset.day))
+        if(view==='clock') return
+        bindWeek()
         const tabs=box.querySelectorAll('[data-subject]')
         tabs.forEach(b=>b.onclick=()=>{
           const n=+b.dataset.subject
@@ -193,6 +236,10 @@ const SchoolTime=(()=>{
           choices.querySelectorAll('button').forEach((el,k)=>el.onclick=()=>play(n,k))
         })
         tabs[(s.game||1)-1].click()
+      }
+      function bindWeek() {
+        find('#editHours').onclick=hours
+        box.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>edit(+b.dataset.row,+b.dataset.day))
       }
       function save(next) {
         const old=data.timetable
@@ -256,7 +303,7 @@ const SchoolTime=(()=>{
       }
       main()
       box.showModal()
-      if(quick && current().game) play(current().game,0)
+      if(view==='quiz' && current().game) play(current().game,0)
     }
     return {attach,stop}
   }
