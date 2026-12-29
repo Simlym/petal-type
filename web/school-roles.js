@@ -13,7 +13,7 @@ const SchoolRoles=(()=>{
       Array.isArray(w.tasks) && w.tasks.length===3 && w.tasks.every(t=>Array.isArray(t) && text(t[0]) && text(t[1])) &&
       Array.isArray(w.answers) && w.answers.length===3 && w.answers.every(text) && text(w.note) && text(w.date) && text(w.award)
   }
-  function create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage}) {
+  function create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage,refreshRoom}) {
     const pupils=data.people.filter(p=>p.role==='同学')
     const me=pupils.find(p=>p.resident)
     const staff=[me,...roles.slice(1).map(role=>data.people.find(p=>p.role===role))]
@@ -46,6 +46,10 @@ const SchoolRoles=(()=>{
       const w=me && work()
       const pending=w && [[0,2],[1],[3]][role].includes(w.stage)
       entry.textContent=roles[role]+' ▾'+(pending?' ●':'')
+      const person=staff[role]
+      if(person && entry.closest('.classLobby')){
+        entry.insertAdjacentHTML('afterbegin',Characters.thumbnail(person.avatar??person.face,person.clip,person.design))
+      }
       entry.title=title()+' · 切换身份'+(w?' · '+stages[w.stage]:'')
       entry.setAttribute('aria-label',entry.title)
       const flag=root.querySelector('.classLobby .roleFlag')
@@ -66,12 +70,13 @@ const SchoolRoles=(()=>{
         flag.textContent='★'
         flag.onclick=()=>open('awards')
         host.append(flag)
-        const seat=host.querySelector('.myDesk')
+        if(role!==0) host.querySelector('.myDesk')?.classList.remove('myDesk')
+        const seat=host.querySelector(role===2?'.visitor':'.myDesk')
         if(seat){
           const tag=document.createElement('b')
           tag.className='deskTag'
           tag.textContent='我'
-          tag.title='打开我的课桌'
+          tag.title=['打开我的课桌','教师办公室','校长室'][role]
           tag.onclick=e=>{e.stopPropagation();open('desk')}
           seat.append(tag)
         }
@@ -144,7 +149,16 @@ const SchoolRoles=(()=>{
           <div class="roleActions">${menus[role].map(row=>action(...row)).join('')}</div>
           <button id="schoolFestival">校园活动 · ${festival?events[festival.kind]+' · '+(festival.finished?'已完成':festival.team.length?'待参赛':'待组队'):'校长发起接力赛'} ›</button>
           <p>${roles[role]}经验 ${points[keys[role]]%10} / 10　·　作业通过和颁奖可提升身份等级</p>`}`,null)
-        box.querySelectorAll('[data-identity]').forEach(b=>b.onclick=()=>commit({nextRole:+b.dataset.identity},home))
+        box.querySelectorAll('[data-identity]').forEach(b=>b.onclick=()=>{
+          const nextRole=+b.dataset.identity
+          if(nextRole===role) return
+          commit({nextRole},()=>{
+            if(!root.querySelector('.classLobby')) return home()
+            close()
+            refreshRoom()
+            open()
+          })
+        })
         on('#addStudent',()=>{close();manage()})
         on('#roleWork',()=>{
           if(role===1 && (!w || w.stage===4)) return assign()
@@ -330,13 +344,16 @@ const SchoolRoles=(()=>{
           ${action('seeRoster','查看同学档案')}`)
         on('#seeRoster',()=>{close();pals.open()})
       }
-      if(start==='call') recite(role===1,called)
+      if(!me) home()
+      else if(start==='inspect') inspect()
+      else if(start==='festival') festivalPage()
+      else if(start==='call') recite(role===1,called)
       else if(start==='awards') awards()
       else if(start==='desk' && role===0) desk()
       else home()
       box.showModal()
     }
-    return {attach,call(p){
+    return {attach,open,get active(){return roles[role]},call(p){
       if(role===1 || (role===0 && p===me)) open('call',p)
       else if(role===2) pals.open(p)
       else return false

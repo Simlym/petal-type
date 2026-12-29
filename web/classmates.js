@@ -74,45 +74,28 @@ const Classmates=(()=>{
     function attach(host,room=false,callPupil) {
       stop()
       if(!me) return
+      const peers=students.filter(p=>p!==me)
+      if(!room) {
+        if(peers.length) attachWalkers(host,peers)
+        return
+      }
       const book=document.createElement('button')
       book.className='openPals'
       book.textContent='同学录'
       book.onclick=()=>open()
       host.append(book)
+      const seats=[...host.querySelectorAll('.pupil[data-index]')]
+      const mine=seats.find(el=>data.people[el.dataset.index]===me)
+      mine?.classList.add('myDesk')
+      if(!peers.length || host.classList.contains('atRecess')) return
       const call=document.createElement('button')
       call.className='palCall'
       host.append(call)
-      const seats=room?[...host.querySelectorAll('.pupil[data-index]')]:[]
-      const mine=seats.find(el=>data.people[el.dataset.index]===me)
-      mine?.classList.add('myDesk')
-      const peers=students.filter(p=>p!==me)
-      if(!peers.length) {call.remove();return}
-      // Show a small sample of the class moving between landmarks.
-      const points=[[51,57],[64,43],[78,62],[74,77],[25,49],[24,77],[50,77],[9,62]]
-      const walkers=room?[]:peers.slice(0,5).map(p=>{
-        const el=document.createElement('div')
-        el.className='palWalker'
-        el.setAttribute('aria-hidden','true')
-        el.innerHTML=Characters.draw(p,true)
-        host.append(el)
-        return el
-      })
-      function move(s) {
-        const seen=new Map()
-        walkers.forEach((el,i)=>{
-          const place=status(peers[i],s).place
-          const [x,y]=points[place],index=seen.get(place)||0
-          seen.set(place,index+1)
-          el.style.left=x+[0,-4,4,-8,8][index]+'%'
-          el.style.top=y+(index%2)*3+'%'
-        })
-      }
       let speaker,question,snapshot,step=0
       function tick(){
         if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
         const s=schedule.current()
-        const lesson=room && s.game
-        move(s)
+        const lesson=s.game
         if(snapshot!==s.key) step=0
         const phase=step++%3
         if(!phase || snapshot!==s.key) {
@@ -154,6 +137,32 @@ const Classmates=(()=>{
       }
       tick()
       timer=setInterval(tick,4000)
+    }
+    function attachWalkers(host,peers) {
+      // Show a small sample of the class moving between landmarks.
+      const points=[[51,57],[64,43],[78,62],[74,77],[25,49],[24,77],[50,77],[9,62]]
+      const walkers=peers.slice(0,5).map(p=>{
+        const el=document.createElement('div')
+        el.className='palWalker'
+        el.setAttribute('aria-hidden','true')
+        el.innerHTML=Characters.draw(p,true)
+        host.append(el)
+        return el
+      })
+      function move() {
+        if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
+        const s=schedule.current()
+        const seen=new Map()
+        walkers.forEach((el,i)=>{
+          const place=status(peers[i],s).place
+          const [x,y]=points[place],index=seen.get(place)||0
+          seen.set(place,index+1)
+          el.style.left=x+[0,-4,4,-8,8][index]+'%'
+          el.style.top=y+(index%2)*3+'%'
+        })
+      }
+      move()
+      timer=setInterval(move,4000)
     }
     function open(person,invite,relay) {
       if(!me) return

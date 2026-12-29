@@ -140,7 +140,8 @@ const Classroom = (() => {
       }})
     campus=Campus.open({attachRoles:host=>identities.attach(host),pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
-    identities=SchoolRoles.create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage:campus.manage})
+    identities=SchoolRoles.create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage:campus.manage,
+      refreshRoom(){fromFront=identities.active==='老师';draw()}})
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
   }
@@ -225,6 +226,16 @@ const Classroom = (() => {
     audio.cue('schoolBell')
     runStage(run)
   }
+  function wallPhoto(room) {
+    const photo=document.createElement('button')
+    photo.className='wallPhoto'
+    if(lobby) photo.dataset.mode=3
+    photo.setAttribute('aria-label','班级合影')
+    photo.title='班级合影 · '+people.filter(p=>p.lit).length+'/'+people.length
+    photo.innerHTML=desks.slice(0,5).map(p=>portrait(p,false,'desk')).join('')
+    photo.onclick=()=>begin(3)
+    room.append(photo)
+  }
   function welcome() {
     const log=data.life,run=log.classRun
     const resume=Number.isInteger(run?.at) && Number.isInteger(run.done) && run.done>=0 &&
@@ -233,23 +244,45 @@ const Classroom = (() => {
       Array.isArray(run.steps) && run.steps[run.at]!==undefined && run.steps.every(step=>[1,2,17].includes(step) || ClassEvents.tasks.some(t=>t.id===step))
     const room=root.querySelector('.lesson')
     const board=room.querySelector('.chalk')
+    const role=identities.active
+    room.dataset.role=role
+    room.classList.toggle('atRecess',recess)
+    const teaching=role==='老师', inspecting=role==='校长'
+    const primary=teaching?(resume?'继续上课 · '+(run.at+1)+'/'+run.steps.length:'开始上课'):inspecting?'巡视校园':'我的课桌'
+    const game=i=>`<button data-mode="${i}">${modes.get(i)}</button>`
     board.innerHTML=`<small>${esc(data.school)} · ${esc(data.group)}</small>
-      <strong>${recess?'课间十分钟':'今天我当小老师'}</strong><div>${recess?'点点过道里的同学，打个招呼吧':desks.length?'点名 → 收发作业 → 批改作业':'先添加同学，开始上课吧'}</div>`
-    room.insertAdjacentHTML('beforeend',`<div class="classWelcome">
-      <button id="schoolDay">${!desks.length?'管理名单':resume?'继续上课 · '+(run.at+1)+'/'+run.steps.length:'开始上课'} ›</button>
-      ${featured?`<button id="classEvent">${featured.icon} ${featured.name} ›</button><button id="eventAlbum">班级趣事簿</button>`:''}</div>`)
+      <strong>${recess?'课间十分钟':teaching?'今天我当小老师':inspecting?'班级巡视':'我的班级'}</strong>
+      <div>${!desks.length?'先添加同学，开始上课吧':recess?'点点过道里的同学，打个招呼吧':teaching?'点名 → 收发作业 → 批改作业':inspecting?'查看出勤与班级成长':'点点同学，认识新朋友'}</div>`
+    room.insertAdjacentHTML('beforeend',`
+      <div class="classWelcome">
+        <button id="schoolDay">${recess?'回到课堂':desks.length?primary:'管理名单'}</button>
+        ${teaching?game(1):inspecting?'<button id="holdFestival">校园活动</button>':game(0)}
+        <button popovertarget="classMore">更多 ▴</button>
+      </div>
+      <div id="classMore" popover>
+        ${teaching?game(2)+game(17):''}
+        ${role==='学生'?'':'<button id="arrange">调座位</button>'+game(0)}
+        ${featured?`<button id="classEvent">${featured.icon} ${featured.name} ›</button>`:''}
+      </div>
+      ${featured?'<button id="eventAlbum" class="deskBook" title="班级趣事簿">趣事簿</button>':''}`)
+    wallPhoto(room)
+    room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
+    if($('#arrange')) $('#arrange').onclick=()=>{swapHistory=[];arrange()}
+    if(inspecting) $('#holdFestival').onclick=()=>identities.open('festival')
     $('#schoolDay').onclick=()=>{
+      if(recess) {recess=false;draw();return}
       if(!people.some(student)) return edit(data)
+      if(!teaching) return identities.open(inspecting?'inspect':'desk')
       if(!resume) return startCourse()
       runStage(run)
     }
-    if(teacher && !recess) {
-      const guide=room.querySelector('.lectern')
-      guide.insertAdjacentHTML('beforeend','<b class="teacherNote">'+(resume?'接着上次的课吧！':'今天请你来帮忙！')+'</b>')
-    }
     pals.attach(room,true,identities.call)
     identities.attach(room)
-    schedule.attach(room.querySelector(".classWelcome"),recess?null:board)
+    schedule.attach($('#classMore'),recess?null:board)
+    room.querySelector('.openPals')?.classList.add('deskBook')
+    $('#classMore').addEventListener('click',e=>{
+      if(e.target.closest('button') && e.currentTarget.matches(':popover-open')) e.currentTarget.hidePopover()
+    })
     if(featured) {
       $('#classEvent').onclick=()=>launch(featured)
       $('#eventAlbum').onclick=()=>panel('<h2>班级趣事簿</h2><small>选择一项挑战，收集个人纪录</small><section>'+ClassEvents.album(log)+'</section>',[['回教室',()=>{}]])
@@ -416,7 +449,8 @@ const Classroom = (() => {
     course=chapter?.run
     challenge=chapter?.round
     lobby=n===0 && !chapter
-    fromFront=n===1 || (n===0 && !lobby && !['cat','duty'].includes(challenge?.task.id))
+    // Clue games need a specific side of the room. Ordinary activities keep the player's camera.
+    fromFront=challenge?!['cat','duty'].includes(challenge.task.id):n===1 || (n<=2 && identities.active==='老师')
     if(course && n===2) delivery=course.collect?2:1
     if(course && n===17) chapter=undefined
     teacher=people.find(p=>p.role==='老师')
@@ -532,13 +566,14 @@ const Classroom = (() => {
     root.innerHTML = `<div class="classTabs">
       <button id="campusHome">‹ 地图</button>
       ${lobby?'':`<button id="backClass">${challenge?'退出挑战':'‹ 教室'}</button>`}
-      ${course || challenge?'':[...modes].map(([i,m],j)=>`<button data-mode="${i}" aria-pressed="${mode===i}">${lesson?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[j]+'"/></svg>':''}${m}${i===3?' '+lit+'/'+people.length:''}</button>`).join('')}
-      ${lobby?'<button id="arrange" title="调座位 · 装扮教室">调座位</button>':''}
+      ${course || challenge || lobby?'':[...modes].map(([i,m],j)=>{
+        if(identities.active!=='老师' && ![0,3].includes(i)) return ''
+        return `<button data-mode="${i}" aria-pressed="${mode===i}">${lesson?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[j]+'"/></svg>':''}${m}${i===3?' '+lit+'/'+people.length:''}</button>`
+      }).join('')}
       ${lesson?'<button id="expandLesson"></button>':''}</div>`+content
     campus.bind()
     if(lesson) lessonScreen.bind()
-    if(lobby) $('#arrange').onclick=()=>{swapHistory=[];arrange()}
-    else $('#backClass').onclick=home
+    if(!lobby) $('#backClass').onclick=home
     root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
   }
   let swapHistory=[]
@@ -725,14 +760,18 @@ const Classroom = (() => {
         ${location} title="${esc(label(p))}">
         ${!fromFront && place==='pupil'?Characters.reading(p):portrait(p,standing,'desk')}
         ${standing?'':'<div class="deskTop" aria-hidden="true"></div>'}
-        <span>${esc(label(p))}</span>${p.lit?'<i>✓</i>':''}
+        <span>${esc(label(p))}</span>
         ${mode===2 && queue.indexOf(p)>=0 && queue.indexOf(p)<done?'<b class="delivered">✓</b>':''}</button>`
     }).join('')
   }
   function room(board,editing=false) {
     const pages=Math.ceil(desks.length/capacity)
-    const staff=lobby?[teacher].filter(Boolean):challenge?.task.id==='check'?[principal].filter(Boolean):
-      free() && chosen && !student(chosen)?[chosen]:[]
+    const staff=[]
+    if(lobby || (free() && !challenge && !editing)){
+      if(!fromFront && teacher) staff.push(teacher)
+      if(lobby && identities.active==='校长' && principal) staff.push(principal)
+      if(!lobby && chosen && !student(chosen) && !staff.includes(chosen)) staff.push(chosen)
+    } else if(challenge?.task.id==='check' && principal) staff.push(principal)
     const seated=desks.slice(start,start+capacity)
     const slots=SeatPlan.ordered(plan,start)
     const occupied=new Set(slots.slice(0,seated.length).map(slot=>slot.cell))
@@ -843,6 +882,10 @@ const Classroom = (() => {
     room.querySelectorAll('.chatting').forEach(b=>b.remove())
     room.querySelectorAll('.onTour').forEach(b=>b.classList.remove('onTour'))
     if(chosen || typed || responding || challenge) return
+    if(recess) {
+      ClassAisle.recess(room,ClassAisle.path(plan,project),people)
+      if(lobby) return
+    }
     const toggle=document.createElement('button')
     toggle.id='recess'
     toggle.textContent=recess?'上课啦':'去课间'
@@ -851,11 +894,9 @@ const Classroom = (() => {
       recess=!recess
       draw()
     }
-    room.append(toggle)
-    if(recess) {
-      ClassAisle.recess(room,ClassAisle.path(plan,project),people)
-      return
-    }
+    const controls=room.querySelector('#classMore')||room
+    controls.append(toggle)
+    if(recess) return
     let turn=0
     function activity() {
       if(!room.isConnected) return
@@ -871,21 +912,21 @@ const Classroom = (() => {
     }
     if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       pupilTimer=setTimeout(activity,8000)
-    if(!teacher) return
+    if(!teacher || !lobby || !fromFront) return
     const route=ClassAisle.path(plan,project)
     if(!route.length || !state.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const button=document.createElement('button')
     button.id='patrol'
     button.textContent='老师巡视'
-    room.append(button)
+    controls.append(button)
     const tour=()=>{
       clearTimeout(patrolTimer)
       stopWalk?.()
       stopPupil?.()
       stopPupil=null
       if(!room.isConnected || document.hidden || document.querySelector('dialog[open]')) return
-      const source=room.querySelector('.lectern')
-      stopWalk=ClassAisle.walk(room,ClassAisle.path(plan,project),source,teacher)
+      const source=room.querySelector('.classWelcome')
+      stopWalk=ClassAisle.walk(room,ClassAisle.path(plan,project).reverse(),source,teacher)
       patrolTimer=setTimeout(tour,45000)
     }
     button.onclick=tour
@@ -930,7 +971,17 @@ const Classroom = (() => {
     const board = free() ? (recess?'课间 · '+esc(data.group):title) : `${mode===2 && delivery?deliveryLabels[delivery]:modes.get(mode)}　${done} / ${queue.length}`
     const stage=course?'第 '+(course.at+1)+'/'+course.steps.length+' 项 · ':''
     tabs(photo()?classPhoto(title,full):room(stage+(free()?'点名册 · 认识同学':board)))
-    if(!photo()) root.querySelector('.lesson').classList.add(lobby?'classLobby':fromFront?'rollBook':'bookDelivery')
+    if(!photo()) {
+      const scene=root.querySelector('.lesson')
+      if(challenge) scene.classList.add(fromFront?'rollBook':'bookDelivery')
+      else {
+        scene.classList.add('furnished',lobby?'classLobby':'classPractice')
+        if(!lobby) {
+          wallPhoto(scene)
+          schedule.attach(scene)
+        }
+      }
+    }
     if(mode===2 && queue.length>1 && plan.group<plan.grid[0].length) homework()
     if(!photo()) $('#classGrowth').onclick=()=>ClassGrowth.show(root,data.life)
     if(challenge) {
@@ -1056,6 +1107,12 @@ const Classroom = (() => {
     root.querySelectorAll('.seat').forEach(b=>{
       const person=people[+b.dataset.index]
       b.classList.toggle('focusSeat',person===p)
+      if(free() && !fromFront && !challenge && b.classList.contains('pupil')){
+        // Only the classmate being greeted turns round. Leave the desks in place.
+        const face=b.querySelector('.portrait')
+        if(person===p && !face) b.insertAdjacentHTML('afterbegin',portrait(person,false,'desk'))
+        if(person!==p) face?.remove()
+      }
 
       if(person===p && student(person) && fromFront && (!challenge || responding || ClassEvents.phase(challenge)==='wave')) b.dataset.motion='wave'
       else delete b.dataset.motion

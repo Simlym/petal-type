@@ -42,7 +42,7 @@ dialog.schoolPlanner {
 .schoolPlanner .quizCard button {margin:.35em;font-size:1.2em}
 .schoolPlanner progress {accent-color:#25826e;width:70%}
 /* The painted face in lesson-front.png stretches with the room. */
-.classLobby .wallClock {
+.furnished .wallClock {
   position:absolute;left:49.8%;top:.12%;width:4.65%;height:7.55%;
   z-index:4;display:block;padding:0;
 }
@@ -71,17 +71,17 @@ dialog.schoolPlanner {
 }
 .clockPreview {display:grid;justify-items:center;gap:.5em;padding-top:1em;color:#165948;font-size:1.35em;font-variant-numeric:tabular-nums}
 .clockPreview .schoolDial {width:min(23vh,160px);aspect-ratio:1;border-width:5px}
-.classLobby .wallSchedule {
-  position:absolute;top:1.2%;left:15.5%;width:14%;height:11.6%;z-index:4;
+.furnished .wallSchedule {
+  position:absolute;top:19.5%;right:1%;width:10.8%;height:11.6%;z-index:4;
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.2fr 1fr 1fr;
   padding:.28cqh;gap:.2cqh;border:.38cqh solid #9e6235;border-radius:.75cqh;
-  background:#fff6db;color:#613c20;font-size:min(1.92cqh,1.45vw);line-height:1.1;
-  box-shadow:0 .32cqh .4cqh #66370c66;transform:rotate(-1deg)
+  background:#fff6db;color:#613c20;font-size:min(1.86cqh,1.22cqw);line-height:1.1;
+  box-shadow:0 .32cqh .4cqh #66370c66;transform:skewY(7deg)
 }
+.furnished.fromFront .wallSchedule {left:1%;right:auto;top:17%;transform:skewY(-8deg)}
 .wallSchedule b,.wallSchedule em {grid-column:1/-1;width:100%}
 .wallSchedule b {background:#206859;color:#fff8dd;border-radius:.3cqh;padding:.18em}
 .wallSchedule em {grid-row:2/4;font-style:normal}
 .wallSchedule span {width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f5e2b8;padding:.15em 0}
 .wallSchedule span.inClass,.schoolPlanner td.inClass button {background:#ffd16c;color:#5d360a;box-shadow:inset 0 0 0 1px #b3702b}
-.classLobby :is(.wallSchedule,.wallClock):hover {outline:3px solid #fff6a7;outline-offset:1px}
-.classLobby .classPrizes span:nth-child(2) {left:30%;top:3%}
+.furnished :is(.wallSchedule,.wallClock):hover {outline:3px solid #fff6a7;outline-offset:1px}

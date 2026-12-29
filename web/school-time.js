@@ -69,7 +69,7 @@ const SchoolTime=(()=>{
     const initial=defaults()
     let rows=initial
     if(valid(data.timetable)) rows=data.timetable.map((r,i)=>({...r,label:initial[i].label}))
-    let timer,button,board,original,note,originalNote,last,face,teacherLabel,originalTeacher
+    let timer,button,board,original,last,face,teacherLabel,originalTeacher
     const current=()=>state(rows,now())
     let lastMinute,poster
     function refresh(force=true) {
@@ -87,7 +87,7 @@ const SchoolTime=(()=>{
       const switched=last!==s.key
       if(last && last!==s.key && !document.hidden) audio.cue('schoolBell')
       last=s.key
-      button.textContent=(clock?.rate===0?'Ⅱ ':clock?'▶ ':'')+s.stamp+' · '+s.name+' › 课表'
+      if(button) button.textContent=(clock?.rate===0?'Ⅱ ':clock?'▶ ':'')+s.stamp+' · '+s.name+' › 课表'
       if(poster) {
         const i=day(d)
         const lessons=rows.filter(r=>typeof r.label==='number')
@@ -115,7 +115,6 @@ const SchoolTime=(()=>{
           const launch=board.querySelector('.quickQuiz')
           if(launch) launch.onclick=()=>planner('quiz')
         }
-        if(note) note.textContent=s.game?'来试试随堂挑战！':originalNote
       }
       const status=root.querySelector('#schoolStatus')
       root.querySelectorAll('.schoolPlanner tbody tr').forEach((tr,j)=>{
@@ -156,12 +155,13 @@ const SchoolTime=(()=>{
       }
       teacherLabel=room?.querySelector('.lectern > span')
       originalTeacher=teacherLabel?.textContent
-      note=root.querySelector('.teacherNote')
-      originalNote=note?.textContent
-      button=document.createElement('button')
-      button.className='schoolClock'
-      button.onclick=()=>planner()
-      host.prepend(button)
+      button=null
+      if(host!==room) {
+        button=document.createElement('button')
+        button.className='schoolClock'
+        button.onclick=()=>planner()
+        host.prepend(button)
+      }
       refresh()
       timer=setInterval(()=>refresh(false),1000)
     }

@@ -98,6 +98,10 @@ const ClassAisle=(()=>{
       button.setAttribute('aria-label','和'+p.name+'聊天')
       button.innerHTML=Characters.draw(p,true)+'<b>'+chats.shift()+'</b>'
       Object.assign(button.style,point)
+      // Leave room for the next walker even on a wide screen. Speak over the vacated desk.
+      const previous=points[points.indexOf(point)-1]
+      if(previous) button.style.maxWidth=(y-parseFloat(previous.top))*.65+'cqh'
+      button.classList.toggle('talkLeft',parseFloat(desk.style.getPropertyValue('--x'))<parseFloat(point.left))
       button.dataset.motion='wave'
       button.onclick=()=>desk.click()
       room.append(button)

@@ -1,13 +1,17 @@
-.schoolSide>.openPals,.schoolSide>.palCall,.classLobby>.openPals,.classLobby>.palCall {
+.classLobby>.openPals,.classLobby>.palCall {
   position:absolute;z-index:4;top:2%;left:2%;font-size:clamp(13px,1.38vw,22px);padding:.48em .95em;
   border-radius:1.2em;border:2px solid #fff9de;background:#225d6b;color:white;box-shadow:0 3px 0 #67462588;
   display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:27%
 }
-.schoolSide>.palCall {left:auto;right:2%;background:#fff2c7;border-color:#a86532;color:#70451e}
 .classLobby>.openPals {top:2%;left:62%;font-size:clamp(12px,2cqh,19px)}
-.classLobby>.palCall {top:23.8%;left:42%;width:26%;font-size:clamp(12px,2cqh,20px);background:#fff4ce;color:#754027;border-color:#bf8545;padding:.23em}
+.classLobby>.palCall {
+  top:24.3%;left:57%;translate:-50% 0;width:max-content;max-width:29%;
+  font-size:clamp(11px,1.95cqh,20px);background:#fff7dc;color:#754027;
+  border:1px solid #bf8545;padding:.18em 1em;box-shadow:0 .23cqh .5cqh #6b36134d
+}
 .classLobby .pupil.myDesk>span:first-of-type {background:#ffdd72;box-shadow:0 0 0 2px #c87c18}
-.classLobby .myDesk .deskTag {position:absolute;left:3%;top:3%;background:#ffdc70;color:#683513;border-radius:50%;padding:.12em .32em;font-size:2cqh;z-index:2}
+.classLobby .seat .deskTag {position:absolute;left:3%;top:3%;background:#ffdc70;color:#683513;border-radius:50%;padding:.12em .32em;font-size:2cqh;z-index:2}
+.classLobby .myDesk .deskTag {left:0;top:0;translate:-30% 0;font-size:1em;box-shadow:0 0 0 1px #ad6c20}
 .room.lesson .pupil span.palBubble {
   position:absolute;left:65%;top:0;bottom:auto;width:auto;font-size:2.5cqh;background:#fff9d9;
   border:1px solid #946437;border-radius:50%;line-height:1.2;z-index:4;cursor:pointer

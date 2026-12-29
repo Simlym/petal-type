@@ -22,7 +22,6 @@ body[data-page=classroom] main{width:100%;padding:0}
 .seat:hover .portrait,.focusSeat .portrait{transform:translateY(-7%)}
 .seat span{position:absolute;bottom:0;left:7%;width:86%;padding:.13em .1em;border:2px solid #b57140;border-radius:6px 6px 10px 10px;background:linear-gradient(#fff1bf,#ffd890);box-shadow:inset 0 3px #fff6d6,0 4px #bd7b43,0 7px 4px #82380940;font-size:min(2vh,1.65cqw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat span:before{content:'';position:absolute;top:0;left:0;right:0;border-top:3px solid #fff2ca}
-.seat i{position:absolute;right:8%;top:22%;color:#ffb50a;font-style:normal;text-shadow:0 1px 2px #a9510a;-webkit-text-stroke:1px white;font-size:1.45em}
 .focusSeat span,.seat:hover span{background:#d3fff0;border-color:#278067;box-shadow:0 4px #278067,0 0 12px white}
 .answer{z-index:2}
 .answer .portrait{transform:translateY(-12%)}
@@ -98,10 +97,9 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
   background:#20816e;border-color:#155f52;box-shadow:0 3px #104d43;color:white
 }
 #classroom:has(.lesson) .classTabs svg {width:1.16em;height:1.16em}
-#classroom:has(.lesson) :is(#campusHome,#arrange,#expandLesson) {position:absolute;top:2cqh}
+#classroom:has(.lesson) :is(#campusHome,#expandLesson) {position:absolute;top:2cqh}
 #classroom:has(.lesson) #campusHome {left:1.4%;color:#196e5b}
 #classroom:has(.lesson) #expandLesson {right:1.4%;width:6em}
-#classroom:has(.lesson) #arrange {right:calc(1.4% + 6.5em)}
 #classroom:has(.lesson) #viewLesson {position:absolute;left:calc(1.4% + 5.5em);top:2cqh}
 .room.lesson {height:100%;margin:0;border:0;box-shadow:none;border-radius:0;overflow:hidden}
 .lesson.fromBack {background-image:url(art/lesson-front.png)}
@@ -196,6 +194,8 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
   border:none;box-shadow:0 6px 4px -3px #71381070
 }
 .fromBack .reading {height:95%;width:auto;position:absolute;bottom:5%;left:50%;translate:-50% 0;overflow:visible}
+.fromBack .pupil.focusSeat:has(.portrait) .reading {visibility:hidden}
+.fromBack .pupil.focusSeat:has(.reading) .portrait {bottom:17%;height:86%}
 .room.lesson .seat span {
   z-index:1;left:50%;translate:-50% 0;width:auto;max-width:105%;bottom:2%;padding:.03em .35em;line-height:1.24;
   background:#fff4ce;box-shadow:0 1px 2px #8b452c88;font-size:inherit;border-radius:.34em
@@ -205,7 +205,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 .room.lesson .seat:is(.focusSeat,:hover) span {background:#c7fff0;box-shadow:0 0 0 2px #247e6a,0 0 12px #ffffae}
 .lesson .seat:is(.focusSeat,:hover) {z-index:2}
 .lesson .pupil.focusSeat {scale:1.16;transform-origin:50% 80%;filter:drop-shadow(0 0 5px #fff593)}
-.lesson .seat i {right:0;top:28%;z-index:1}
 .lesson .answer b:not(.delivered) {top:2%;left:76%;font-size:1.12em}
 .lesson .visitor.answer b,.fromFront [data-column="1"].answer b,.fromBack [data-column="9"].answer b {left:auto;right:70%}
 /* The eyelids must stay closed between blink frames on both face styles. */
@@ -405,9 +404,12 @@ body.still .photo .confetti {display:none}
 .delivering:not(.walking) :is(.stride,.shoulder,.schoolBody) {animation:none}
 .lesson #recess {position:absolute;left:1.5%;top:29%;z-index:3;padding:.4em .7em;border-radius:1em;color:#235b53;background:#ffecb5;font-size:clamp(12px,2.1cqh,18px)}
 .lesson .chatting {background:none;pointer-events:auto;cursor:pointer;padding:0;min-width:0}
-.lesson .chatting b {bottom:76%;font-size:clamp(10px,1.08cqw,17px);background:#fffcef;border:1px solid #86653d;border-radius:1em}
-.lesson .chatting:nth-child(odd) b {left:0;translate:-78% 0}
-.lesson .chatting:nth-child(even) b {left:100%;translate:-18% 0}
+.lesson .chatting b {
+  bottom:33%;left:96%;translate:0;width:max-content;max-width:5.5em;
+  font-size:clamp(10px,min(1.08cqw,1.9cqh),17px);line-height:1.25;white-space:normal;text-wrap:balance;
+  background:#fffcef;border:1px solid #86653d;border-radius:1em 1em 1em .1em
+}
+.lesson .chatting.talkLeft b {left:auto;right:96%;border-radius:1em 1em .1em 1em}
 .lesson .chatting:hover b {background:#fff2a7}
 .lesson #classGrowth {position:absolute;left:1.5%;bottom:2%;z-index:3;background:#154c3d;color:#fff5c8;border:1px solid #ffda7a;border-radius:2em;font-size:clamp(11px,1.9cqh,17px);padding:.25em .7em}
 .lesson .classPrizes {position:absolute;inset:0;pointer-events:none;font-size:min(3.2cqw,5cqh);filter:drop-shadow(0 3px 2px #6f3e2180)}
@@ -495,16 +497,15 @@ body.still .photo .confetti {display:none}
 /* Classroom notice board and roll call */
 #classroom:has(.lesson) #backClass {position:absolute;top:2cqh;left:calc(1.4% + 6em)}
 #classroom:has(.lesson) .classTabs [data-mode] {padding:.42em .62em}
-#classroom:has(.classLobby) .classTabs [data-mode="0"] {background:#fff9e8;color:#643d27}
 .lesson.classLobby .chalk {gap:.16em;font-weight:600}
 .lesson.classLobby .chalk strong {font-size:1.65em;letter-spacing:.12em}
-.classWelcome {position:absolute;right:2%;top:10%;width:18%;display:grid;gap:.7cqh;z-index:3}
-.classWelcome button,.lesson .classWelcome #classEvent {
-  position:static;border-radius:.7em;padding:.48em .3em;background:#fff8e4;color:#73442a;
+.classWelcome {position:absolute;left:50%;bottom:1.6%;translate:-50% 0;display:flex;gap:1cqh;z-index:3;white-space:nowrap}
+.classWelcome button {
+  position:static;border-radius:.7em;padding:.48em 1em;background:#fff8e4;color:#73442a;
   border:2px solid #ab6938;box-shadow:0 3px #8d4c2b;font-size:clamp(12px,2.15cqh,23px)
 }
 .classWelcome #schoolDay {background:#146452;color:white;font-size:clamp(14px,2.7cqh,28px);border-color:#0f5145;box-shadow:0 3px #0e483e}
-.lesson .classWelcome #classEvent {background:#ffdc86}
+
 .classLobby .turn {left:2%;right:auto}
 .lesson.rollBook .chalk {
   background:repeating-linear-gradient(#fffae9 0 2.8cqh,#e4e5cd 2.8cqh 2.95cqh);
@@ -544,7 +545,6 @@ body.still .photo .confetti {display:none}
 .lesson .assignment.aligned .copybook {left:-4em}
 .lesson .pupil.focusSeat {scale:1;filter:drop-shadow(0 0 5px #ffdb4a)}
 .lesson .pupil.gone :is(svg,span,i) {visibility:hidden}
-.lesson .seat i {background:#167459;border:1px solid #fff4be;color:white;-webkit-text-stroke:0;border-radius:50%;padding:.12em;font-size:.9em;line-height:1}
 .lesson .seat:has(.eventToken) {z-index:2}
 .eventToken {position:absolute;right:-12%;top:-11%;font-size:1.65em;filter:drop-shadow(0 2px 2px #58371780);text-decoration:none;pointer-events:none}
 .classCard {width:min(92vw,520px);max-height:88vh;padding:1.45em;text-align:center;background:#fff9ea;color:#674126;border:3px solid #b97d48;border-radius:24px;box-shadow:0 6px #844823}
@@ -563,13 +563,10 @@ body:not(.still) .newBest {animation:popIn .45s}
 
 .classLobby .eventToken {pointer-events:auto;cursor:pointer;right:1%;top:auto;bottom:38%;width:40%;z-index:3;line-height:1}
 .classLobby .eventToken svg {display:block;width:100%;height:auto}
-.classLobby .seat:has(.eventToken) i {display:none}
 
-.lesson .teacherNote {position:absolute;white-space:nowrap;right:80%;top:12%;font-size:.92em;color:#20594d;background:#fff9dd;border-radius:1em 1em 0 1em;padding:.4em .75em;box-shadow:0 2px 4px #59391744}
-.onTour .teacherNote {display:none}
 
 /* The back wall carries clues when looking out from the lectern. */
-.room.lesson[data-game] :is(.seat i,.classPrizes) {display:none}
+.room.lesson[data-game] .classPrizes {display:none}
 .room.lesson[data-game] .eventToken {
   display:grid;place-items:center;position:absolute;top:auto;bottom:40%;right:1%;
   width:38%;height:auto;z-index:3;line-height:1;filter:drop-shadow(0 1px 1px #65371988);
@@ -617,3 +614,92 @@ body:not(.still) .newBest {animation:popIn .45s}
   content:attr(data-seat);background:#206653;color:white;transform:none;display:grid;place-items:center;
   left:0;bottom:0;width:100%;height:100%;border:none;line-height:1
 }
+
+.furnished .wallPhoto {
+  position:absolute;top:24%;right:1.6%;width:9%;height:9.6%;z-index:3;
+  display:flex;align-items:end;justify-content:center;gap:0;padding:0;
+  border:.52cqh ridge #b17440;border-radius:.2cqh;outline:1px solid #733f23;
+  background:linear-gradient(#a1d4ec,#fff1cb 62%,#91b97c 62%);overflow:hidden;
+  box-shadow:0 .5cqh .65cqh #52250670;transform:skewY(7deg)
+}
+.furnished .wallPhoto .portrait {position:static;flex:none;width:27%;height:auto;margin:0 -3%;translate:none;transform:none}
+.furnished .wallPhoto .portrait:nth-child(even) {order:-1;position:absolute;left:23%;bottom:35%}
+.furnished .wallPhoto .portrait:nth-child(4) {left:55%}
+.furnished.fromBack .wallPhoto {top:34%;right:1.65%;width:9.5%;height:auto;aspect-ratio:1.6}
+.furnished.fromFront .chalk {
+  left:34%;width:32%;height:15%;border-radius:.24em;
+  background:linear-gradient(114deg,#315f4e,#1f493b 65%,#315642);
+  border:.54cqh ridge #d69959;box-shadow:inset 0 .45cqh 1cqh #1a2e27a1,0 .4cqh .5cqh #71341460
+}
+.furnished.fromFront .chalk:after {
+  content:'';position:absolute;bottom:0;right:6%;width:8%;height:.45cqh;
+  border-radius:.2cqh;background:linear-gradient(90deg,#fff2ac 45%,transparent 45% 52%,white 52%)
+}
+.furnished.fromFront .wallPhoto {
+  left:29%;right:auto;top:8.75%;translate:-50% -50%;transform:none;
+  width:min(8cqw,15cqh);height:auto;aspect-ratio:1.55
+}
+.classLobby .lectern .deskTop:after {display:none}
+.classLobby.lesson>.deskBook {
+  position:absolute;z-index:4;left:30.2%;top:21.6%;width:4.9%;height:2.8%;
+  color:#fff4c7;font:bold min(1.2cqw,1.78cqh)/1 sans-serif;
+  padding:0 0 0 .3em;white-space:nowrap;border:1px solid #56331d;border-radius:.3em .12em .12em .3em;
+  background:linear-gradient(95deg,#123d37 10%,#668f79 12%,#246758 17%,#307565);
+  box-shadow:0 .24cqh #ffefd0,0 .46cqh #583b2d,0 .65cqh .5cqh #65301388;
+  transform:rotate(4deg) skewX(-12deg)
+}
+.classLobby.lesson>#eventAlbum {left:36.2%;background:linear-gradient(92deg,#632e20 10%,#e5ac6c 12%,#9a492f 17%,#ad5734);transform:rotate(-5deg) skewX(10deg)}
+.furnished.fromFront .seats:after {
+  bottom:-5.5%;height:16%;left:12%;width:76%;
+  background:repeating-linear-gradient(2deg,#81411808 0 1px,transparent 1px 5px),linear-gradient(#efbc7f,#ffde9f 12%,#cc8847);
+  border-color:#814324;box-shadow:inset 0 .6cqh #fff2bc90,0 -.4cqh 1cqh #6b37174a
+}
+.classLobby.fromFront>.deskBook {left:20%;top:92.5%;height:5.7%;width:9%;font-size:min(1.55cqw,2.2cqh)}
+.classLobby.fromFront>#eventAlbum {left:71%}
+.classLobby.fromFront>.deskBook:after {
+  content:'';position:absolute;right:10%;bottom:-30%;height:38%;width:9%;background:#ce4934;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 68%,0 100%)
+}
+.classLobby.fromFront>#eventAlbum:after {background:#ffd566}
+.classLobby[data-role="校长"]>.deskBook {top:22.8%;left:31.9%}
+.classLobby[data-role="校长"]>#eventAlbum {left:37.3%}
+.furnished :is(.wallPhoto,.deskBook):is(:hover,:focus-visible) {outline:2px solid #ffe785;filter:brightness(1.15)}
+.furnished .classPrizes {
+  display:none;inset:auto auto 8% 1.5%;z-index:4;gap:.35em;
+  font-size:min(2.6cqw,3.6cqh);background:#fff7df;padding:.25em .5em;border-radius:.5em
+}
+.furnished #classGrowth:is(:hover,:focus-visible)+.classPrizes:not(:empty) {display:flex}
+.furnished .classPrizes span {position:static}
+.furnished.fromFront .wallClock {
+  left:71%;top:8.75%;translate:-50% -50%;
+  width:min(6.2cqw,10cqh);height:auto;aspect-ratio:1
+}
+.classLobby.fromFront>.palCall {left:50%;top:17%}
+.classLobby.fromFront .turn {left:14%;top:12%}
+.classPractice .classPrompt {position:static}
+.classPractice .classActions {top:1cqh;left:-38.6cqw;width:22cqw;justify-content:start}
+.classPractice.fromFront .classActions {top:8cqh;left:-32.6cqw}
+.classPractice.fromFront .chalk {height:17%;font-size:clamp(11px,calc(2.16 * var(--unit-room)),23px)}
+.classPractice.fromFront .assignment.aligned .copybook {left:1em}
+.classPractice.fromFront #delivery {left:auto;right:1.5%;top:13%}
+.classPractice.fromFront:has(.turn) #delivery {top:19%}
+.classPractice .pupil.focusSeat {filter:none}
+.classPractice .focusSeat .portrait {filter:none}
+.room.lesson.classPractice .pupil.focusSeat span {color:white;background:#146959;box-shadow:0 0 0 2px #fff1a8}
+.classLobby[data-role="校长"] .seats {transform:scale(.91);transform-origin:50% 36%}
+.classLobby .standing .deskTag {left:15%;top:9%}
+#classMore {
+  inset:auto 0 11% 0;margin:auto;padding:.7em;border:2px solid #ab6938;
+  background:#fff5d8;border-radius:1em;box-shadow:0 5px 14px #5d301d66;
+  font-size:clamp(13px,2.2vh,23px)
+}
+#classMore:popover-open {display:grid;grid-template-columns:repeat(2,1fr);gap:.5em}
+#classMore[popover] button {
+  position:static;padding:.6em 1em;background:#fffdf2;border:1px solid #cb9b65;
+  border-radius:.65em;color:#643d27;font-size:inherit;box-shadow:0 2px #ba8656
+}
+#classMore button.schoolClock {grid-column:1/-1;color:#146452}
+#classMore button:last-child:nth-child(even) {grid-column:1/-1}
+#classMore button:hover,.classWelcome button:hover {filter:brightness(.94)}
+.atRecess .pupil:not(.myDesk,:hover,:focus-visible)>span {opacity:0}
+.atRecess .pupil.onTour>span {opacity:0}
