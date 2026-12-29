@@ -227,16 +227,6 @@ const Classroom = (() => {
     audio.cue('schoolBell')
     runStage(run)
   }
-  function wallPhoto(room) {
-    const photo=document.createElement('button')
-    photo.className='wallPhoto'
-    if(lobby) photo.dataset.mode=3
-    photo.setAttribute('aria-label','班级合影')
-    photo.title='班级合影 · '+people.filter(p=>p.lit).length+'/'+people.length
-    photo.innerHTML=desks.slice(0,5).map(p=>portrait(p,false,'desk')).join('')
-    photo.onclick=()=>begin(3)
-    room.append(photo)
-  }
   function welcome() {
     const log=data.life,run=log.classRun
     const resume=Number.isInteger(run?.at) && Number.isInteger(run.done) && run.done>=0 &&
@@ -263,10 +253,10 @@ const Classroom = (() => {
       <div id="classMore" popover>
         ${teaching?game(1)+game(2)+game(17):inspecting?'':game(0)}
         ${role==='学生'?'':'<button id="arrange">调座位</button>'+game(0)}
+        ${game(3)}
         ${featured?`<button id="classEvent">${featured.icon} ${featured.name} ›</button>`:''}
       </div>
       ${featured?'<button id="eventAlbum" class="deskBook" title="班级趣事簿">趣事簿</button>':''}`)
-    wallPhoto(room)
     room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
     if($('#arrange')) $('#arrange').onclick=()=>{swapHistory=[];arrange()}
     $('#schoolDay').onclick=()=>{
@@ -1015,10 +1005,7 @@ const Classroom = (() => {
       if(challenge) scene.classList.add(fromFront?'rollBook':'bookDelivery')
       else {
         scene.classList.add('furnished',lobby?'classLobby':'classPractice')
-        if(!lobby) {
-          wallPhoto(scene)
-          schedule.attach(scene)
-        }
+        if(!lobby) schedule.attach(scene)
       }
     }
     if(mode===2 && queue.length>1 && plan.group<plan.grid[0].length) homework()

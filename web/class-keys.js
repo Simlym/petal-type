@@ -51,7 +51,7 @@ const ClassKeys=(()=>{
       ['TIME','校园时间','🕒','.schoolClock','4'],
       ['FRIEND','同学录','👋','.openPals','5'],
       ['GAME','趣事簿','🎲','#eventAlbum','6'],
-      ['PHOTO','班级合影','📷','.wallPhoto','7'],
+      ['PHOTO','班级合影','📷','#classMore [data-mode="3"]','7'],
       ['ROLE','身份与任务','🏫','.roleEntry','8'],
       ['STAR','荣誉墙','⭐','#classGrowth','9'],
       ['BOOK','随堂练习','📖',()=>schedule.practice()],
@@ -132,10 +132,16 @@ const ClassKeys=(()=>{
     mark(room.querySelector('#classAction'),'Space','空格')
     mark(room.querySelector('#schoolDay'),'Enter','回车')
     mark(room.querySelector('[popovertarget="classMore"]'),'0')
-    number(room.querySelector('#classMore'),'button')
+    // Keep 7 for the photo in every role, even when the teacher has extra actions.
+    let keyNumber=1
+    for(const b of room.querySelectorAll('#classMore button')) {
+      if(keyNumber===7) keyNumber++
+      mark(b,b.dataset.mode==='3'?'7':String(keyNumber++))
+    }
     for(const [,label,,selector,key] of commands(room,identities,schedule)) {
       if(!key) continue
       const b=room.querySelector(selector)
+      b.dataset.lobbyKey=key
       b.setAttribute('aria-keyshortcuts',key)
       b.title=(b.title||label)+' · '+key
     }
@@ -166,7 +172,7 @@ const ClassKeys=(()=>{
     if(room) {
       const target={'/':'.wordTrigger','0':'[popovertarget="classMore"]',PageUp:'#prev',PageDown:'#next','9':'#classGrowth'}[e.key]
       const button=/^[4-8]$/.test(e.key)
-        ?room.querySelector('button[aria-keyshortcuts="'+e.key+'"]')
+        ?room.querySelector('button[data-lobby-key="'+e.key+'"]')
         :target && room.querySelector(target)
       if(!button) return false
       e.preventDefault()

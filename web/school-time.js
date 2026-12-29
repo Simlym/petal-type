@@ -71,7 +71,7 @@ const SchoolTime=(()=>{
     if(valid(data.timetable)) rows=data.timetable.map((r,i)=>({...r,label:initial[i].label}))
     let timer,button,board,original,last,face,teacherLabel,originalTeacher
     const current=()=>state(rows,now())
-    let lastMinute,poster,showAction,venueTimer
+    let lastMinute,showAction,venueTimer
     function travel(){
       const place=current().place
       if(place===1) showPage('musicRoom')
@@ -103,14 +103,6 @@ const SchoolTime=(()=>{
         button.title='查看课表'+(s.next?' · 接下来 '+s.next:'')
       }
       showAction?.(s,places[s.place],travel)
-      if(poster) {
-        const i=day(d)
-        const lessons=rows.filter(r=>typeof r.label==='number')
-        const grid=lessons.some(r=>r.cells[i].name)?lessons.map(r=>
-          `<span class="${m>=r.start && m<r.end?'inClass':''}">${esc(r.cells[i].name)||'—'}</span>`).join(''):
-          '<em>自由活动</em>'
-        poster.innerHTML=`<b>${days[i]} · 课程表 ›</b>${grid}`
-      }
       const pin=root.querySelector('.campusMap .scheduled')
       const target=(s.remaining || s.name==='放学') && root.querySelector(['.landmark.school','#musicHouse','.landmark[data-trip="5"]','.landmark[data-trip="13"]','.landmark[data-trip="8"]','.landmark[data-trip="4"]'][s.place])
       if(pin!==target) {
@@ -189,6 +181,7 @@ const SchoolTime=(()=>{
     function stop() {
       clearInterval(venueTimer)
       clearInterval(timer)
+      timer=null
       last=null
       root.querySelector('.schoolPlanner')?.remove()
     }
@@ -198,17 +191,13 @@ const SchoolTime=(()=>{
       board=chalk
       original=board?.innerHTML
       const room=host.closest('.lesson')
-      face=poster=null
-      if(room) {
+      face=null
+      if(room?.classList.contains('fromBack')) {
         face=document.createElement('button')
         face.className='wallClock schoolDial'
         face.innerHTML='<i></i>'
         face.onclick=()=>planner()
-        poster=document.createElement('button')
-        poster.className='wallSchedule'
-        poster.title='查看和编辑一周课程表'
-        poster.onclick=()=>planner('week')
-        room.append(face,poster)
+        room.append(face)
       }
       teacherLabel=room?.querySelector('.lectern > span')
       originalTeacher=teacherLabel?.textContent
@@ -235,7 +224,11 @@ const SchoolTime=(()=>{
         }
       }
       refresh()
-      timer=setInterval(()=>refresh(false),1000)
+      const tick=setInterval(()=>{
+        if(!host.isConnected || timer!==tick) return clearInterval(tick)
+        refresh(false)
+      },1000)
+      timer=tick
     }
     function planner(view='today') {
       let weekly=view==='week'

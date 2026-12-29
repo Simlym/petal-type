@@ -5,7 +5,7 @@ const path=require('node:path')
 async function check(browser) {
   const page=await browser.newPage({viewport:{width:1000,height:700}})
   const errors=[]
-  page.on('pageerror',e=>errors.push(e.message))
+  page.on('pageerror',e=>errors.push(e.stack))
   page.setDefaultTimeout(5000)
   const click=s=>page.click(s)
   const more=async s=>{await click('.classWelcome [popovertarget]');await click(s)}
@@ -18,7 +18,7 @@ async function check(browser) {
   await page.locator(".chatting").first().click()
   assert.equal(await page.locator(".pupil.focusSeat").count(),1)
   assert.ok(await page.isVisible('.fromBack .focusSeat .portrait'))
-  assert.ok(await page.isVisible('.fromBack .wallPhoto'))
+  assert.equal(await page.locator('.wallPhoto,.wallSchedule').count(),0)
   await click("#backClass")
   assert.equal(await page.locator(".chatting,.onTour").count(),0)
   await page.clock.install()

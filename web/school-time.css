@@ -40,7 +40,7 @@ dialog.schoolPlanner {
 .schoolPlanner progress {accent-color:#25826e;width:70%}
 /* The painted face in lesson-front.png stretches with the room. */
 .furnished .wallClock {
-  position:absolute;left:49.8%;top:.12%;width:4.65%;height:7.55%;
+  position:absolute;left:50%;top:.25%;width:4.36%;height:7.42%;
   z-index:4;display:block;padding:0;
 }
 .schoolDial {
@@ -66,20 +66,8 @@ dialog.schoolPlanner {
   position:absolute;bottom:50%;left:49%;width:2%;min-width:1px;height:42%;
   transform-origin:50% 100%;transform:rotate(var(--second));background:#c1432c
 }
-.furnished .wallSchedule {
-  position:absolute;top:19.5%;right:1%;width:10.8%;height:11.6%;z-index:4;
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.2fr 1fr 1fr;
-  padding:.28cqh;gap:.2cqh;border:.38cqh solid #9e6235;border-radius:.75cqh;
-  background:#fff6db;color:#613c20;font-size:min(1.86cqh,1.22cqw);line-height:1.1;
-  box-shadow:0 .32cqh .4cqh #66370c66;transform:skewY(7deg)
-}
-.furnished.fromFront .wallSchedule {left:1%;right:auto;top:17%;transform:skewY(-8deg)}
-.wallSchedule b,.wallSchedule em {grid-column:1/-1;width:100%}
-.wallSchedule b {background:#206859;color:#fff8dd;border-radius:.3cqh;padding:.18em}
-.wallSchedule em {grid-row:2/4;font-style:normal}
-.wallSchedule span {width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f5e2b8;padding:.15em 0}
-.wallSchedule span.inClass,.schoolPlanner td.inClass button {background:#ffd16c;color:#5d360a;box-shadow:inset 0 0 0 1px #b3702b}
-.furnished :is(.wallSchedule,.wallClock):hover {outline:3px solid #fff6a7;outline-offset:1px}
+.schoolPlanner td.inClass button {background:#ffd16c;color:#5d360a;box-shadow:inset 0 0 0 1px #b3702b}
+.furnished .wallClock:is(:hover,:focus-visible) {outline:3px solid #fff6a7;outline-offset:1px}
 
 /* The same live clock appears in the header, on the wall and in the planner. */
 .dayHead .schoolClock .schoolDial {width:2em;aspect-ratio:1;border:2px solid #267461;box-shadow:none}
@@ -107,15 +95,6 @@ dialog.schoolPlanner {
 .schoolPlanner td button {padding:.36em .1em;border-radius:.5em}
 .schoolPlanner td:not(.today) button {background:#f2ebdc}
 .schoolPlanner td button:hover {border-color:#20715e}
-.furnished .wallSchedule {
-  width:12%;height:14%;right:1.3%;top:16%;gap:.24cqh;padding:.45cqh;
-  border:.34cqh solid #89542d;background:#fff9e6;font-size:min(2.05cqh,1.3cqw);
-  transform:perspective(36cqw) rotateY(-17deg) skewY(6deg)
-}
-.furnished.fromFront .wallSchedule {left:1.3%;top:15%;transform:perspective(36cqw) rotateY(17deg) skewY(-6deg)}
-.wallSchedule span {background:#f6eacd}
-.furnished.fromBack .wallClock {top:.25%;height:7.42%;width:4.36%;left:50%}
-
 /* Keep all twelve periods in view on a laptop. */
 .schoolPlanner:has(#editHours) {
   padding:1.2dvh 1.2em;font-size:clamp(14px,2.2dvh,18px);width:min(96vw,980px)
