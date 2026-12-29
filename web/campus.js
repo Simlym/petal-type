@@ -73,7 +73,7 @@ const Campus = (() => {
     const n=index(data.decor,themes)
     return n ? `<div class="classDecor theme${n}"><span>${stickers[n]}</span><span>${stickers[n]}</span></div>`:''
   }
-  function open({pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
+  function open({attachRoles,pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life}) {
     // Older saves unlocked every theme up through their star count.
     const legacy=number(data.stars)
     const owned=Array.isArray(data.unlockedThemes)?data.unlockedThemes:[]
@@ -299,6 +299,7 @@ const Campus = (() => {
       connectMap(streetPosition,garden,waterBed)
       schedule.attach(root.querySelector(".schoolSide"))
       pals.attach(root.querySelector('.schoolSide'))
+      attachRoles(root.querySelector('.schoolSide'))
       $('#managePals').onclick=()=>{
         $('#parentPanel').hidePopover()
         if(people.some(p=>p.resident)) pals.open()

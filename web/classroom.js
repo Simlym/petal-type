@@ -76,7 +76,7 @@ const Classroom = (() => {
     try { Profiles.store.setItem(storage, JSON.stringify(d)); return true }
     catch { $('#saveError').hidden = false; return false }
   }
-  let pals, schedule, campus, fieldOrder, life, grading, fromFront
+  let identities, pals, schedule, campus, fieldOrder, life, grading, fromFront
   let desks, teacher, principal, plan, capacity
   function updateSeats() {
     desks=people.filter(p=>p!==teacher && p!==principal)
@@ -138,8 +138,9 @@ const Classroom = (() => {
           Math.floor(s.col/layout.group)===Math.floor(mine.col/layout.group))
         return pos<0?null:list[offset+pos]
       }})
-    campus=Campus.open({pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
+    campus=Campus.open({attachRoles:host=>identities.attach(host),pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
+    identities=SchoolRoles.create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage:campus.manage})
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
   }
@@ -246,7 +247,8 @@ const Classroom = (() => {
       const guide=room.querySelector('.lectern')
       guide.insertAdjacentHTML('beforeend','<b class="teacherNote">'+(resume?'接着上次的课吧！':'今天请你来帮忙！')+'</b>')
     }
-    pals.attach(room,true)
+    pals.attach(room,true,identities.call)
+    identities.attach(room)
     schedule.attach(room.querySelector(".classWelcome"),recess?null:board)
     if(featured) {
       $('#classEvent').onclick=()=>launch(featured)

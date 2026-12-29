@@ -2,6 +2,12 @@
 const Classmates=(()=>{
   const traits=['活泼度','主动性','专注力','热心度','好奇心','竞争意识','社交意愿','责任感','幽默感']
   const skills=['语文','数学','英语','打字','体育','音乐','美术','科学','生活']
+  const activityNames=['','语文','数学','英语','运动','乐器','午餐']
+  const activityWords={
+    4:[['跑步','paobu'],['跳绳','tiaosheng'],['足球','zuqiu'],['接力','jieli'],['篮球','lanqiu']],
+    5:[['钢琴','gangqin'],['小提琴','xiaotiqin'],['架子鼓','jiazigu'],['长笛','changdi'],['吉他','jita']],
+    6:[['米饭','mifan'],['青菜','qingcai'],['鸡蛋','jidan'],['牛奶','niunai'],['豆腐','doufu']]
+  }
   const bonds=['友好度','默契度','信任度','竞争度','学习互助','玩伴值','熟悉度']
   const hobbies=['阅读','运动','音乐','绘画','科学','种植']
   const gifts=['小猫贴纸','彩色铅笔','星星卡片','向日葵']
@@ -65,7 +71,7 @@ const Classmates=(()=>{
     }
     let timer
     function stop(){clearInterval(timer);root.querySelector('.palBook')?.remove()}
-    function attach(host,room=false) {
+    function attach(host,room=false,callPupil) {
       stop()
       if(!me) return
       const book=document.createElement('button')
@@ -125,8 +131,9 @@ const Classmates=(()=>{
           const correct=random(1,100)<=(status(p).focus+v[8+s.game])/2
           const reply=correct?answer:choices?.find(t=>t!==answer)??String(Number(answer)+1)
           mark=['💭','🙋',correct?'⭐':'💡'][phase]
-          caption=[prompt,p.name+' 举手了！',p.name+' 答「'+reply+'」'+(correct?' ✓':' · 正解 '+answer)][phase]
-          call.onclick=()=>open(p,'学习')
+          const called=step%9===8
+          caption=called?me.name+'，请回答 ›':[prompt,p.name+' 举手了！',p.name+' 答「'+reply+'」'+(correct?' ✓':' · 正解 '+answer)][phase]
+          call.onclick=()=>{if(!callPupil?.(called?me:p)) open(p,'学习')}
         } else {
           const bond=relation(p).values
           const invite=v[5]+bond[3]>v[3]+bond[1]?'比赛':v[4]+bond[2]>v[6]+bond[5]?'互助':'合作'
@@ -148,7 +155,7 @@ const Classmates=(()=>{
       tick()
       timer=setInterval(tick,4000)
     }
-    function open(person,invite) {
+    function open(person,invite,relay) {
       if(!me) return
       // An untouched sample class must not create a roster in a new player profile.
       if(isNew && saveClass(data)) isNew=false
@@ -170,10 +177,12 @@ const Classmates=(()=>{
         box.scrollTop=0
       }
       function commit(change,next){
+        const previousEvent=data.life.roles?.festival
         const old=students.map(p=>structuredClone(p.npc)),links=structuredClone(data.friendships)
         change()
         if(saveClass(data)) return next()
         students.forEach((p,i)=>p.npc=old[i])
+        if(previousEvent) data.life.roles.festival=previousEvent
         data.friendships=links
         find('output').textContent='本机保存失败，请检查存储空间'
       }
@@ -277,8 +286,11 @@ const Classmates=(()=>{
           },()=>card(p,'已保存游戏属性'))
         }
       }
-      function reward(p,text,change,skill,partner){
+      function reward(p,text,change,skill,partner,eventRound=false){
         commit(()=>{
+          if(eventRound && relay && partner){
+            data.life.roles.festival={...data.life.roles.festival,finished:true,winner:me.name}
+          }
           connect(data,me,p,text,change)
           if(partner){
             connect(data,me,partner,text,change)
@@ -288,7 +300,10 @@ const Classmates=(()=>{
             const i=8+skill,n=q.npc
             if(n.grow && !n.locks.includes(i)) n.values[i]=Math.min(100,n.values[i]+1)
           }
-        },()=>card(p,text+' · 友好度 '+relation(p).values[0]))
+        },()=>{
+          if(eventRound) relay.saved()
+          card(p,text+' · 友好度 '+relation(p).values[0])
+        })
       }
       function chat(p){
         const topic=hobbies[p.npc.hobby]
@@ -308,14 +323,15 @@ const Classmates=(()=>{
         show(name(p)+(partner?'、'+name(partner):'')+' · '+mode,'<p>选一门课，和同学完成三题挑战。</p>'+skills.slice(0,3).map((t,i)=>`<button data-duo="${i+1}">${t}</button>`).join(' '),()=>card(p))
         box.querySelectorAll('[data-duo]').forEach(b=>b.onclick=()=>play(p,mode,+b.dataset.duo,partner))
       }
-      function play(p,mode,n,partner){
-        const questions=SchoolQuiz.questions(n,0,shuffle).slice(0,3)
+      function play(p,mode,n,partner,eventRound=false){
+        const questions=(activityWords[n]?shuffle([...activityWords[n]]):SchoolQuiz.questions(n,0,shuffle)).slice(0,3)
+        const skill=[0,1,2,3,5,6,9][n]
         let i=0,points=0,rival=0
         const race=mode==='比赛',team=mode==='合作'||!!partner,bond=relation(p).values
         function draw(){
           const [prompt,answer]=questions[i]
           const actor=partner && i===2?partner:p
-          const chance=Math.round((actor.npc.values[8+n]*3+status(actor).focus)/4)
+          const chance=Math.round((actor.npc.values[8+skill]*3+status(actor).focus)/4)
           if(partner && i!==1) {
             const right=random(1,100)<=chance
             show('接力 · '+(i+1)+'/3',`<div class="palHero">${avatar(actor)}<b>${name(actor)}${right?' 答出了 '+answer:' 需要你帮忙'}</b></div>
@@ -332,8 +348,8 @@ const Classmates=(()=>{
           function answerTurn(){
             const success=random(1,100)<=chance
             const assisting=team && random(1,100)<=Math.min(100,chance+bond[1]/2+bond[4]/5)
-            show(mode+' · '+skills[n-1]+' '+(i+1)+'/3',`<div class="palHero">${avatar(p)}<b>${name(p)} · ${race?'我们比比谁答对得多！':team?'我来帮你找线索！':'请你教教我吧！'}</b></div>
-              <h2>${prompt}</h2><p>${assisting?'搭档提示：'+answer.slice(0,Math.ceil(answer.length/2))+'…':['输入拼音，不加声调','输入数字','输入英文单词'][n-1]}</p>
+            show(mode+' · '+activityNames[n]+' '+(i+1)+'/3',`<div class="palHero">${avatar(p)}<b>${name(p)} · ${race?'我们比比谁答对得多！':team?'我来帮你找线索！':'请你教教我吧！'}</b></div>
+              <h2>${prompt}</h2><p>${assisting?'搭档提示：'+answer.slice(0,Math.ceil(answer.length/2))+'…':['输入拼音，不加声调','输入数字','输入英文单词'][n-1]||'输入拼音，不加声调'}</p>
               <form><input required autocomplete="off" aria-label="我的答案"><button>提交答案</button></form>`,()=>card(p))
             find('input').focus()
             find('form').onsubmit=e=>{
@@ -352,18 +368,19 @@ const Classmates=(()=>{
           }
         }
         function finish(){
-          reward(p,skills[n-1]+mode+(race?' · '+points+' 比 '+rival:'完成'),
-            race?[1,0,0,3,1,1,1]:team?[2,4,1,0,1,2,1]:[2,1,3,0,3,0,1],n,partner)
+          reward(p,activityNames[n]+mode+(race?' · '+points+' 比 '+rival:'完成'),
+            race?[1,0,0,3,1,1,1]:team?[2,4,1,0,1,2,1]:[2,1,3,0,3,0,1],skill,partner,eventRound)
         }
         draw()
       }
-      if(!person) list()
+      if(relay) play(person,'接力',relay.kind,relay.partner,true)
+      else if(!person) list()
       else if(invite && invite!=='学习') choose(person,invite)
       else if(invite) play(person,'互助',schedule.current().game||1)
       else card(person)
       box.showModal()
     }
-    return {open,attach,stop}
+    return {open,attach,stop,relay:([p,partner],kind,saved)=>open(p,null,{partner,kind,saved}),location:p=>locations[status(p).place],deskMate:()=>open(neighbor())}
   }
   return {prepare,create,connect}
 })()

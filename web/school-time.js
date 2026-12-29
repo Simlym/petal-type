@@ -58,6 +58,13 @@ const SchoolTime=(()=>{
   const now=()=>clock?new Date(clock.base+(Date.now()-clock.at)*clock.rate):new Date()
   function setClock(date,rate=1) {clock=date?{base:+date,at:Date.now(),rate}:null}
 
+  function setDial(dial,d) {
+    const seconds=d.getSeconds()
+    dial.style.setProperty('--hour',(minute(d)+seconds/60)*.5+'deg')
+    dial.style.setProperty('--minute',(d.getMinutes()+seconds/60)*6+'deg')
+    dial.style.setProperty('--second',seconds*6+'deg')
+  }
+
   function create({root,data,saveClass,begin,esc,shuffle}) {
     const initial=defaults()
     let rows=initial
@@ -69,16 +76,11 @@ const SchoolTime=(()=>{
       const d=now(),s=state(rows,d)
       const m=minute(d)
       if(face) {
-        const seconds=d.getSeconds()
         face.title=s.stamp+' · 点击调整时间'
         face.setAttribute('aria-label',face.title)
-        for(const dial of root.querySelectorAll('.schoolDial')) {
-          dial.style.setProperty('--hour',(m+seconds/60)*.5+'deg')
-          dial.style.setProperty('--minute',(d.getMinutes()+seconds/60)*6+'deg')
-          dial.style.setProperty('--second',seconds*6+'deg')
-        }
+        root.querySelectorAll('.schoolDial').forEach(dial=>setDial(dial,d))
         const readout=root.querySelector('#wallTime')
-        if(readout) readout.textContent=s.stamp+':'+pad(seconds)
+        if(readout) readout.textContent=s.stamp+':'+pad(d.getSeconds())
       }
       if(!force && lastMinute===s.stamp && last===s.key) return
       lastMinute=s.stamp
@@ -305,7 +307,8 @@ const SchoolTime=(()=>{
       box.showModal()
       if(view==='quiz' && current().game) play(current().game,0)
     }
-    return {attach,stop,current}
+    return {attach,stop,current,week:()=>planner('week'),practice:()=>planner('quiz'),
+      lessonsOn:d=>rows.filter(r=>typeof r.label==='number').map(r=>r.cells[day(d)].name).filter(Boolean)}
   }
-  return {create,defaults,state,nextLesson,valid,now}
+  return {create,defaults,state,nextLesson,valid,now,setDial}
 })()
