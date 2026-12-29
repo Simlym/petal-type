@@ -227,13 +227,13 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 /* Seating editor and pointer sorting */
 #classroom:has(.lesson) #editPlan {position:absolute;top:2cqh;right:1.4%;background:#227c69;color:white}
 .lesson .seat:is(.pupil,.floorSpot) {
-  width:calc((4.25 + var(--depth)*.85)*var(--dw)*1cqw);
-  height:calc((9.4 + var(--depth)*1.32)*var(--dh)*1cqh);
+  width:calc((4.25 + var(--depth)*.85)*var(--dw)*.94cqw);
+  height:calc((9.4 + var(--depth)*1.32)*var(--dh)*.9cqh);
   font-size:clamp(10px,calc((1.65 + var(--depth)*.12)*var(--unit-room)*min(var(--dw),var(--dh))),22px)
 }
 .fromFront .seat:is(.pupil,.floorSpot) {
-  width:calc((4.85 + var(--depth)*.83)*var(--dw)*1cqw);
-  height:calc((11 + var(--depth)*1.25)*var(--dh)*1cqh)
+  width:calc((4.85 + var(--depth)*.83)*var(--dw)*.94cqw);
+  height:calc((11 + var(--depth)*1.25)*var(--dh)*.9cqh)
 }
 .room.lesson .seat.floorSpot:before {display:none}
 .room.lesson .seat.floorSpot {
@@ -699,10 +699,8 @@ body:not(.still) .newBest {animation:popIn .45s}
   position:static;padding:.6em 1em;background:#fffdf2;border:1px solid #cb9b65;
   border-radius:.65em;color:#643d27;font-size:inherit;box-shadow:0 2px #ba8656
 }
-#classMore button.schoolClock {grid-column:1/-1;color:#146452}
 #classMore button:last-child:nth-child(even) {grid-column:1/-1}
 #classMore button:hover,.classWelcome button:hover {filter:brightness(.94)}
 .atRecess .pupil:not(.myDesk,:hover,:focus-visible)>span {opacity:0}
 .atRecess .pupil.onTour>span {opacity:0}
 .lesson .pupil:focus-visible {outline:3px solid #075e52;outline-offset:2px;box-shadow:0 0 0 5px #fff7be;border-radius:12%}
-.classLobby.fromFront>.schoolClock {max-width:14%;right:11%;font-size:clamp(11px,1.9cqh,20px)}

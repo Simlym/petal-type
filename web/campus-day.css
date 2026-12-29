@@ -1,0 +1,162 @@
+/* One status row for the map and the classroom. Leave the illustration's
+   coordinate space intact for seat projection and the walking companion. */
+#classroom {
+  --day-height:clamp(54px,8.4dvh,78px);
+  --day-font:clamp(13px,min(1.54vw,2.4dvh),21px);
+  --day-ink:#164f46;
+  --day-paper:#fffbef;
+  --day-line:#decba7;
+  --day-shadow:0 2px 0 #66472435,0 5px 12px #41220818
+}
+#classroom:has(> .campusVista) {position:relative}
+#classroom:has(> .campusVista) .mapBar[data-scene=school] {
+  position:absolute;right:1.4%;top:0;z-index:6;width:auto;height:var(--day-height);
+  border:0;background:none;padding:0;gap:.4em;font-size:var(--day-font)
+}
+.mapBar[data-scene=school] > :is(strong,.schoolGroup) {display:none}
+#classroom .mapBar[data-scene=school] > button {
+  min-height:2.4em;padding:.4em .68em;color:var(--day-ink);border-radius:.85em;background:transparent;
+  box-shadow:none;white-space:nowrap
+}
+#classroom .mapBar[data-scene=school] > #showTasks {background:#ffedbd;color:#754318}
+#classroom .mapBar[data-scene=school] > #parentCenter {border:1px solid var(--day-line)}
+#classroom .mapBar[data-scene=school] > button:hover {background:#e2efdb}
+.campusVista .schoolSide>.campusMap {height:calc(100% - var(--day-height))}
+.dayHead {
+  height:var(--day-height);display:flex;align-items:center;gap:.85em;position:relative;
+  font-size:var(--day-font);padding-inline:1.45%;z-index:5;
+  background:var(--day-paper);box-shadow:0 1px #bca077,0 4px 12px #624b2026
+}
+.dayHead button {
+  padding:.4em .78em;border-radius:.85em;gap:.52em;color:var(--day-ink);
+  font-weight:700;max-height:calc(var(--day-height) - 8px);white-space:nowrap
+}
+.dayHead .roleEntry {padding:.15em .8em .15em .22em;background:#ffebba;color:#704319;border:1px solid #dfb773}
+.dayHead .roleEntry svg {width:2.15em;height:2.15em;border-radius:50%;overflow:hidden;background:#fff9e9}
+.dayHead .schoolClock {
+  position:relative;display:flex;gap:.7em;padding:.2em .8em;text-align:left;line-height:1.27;
+  background:transparent;border-radius:.6em
+}
+.dayHead .schoolClock :is(b,small) {display:block;max-width:18vw;overflow:hidden;text-overflow:ellipsis}
+.dayHead .schoolClock small {font-size:.8em;color:#766249;font-weight:550;margin-top:.15em}
+.dayHead .schoolClock::after {
+  content:'';position:absolute;bottom:-.22em;left:3.2em;right:.8em;height:3px;
+  background:linear-gradient(90deg,#33977d var(--elapsed),#e4dbc6 var(--elapsed));border-radius:3px
+}
+.dayHead .followTime {background:#176954;color:white;box-shadow:0 2px #0c4438;min-height:2.4em}
+.dayHead button:hover {filter:brightness(.96)}
+.dayHead .schoolClock:hover {background:#edf0df}
+#classroom .campusMap .landmark:not(.scheduled,:hover,:focus-visible) span {
+  background:#fffcee;color:var(--area);border-color:#fffef7;box-shadow:0 2px 0 #89552b,0 4px 10px #603a1e50
+}
+#classroom .campusMap .scheduled span {
+  background:#136952;color:white;outline:3px solid #ffce69;border-color:#fff8dc;
+  box-shadow:0 4px 0 #75512b,0 6px 18px #603a1e66
+}
+#classroom .campusMap .scheduled span::before {
+  content:'';width:.55em;height:.55em;background:#ffda77;border-radius:50%;box-shadow:0 0 0 3px #ffdf6938
+}
+#classroom:has(> .classLobby) {overflow:hidden;background:var(--day-paper)}
+#classroom>.classLobby {
+  top:var(--day-height);height:calc(100% - var(--day-height));overflow:visible;container-type:size
+}
+.classLobby>.dayHead {
+  position:absolute;bottom:100%;left:0;right:0;padding-left:calc(1.4% + 6.2em);gap:1em
+}
+#classroom:has(> .classLobby) .classTabs {z-index:7;font-size:var(--day-font)}
+#classroom:has(> .classLobby) .classTabs :is(#campusHome,#expandLesson) {
+  top:calc(var(--day-height)/2);translate:0 -50%;min-height:2.45em;
+  box-shadow:none;background:#f2eddd;color:var(--day-ink);border:1px solid #d8cbaf;
+  border-radius:.85em;padding:.4em .75em
+}
+#classroom:has(> .classLobby) .classTabs :is(#campusHome,#expandLesson):hover {background:#e4eedb}
+#classroom .classLobby .classWelcome {
+  bottom:1.25%;gap:.35em;background:var(--day-paper);border-radius:1.2em;padding:.28em;
+  border:1px solid #b58451;box-shadow:var(--day-shadow);font-size:var(--day-font)
+}
+#classroom .classLobby .classWelcome button {
+  border:0;box-shadow:none;padding:.46em .9em;font-size:1em;border-radius:.92em;
+  color:var(--day-ink);background:transparent
+}
+#classroom .classLobby .classWelcome #classAction {color:white;background:#146853}
+#classroom .classLobby .classWelcome button:hover {background:#e5ebd8}
+#classroom .classLobby .classWelcome #classAction:hover {background:#0f5949}
+#classroom .classLobby .wordTrigger,#classroom .classLobby #classGrowth {
+  background:#fffbed;border:1px solid #b88959;color:#1d5847;border-radius:1em;
+  font-size:var(--day-font);box-shadow:var(--day-shadow);height:2.55em;bottom:1.7%
+}
+/* Contact shadows face away from the windows. */
+.lesson.fromBack {--cast:.26em}
+.lesson.fromFront {--cast:-.26em}
+.lesson .pupil:before {filter:drop-shadow(var(--cast) .25em .15em #753c1659)}
+.lesson .pupil .deskTop {
+  background:repeating-linear-gradient(2deg,transparent 0 3px,#9744070c 4px 5px),linear-gradient(#ebae6e,#ffe0a6 74%,#f9cb8c);
+  border-color:#a46032;box-shadow:inset 0 1px #ffe7bf,0 .15em #a2582a,0 .27em .35em #6533194d
+}
+.lesson .pupil:has(.eventToken svg) .deskTop::after {display:none}
+.room.lesson .pupil .eventToken:has(svg) {
+  filter:drop-shadow(var(--cast) .12em .065em #61321365);transform-origin:center bottom
+}
+.room.lesson .eventToken:has(svg)::before {
+  content:'';position:absolute;left:6%;bottom:-1%;width:89%;height:13%;border-radius:50%;
+  background:#80451966;filter:blur(1px);z-index:-1;pointer-events:none
+}
+.room.lesson[data-phase=party] .eventToken,.classLobby .eventToken[data-prop=party] {width:44%;bottom:32%;right:0}
+.room.lesson[data-phase=plane] .eventToken,.classLobby .eventToken[data-prop=plane] {width:46%;bottom:33%;right:0}
+.room.lesson[data-phase=cat] .eventToken,.classLobby .eventToken[data-prop=cat] {width:48%;bottom:35%;right:0}
+.room.lesson[data-phase=cat] .pupil:has(.eventToken) .deskTop {outline:1px solid #ad6832;box-shadow:0 2px #ae6a31,0 0 .4em #ffda6f}
+@media (max-width:960px) {
+  #classroom .mapBar[data-scene=school] {gap:.1em}
+  #classroom .mapBar[data-scene=school] > button {padding-inline:.44em}
+  .dayHead {gap:.45em}
+}
+@media (max-width:780px) {
+  #classroom:has(> .campusVista) .mapBar[data-scene=school] {
+    position:static;justify-content:center;height:40px;background:var(--day-paper);width:100%
+  }
+  .schoolSide>.dayHead {justify-content:center}
+  .dayHead .schoolClock :is(b,small) {max-width:29vw}
+}
+.todayGroup {margin-left:auto;margin-right:7em;color:#786549;font-size:.94em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#classroom:has(> .lesson:not(.classLobby)) {background:var(--day-paper);overflow:hidden}
+#classroom>.lesson:not(.classLobby) {
+  top:var(--day-height);height:calc(100% - var(--day-height));container-type:size
+}
+#classroom:has(.lesson) .classTabs:not(.styles):has(.lessonContext) {
+  height:var(--day-height);inset:0 0 auto;align-items:center;justify-content:flex-start;
+  font-size:var(--day-font);padding:0 1.4%;background:var(--day-paper);box-shadow:0 2px 6px #74462542
+}
+#classroom .classTabs:has(.lessonContext) :is(#campusHome,#backClass,#expandLesson,button[data-mode]) {
+  position:static;font-size:.96em;box-shadow:none;border:0;background:#f1eedf;color:var(--day-ink);
+  min-height:2.45em;border-radius:.85em;white-space:nowrap
+}
+#classroom .classTabs:has(.lessonContext) button[aria-pressed=true] {color:white;background:#176954}
+#classroom .classTabs:has(.lessonContext) #expandLesson {margin-left:auto}
+.lessonContext {color:var(--day-ink);font-weight:bold;margin-inline:auto;white-space:nowrap}
+.classTabs:has([data-mode]) .lessonContext {display:none}
+#classroom .campusBar:has(> .sceneTabs) .venueNow {
+  display:flex;gap:.65em;margin-left:auto;align-items:center;white-space:nowrap;min-width:0
+}
+#classroom .venueNow span {font-size:.92em;color:#79654c;font-weight:600}
+#classroom .campusBar .venueNow button {background:#176954;color:white;border-radius:1em;font-size:.92em}
+#classroom:not(:has(#playTools)) .campusBar:has(> .sceneTabs) {
+  height:var(--day-height);flex-shrink:0;background:var(--day-paper);color:var(--day-ink);
+  font-size:var(--day-font);box-shadow:0 1px #bb976c;z-index:1
+}
+#classroom .campusBar:has(> .sceneTabs) #wallet {margin-left:0}
+#classroom .campusBar:has(> .sceneTabs) #campusHome {background:#f1eedf;color:var(--day-ink)}
+#classroom:has(.lifeScene:not(:has(.lifeResult))) .campusBar:has(.sceneTabs) #lifeReport {display:none}
+#classroom:has(#playTools) .venueNow {background:#fff9e9;border-radius:2em;padding:.25em .55em}
+#classroom:has(#playTools) .campusBar .venueNow button {background:#146452;color:white}
+#classroom .campusBar:has(.sceneTabs) .sceneTabs button[aria-pressed=true] {background:#196955;box-shadow:none}
+@media(max-width:1120px) {
+  #classroom .campusBar:has(.sceneTabs) .venueNow:has(button:not([hidden])) span {display:none}
+  #classroom .campusBar:has(.sceneTabs) {gap:.25em}
+  #classroom .campusBar:has(.sceneTabs) button {padding-inline:.48em}
+}
+@media(max-width:865px) {
+  .todayGroup {display:none}
+  #classroom .classTabs:has(.lessonContext) button[data-mode] svg {display:none}
+  #classroom .campusBar:has(.sceneTabs) #wallet {display:none}
+  #classroom .campusBar:has(.sceneTabs) .venueNow span {display:none}
+}

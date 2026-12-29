@@ -81,6 +81,7 @@ async function check(browser){
   }
   assert.match(await page.textContent('.quizCard'),/校园币/)
   await click('.schoolPlanner .exit')
+  await click('#switchPlan')
   await click('#editHours')
   await page.fill('.schoolPlanner input','08:01')
   await click('.schoolPlanner form button')
@@ -98,6 +99,7 @@ async function check(browser){
   assert.equal(await page.textContent('.lectern > span'),'林老师')
   await click('#campusHome')
   await click('.schoolClock')
+  await click('#switchPlan')
   await click(cell)
   assert.equal(await page.inputValue('[name=game]'),'3')
   await click('.schoolPlanner form button[type=button]')

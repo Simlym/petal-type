@@ -1,17 +1,3 @@
-.timeRoute {
-  display:flex;align-items:stretch;
-  position:absolute;top:2%;left:50%;transform:translateX(-50%);z-index:4;
-  background:#155e54;color:#fff9dc;border:3px solid #fff6cf;border-radius:2em;
-  font-size:clamp(12px,1.4vw,22px);box-shadow:0 3px 0 #774a29aa;white-space:nowrap
-}
-.campusMap .scheduled span {outline:4px solid #ffda65;outline-offset:2px}
-.timeRoute button {background:none;color:inherit;font:inherit;font-weight:bold;padding:.48em .85em;border:none;border-radius:2em}
-.timeRoute .followTime {background:#ffdb87;color:#593411}
-.classLobby>.schoolClock {
-  position:absolute;right:13%;top:2%;z-index:4;max-width:20%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:clamp(12px,2.1cqh,21px);border-radius:2em;background:#155e54;color:#fff9dc;border:2px solid #fff6cf;
-  padding:.5em .8em;box-shadow:0 3px #774a2980
-}
 @media(prefers-reduced-motion:no-preference) {
   body:not(.still) .classLobby {animation:enterRoom .28s ease-out}
 }
@@ -80,8 +66,6 @@ dialog.schoolPlanner {
   position:absolute;bottom:50%;left:49%;width:2%;min-width:1px;height:42%;
   transform-origin:50% 100%;transform:rotate(var(--second));background:#c1432c
 }
-.clockPreview {display:grid;justify-items:center;gap:.5em;padding-top:1em;color:#165948;font-size:1.35em;font-variant-numeric:tabular-nums}
-.clockPreview .schoolDial {width:min(23vh,160px);aspect-ratio:1;border-width:5px}
 .furnished .wallSchedule {
   position:absolute;top:19.5%;right:1%;width:10.8%;height:11.6%;z-index:4;
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.2fr 1fr 1fr;
@@ -96,3 +80,57 @@ dialog.schoolPlanner {
 .wallSchedule span {width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f5e2b8;padding:.15em 0}
 .wallSchedule span.inClass,.schoolPlanner td.inClass button {background:#ffd16c;color:#5d360a;box-shadow:inset 0 0 0 1px #b3702b}
 .furnished :is(.wallSchedule,.wallClock):hover {outline:3px solid #fff6a7;outline-offset:1px}
+
+/* The same live clock appears in the header, on the wall and in the planner. */
+.dayHead .schoolClock .schoolDial {width:2em;aspect-ratio:1;border:2px solid #267461;box-shadow:none}
+.schoolPlanner:has(#schoolStatus) {padding:clamp(12px,2vh,24px);max-height:94dvh;border:2px solid #b59365}
+.schoolPlanner:has(#schoolStatus) header {position:sticky;top:-2vh;background:#fffaf0;z-index:2}
+.schoolPlanner .nowCard {flex-wrap:nowrap;gap:1em;padding:.85em 1.2em;background:linear-gradient(110deg,#12564e,#237565)}
+.nowCard .schoolDial {width:5.45em;aspect-ratio:1;flex:none;border:4px solid #e9b966}
+#schoolStatus {flex:1;display:grid;gap:.26em;overflow-wrap:anywhere}
+#wallTime {font-size:1.25em;font-variant-numeric:tabular-nums}
+#schoolStatus small {margin-left:.5em;color:#d5ede2}
+#schoolStatus strong {color:#ffdf8a;font-size:1.18em}
+.upcoming {font-size:.9em}
+.timeSteps,.dayLessons {display:flex;align-items:center;gap:.48em}
+.schoolPlanner .timeSteps button {font-size:.94em;background:#f4ebd7}
+.schoolPlanner #switchPlan {margin-left:auto;background:#d5eddf;color:#195c4a}
+.dayLessons {margin-top:1em}
+.dayLessons>div {flex:1;min-width:0;display:grid;text-align:center;gap:.2em;border-radius:.65em;padding:.45em;background:#f3ebd9}
+.dayLessons b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dayLessons small {font-variant-numeric:tabular-nums}
+.dayLessons .past {background:#f4f0e6;color:#7b7468}
+.dayLessons .present {background:#ffdf8a;color:#6c390e;box-shadow:inset 0 0 0 2px #dba23a}
+.schoolPlanner .clockTools {border-top:1px solid #e4d6be;padding-top:.8em;justify-content:center;color:#735f49}
+.schoolPlanner table {margin-bottom:.9em}
+.schoolPlanner thead th {position:sticky;top:3em;background:#fffaf0;z-index:1;padding:.3em}
+.schoolPlanner td button {padding:.36em .1em;border-radius:.5em}
+.schoolPlanner td:not(.today) button {background:#f2ebdc}
+.schoolPlanner td button:hover {border-color:#20715e}
+.furnished .wallSchedule {
+  width:12%;height:14%;right:1.3%;top:16%;gap:.24cqh;padding:.45cqh;
+  border:.34cqh solid #89542d;background:#fff9e6;font-size:min(2.05cqh,1.3cqw);
+  transform:perspective(36cqw) rotateY(-17deg) skewY(6deg)
+}
+.furnished.fromFront .wallSchedule {left:1.3%;top:15%;transform:perspective(36cqw) rotateY(17deg) skewY(-6deg)}
+.wallSchedule span {background:#f6eacd}
+.furnished.fromBack .wallClock {top:.25%;height:7.42%;width:4.36%;left:50%}
+
+/* Keep all twelve periods in view on a laptop. */
+.schoolPlanner:has(#editHours) {
+  padding:1.2dvh 1.2em;font-size:clamp(14px,2.2dvh,18px);width:min(96vw,980px)
+}
+.schoolPlanner:has(#editHours) header {top:-1.2dvh}
+.schoolPlanner:has(#editHours) .nowCard {padding:.32em .8em;margin:.25em 0 .4em;border-radius:.7em}
+.schoolPlanner:has(#editHours) .schoolDial {width:2.25em;border-width:2px}
+.schoolPlanner:has(#editHours) #schoolStatus {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4em}
+.schoolPlanner:has(#editHours) :is(#wallTime,.currentCourse) {font-size:1em}
+.schoolPlanner:has(#editHours) button {padding:.24em .6em}
+.schoolPlanner .timeSteps small {margin-left:auto;color:#755b42}
+.schoolPlanner #editHours+#switchPlan {margin-left:0}
+.schoolPlanner table {margin:.3em 0;border-spacing:.26em .25dvh}
+.schoolPlanner th:first-child {width:11em}
+.schoolPlanner tbody th {text-align:left;white-space:nowrap}
+.schoolPlanner th small {display:inline;float:right;margin-right:.4em}
+.schoolPlanner:has(#editHours) td button {padding:.1em;font-size:1.04em;min-height:4.5dvh}
+.schoolPlanner:has(#editHours) .clockTools {padding-top:.4em}

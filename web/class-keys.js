@@ -166,7 +166,7 @@ const ClassKeys=(()=>{
     if(room) {
       const target={'/':'.wordTrigger','0':'[popovertarget="classMore"]',PageUp:'#prev',PageDown:'#next','9':'#classGrowth'}[e.key]
       const button=/^[4-8]$/.test(e.key)
-        ?room.querySelector(':scope > button[aria-keyshortcuts="'+e.key+'"]')
+        ?room.querySelector('button[aria-keyshortcuts="'+e.key+'"]')
         :target && room.querySelector(target)
       if(!button) return false
       e.preventDefault()

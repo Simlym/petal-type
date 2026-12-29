@@ -47,7 +47,7 @@ const SchoolRoles=(()=>{
       const pending=w && [[0,2],[1],[3]][role].includes(w.stage)
       entry.textContent=roles[role]+' ▾'+(pending?' ●':'')
       const person=staff[role]
-      if(person && entry.closest('.classLobby')){
+      if(person){
         entry.insertAdjacentHTML('afterbegin',Characters.thumbnail(person.avatar??person.face,person.clip,person.design))
       }
       entry.title=title()+' · 1 学生 / 2 老师 / 3 校长'+(w?' · '+stages[w.stage]:'')
@@ -63,7 +63,7 @@ const SchoolRoles=(()=>{
       entry=document.createElement('button')
       entry.className='roleEntry'
       entry.onclick=()=>open()
-      host.append(entry)
+      host.querySelector('.dayHead').prepend(entry)
       if(me && host.classList.contains('classLobby')){
         const flag=document.createElement('button')
         flag.className='roleFlag'
@@ -151,8 +151,8 @@ const SchoolRoles=(()=>{
             <span>${staff[i]?Characters.draw(staff[i]):['🎒','📚','🏫'][i]}</span><div><b>${name} · Lv.${1+Math.floor((points[keys[i]]||0)/10)}</b><small>${esc(staff[i]?.name||['请选择学生','代课老师','值班校长'][i])}</small></div></button>`).join('')}</div>
           ${!me?action('addStudent','添加学生'):`<div class="roleBoard">
           <small>${esc(s.stamp)} · ${esc(s.name)}　 /　${['我的班级','教师办公室','校长室'][role]}</small>
-          <h2>${esc(me.name)} · ${w?subjects[w.subject]+'作业 · '+stages[w.stage]:'还没有作业'}</h2>
-          <p>${w?esc(w.award||w.note||w.date):role===1?'为学生选择语文、数学或英语三道练习题。':'切换到老师，给主角布置三道练习题。'}</p>
+          <h2>${esc(me.name)} · ${w?subjects[w.subject]+'作业 · '+stages[w.stage]:['今天还没有作业','准备布置作业','学习记录'][role]}</h2>
+          <p>${w?esc(w.award||w.note||w.date):['可以举手回答，或到课桌前打开课本练习。','选择语文、数学或英语，给学生布置三道练习题。','查看学生荣誉记录，作业通过后可以颁奖。'][role]}</p>
           ${action('roleWork',label)}</div>
           <div class="roleActions">${menus[role].map(row=>action(...row)).join('')}</div>
           <button id="schoolFestival">校园活动 · ${festival?events[festival.kind]+' · '+(festival.finished?'已完成':festival.team.length?'待参赛':'待组队'):'校长发起接力赛'} ›</button>

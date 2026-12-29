@@ -124,6 +124,8 @@ const Campus = (() => {
         ${progress?`<b>${progress}</b>`:''}</div>`
     }
     function bindTabs() {
+      const tabs=root.querySelector('.campusBar > .sceneTabs')
+      if(tabs) schedule.venue(tabs)
       root.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{
         // An active game shouldn't restart on a stray click. Multi-stage games
         // can return to their own chapter or activity picker.

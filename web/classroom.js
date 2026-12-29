@@ -277,7 +277,6 @@ const Classroom = (() => {
       runStage(run)
     }
     pals.attach(room,true,identities.call)
-    identities.attach(room)
     // The clock can change the invitation, never interrupt an answer or force a trip.
     schedule.attach(room,recess?null:board,(s,place,travel)=>{
       const action=$('#classAction')
@@ -303,6 +302,11 @@ const Classroom = (() => {
       action.title=s.next?'接下来 '+s.next:label
       action.onclick=run
     })
+    identities.attach(room)
+    const group=document.createElement('span')
+    group.className='todayGroup'
+    group.textContent=data.school+' · '+data.group
+    room.querySelector('.dayHead').append(group)
     room.querySelector('.openPals')?.classList.add('deskBook')
     $('#classMore').addEventListener('click',e=>{
       if(e.target.closest('button') && e.currentTarget.matches(':popover-open')) e.currentTarget.hidePopover()
@@ -313,7 +317,7 @@ const Classroom = (() => {
       const seat=!recess && shuffle([...room.querySelectorAll('.pupil')])[0]
       if(seat) {
         const marker={cat:deskCat,plane:paperPlane,party:cake}[featured.id] || featured.icon
-        seat.insertAdjacentHTML('beforeend','<u class="eventToken" title="'+featured.name+'">'+marker+'</u>')
+        seat.insertAdjacentHTML('beforeend','<u data-prop="'+featured.id+'" class="eventToken" title="'+featured.name+'">'+marker+'</u>')
         seat.querySelector('u').onclick=e=>{e.stopPropagation();launch(featured)}
       }
     }
@@ -596,6 +600,7 @@ const Classroom = (() => {
         if(identities.active!=='老师' && ![0,3].includes(i)) return ''
         return `<button data-mode="${i}" aria-pressed="${mode===i}">${lesson?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[j]+'"/></svg>':''}${m}${i===3?' '+lit+'/'+people.length:''}</button>`
       }).join('')}
+      ${lesson && !lobby?`<span class="lessonContext">${identities.active}　·　${challenge?challenge.task.name:course?'课堂任务':modes.get(mode)}</span>`:''}
       ${lesson?'<button id="expandLesson"></button>':''}</div>`+content
     campus.bind()
     if(lesson) lessonScreen.bind()
@@ -770,7 +775,10 @@ const Classroom = (() => {
     const depth=fromFront?4-slot.depth:slot.depth
     const x=fromFront?49-offset*(5.3+depth*.91):52+offset*(4.52+depth*.9)
     const y=fromFront?33+11.25*depth+.72*depth**2:39+10*depth+.69*depth**2
-    return {x,y,depth}
+    // Reserve the far edge for the platform. Keep the near row anchored
+    // and project aisle walkers and empty drag targets with the desks.
+    const center=fromFront?49:52
+    return {x:center+(x-center)*.94,y:90+(y-90)*.9,depth}
   }
   function seatPosition(slot) {
     const {row,col,width,height}=slot

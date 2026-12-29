@@ -1,14 +1,3 @@
-.schoolSide>.roleEntry,.classLobby>.roleEntry {
-  position:absolute;top:2%;left:2%;z-index:4;background:#ffecac;color:#69360e;
-  font-size:clamp(13px,1.38vw,22px);font-weight:bold;border:2px solid #a36834;
-  border-radius:2em;padding:.48em .85em;box-shadow:0 3px #85462277
-}
-.classLobby>.roleEntry {
-  left:calc(1.4% + 5.2em);display:flex;align-items:center;gap:.45em;
-  font-size:clamp(13px,calc(2.35 * var(--unit-room)),24px);
-  padding:.16em .75em .16em .25em;background:#fff8df;box-shadow:0 3px #925332,0 5px 8px #72371e40
-}
-.classLobby>.roleEntry svg {width:1.95em;height:1.95em;border-radius:50%;background:#ffe7a2;overflow:hidden}
 .classLobby>.roleFlag {
   position:absolute;left:76%;top:10%;z-index:4;background:#bd4030;color:#ffe76e;font-size:3cqh;
   padding:.5em .25em 1em;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);border-radius:0
