@@ -37,9 +37,8 @@ const ClassKeys=(()=>{
     number(box,'.subjectTabs button,.gameChoices button')
     mark(box.querySelector('#goSchool'),'7')
   }
-  function practice(room) {
-    const actions=room.querySelector('.classActions')
-    if(actions) number(actions,'button')
+  function practice(root) {
+    number(root,'.classTabs #recall,.classTabs #delivery,.classActions button')
   }
   function commands(room,identities,schedule) {
     const role=identities.active

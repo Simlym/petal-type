@@ -19,7 +19,7 @@ async function check(browser){
   const students=(await read()).people
   assert.equal(new Set(students.map(p=>p.schoolId)).size,3)
   assert.equal(await page.locator('.schoolSide :is(.openPals,.palCall)').count(),0)
-  assert.equal(await page.locator('.schoolSide .palWalker').count(),2)
+  assert.equal(await page.locator('.schoolSide .palWalker').count(),0)
   assert.ok(await page.isVisible('.dayHead .roleEntry'))
   assert.ok(await page.isVisible('.dayHead .schoolClock'))
   await click('.school[data-trip]')

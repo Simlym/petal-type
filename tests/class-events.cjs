@@ -57,6 +57,12 @@ async function check(browser) {
   await click('#nextStage')
   if(await page.locator('.classCard').count()) await click('[data-action="1"]')
   await page.keyboard.type('xiaoyu')
+  if(await page.isVisible('.bookReview')) {
+    await page.clock.runFor(2500)
+    await page.keyboard.press('1')
+    await page.clock.fastForward(1000)
+    await page.clock.runFor(2500)
+  }
   await page.clock.fastForward(1200)
   await click('#nextStage')
   if(await page.locator('.classCard').count()) await click('[data-action="1"]')

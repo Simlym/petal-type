@@ -101,7 +101,9 @@ async function check(browser) {
   await mode(2)
   for(let i=0;i<3;i++){
     await type(await page.textContent('.spelling div'))
-    await page.waitForSelector('.answer',{state:'detached'})
+    await page.waitForSelector('.bookReview button')
+    await page.keyboard.press(String(i+1))
+    await page.waitForSelector('.bookReview',{state:'detached'})
   }
   assert.equal(await page.locator('.delivered').count(),3)
   assert.equal(await page.locator('#manage').count(),0)

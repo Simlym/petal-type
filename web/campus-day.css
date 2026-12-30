@@ -129,14 +129,23 @@
   height:var(--day-height);inset:0 0 auto;align-items:center;justify-content:flex-start;
   font-size:var(--day-font);padding:0 1.4%;background:var(--day-paper);box-shadow:0 2px 6px #74462542
 }
-#classroom .classTabs:has(.lessonContext) :is(#campusHome,#backClass,#expandLesson,button[data-mode]) {
+#classroom .classTabs:has(.lessonContext) :is(#backClass,#recall,#delivery,#expandLesson) {
   position:static;font-size:.96em;box-shadow:none;border:0;background:#f1eedf;color:var(--day-ink);
   min-height:2.45em;border-radius:.85em;white-space:nowrap
 }
-#classroom .classTabs:has(.lessonContext) button[aria-pressed=true] {color:white;background:#176954}
-#classroom .classTabs:has(.lessonContext) #expandLesson {margin-left:auto}
-.lessonContext {color:var(--day-ink);font-weight:bold;margin-inline:auto;white-space:nowrap}
-.classTabs:has([data-mode]) .lessonContext {display:none}
+.lessonContext {color:var(--day-ink);font-weight:bold;margin-inline:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#classroom .classTabs:has(.lessonContext) :is(#recall,#delivery) {background:#e2efdf}
+@media(max-width:640px) {
+  #classroom .classTabs:has(.lessonContext) button {padding-inline:.45em}
+  #classroom .classTabs:has(.lessonContext) #expandLesson {width:auto}
+}
+@media(max-width:465px) {
+  .classTabs:has(#delivery) .lessonContext {display:none}
+  #classroom .classTabs:has(#delivery) #backClass {margin-right:auto}
+}
+@media(max-width:375px) {
+  #classroom .classTabs:has(#delivery) button[data-key-cap]::before {display:none}
+}
 #classroom .campusBar:has(> .sceneTabs) .venueNow {
   display:flex;gap:.65em;margin-left:auto;align-items:center;white-space:nowrap;min-width:0
 }
@@ -159,7 +168,6 @@
 }
 @media(max-width:865px) {
   .todayGroup {display:none}
-  #classroom .classTabs:has(.lessonContext) button[data-mode] svg {display:none}
   #classroom .campusBar:has(.sceneTabs) #wallet {display:none}
   #classroom .campusBar:has(.sceneTabs) .venueNow span {display:none}
 }

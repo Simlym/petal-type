@@ -81,9 +81,28 @@ async function check(browser) {
   await more('#arrange')
   assert.equal(await page.locator('#patrol').count(),0)
   await click('#seatDone')
+  await more('[data-mode="17"]')
+  assert.deepEqual(await page.locator('.classTabs button').allTextContents(),['‹ 教室'])
+  await click('.gradeCourse [data-subject=zh]')
+  assert.ok(await page.isVisible('.gradeCourse [name=grade]'))
+  await click('#backClass')
+  assert.ok(await page.isVisible('#campusHome'))
   await more('[data-mode="2"]')
+  assert.equal(await page.locator('.classTabs :is([data-mode],#campusHome)').count(),0)
+  assert.equal(await page.locator('.classTabs > #recall + #delivery + #expandLesson').count(),1)
+  for(const width of [1000,480]) {
+    await page.setViewportSize({width,height:700})
+    const buttons=await page.locator('.classTabs button').evaluateAll(items=>items.map(b=>b.getBoundingClientRect()))
+    assert.ok(buttons.every((b,i)=>b.right<=width && (!i || b.left>=buttons[i-1].right)))
+    assert.equal(buttons[1].top,buttons[2].top)
+    assert.equal(buttons[1].height,buttons[2].height)
+  }
+  await page.setViewportSize({width:1000,height:700})
+  await page.keyboard.press('1')
+  assert.ok(await page.isVisible('#peek'))
+  await page.keyboard.press('1')
   for(const title of ['课代表发作业','课代表收作业']) {
-    await click('#delivery')
+    await page.keyboard.press('2')
     assert.ok((await page.textContent('.chalk strong')).includes(title))
     assert.equal(await page.locator('.delivering').count(),1)
     await page.keyboard.type(await page.textContent('.spelling div'))
@@ -92,7 +111,65 @@ async function check(browser) {
   }
   await click('#delivery')
   assert.equal(await page.locator('.delivering').count(),0)
-  await click('[data-mode="0"]')
+  // Sample every desk, including the back corners and front centre.
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const routes=await page.evaluate(()=>{
+    const room=document.querySelector('.lesson')
+    const seats=[...room.querySelectorAll('.pupil')]
+    const floor=room.getBoundingClientRect()
+    const desks=seats.map(s=>{
+      const box=s.getBoundingClientRect(),top=s.querySelector('.deskTop').getBoundingClientRect()
+      return {left:top.left,right:top.right,top:top.top,bottom:box.bottom}
+    })
+    return seats.map(seat=>{
+      const {move,actor}=ClassAisle.pickup(room,seat,{name:'小雨',face:1},true)
+      const steps=[]
+      for(let j=1;j<=160;j++) {
+        move(j/160,220)
+        const y=parseFloat(actor.style.top)
+        const foot=floor.top+y*floor.height/100
+        const x=floor.left+parseFloat(actor.style.left)*floor.width/100
+        const radius=parseFloat(actor.style.width)*floor.width/100*.18
+        if(desks.some(d=>foot>=d.top && foot<=d.bottom && x+radius>=d.left && x-radius<=d.right))
+          throw Error('Desk collision from '+seat.title+' at '+x+','+foot)
+        steps.push(y)
+      }
+      move(0,220)
+      actor.remove()
+      return steps
+    })
+  })
+  assert.equal(routes.length,45)
+  for(const steps of routes) {
+    assert.ok(steps.every((y,i)=>!i || y>=steps[i-1]-.001),'walk toward the platform without doubling back')
+    assert.equal(steps.at(-1),98)
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  for(const [i,mood] of ['joy','proud','think'].entries()) {
+    const word=await page.textContent('.spelling div')
+    await page.keyboard.type(word[0])
+    await page.clock.runFor(800)
+    assert.ok(await page.isVisible('.pickup'))
+    assert.equal(await page.locator('.focusSeat.onTour').count(),1)
+    const position=await page.locator('.pickup').boundingBox()
+    await page.keyboard.type(word[1]==='a'?'b':'a')
+    await page.clock.fastForward(300)
+    assert.deepEqual(await page.locator('.pickup').boundingBox(),position)
+    await page.keyboard.press('Backspace')
+    await page.clock.runFor(800)
+    assert.ok(await page.isHidden('.pickup'))
+    await page.keyboard.type(word)
+    await page.clock.runFor(2500)
+    assert.equal(await page.locator('.bookReview button').count(),3)
+    await page.keyboard.press(String(i+1))
+    assert.equal(await page.getAttribute('.pickup','data-mood'),mood)
+    await page.clock.fastForward(1000)
+    await page.clock.runFor(2500)
+    assert.equal(await page.locator('.delivered').count(),3+i)
+    assert.equal(await page.locator('.onTour').count(),0)
+  }
+  await click('#backClass')
+  await more('[data-mode="0"]')
   await page.emulateMedia({reducedMotion:'reduce'})
   await click('#backClass')
   assert.equal(await page.locator('#patrol').count(),0)

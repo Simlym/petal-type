@@ -80,7 +80,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
   position:relative;height:100dvh;container-type:size;
   --unit-room:min(1cqh,.74cqw)
 }
-#classroom:has(#expandLesson[data-focus]) .classTabs [data-mode][aria-pressed=false] {display:none}
 #classroom:has(.lesson) .classTabs {
   position:absolute;inset:0;z-index:4;pointer-events:none;
   align-items:end;justify-content:center;padding:0 0 1.6cqh;
@@ -96,7 +95,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 #classroom:has(.lesson) .classTabs [aria-pressed=true] {
   background:#20816e;border-color:#155f52;box-shadow:0 3px #104d43;color:white
 }
-#classroom:has(.lesson) .classTabs svg {width:1.16em;height:1.16em}
 #classroom:has(.lesson) :is(#campusHome,#expandLesson) {position:absolute;top:2cqh}
 #classroom:has(.lesson) #campusHome {left:1.4%;color:#196e5b}
 #classroom:has(.lesson) #expandLesson {right:1.4%;width:6em}
@@ -400,8 +398,46 @@ body.still .photo .confetti {display:none}
 #classInvite button:first-child {background:#236453;color:white}
 #classInvite small {color:#745234}
 .lesson #eventStatus {font-size:1em;white-space:nowrap}
-.lesson #delivery {position:absolute;left:1.5%;top:21%;z-index:3;padding:.5em .7em;border-radius:.75em;color:#215e50;background:#fff5cc;font-size:clamp(12px,2.1cqh,18px)}
 .delivering:not(.walking) :is(.stride,.shoulder,.schoolBody) {animation:none}
+.pickup:not(.walking) :is(.stride,.shoulder,.schoolBody) {animation:none}
+.lesson .seats:has(.pickup) {isolation:isolate}
+.lesson .pickup {max-width:14cqh;container-type:inline-size}
+.lesson .pickup b {font-size:clamp(8px,18cqw,16px);padding:.14em .3em;bottom:16%}
+.pickup[data-mood] b {
+  bottom:17%;background:#fff4cd;color:#a63628;border:2px solid #c46445;
+  box-shadow:0 3px #fff9e8,0 5px #226c60;rotate:-8deg
+}
+.pickup span {
+  position:absolute;bottom:96%;left:50%;translate:-50% 0;white-space:nowrap;
+  font-size:clamp(12px,2cqh,21px);font-weight:bold;color:#18584c;background:#fffbe5;
+  padding:.3em .65em;border-radius:1em;box-shadow:0 3px #b57c46
+}
+.pickup.walking span {display:none}
+.pickup[data-mood=joy] span:before {content:'🌟 '}
+.pickup[data-mood=proud] span:before {content:'💪 '}
+.pickup[data-mood=think] span:before {content:'💭 '}
+.room .pickup:not(.customFace):is([data-mood=joy],[data-mood=think]) .schoolLids,
+.room .pickup:not(.customFace)[data-mood] .schoolSpeech {animation:none;opacity:1}
+.pickup:not(.customFace)[data-mood=think] .schoolLids>g>path:nth-child(2) {d:path("M-17 2Q0 15 17 2")}
+.pickup:not(.customFace)[data-mood=think] .schoolMouth path {display:none}
+.pickup:not(.customFace)[data-mood=think] .schoolMouth path:first-child {display:inline;d:path("M-8 9Q0 5 8 9");fill:none;stroke-width:3}
+.pickup[data-mood] .schoolHead {transform-origin:50px 72px}
+.pickup[data-mood=think] .schoolHead {rotate:9deg}
+.pickup[data-mood=proud] .schoolHead {rotate:-7deg}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .pickup[data-mood=joy] .figure {animation:bookHop .36s ease-in-out infinite}
+  body:not(.still) .pickup[data-mood=proud] .figure {animation:bookSway .6s ease-in-out infinite alternate;transform-origin:50% 100%}
+  body:not(.still) .pickup[data-mood=think] .stride {animation-duration:1.2s}
+}
+@keyframes bookHop {50% {transform:translateY(-10%)}}
+@keyframes bookSway {from {rotate:-5deg} to {rotate:5deg}}
+.lesson .chalk:has(.bookReview) strong {font-size:.85em;color:#fff4d1}
+.bookReview {color:#ffeb9b;font-weight:bold;line-height:1.6}
+.lesson .bookReview button {font-size:.85em;margin:.15em;padding:.35em .55em}
+.lesson .bookReview button:first-of-type {background:#ffe08c}
+.lesson .bookReview button:nth-of-type(2) {background:#bdf1d8}
+.lesson .bookReview button:last-of-type {background:#dceafa}
+.bookReview small {color:#fffbe4}
 .lesson #recess {position:absolute;left:1.5%;top:29%;z-index:3;padding:.4em .7em;border-radius:1em;color:#235b53;background:#ffecb5;font-size:clamp(12px,2.1cqh,18px)}
 .lesson .chatting {background:none;pointer-events:auto;cursor:pointer;padding:0;min-width:0}
 .lesson .chatting b {
@@ -495,8 +531,6 @@ body.still .photo .confetti {display:none}
 }
 
 /* Classroom notice board and roll call */
-#classroom:has(.lesson) #backClass {position:absolute;top:2cqh;left:calc(1.4% + 6em)}
-#classroom:has(.lesson) .classTabs [data-mode] {padding:.42em .62em}
 .lesson.classLobby .chalk {gap:.16em;font-weight:600}
 .lesson.classLobby .chalk strong {font-size:1.65em;letter-spacing:.12em}
 .classWelcome {position:absolute;left:50%;bottom:1.6%;translate:-50% 0;display:flex;gap:1cqh;z-index:3;white-space:nowrap}
@@ -663,8 +697,6 @@ body:not(.still) .newBest {animation:popIn .45s}
 .classPractice.fromFront .classActions {top:8cqh;left:-32.6cqw}
 .classPractice.fromFront .chalk {height:17%;font-size:clamp(11px,calc(2.16 * var(--unit-room)),23px)}
 .classPractice.fromFront .assignment.aligned .copybook {left:1em}
-.classPractice.fromFront #delivery {left:auto;right:1.5%;top:13%}
-.classPractice.fromFront:has(.turn) #delivery {top:19%}
 .classPractice .pupil.focusSeat {filter:none}
 .classPractice .focusSeat .portrait {filter:none}
 .room.lesson.classPractice .pupil.focusSeat span {color:white;background:#146959;box-shadow:0 0 0 2px #fff1a8}
@@ -679,6 +711,9 @@ body:not(.still) .newBest {animation:popIn .45s}
 #classMore[popover] button {
   position:static;padding:.6em 1em;background:#fffdf2;border:1px solid #cb9b65;
   border-radius:.65em;color:#643d27;font-size:inherit;box-shadow:0 2px #ba8656
+}
+#classMore button[data-key-cap] {
+  display:grid;grid-template-columns:2.5em 1fr;align-items:center;text-align:left
 }
 #classMore button:last-child:nth-child(odd) {grid-column:1/-1}
 #classMore button:hover,.classWelcome button:hover {filter:brightness(.94)}

@@ -254,7 +254,7 @@ const Classroom = (() => {
         ${teaching?game(1)+game(2)+game(17):inspecting?'':game(0)}
         ${role==='学生'?'':'<button id="arrange">调座位</button>'+game(0)}
         ${game(3)}
-        ${featured?`<button id="classEvent">${featured.icon} ${featured.name} ›</button>`:''}
+        ${featured?`<button id="classEvent">${featured.name} ${featured.icon} ›</button>`:''}
       </div>
       ${featured?'<button id="eventAlbum" class="deskBook" title="班级趣事簿">趣事簿</button>':''}`)
     room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
@@ -464,6 +464,7 @@ const Classroom = (() => {
     schedule?.stop()
     campus?.stopPet()
     grading=null
+    pickup=null
     timer.clear()
     responding=false
     life?.stop()
@@ -493,7 +494,7 @@ const Classroom = (() => {
     lobby=n===0 && !chapter
     // Clue games need a specific side of the room. Ordinary activities keep the player's camera.
     fromFront=challenge?!['cat','duty'].includes(challenge.task.id):n===1 || (n<=2 && identities.active==='老师')
-    if(course && n===2) delivery=course.collect?2:1
+    if(course && n===2) delivery=course.collect?2:0
     if(course && n===17) chapter=undefined
     teacher=people.find(p=>p.role==='老师')
     principal=people.find(p=>p.role==='校长')
@@ -598,31 +599,19 @@ const Classroom = (() => {
     }
   }
   function tabs(content='') {
-    const lit=people.filter(p=>p.lit).length
     const lesson=mode<=2
-    const tools=[
-      'M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4',
-      'M8 5H5v16h14V5h-3M9 3h6v4H9zM8 14l3 3 5-6',
-      'M3 5h18v14H3zM3 6l9 7 9-7',
-      'M19 12v8H4V4h11M8 11l4 4 9-10',
-      'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
-    ]
     root.innerHTML = `<div class="classTabs">
-      <button id="campusHome">‹ 地图</button>
-      ${lobby?'':`<button id="backClass">${challenge?'退出挑战':'‹ 教室'}</button>`}
-      ${course || challenge || lobby?'':[...modes].map(([i,m],j)=>{
-        if(identities.active!=='老师' && ![0,3].includes(i)) return ''
-        return `<button data-mode="${i}" aria-pressed="${mode===i}">${lesson?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[j]+'"/></svg>':''}${m}${i===3?' '+lit+'/'+people.length:''}</button>`
-      }).join('')}
+      ${lobby?'<button id="campusHome">‹ 地图</button>':
+        `<button id="backClass">${challenge?'退出挑战':'‹ 教室'}</button>`}
       ${lesson && !lobby?`<span class="lessonContext">${identities.active}　·　${challenge?challenge.task.name:course?'课堂任务':modes.get(mode)}</span>`:''}
+      ${lesson && !lobby && !course && !challenge?'<button id="recall" hidden></button>':''}
       ${lesson?'<button id="expandLesson"></button>':''}</div>`+content
-    campus.bind()
-    if(lesson) lessonScreen.bind()
-    if(!lobby) {
+    if(lobby) campus.bind()
+    else {
       $('#backClass').onclick=home
-      ClassKeys.mark($('#backClass'),'0')
+      if(lesson || photo()) ClassKeys.mark($('#backClass'),'0')
     }
-    root.querySelectorAll('[data-mode]').forEach(b=> b.onclick = () => begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
+    if(lesson) lessonScreen.bind()
   }
   let swapHistory=[]
   function arrange(first=null,message='') {
@@ -987,8 +976,42 @@ const Classroom = (() => {
     patrolTimer=setTimeout(tour,18000)
   }
   let delivery=0,recess=false
-  const deliveryLabels=['快速分发','课代表发作业','课代表收作业']
+  let pickup
+  const deliveryLabels=['上台领作业','课代表发作业','课代表收作业']
+  const comments=[
+    {label:'太棒了',mood:'joy',reply:'耶！我做到了！',time:860,eyes:5,smile:0},
+    {label:'有进步',mood:'proud',reply:'下次还要进步！',time:1100,eyes:2,smile:1},
+    {label:'再想想',mood:'think',reply:'我再检查一遍！',time:1450,eyes:4,smile:5}
+  ]
+  function reviewBook(p) {
+    const panel=$('.classPrompt')
+    root.querySelectorAll('#recall,#delivery,.turn button').forEach(b=>b.disabled=true)
+    panel.innerHTML=`<div class="bookReview">${esc(p.name)} 正在走向讲台…</div>`
+    pickup.move(1,220,()=>{
+      panel.innerHTML=`<div class="bookReview"><div>给 ${esc(p.name)} 的作业写句评语</div>
+        ${comments.map(c=>`<button>${c.label}</button>`).join('')}</div>`
+      ClassKeys.card(panel)
+      panel.querySelectorAll('button').forEach((button,i)=>{
+        button.onclick=()=>finishCall(p,comments[i])
+      })
+    })
+  }
+  function takeBook(comment,reward) {
+    const {actor,move}=pickup
+    const p=target()
+    if(p.design) {
+      actor.classList.add('customFace')
+      actor.querySelector('.figure').outerHTML=portrait({...p,design:{...p.design,eyes:comment.eyes,smile:comment.smile}},true)
+    }
+    actor.dataset.mood=comment.mood
+    actor.querySelector('b').textContent=comment.label
+    actor.insertAdjacentHTML('beforeend','<span>'+comment.reply+'</span>')
+    const panel=$('.classPrompt')
+    panel.innerHTML=`<div class="bookReview" role="status">${esc(target().name)} · ${comment.label}<small>${reward}</small></div>`
+    timer.start(()=>move(0,comment.time,advance),950)
+  }
   function homework() {
+    pickup=null
     const room=root.querySelector('.lesson')
     const button=document.createElement('button')
     button.id='delivery'
@@ -998,12 +1021,17 @@ const Classroom = (() => {
       delivery=(delivery+1)%deliveryLabels.length
       draw()
     }
-    if(!course) room.append(button)
-    if(!delivery || !target()) return
+    if(!course && queue.length>1 && plan.group<plan.grid[0].length) $('#expandLesson').before(button)
+    if(!target()) return
     const rep=queue.at(-1)
     const desk=p=>room.querySelector('.pupil[data-index="'+people.indexOf(p)+'"]')
     const seat=desk(target())
-    if(!seat || rep===target()) return
+    if(!seat) return
+    if(!delivery) {
+      pickup=ClassAisle.pickup(room,seat,target(),fromFront)
+      return
+    }
+    if(rep===target()) return
     const route=ClassAisle.path(plan,project,+seat.dataset.column-1)
     ClassAisle.deliver(room,route,seat,rep,desk(rep),responding)
   }
@@ -1033,7 +1061,7 @@ const Classroom = (() => {
         if(!lobby) schedule.attach(scene)
       }
     }
-    if(mode===2 && queue.length>1 && plan.group<plan.grid[0].length) homework()
+    if(mode===2) homework()
     if(!photo()) $('#classGrowth').onclick=()=>ClassGrowth.show(root,data.life)
     if(challenge) {
       const room=root.querySelector('.lesson')
@@ -1098,6 +1126,10 @@ const Classroom = (() => {
     }
   }
   function prompt(message='') {
+    if(pickup) {
+      pickup.move(typed.length/inputKeys(target()).length,220)
+      message ||= '拼出姓名，请同学上台领作业'
+    }
     if(challenge) {
       const kind=ClassEvents.phase(challenge)
       message ||= ({
@@ -1118,7 +1150,7 @@ const Classroom = (() => {
       <div>${p?(challenge && ClassEvents.phase(challenge)==='missing' && !peek && !responding?'？':esc(p.name)):'自由点名'}<small>${p && show?esc(p.py):mode>=6?'打出拼音':'打出姓名拼音'}</small></div></div>
       <div class="spelling"><div>${p && (typed || show) ? segmented(spelling,show):p?(mode>=6?'试着拼出拼音':'试着拼出这个名字'):'想认识哪位同学？'}</div>
       <small role="status">${message || (exact.length>1?'有同音的名字，点选一位吧':exact.length?'按回车确认，或继续输入':free()&&!chosen&&typed?'继续输入，随时可以换一位伙伴':hint)}</small></div>
-      <div class="classActions"><button id="recall">${recalling()?'默写':'跟打'} ⇄</button>
+      <div class="classActions">${mode>2?'<button id="recall"></button>':''}
       ${recalling()?'<button id="peek">看一眼</button>':''}
       ${free() && (typed||chosen)?'<button id="clearCall">重选</button>':''}</div>
       ${exact.length?`<div class="twins">${exact.map(p=>`<button data-pick="${people.indexOf(p)}">${esc(label(p))} · ${people.indexOf(p)+1}号</button>`).join('')}</div>`:''}`
@@ -1138,16 +1170,20 @@ const Classroom = (() => {
       jump.onclick=()=>{ start=pageOf(p);draw() }
       root.querySelector('.turn').append(jump)
     }
-    $('#recall').onclick = () => {
-      if(score) score.recall=!score.recall
-      else recall=!recall
-      peek=false
-      prompt()
+    const toggle=root.querySelector('#recall')
+    if(toggle) {
+      toggle.hidden=!!(course || challenge)
+      toggle.textContent=(recalling()?'默写':'跟打')+' ⇄'
+      toggle.onclick = () => {
+        if(score) score.recall=!score.recall
+        else recall=!recall
+        peek=false
+        prompt()
+      }
     }
     if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
-    if(course || challenge) $('#recall').hidden=true
     if(challenge) $('#clearCall').remove()
-    if(mode<=2) ClassKeys.practice(root.querySelector('.lesson'))
+    if(mode<=2) ClassKeys.practice(root)
     if ($('#clearCall')) $('#clearCall').onclick = () => {
       newPrompt()
       chosen=null
@@ -1176,8 +1212,12 @@ const Classroom = (() => {
     }
     if(mode>=6) life.move(done,typed.length,inputKeys(p).length)
   }
-  function finishCall(p) {
+  function finishCall(p,comment) {
     if (responding) return
+    if(mode===2 && !delivery && !comment) {
+      if(start!==pageOf(p)) { start=pageOf(p); draw() }
+      return reviewBook(p)
+    }
     challengeClock?.pause(true)
     if(challenge?.task.id==='plane') challenge.origin=root.querySelector('.eventToken')?.getBoundingClientRect()
     responding = true
@@ -1202,6 +1242,11 @@ const Classroom = (() => {
     const coins=life.complete(p,!free() && done===queue.length-1,!!prize,mode)
     if(score && done===queue.length-1) score.finish(queue.length)
     saveClass(data)
+    if(comment) {
+      if(done===queue.length-1) audio.win()
+      else audio.cue('flip')
+      return takeBook(comment,(prize || '✓ '+p.name+' 已点亮')+'　'+coins)
+    }
     if(mode>=4) prompt()
     else draw()
     const seat = root.querySelector(`[data-index="${people.indexOf(p)}"]`)

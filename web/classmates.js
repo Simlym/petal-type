@@ -56,12 +56,13 @@ const Classmates=(()=>{
     const relation=(p,a=me)=>data.friendships[pair(a,p)]||initial()
     const labels=p=>types.map((t,i)=>[t,p.npc.values[i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(v=>v[0]).join(' · ')
     const locations=['教学楼','音乐教室','操场','食堂','图书馆','校门口','成长小屋','花园']
+    const leisure=s=>['课间','周末自由活动','自由活动','社团活动'].includes(s.name)
     function status(p,s=schedule.current()) {
       const d=SchoolTime.now(),hour=d.getHours(),v=p.npc.values
-      const free=['课间','周末自由活动','自由活动','社团活动'].includes(s.name)
+      const free=leisure(s)
       let place=s.place
-      if(!s.inSchool) place=6
-      else if(free) place=s.name==='课间' && v[0]<60?0:[4,2,1,0,4,7][p.npc.hobby]
+      if(free) place=v[0]>=80?2:v[0]<=40?4:[4,2,1,0,4,7][p.npc.hobby]
+      else if(!s.inSchool) place=6
       const energy=Math.max(15,95-(hour%6)*9+(s.name==='午休'?5:0))
       const hunger=90-(hour<12?Math.max(0,hour-7):hour<18?hour-12:hour-18)*12
       const interest=s.game?v[8+s.game]:v[4]
@@ -198,32 +199,77 @@ const Classmates=(()=>{
       timer=setInterval(tick,1000)
     }
     function attachWalkers(host,peers) {
-      // Show a small sample of the class moving between landmarks.
-      const points=[[51,57],[64,43],[78,62],[74,77],[25,49],[24,77],[50,77],[9,62]]
-      const walkers=peers.slice(0,5).map(p=>{
-        const el=document.createElement('div')
-        el.className='palWalker'
-        el.setAttribute('aria-hidden','true')
-        el.innerHTML=Characters.draw(p,true)
-        host.append(el)
-        return el
-      })
-      function move() {
-        if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
-        const s=schedule.current()
-        const seen=new Map()
-        walkers.forEach((el,i)=>{
-          const place=status(peers[i],s).place
-          const [x,y]=points[place],index=seen.get(place)||0
-          seen.set(place,index+1)
-          el.style.left=x+[0,-4,4,-8,8][index]+'%'
-          el.style.top=y+(index%2)*3+'%'
+      const map=host.querySelector('.campusMap')
+      // Follow the track, keeping the lower stretch clear of the playground button.
+      const track=[[69,49],[70,43],[74,39],[79,36],[84,35],[89,36],
+        [93,39],[94,45],[92,50],[87,46],[82,45],[77,46],[72,52]]
+      const waiting=shuffle(peers.slice()),walkers=[]
+      let seconds=0
+      function clear(){
+        for(const {person,el} of walkers){
+          el.remove()
+          waiting.push(person)
+        }
+        walkers.length=0
+        seconds=0
+      }
+      function show(){
+        const count=Math.min(peers.length,random(2,3))
+        const first=waiting.shift()
+        const buddy=waiting.findIndex(p=>relation(p,first).values[0]>=50)
+        const team=[first]
+        if(buddy>=0) team.push(...waiting.splice(buddy,1))
+        team.push(...waiting.splice(0,count-team.length))
+        const start=random(0,track.length-1)
+        team.forEach((person,i)=>{
+          const paired=buddy>=0 && i<2
+          const el=document.createElement('button')
+          el.type='button'
+          el.className='palWalker'
+          el.dataset.student=person.schoolId
+          el.innerHTML=Characters.draw(person,true)
+          el.title=person.name+' · 大课间 · 操场'+(paired?' · 结伴同行':'')
+          el.setAttribute('aria-label',el.title)
+          el.onclick=()=>open(person,null,null,el.title)
+          map.append(el)
+          const gap=paired?i:buddy>=0?7:Math.floor(i*track.length/count)
+          walkers.push({person,el,paired,at:(start+gap)%track.length})
         })
       }
-      move()
-      timer=setInterval(move,4000)
+      function tick(){
+        if(!host.isConnected || document.hidden) return
+        const s=schedule.current()
+        if(!s.inSchool || s.name!=='大课间'){
+          if(walkers.length) clear()
+          return
+        }
+        if(root.querySelector('dialog[open]')) return
+        if(walkers.some(w=>w.el.matches(':focus-visible,:hover'))) return
+        if(seconds===60){
+          if(waiting.length) clear()
+          seconds=0
+        }
+        if(!walkers.length) show()
+        if(seconds%4===0){
+          const walking=seconds%20!==0
+          walkers.forEach((w,i)=>{
+            const {el}=w
+            if(walking) w.at=(w.at+1)%track.length
+            const [x,y]=track[w.at]
+            el.style.left=x+'%'
+            el.style.top=y+'%'
+            delete el.dataset.say
+            if(!walking && seconds && i===(seconds/20-1)%walkers.length)
+              el.dataset.say=w.paired?'一起走吧！':'嗨！👋'
+            el.dataset.motion=el.dataset.say?'wave':walking?'run':'idle'
+          })
+        }
+        seconds++
+      }
+      tick()
+      timer=setInterval(tick,1000)
     }
-    function open(person,invite,relay) {
+    function open(person,invite,relay,notice='') {
       if(!me) return
       // An untouched sample class must not create a roster in a new player profile.
       if(isNew && saveClass(data)) isNew=false
@@ -446,7 +492,7 @@ const Classmates=(()=>{
       else if(!person) list()
       else if(invite && invite!=='学习') choose(person,invite)
       else if(invite) play(person,'互助',schedule.current().game||1)
-      else card(person)
+      else card(person,notice)
       box.showModal()
     }
     return {chance,focus:p=>status(p).focus,open,attach,stop,takeQuestion,relay:([p,partner],kind,saved)=>open(p,null,{partner,kind,saved}),location:p=>locations[status(p).place],deskMate:()=>open(neighbor())}
