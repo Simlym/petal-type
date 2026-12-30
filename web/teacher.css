@@ -48,3 +48,16 @@ dialog.teach {border-radius:0;outline:none}
   body:not(.still) .askSeats i {animation:handUp .24s var(--think) backwards}
   body:not(.still) .askStand .rollReply {animation:rollRise .65s ease-out both}
 }
+.askSeats i.eager {background:#175f52;color:#fff5bf;font:bold .86em/1.3 system-ui;white-space:nowrap;border-radius:.65em;padding:.15em .42em;top:-.9em}
+.askReply.uncertain {background:#f9f3ff;border-color:#815b8d}
+.askBar:has(.askReport) {bottom:50%;translate:-50% 50%;justify-content:center;flex-wrap:wrap;width:min(35em,85vw);padding:1.3em;box-shadow:0 0 0 100vmax #122d2855}
+.askReport {width:100%;white-space:normal;overflow-wrap:anywhere;max-height:62vh;overflow:auto}
+.askReport h2,.askReport h4,.askReport p,.lastLesson p {margin:.42em 0}
+.askStats {display:flex;gap:.6em;margin:1em 0}
+.askStats span {flex:1;background:#e2efdc;color:#195649;padding:.65em;border-radius:.8em}
+.askStats span:nth-child(2) {background:#dfedf8;color:#215472}
+.askStats span:nth-child(3) {background:#fae6b9;color:#794310}
+.askStats b {display:block;font-size:1.65em}
+.lastLesson {padding:.8em;overflow-wrap:anywhere}
+.lastLesson summary {cursor:pointer;font-weight:bold}
+.teach .askBar:has(#askMate) {gap:.25em;font-size:.92em}

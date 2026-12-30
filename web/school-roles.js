@@ -113,7 +113,7 @@ const SchoolRoles=(()=>{
     function teach(called,back){
       if(!root.querySelector('.classLobby.fromFront:not(.atRecess)')) begin(0)
       const subject=schedule.current().game||(School.subject()==='zh'?1:3)
-      teachClass({room:root.querySelector('.classLobby'),data,pals,subject,called,back,
+      teachClass({schedule,room:root.querySelector('.classLobby'),data,pals,subject,called,back,
         initial:pals.takeQuestion()||SchoolQuiz.questions(subject,0,shuffle),esc,shuffle,saveClass,keys:nameKeys})
     }
     function open(start,called){
@@ -163,6 +163,7 @@ const SchoolRoles=(()=>{
           ${action('roleWork',label)}</div>
           <div class="roleActions">${menus[role].map(row=>action(...row)).join('')}</div>
           <button id="schoolFestival">校园活动 · ${festival?events[festival.kind]+' · '+(festival.finished?'已完成':festival.team.length?'待参赛':'待组队'):'校长发起接力赛'} ›</button>
+          ${role && data.life.lastLesson?'<details class="lastLesson"><summary>上次课堂小结</summary>'+lessonReport(data.life.lastLesson,esc)+'</details>':''}
           <p>${roles[role]}经验 ${points[keys[role]]%10} / 10　·　作业通过和颁奖可提升身份等级</p>`}`,null)
         box.querySelectorAll('[data-identity]').forEach(b=>b.onclick=()=>{
           const nextRole=+b.dataset.identity
