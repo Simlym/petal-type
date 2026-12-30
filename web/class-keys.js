@@ -54,6 +54,7 @@ const ClassKeys=(()=>{
       ['PHOTO','班级合影','📷','#classMore [data-mode="3"]','7'],
       ['ROLE','身份与任务','🏫','.roleEntry','8'],
       ['STAR','荣誉墙','⭐','#classGrowth','9'],
+      ['CLASS','随堂课程','📚','#followClass:not([hidden])',';'],
       ['BOOK','随堂练习','📖',()=>schedule.practice()],
       ['MAP','校园地图','🗺️',()=>document.getElementById('campusHome').click()]
     ]
@@ -170,7 +171,7 @@ const ClassKeys=(()=>{
     if(root.querySelector(':popover-open')) return false
     const room=root.querySelector('.classLobby')
     if(room) {
-      const target={'/':'.wordTrigger','0':'[popovertarget="classMore"]',PageUp:'#prev',PageDown:'#next','9':'#classGrowth'}[e.key]
+      const target={';':'#followClass:not([hidden])','/':'.wordTrigger','0':'[popovertarget="classMore"]',PageUp:'#prev',PageDown:'#next','9':'#classGrowth'}[e.key]
       const button=/^[4-8]$/.test(e.key)
         ?room.querySelector('button[data-lobby-key="'+e.key+'"]')
         :target && room.querySelector(target)

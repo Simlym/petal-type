@@ -266,9 +266,15 @@ const Classroom = (() => {
       if(!resume) return startCourse()
       runStage(run)
     }
+    const follow=document.createElement('button')
+    follow.id='followClass'
+    ClassKeys.mark(follow,';')
+    follow.onclick=()=>identities.guided.start()
     pals.attach(room,true,identities.call)
     // The clock can change the invitation, never interrupt an answer or force a trip.
     schedule.attach(room,recess?null:board,(s,place,travel)=>{
+      follow.textContent=recess?'':identities.guided.label(s)
+      follow.hidden=!follow.textContent
       const action=$('#classAction')
       let label=teaching?'课堂提问':inspecting?'巡视校园':'举手回答'
       let run=()=>identities.open(inspecting?'inspect':'call')
@@ -296,7 +302,7 @@ const Classroom = (() => {
     const group=document.createElement('span')
     group.className='todayGroup'
     group.textContent=data.school+' · '+data.group
-    room.querySelector('.dayHead').append(group)
+    room.querySelector('.dayHead').append(follow,group)
     room.querySelector('.openPals')?.classList.add('deskBook')
     $('#classMore').addEventListener('click',e=>{
       if(e.target.closest('button') && e.currentTarget.matches(':popover-open')) e.currentTarget.hidePopover()

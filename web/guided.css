@@ -1,0 +1,43 @@
+.dayHead #followClass {background:#156452;color:white}
+#followClass[hidden] {display:none}
+.classLobby:has(.study) :is(.classWelcome,.wordTrigger,.palCall,.palBubble,.eventToken,.aisleWalker,.pupilNote,.chalk>*,.deskBook) {visibility:hidden}
+dialog.study {
+  position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  background:transparent;box-shadow:none;border:none;border-radius:0;overflow:hidden;
+  font-size:var(--day-font);color:#175349
+}
+.study::backdrop {background:transparent;backdrop-filter:none}
+.study header,.study footer,.studyLine,.studyEnd .studyBoard {
+  background:#fffbef;border:1px solid #b5874b;box-shadow:0 .18em .5em #65381542;border-radius:1em
+}
+.study header,.study footer {display:flex;gap:.5em;align-items:center;justify-content:center;padding:.35em .6em}
+.study header {height:var(--day-height);box-sizing:border-box;border-radius:0;justify-content:flex-end}
+.study header b {margin-right:auto;margin-left:1em;font-size:1.12em}
+.study footer,.studyLine {position:absolute;bottom:1%;left:50%;translate:-50% 0;white-space:nowrap}
+.study :is(button,input),.teach .askSwap {font:inherit;border-radius:.7em;padding:.5em .85em;background:#e7f0df;color:#164e42;font-weight:bold}
+.study input {background:white;border:1px solid #a98450;width:18em;max-width:30vw}
+.study footer button:first-of-type {background:#176954;color:white}
+.study button:hover {filter:brightness(.94)}
+.studyLine {bottom:auto;top:calc(var(--day-height) + (100dvh - var(--day-height))*.247);font-weight:bold;padding:.3em .9em;font-size:.94em}
+.studyBoard {position:absolute;left:39.5%;width:35%;top:calc(var(--day-height) + (100dvh - var(--day-height))*.093);height:calc((100dvh - var(--day-height))*.134);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff8df;line-height:1.32;overflow-wrap:anywhere}
+.studyBoard b {font-size:1.44em;color:#ffe192}
+.studyBoard span {font-weight:bold;letter-spacing:.05em}
+.classLobby .pupil.studyCalled {outline:3px solid #fcce56;filter:drop-shadow(0 0 5px #ffd764);border-radius:12%}
+.studyEnd::backdrop {background:#153b344d}
+.studyEnd .studyBoard {left:50%;top:49%;translate:-50% -50%;width:min(35em,84vw);height:auto;padding:1.4em;color:#185445}
+.studyEnd :is(h2,p,ol){margin:.25em 0}
+.studyEnd ol {padding:0;width:100%;max-height:44vh;overflow:auto}
+.studyEnd li {display:flex;align-items:center;gap:.6em;background:#f5ead3;padding:.55em;border-radius:.6em;margin:.35em 0}
+.studyEnd li span {flex:1;text-align:left;font-weight:500}
+.studyEnd li b {font-size:1.06em;color:#18614f;max-width:40%}
+.studyEnd li em {font-size:.82em;font-style:normal;color:#74452b}
+.studyEnd .studyLine {display:none}
+.teach .askSwap {position:absolute;right:10em;top:1%}
+.classLobby:has(.askSwap) .todayGroup {visibility:hidden}
+.classLobby:has(.study) :is(.lectern>span,#classGrowth,.turn) {visibility:hidden}
+.studyLine {max-width:76vw;overflow:hidden;text-overflow:ellipsis}
+.studyBoard b,.studyBoard span {line-height:1.12}
+.studyBoard b {margin:.12em 0}
+@media(max-width:980px){
+  .classLobby .dayHead:has(#followClass:not([hidden])) .todayGroup {display:none}
+}

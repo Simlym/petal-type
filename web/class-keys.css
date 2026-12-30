@@ -64,3 +64,7 @@
 #classroom .classCard section button[data-key-cap]::before {grid-row:span 2}
 #classroom .classCard section button[data-key-cap] small {grid-column:2}
 #classroom :is(.photo .seat,.lesson .floorSpot):focus-visible {outline:3px solid #146452;box-shadow:0 0 0 5px #fff1a8;border-radius:10px}
+@media(min-width:880px) {
+  dialog.classWords:has(section button:nth-child(11)) {width:min(46em,94vw)}
+  .classWords:has(section button:nth-child(11)) section {grid-template-columns:repeat(3,1fr)}
+}

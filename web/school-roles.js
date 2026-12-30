@@ -366,7 +366,8 @@ const SchoolRoles=(()=>{
       box.showModal()
       preferred?.focus()
     }
-    return {attach,open,switchTo,get active(){return roles[role]},call(p){
+    const guided=guidedLesson({root,data,me,staff,schedule,shuffle,saveClass,esc,pals,keys:nameKeys,switchTo,role:()=>role})
+    return {guided,attach,open,switchTo,get active(){return roles[role]},call(p){
       if(role===1 || (role===0 && p===me)) open('call',p)
       else if(role===2) pals.open(p)
       else return false

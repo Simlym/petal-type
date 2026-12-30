@@ -10,7 +10,7 @@ function lessonReport(report,esc){
     ${rows.length?'<h4>值得再练</h4>'+rows.map(q=>'<p>'+esc(q)+'</p>').join(''):'<p>没有待复习的题目，试试新题吧！</p>'}`
 }
 // One question stays on the board until the teacher ends the round.
-function teachClass({schedule,room,data,pals,subject,initial,called,esc,shuffle,keys,saveClass,back}) {
+function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,shuffle,keys,saveClass,back}) {
   const seats=[...room.querySelectorAll('.pupil')].map(el=>({el,p:data.people[el.dataset.index]}))
     .filter(s=>s.p.role==='同学')
   if(!seats.length) return
@@ -54,6 +54,12 @@ function teachClass({schedule,room,data,pals,subject,initial,called,esc,shuffle,
     prepare(t)
   }
   function next(){
+    if(guided){
+      const row=guided.next()
+      if(row) return prepare(fromRow(subject,row))
+      finish()
+      return guided.summary()
+    }
     if(schedule.current().key!==start.key) return summary()
     if(!data.life.noEvents && !cooldown && Math.random()<.08){
       const pool=seats.flatMap(s=>history(s.p).filter(t=>!t.ok && t.n===subject && !same(t,task)).map(t=>({s,t})))
@@ -84,6 +90,18 @@ function teachClass({schedule,room,data,pals,subject,initial,called,esc,shuffle,
   }
   box.oncancel=e=>{e.preventDefault();finish()}
   find('.askExit').onclick=finish
+  function swap(){
+    if(!guided.current()) return
+    finish()
+    guided.change()
+  }
+  if(guided){
+    const b=document.createElement('button')
+    b.className='askSwap'
+    b.textContent='F2　换身份'
+    b.onclick=swap
+    box.append(b)
+  }
   function align(el,anchor){
     const r=anchor.getBoundingClientRect(),b=box.getBoundingClientRect()
     Object.assign(el.style,{left:r.left-b.left+'px',top:r.top-b.top+'px',width:r.width+'px',height:r.height+'px'})
@@ -123,8 +141,8 @@ function teachClass({schedule,room,data,pals,subject,initial,called,esc,shuffle,
     reset()
     task=t
     subject=t.n
-    show(names[t.n]+' · '+(pinned?'请'+pinned.p.name+'回答':'准备提问'))
-    controls('prepare',[
+    show((guided?guided.title():names[t.n])+' · '+(pinned?'请'+pinned.p.name+'回答':'准备提问'))
+    controls('prepare',guided?[['Enter','出题',ask]]:[
       ['Enter','出题',ask],['2','换题',()=>prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0]))],
       ['3','选题库',()=>bank(subject)],['4','自定义',custom]
     ])
@@ -343,15 +361,15 @@ function teachClass({schedule,room,data,pals,subject,initial,called,esc,shuffle,
     stats[wrote?'written':assisted?'helped':'first']++
     stats.reviews=[...new Set(review.map(r=>r.t.q))].slice(0,5)
     report={...stats}
-    const savedOK=saveClass({...data,life:{...data.life,lastLesson:report}})
+    const savedOK=guided?guided.record(report):saveClass({...data,life:{...data.life,lastLesson:report}})
     if(savedOK) data.life.lastLesson=report
     else for(const [npc,lessons] of old) npc.lessons=lessons
     show(savedOK?(correct?'回答正确！':'订正完成！')+' · '+a:'记录未保存')
     reply.textContent=correct?'⭐ '+p.name+' 答对了':'我记住了！'+a
-    const curious=event==='追问' && p.npc.values[4]>=45 && schedule.current().key===start.key
+    const curious=!guided && event==='追问' && p.npc.values[4]>=45 && schedule.current().key===start.key
     if(curious) reply.textContent=p.name+'：老师，能再考我一题吗？'
     controls('done',[
-      ['Enter',schedule.current().key===start.key?'再来一题':'下课小结',next,'nextAsk'],
+      ['Enter',guided?(guided.next()?'下一题':'本课小结'):schedule.current().key===start.key?'再来一题':'下课小结',next,'nextAsk'],
       ...(curious?[['q','再问一题',()=>{pinned=selected;prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0]))}]]:[]),
       ['p',correct?'表扬':'鼓励',()=>{
         praised=selected
@@ -359,12 +377,13 @@ function teachClass({schedule,room,data,pals,subject,initial,called,esc,shuffle,
         actions.p.disabled=true
         layout()
       }],
-      ['0','课堂小结',summary]
+      ['0','课堂小结',guided?()=>{finish();guided.summary()}:summary]
     ],'<span>已完成 '+completed+' 题</span>')
   }
   box.onkeydown=e=>{
     e.stopPropagation()
     if(e.isComposing || e.keyCode===229 || e.ctrlKey || e.altKey || e.metaKey) return
+    if(guided && e.key==='F2'){e.preventDefault();if(!e.repeat) swap();return}
     if(e.key==='Escape'){e.preventDefault();if(phase==='edit') prepare(task);else finish();return}
     if(phase==='edit' || (phase==='write' && e.key!=='Enter')) return
     if(phase==='write' && e.target.tagName==='BUTTON') return
