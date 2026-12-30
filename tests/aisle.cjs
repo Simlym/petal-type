@@ -9,6 +9,7 @@ async function check(browser) {
   page.setDefaultTimeout(5000)
   const click=s=>page.click(s)
   const more=async s=>{await click('.classWelcome [popovertarget]');await click(s)}
+  await page.clock.install({time:new Date('2026-06-01T08:35:00')})
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href,{timeout:30000})
   await click('nav [data-page=classroom]')
   await click('.school[data-trip]')
@@ -21,7 +22,6 @@ async function check(browser) {
   assert.equal(await page.locator('.wallPhoto,.wallSchedule').count(),0)
   await click("#backClass")
   assert.equal(await page.locator(".chatting,.onTour").count(),0)
-  await page.clock.install()
   await more("#recess")
   await click("#schoolDay")
 

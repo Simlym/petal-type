@@ -685,3 +685,7 @@ body:not(.still) .newBest {animation:popIn .45s}
 .atRecess .pupil:not(.myDesk,:hover,:focus-visible)>span {opacity:0}
 .atRecess .pupil.onTour>span {opacity:0}
 .lesson .pupil:focus-visible {outline:3px solid #075e52;outline-offset:2px;box-shadow:0 0 0 5px #fff7be;border-radius:12%}
+
+/* Keep the desk layout while the class is away. */
+.classLobby.vacant .seats .seat > :not(.deskTop),
+.classLobby.vacant .seats .standing {display:none}

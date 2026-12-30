@@ -9,6 +9,7 @@ async function check(browser){
   page.setDefaultTimeout(7000)
   const read=()=>page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const click=s=>page.click(s)
+  await page.clock.setFixedTime(new Date('2026-06-01T08:35:00'))
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href,{timeout:30000})
   await page.evaluate(()=>{
     const people=['小雨','小花','小花'].map(name=>({name,py:'hua',role:'同学',gender:'女',lit:false}))

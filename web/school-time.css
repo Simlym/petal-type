@@ -95,7 +95,7 @@ dialog.schoolPlanner {
 .schoolPlanner td button {padding:.36em .1em;border-radius:.5em}
 .schoolPlanner td:not(.today) button {background:#f2ebdc}
 .schoolPlanner td button:hover {border-color:#20715e}
-/* Keep all twelve periods in view on a laptop. */
+/* Keep the weekly grid compact on a laptop. */
 .schoolPlanner:has(#editHours) {
   padding:1.2dvh 1.2em;font-size:clamp(14px,2.2dvh,18px);width:min(96vw,980px)
 }
@@ -109,7 +109,26 @@ dialog.schoolPlanner {
 .schoolPlanner #editHours+#switchPlan {margin-left:0}
 .schoolPlanner table {margin:.3em 0;border-spacing:.26em .25dvh}
 .schoolPlanner th:first-child {width:11em}
-.schoolPlanner tbody th {text-align:left;white-space:nowrap}
+.schoolPlanner tbody th {text-align:left;overflow-wrap:anywhere}
 .schoolPlanner th small {display:inline;float:right;margin-right:.4em}
 .schoolPlanner:has(#editHours) td button {padding:.1em;font-size:1.04em;min-height:4.5dvh}
 .schoolPlanner:has(#editHours) .clockTools {padding-top:.4em}
+.schoolPlanner:has(#editHours) thead button {width:100%;padding:.2em 0;background:#d5eddf;color:#195c4a}
+.schoolPlanner:has(#editHours) [data-hour] {width:100%;text-align:left;padding:.15em;background:transparent;color:#195c4a}
+.schoolPlanner .rowTools {position:sticky;top:-1em;background:#fffaf0;padding:.6em 0;z-index:1}
+.schoolPlanner .rowTools output:empty {display:none}
+.schoolPlanner .rowTools small {display:inline-block;margin:.35em}
+.schoolPlanner .rowEditor {font-size:.93em}
+.schoolPlanner .hourRow {
+  display:grid;grid-template-columns:1fr 1fr .8fr 1fr auto;align-items:center;
+  gap:.4em;padding:.4em;border-bottom:1px solid #e4d6be
+}
+.schoolPlanner .hourRow:focus-within {background:#e5f2e9}
+.schoolPlanner .hourRow :is(input,select,button) {padding:.4em;border-radius:.55em}
+.schoolPlanner .hourRow button {margin-left:.18em;min-width:2em}
+.schoolPlanner [data-op=delete] {color:#963d28}
+@media(max-width:760px) {
+  .schoolPlanner .hourRow {grid-template-columns:1fr 1fr}
+  .schoolPlanner .hourRow div {grid-column:1/-1;text-align:right}
+}
+.schoolPlanner .hourRow input {scroll-margin-top:8em}

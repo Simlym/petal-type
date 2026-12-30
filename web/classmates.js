@@ -60,7 +60,7 @@ const Classmates=(()=>{
       const d=SchoolTime.now(),hour=d.getHours(),v=p.npc.values
       const free=['课间','周末自由活动','自由活动','社团活动'].includes(s.name)
       let place=s.place
-      if(['放学','上学前'].includes(s.name) || free && (hour<7 || hour>=18)) place=6
+      if(!s.inSchool) place=6
       else if(free) place=s.name==='课间' && v[0]<60?0:[4,2,1,0,4,7][p.npc.hobby]
       const energy=Math.max(15,95-(hour%6)*9+(s.name==='午休'?5:0))
       const hunger=90-(hour<12?Math.max(0,hour-7):hour<18?hour-12:hour-18)*12
@@ -96,11 +96,16 @@ const Classmates=(()=>{
       if(!peers.length || host.classList.contains('atRecess')) return
       const call=document.createElement('button')
       call.className='palCall'
+      call.hidden=true
       host.append(call)
       let speaker,batch,snapshot,step=0
       function tick(){
         if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
         const s=schedule.current()
+        if(!s.inSchool) {
+          liveQuestion=null
+          return
+        }
         const lesson=s.game
         if(snapshot!==s.key+':'+lesson) step=0
         const phase=step++%3
@@ -133,6 +138,7 @@ const Classmates=(()=>{
           mark='👋'
           call.onclick=()=>open(p,invite)
         }
+        call.hidden=false
         call.textContent=caption
         call.title=caption
         const seat=seats.find(el=>data.people[el.dataset.index]===p)

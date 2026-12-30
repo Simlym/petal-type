@@ -272,13 +272,31 @@ const Classroom = (() => {
     follow.onclick=()=>identities.guided.start()
     pals.attach(room,true,identities.call)
     // The clock can change the invitation, never interrupt an answer or force a trip.
-    schedule.attach(room,recess?null:board,(s,place,travel)=>{
-      follow.textContent=recess?'':identities.guided.label(s)
+    let occupied
+    schedule.attach(room,board,(s,place,travel)=>{
+      if(occupied!==s.inSchool) {
+        occupied=s.inSchool
+        room.classList.toggle('vacant',!occupied)
+        room.querySelector('.seats').inert=!occupied
+        if(!occupied) {
+          recess=false
+          room.classList.remove('atRecess')
+          const call=room.querySelector('.palCall')
+          if(call) call.hidden=true
+          room.querySelectorAll('.palBubble').forEach(el=>el.remove())
+        }
+        $('#schoolDay').textContent=!desks.length?'管理名单':recess?'回到课堂':primary
+        patrol()
+      }
+      follow.textContent=occupied && !recess?identities.guided.label(s):''
       follow.hidden=!follow.textContent
       const action=$('#classAction')
       let label=teaching?'课堂提问':inspecting?'巡视校园':'举手回答'
       let run=()=>identities.open(inspecting?'inspect':'call')
-      if(s.place!==0 && s.remaining) {
+      if(!s.inSchool) {
+        label='查看课表'
+        run=schedule.week
+      } else if(s.place!==0 && s.remaining) {
         label='去'+place
         run=travel
       } else if(!desks.length) {
@@ -914,9 +932,10 @@ const Classroom = (() => {
     const room=root.querySelector('.lesson')
     if(!room || !free()) return
     room.querySelector('#recess')?.remove()
+    room.querySelector('#patrol')?.remove()
     room.querySelectorAll('.chatting').forEach(b=>b.remove())
     room.querySelectorAll('.onTour').forEach(b=>b.classList.remove('onTour'))
-    if(chosen || typed || responding || challenge) return
+    if(room.classList.contains('vacant') || chosen || typed || responding || challenge) return
     if(recess) {
       ClassAisle.recess(room,ClassAisle.path(plan,project),people)
       if(lobby) return
@@ -1041,7 +1060,6 @@ const Classroom = (() => {
     const panel = $('.classPrompt')
     if(lobby) {
       welcome()
-      patrol()
       ClassKeys.lobby(root.querySelector('.classLobby'),identities,schedule)
       return
     }
