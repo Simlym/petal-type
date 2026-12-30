@@ -1,0 +1,300 @@
+'use strict'
+// One question stays on the board until the teacher ends the round.
+function teachClass({room,data,pals,subject,initial,called,esc,shuffle,keys,saveClass,back}) {
+  const seats=[...room.querySelectorAll('.pupil')].map(el=>({el,p:data.people[el.dataset.index]}))
+    .filter(s=>s.p.role==='同学')
+  if(!seats.length) return
+  const box=document.createElement('dialog')
+  box.className='teach'
+  box.setAttribute('aria-label','课堂提问')
+  room.append(box)
+  box.innerHTML='<div class="askBoard"></div><div class="askSeats"></div><div class="askReply"></div><div class="askBar"></div><button class="askExit">Esc　结束提问</button>'
+  const find=q=>box.querySelector(q)
+  const board=find('.askBoard'),targets=find('.askSeats'),reply=find('.askReply'),bar=find('.askBar')
+  const names=['','语文','数学','英语']
+  const valid=t=>t && names[t.n] && Number.isInteger(t.n) && [t.q,t.a].every(v=>typeof v==='string' && v.length && v.length<=120)
+  const saved=Array.isArray(data.life.askBank)?data.life.askBank.filter(valid):[]
+  const history=p=>Array.isArray(p.npc.lessons)?p.npc.lessons.filter(valid):[]
+  const same=(a,b)=>a.n===b.n && a.q===b.q && a.a===b.a
+  let task,selected,answer,correct,phase,actions,typed='',hands=[],candidates=[],last,original
+  let completed=0,praised=null
+  let pinned=seats.find(s=>s.p===called)
+  const random=a=>a[Math.floor(Math.random()*a.length)]
+  const pick=a=>random(a.length>1?a.filter(s=>s!==last):a)
+  const fromRow=(n,[q,a,,item])=>({n,q,a:String(a),item})
+  function reset(){
+    if(original) {
+      selected.el.querySelector('.portrait').replaceWith(original)
+      original=null
+    }
+    seats.forEach(s=>s.el.classList.remove('askStand','askPick'))
+    targets.replaceChildren()
+    reply.textContent=''
+    board.classList.remove('expanded')
+  }
+  function finish(){
+    reset()
+    observer.disconnect()
+    box.remove()
+    back?.()
+  }
+  box.oncancel=e=>{e.preventDefault();finish()}
+  find('.askExit').onclick=finish
+  function align(el,anchor){
+    const r=anchor.getBoundingClientRect(),b=box.getBoundingClientRect()
+    Object.assign(el.style,{left:r.left-b.left+'px',top:r.top-b.top+'px',width:r.width+'px',height:r.height+'px'})
+  }
+  function layout(){
+    align(board,room.querySelector('.chalk'))
+    for(const s of seats) if(s.target?.isConnected) align(s.target,s.el)
+    if(selected && reply.textContent) {
+      const r=selected.el.getBoundingClientRect()
+      reply.style.left=Math.max(reply.offsetWidth/2+5,Math.min(innerWidth-reply.offsetWidth/2-5,r.left+r.width/2))+'px'
+      reply.style.top=r.top-5+'px'
+    }
+  }
+  const observer=new ResizeObserver(layout)
+  observer.observe(room)
+  function controls(stage,buttons,extra=''){
+    phase=stage
+    actions={}
+    bar.innerHTML=extra
+    for(const [key,label,fn,id] of buttons){
+      const b=document.createElement('button')
+      if(id) b.id=id
+      b.textContent=label
+      ClassKeys.mark(b,key,key===' '?'空格':key==='Enter'?'回车':key.toUpperCase())
+      actions[key]=b
+      b.onclick=fn
+      bar.append(b)
+    }
+    box.focus({preventScroll:true})
+    layout()
+  }
+  function show(note){
+    board.innerHTML='<small>'+esc(note)+'</small><b>'+esc(task.q)+'</b>'
+    board.classList.toggle('expanded',task.q.length>20)
+  }
+  function prepare(t){
+    reset()
+    task=t
+    subject=t.n
+    show(names[t.n]+' · '+(pinned?'请'+pinned.p.name+'回答':'准备提问'))
+    controls('prepare',[
+      ['Enter','出题',ask],['2','换题',()=>prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0]))],
+      ['3','选题库',()=>bank(subject)],['4','自定义',custom]
+    ])
+    actions['1']=actions.Enter
+    actions[' ']=actions.Enter
+  }
+  function panel(html){
+    controls('edit',[])
+    bar.innerHTML='<form class="askEditor">'+html+'<button type="button" class="cancelEdit">返回</button></form>'
+    find('.cancelEdit').onclick=()=>prepare(task)
+    find('form').onsubmit=e=>e.preventDefault()
+    find('select,input,button[type=submit]')?.focus()
+  }
+  const subjects=n=>names.slice(1).map((name,i)=>'<option value="'+(i+1)+'" '+(n===i+1?'selected':'')+'>'+name+'</option>').join('')
+  function bank(n){
+    panel('<h3>选一道题</h3><select aria-label="课程">'+subjects(n)+'</select> <select aria-label="题型"></select><div class="askList"></div>')
+    const [course,kind]=box.querySelectorAll('select')
+    course.onchange=()=>bank(+course.value)
+    const words=n===2?[]:(n===1?SchoolChinese:SchoolEnglish).filter(w=>w.book===School.book())
+    const units=[...new Set(words.map(w=>w.unit))]
+    const types=[...SchoolQuiz.names[n],'我的题目','全班错题',...units]
+    kind.innerHTML=types.map((v,i)=>'<option value="'+i+'">'+esc(v)+'</option>').join('')
+    function list(){
+      const k=+kind.value
+      const rows=k===3?saved.filter(t=>t.n===n):k===4?data.people.filter(p=>p.npc).flatMap(history).filter(t=>t.n===n && !t.ok):
+        k>=5?words.filter(w=>w.unit===units[k-5]).map(item=>({n,q:item.text,a:item.keys.toLowerCase(),item})):
+        SchoolQuiz.questions(n,k,shuffle).map(r=>fromRow(n,r))
+      const area=find('.askList')
+      area.textContent=rows.length?'':'还没有记录'
+      const seen=new Set()
+      for(const t of rows){
+        if(seen.has(t.q)) continue
+        seen.add(t.q)
+        const b=document.createElement('button')
+        b.type='button'
+        b.textContent=t.q
+        b.onclick=()=>prepare(t)
+        area.append(b)
+      }
+    }
+    kind.onchange=list
+    list()
+  }
+  function custom(){
+    panel('<h3>自己出题</h3><select aria-label="课程">'+subjects(subject)+'</select><input required maxlength="48" placeholder="问题" name="question"><input required maxlength="32" placeholder="参考答案" name="answer"><label><input type="checkbox" checked> 保存到我的题目</label> <button type="submit">使用</button><output></output>')
+    const form=find('form')
+    form.question.focus()
+    form.onsubmit=e=>{
+      e.preventDefault()
+      const t={n:+find('select').value,q:form.question.value.trim(),a:form.answer.value.trim()}
+      if(!valid(t)) {find('output').textContent='请填写题目和答案';return}
+      if(find('[type=checkbox]').checked && !saved.some(s=>same(t,s))){
+        const next=[t,...saved].slice(0,100)
+        const life={...data.life,askBank:next}
+        if(!saveClass({...data,life})){find('output').textContent='未保存，请检查存储空间';return}
+        data.life.askBank=next
+        saved.splice(0,saved.length,...next)
+      }
+      prepare(t)
+    }
+  }
+  function ask(){
+    reset()
+    typed=''
+    hands=seats.filter(s=>{
+      const {p}=s
+      const willingness=.45*p.npc.values[1]+.3*pals.focus(p)+.25*p.npc.values[8+subject]
+      return Math.random()*275<willingness+(s===praised?45:0)
+    })
+    praised=null
+    if(pinned) {const s=pinned;pinned=null;return call(s)}
+    for(const s of seats){
+      const b=document.createElement('button')
+      s.target=b
+      b.tabIndex=-1
+      b.setAttribute('aria-label','请'+s.p.name+'回答')
+      if(hands.includes(s)) {
+        b.innerHTML='<i>🙋</i>'
+        b.style.setProperty('--think',Math.round((100-s.p.npc.values[1])*9)+'ms')
+      }
+      b.onclick=()=>call(s)
+      targets.append(b)
+    }
+    controls('choose',[
+      [' ',hands.length?'选举手同学':'随机点名',()=>call(pick(hands.length?hands:seats))],
+      ['1',room.querySelector('.turn')?'本页随机':'全班随机',()=>call(pick(seats))],['Enter','确认',()=>{if(selected) call(selected)}]
+    ],'<span class="askName"></span>')
+    filter()
+  }
+  function filter(){
+    candidates=seats.filter(s=>keys(s.p).startsWith(typed))
+    select(candidates[0])
+  }
+  function select(s){
+    selected=s
+    for(const peer of seats) peer.el.classList.toggle('askPick',peer===s)
+    show(hands.length+' 人举手 · '+(s?s.p.name+'　'+s.p.py:'没有匹配，请退格'))
+    find('.askName').textContent=typed||'输入拼音 / 方向键选座'
+  }
+  function move(key){
+    if(key==='Tab'){
+      const list=hands.filter(s=>candidates.includes(s))
+      if(list.length) select(list[(list.indexOf(selected)+1)%list.length])
+      return
+    }
+    if(!selected) return
+    const horizontal=['ArrowLeft','ArrowRight'].includes(key)
+    const direction=['ArrowLeft','ArrowUp'].includes(key)?-1:1
+    const origin=selected.el.getBoundingClientRect()
+    let best=Infinity,next=selected
+    for(const s of candidates){
+      const r=s.el.getBoundingClientRect()
+      const dx=r.left+r.width/2-origin.left-origin.width/2,dy=r.top-origin.top
+      const along=(horizontal?dx:dy)*direction
+      if(along<1 || (horizontal && s.el.dataset.row!==selected.el.dataset.row)) continue
+      const score=along+Math.abs(horizontal?dy:dx)*.8
+      if(score<best){best=score;next=s}
+    }
+    select(next)
+  }
+  function mistake(a){
+    if(/^\d+$/.test(a)) return String(+a+random(+a>1?[1,-1,2]:[1,2]))
+    if(/^[a-z]+$/i.test(a) && a.length>2){
+      const i=1+Math.floor(Math.random()*(a.length-2))
+      return a.slice(0,i)+a.slice(i+1)
+    }
+    return '还没想出来'
+  }
+  function call(s,hint=false){
+    reset()
+    selected=last=s
+    const {el,p}=s
+    const previous=history(p).find(t=>same(t,task))
+    const bonus=previous?(previous.ok?14:8):0
+    const chance=pals.chance(p,subject)+bonus+(hint?25:0)
+    correct=(hint && correct) || Math.random()*100<Math.min(99,chance)
+    answer=correct?task.a:mistake(task.a)
+    if(!correct && answer===task.a) answer='请再提示一下'
+    show(p.name+(hint?' · 提示 '+task.a[0]+'…':previous?' · 再试一次':' · 起立回答'))
+    original=el.querySelector('.portrait')
+    const wrap=document.createElement('div')
+    wrap.innerHTML=Characters.draw(p,true)
+    const figure=wrap.querySelector('.figure')
+    figure.setAttribute('class','portrait figure rollReply')
+    figure.setAttribute('viewBox','-5 -3 110 112')
+    original.replaceWith(figure)
+    el.classList.add('askStand')
+    reply.textContent=p.name+'：'+answer
+    const buttons=[['j','正确',()=>judge(true),'yesAnswer'],['f','再想想',()=>judge(false),'noAnswer']]
+    if(!hint) buttons.push(['h','提示',()=>call(s,true)])
+    if(seats.length>1) buttons.push(['n','请人补充',()=>call(pick(seats))])
+    buttons.push(['e','讲解',explain])
+    controls('answer',buttons)
+    actions['1']=actions.j
+    actions['2']=actions.f
+    actions.j.focus({preventScroll:true})
+  }
+  function judge(yes){
+    if(yes!==correct){show('再判断一次 · 参考答案 '+task.a);return}
+    if(!correct) return explain()
+    done()
+  }
+  function explain(){
+    show('板书订正 · '+task.a)
+    controls('write',[['Enter','提交',submit]],'<input aria-label="板书" placeholder="输入参考答案" autocomplete="off" spellcheck="false">')
+    const input=find('input')
+    input.focus()
+    if(task.item && typeof task.item.keys==='string') SchoolQuiz.track(input,task.item,true)
+    function submit(){
+      if(input.value.trim().toLowerCase()!==task.a.toLowerCase()){
+        input.select()
+        show('再试一次 · '+task.a)
+        return
+      }
+      done()
+    }
+  }
+  function done(){
+    completed++
+    const {p}=selected
+    const {n,q,a}=task
+    const lessons=[{n,q,a,ok:correct},...history(p).filter(t=>!same(t,task))].slice(0,24)
+    const old=p.npc.lessons
+    p.npc.lessons=lessons
+    const savedOK=saveClass(data)
+    if(!savedOK) p.npc.lessons=old
+    show(savedOK?(correct?'回答正确！':'订正完成！')+' · '+a:'记录未保存')
+    reply.textContent=correct?'⭐ '+p.name+' 答对了':'我记住了！'+a
+    controls('done',[
+      ['Enter','再来一题',()=>prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0])),'nextAsk'],
+      ['p',correct?'表扬':'鼓励',()=>{
+        praised=selected
+        reply.textContent=p.name+'：谢谢老师！'
+        actions.p.disabled=true
+        layout()
+      }],
+      ['0','结束',finish]
+    ],'<span>已完成 '+completed+' 题</span>')
+  }
+  box.onkeydown=e=>{
+    e.stopPropagation()
+    if(e.isComposing || e.keyCode===229 || e.ctrlKey || e.altKey || e.metaKey) return
+    if(e.key==='Escape'){e.preventDefault();if(phase==='edit') prepare(task);else finish();return}
+    if(phase==='edit' || (phase==='write' && e.key!=='Enter')) return
+    if(phase==='write' && e.target.tagName==='BUTTON') return
+    const k=e.key.length===1?e.key.toLowerCase():e.key
+    if(phase==='choose' && (/^[a-z]$/.test(k)||k==='Backspace')){
+      typed=k==='Backspace'?typed.slice(0,-1):(typed+k).slice(0,40)
+      filter()
+    } else if(phase==='choose' && (k.startsWith('Arrow')||k==='Tab')) move(k)
+    else if(actions[k]) {if(!e.repeat) actions[k].click()}
+    else return
+    e.preventDefault()
+  }
+  box.showModal()
+  prepare(fromRow(subject,initial[0]))
+}

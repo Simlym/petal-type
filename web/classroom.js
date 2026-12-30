@@ -140,7 +140,7 @@ const Classroom = (() => {
       }})
     campus=Campus.open({attachRoles:host=>identities.attach(host),pals,schedule,root,data,begin,edit,portrait,esc,saveClass,leave,life:()=>life})
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
-    identities=SchoolRoles.create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage:campus.manage,
+    identities=SchoolRoles.create({keys,data,root,schedule,pals,esc,shuffle,saveClass,begin,manage:campus.manage,
       refreshRoom(){fromFront=identities.active==='老师';draw()}})
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)

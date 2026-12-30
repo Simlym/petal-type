@@ -13,7 +13,7 @@ const SchoolRoles=(()=>{
       Array.isArray(w.tasks) && w.tasks.length===3 && w.tasks.every(t=>Array.isArray(t) && text(t[0]) && text(t[1])) &&
       Array.isArray(w.answers) && w.answers.length===3 && w.answers.every(text) && text(w.note) && text(w.date) && text(w.award)
   }
-  function create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage,refreshRoom}) {
+  function create({data,root,schedule,pals,esc,shuffle,saveClass,begin,manage,refreshRoom,keys:nameKeys}) {
     const pupils=data.people.filter(p=>p.role==='同学')
     const me=pupils.find(p=>p.resident)
     const staff=[me,...roles.slice(1).map(role=>data.people.find(p=>p.role===role))]
@@ -110,7 +110,14 @@ const SchoolRoles=(()=>{
         if(root.querySelector('.classLobby')) refreshRoom()
       },msg=>alert(msg))
     }
+    function teach(called,back){
+      if(!root.querySelector('.classLobby.fromFront:not(.atRecess)')) begin(0)
+      const subject=schedule.current().game||(School.subject()==='zh'?1:3)
+      teachClass({room:root.querySelector('.classLobby'),data,pals,subject,called,back,
+        initial:pals.takeQuestion()||SchoolQuiz.questions(subject,0,shuffle),esc,shuffle,saveClass,keys:nameKeys})
+    }
     function open(start,called){
+      if(start==='call' && role===1 && pupils.length) return teach(called)
       const box=document.createElement('dialog')
       box.className='rolePanel'
       box.setAttribute('aria-label','校园身份')
@@ -175,10 +182,10 @@ const SchoolRoles=(()=>{
         })
         on('#schoolFestival',festivalPage)
         on('#myDesk',desk)
-        on('#raiseHand',()=>recite(false))
+        on('#raiseHand',()=>recite())
         on('#packBag',bag)
         on('#studentCard',awards)
-        on('#askPupil',()=>recite(true))
+        on('#askPupil',()=>{close();teach(null,()=>open())})
         on('#rollCall',()=>{close();begin(1)})
         on('#deliver',()=>{close();begin(2)})
         on('#planLesson',()=>{close();schedule.week()})
@@ -283,7 +290,7 @@ const SchoolRoles=(()=>{
         }
         sync()
         ticker=setInterval(sync,1000)
-        on('#deskRaise',()=>recite(false))
+        on('#deskRaise',()=>recite())
         on('#deskText',()=>{close();schedule.practice()})
         on('#deskWrite',()=>{
           const w=work()
@@ -315,34 +322,25 @@ const SchoolRoles=(()=>{
           find('output').textContent=[missing.length?'还要带 '+missing.join('、'):'',extra.length?'取出 '+extra.join('、'):''].join(' ').trim()||'全部正确！明天的书包准备好了。'
         })
       }
-      function recite(teacher,pupil,fresh=false){
+      function recite(fresh=false){
         const n=currentSubject(),bank=(!fresh && pals.takeQuestion())||SchoolQuiz.questions(n,0,shuffle),[q,a,,item]=bank[0]
-        const chosen=pupil||shuffle([...pupils])[0]
-        const correct=Math.random()*100<chosen.npc.values[8+n]
-        const response=correct?a:SchoolQuiz.distractor(bank)
-        screen(subjects[n]+(teacher?' · 课堂提问':' · 举手回答'),`
+        screen(subjects[n]+' · 举手回答',`
           <div class="roleBoard"><h2>${esc(q)}</h2>
-          ${teacher?'<p>'+esc(chosen.name)+' 回答「'+esc(response)+'」</p>':'<p>'+esc(me.name)+'，请你来回答。'+['','输入无声调拼音，ü 用 v','输入数字','输入英文单词'][n]+'，按回车提交。</p>'}</div>
-          ${teacher?action('yesAnswer','回答正确')+action('noAnswer','再想一想'):'<form><input required aria-label="回答" autocomplete="off"><button>回答</button></form>'}
+          <p>${esc(me.name)}，请你来回答。${['','输入无声调拼音，ü 用 v','输入数字','输入英文单词'][n]}，按回车提交。</p></div>
+          <form><input required aria-label="回答" autocomplete="off"><button>回答</button></form>
           <div id="another"></div>`,start==='call'?null:home)
         function result(ok){
           if(find('#nextAsk')) return
-          find('output').textContent=(ok?'判断正确！答案是 ':'参考答案是 ')+a
-          if(!teacher && ok) find('output').textContent='答对啦！'
-          box.querySelectorAll('#yesAnswer,#noAnswer,form button').forEach(b=>b.disabled=true)
+          find('output').textContent=ok?'答对啦！':'参考答案是 '+a
+          find('form button').disabled=true
           find('#another').innerHTML=action('nextAsk','再来一题 · 回车')
-          on('#nextAsk',()=>recite(teacher,null,true))
-          if(find('input')) find('input').readOnly=true
+          on('#nextAsk',()=>recite(true))
+          find('input').readOnly=true
           find('#nextAsk').focus()
         }
-        on('#yesAnswer',()=>result(correct))
-        on('#noAnswer',()=>result(!correct))
-        if(teacher) find('#yesAnswer').focus()
-        else {
-          SchoolQuiz.track(find('input'),item)
-          find('input').focus()
-          find('form').onsubmit=e=>{e.preventDefault();result(matches(find('input').value,a))}
-        }
+        SchoolQuiz.track(find('input'),item)
+        find('input').focus()
+        find('form').onsubmit=e=>{e.preventDefault();result(matches(find('input').value,a))}
       }
       function inspect(){
         const groups=new Map()
@@ -359,11 +357,11 @@ const SchoolRoles=(()=>{
       if(!me) home()
       else if(start==='inspect') inspect()
       else if(start==='festival') festivalPage()
-      else if(start==='call') recite(role===1,called)
+      else if(start==='call') recite()
       else if(start==='awards') awards()
       else if(start==='desk' && role===0) desk()
       else home()
-      const preferred=find('form input,#yesAnswer')
+      const preferred=find('form input')
       box.showModal()
       preferred?.focus()
     }

@@ -69,6 +69,7 @@ const Classmates=(()=>{
       const action=place===6?'在家休息':free?['课间聊天','练琴','运动','吃饭','阅读','散步','休息','照顾花草'][place]:s.name
       return {place,action,energy,hunger,interest,focus,mood:energy<55?'有点累':relation(p).values[0]>=50?'很开心':'轻松'}
     }
+    const chance=(p,n)=>(status(p).focus+3*p.npc.values[8+n])/4
     let timer,liveQuestion
     function takeQuestion(){
       const current=schedule.current(),q=liveQuestion
@@ -118,7 +119,7 @@ const Classmates=(()=>{
         if(lesson){
           const [prompt,answer,,item]=batch[0]
           if(phase===2) liveQuestion=null
-          const correct=random(1,100)<=(status(p).focus+v[8+s.game])/2
+          const correct=random(1,100)<=chance(p,s.game)
           const reply=correct?answer:SchoolQuiz.distractor(batch)
           mark=['💭','🙋',correct?'⭐':'💡'][phase]
           const called=step%9===8
@@ -398,7 +399,7 @@ const Classmates=(()=>{
       else card(person)
       box.showModal()
     }
-    return {open,attach,stop,takeQuestion,relay:([p,partner],kind,saved)=>open(p,null,{partner,kind,saved}),location:p=>locations[status(p).place],deskMate:()=>open(neighbor())}
+    return {chance,focus:p=>status(p).focus,open,attach,stop,takeQuestion,relay:([p,partner],kind,saved)=>open(p,null,{partner,kind,saved}),location:p=>locations[status(p).place],deskMate:()=>open(neighbor())}
   }
   return {prepare,create,connect}
 })()

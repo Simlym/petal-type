@@ -1,0 +1,50 @@
+dialog.teach {
+  position:fixed;inset:0;margin:0;padding:0;border:0;background:transparent;
+  width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+  color:#184f44;font-size:clamp(13px,min(1.55vw,2.3vh),22px);box-shadow:none
+}
+.teach::backdrop {background:transparent;backdrop-filter:none}
+.classLobby:has(.teach) :is(.classWelcome,.wordTrigger,.palCall,.palBubble,.eventToken,.aisleWalker,.pupilNote,.chalk>*) {visibility:hidden}
+.teach .askBoard {
+  position:absolute;display:grid;place-content:center;text-align:center;color:white;
+  pointer-events:none;gap:.3em;line-height:1.25;overflow-wrap:anywhere
+}
+.askBoard small {font-weight:600}
+.askBoard b {color:#ffe492;font-size:1.25em}
+.askBoard.expanded {background:#18473d;border-radius:.5em;min-width:50vw;translate:-9vw 0;height:auto!important;min-height:14vh;padding:.3em;z-index:2}
+.askBoard.expanded b {font-size:1em}
+.askSeats button {position:absolute;background:none;border:none;box-shadow:none;padding:0}
+.askSeats button:hover,.askPick {outline:3px solid #ffd34e;border-radius:12px}
+.askSeats i {position:absolute;right:-.15em;top:-.42em;background:#fff6cd;border:1px solid #aa6c21;border-radius:50%;font:normal 1.1em sans-serif;padding:.1em}
+.room.lesson .pupil.askStand {z-index:8;filter:drop-shadow(0 0 .3em #ffe371)}
+.room.lesson .pupil.askStand .rollReply {clip-path:inset(-30% -30% -13%);transform:translateY(-20%)}
+.askReply:not(:empty) {
+  position:absolute;translate:-50% -100%;border-radius:1em;border:2px solid #b47739;
+  padding:.35em .85em;background:#fff9dd;max-width:34vw;font-weight:bold;overflow-wrap:anywhere
+}
+.askBar:not(:empty),.askEditor {
+  position:absolute;left:50%;bottom:1.1%;translate:-50% 0;display:flex;align-items:center;
+  gap:.5em;background:#fff9e9;padding:.35em .6em;border-radius:1em;white-space:nowrap;
+  box-shadow:0 3px 12px #562e2070;border:1px solid #b18354
+}
+.teach :is(button:not(.askSeats button),input,select) {font:inherit;border-radius:.65em;padding:.45em .8em}
+.teach button:not(.askSeats button) {background:#e5efdd;color:#195249;font-weight:bold}
+.teach .askBar>button:first-of-type,.teach button[type=submit] {background:#156452;color:white}
+.teach button:hover {filter:brightness(.93)}
+.teach .askExit {position:absolute;right:1%;top:1%;background:#fff3d8!important}
+.askName {max-width:24vw;overflow:hidden;text-overflow:ellipsis}
+.teach .askBar:has(form) {inset:0;translate:none;background:#1d352955;border:none}
+.askEditor {top:50%;bottom:auto;translate:-50% -50%;display:block;padding:1.4em;width:min(32em,82vw);white-space:normal}
+.askEditor h3 {margin:0 0 .7em}
+.askEditor button {margin:.3em}
+.askEditor input:not([type=checkbox]) {display:block;width:100%;margin:.6em 0;box-sizing:border-box}
+.askList {display:grid;max-height:42vh;overflow:auto;margin:.6em 0}
+.askList button {text-align:left}
+dialog.teach {border-radius:0;outline:none}
+.teach .askExit {right:1.2%;min-width:7em}
+.askReply {width:max-content}
+@keyframes handUp {from{opacity:0;transform:translateY(.6em)}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .askSeats i {animation:handUp .24s var(--think) backwards}
+  body:not(.still) .askStand .rollReply {animation:rollRise .65s ease-out both}
+}
