@@ -114,7 +114,7 @@ const SchoolRoles=(()=>{
       if(!root.querySelector('.classLobby.fromFront:not(.atRecess)')) begin(0)
       const subject=schedule.current().game||(School.subject()==='zh'?1:3)
       teachClass({schedule,room:root.querySelector('.classLobby'),data,pals,subject,called,back,
-        initial:pals.takeQuestion()||SchoolQuiz.questions(subject,0,shuffle),esc,shuffle,saveClass,keys:nameKeys})
+        initial:pals.takeQuestion()||SchoolQuiz.classroom(subject,shuffle),esc,shuffle,saveClass,keys:nameKeys})
     }
     function open(start,called){
       if(start==='call' && role===1 && pupils.length) return teach(called)
@@ -324,24 +324,38 @@ const SchoolRoles=(()=>{
         })
       }
       function recite(fresh=false){
-        const n=currentSubject(),bank=(!fresh && pals.takeQuestion())||SchoolQuiz.questions(n,0,shuffle),[q,a,,item]=bank[0]
-        screen(subjects[n]+' · 举手回答',`
-          <div class="roleBoard"><h2>${esc(q)}</h2>
-          <p>${esc(me.name)}，请你来回答。${['','输入无声调拼音，ü 用 v','输入数字','输入英文单词'][n]}，按回车提交。</p></div>
-          <form><input required aria-label="回答" autocomplete="off"><button>回答</button></form>
+        const n=currentSubject(),bank=(!fresh && pals.takeQuestion())||SchoolQuiz.classroom(n,shuffle),[,a,,item]=bank[0]
+        const {task,word}=SchoolQuiz.boardQuestion(n,bank[0])
+        const source=item?item.book+' · '+item.unit:'随堂练习'
+        screen(`<i aria-hidden="true">${Characters.draw(me)}</i>
+          <span>${esc(me.name)} · 举手回答<small>${subjects[n]} · ${esc(source)}</small></span>`,`
+          <div class="roleBoard boardPrompt">
+            <b>${task}</b>
+            <h2>${esc(word)}${SchoolQuiz.chalkLine}</h2>
+          </div>
+          <form>
+            <input required aria-label="回答" autocomplete="off" spellcheck="false" autocapitalize="off"
+              inputmode="${n===2?'numeric':'text'}" placeholder="${['','输入拼音','输入数字','输入英文单词'][n]}">
+            <button>提交 ↵</button>
+            <p>${['','不用标声调，ü 用 v 表示','只需填写计算结果','大小写都可以'][n]} · 按回车提交</p>
+          </form>
           <div id="another"></div>`,start==='call'?null:home)
+        const input=find('input')
         function result(ok){
           if(find('#nextAsk')) return
-          find('output').textContent=ok?'答对啦！':'参考答案是 '+a
-          find('form button').disabled=true
-          find('#another').innerHTML=action('nextAsk','再来一题 · 回车')
+          find('form').hidden=true
+          const output=find('output')
+          if(n===1 && item?.pinyin) find('.boardPrompt b').textContent=item.pinyin
+          output.innerHTML=ok?'<b>✓ 答对了</b> '+esc(a):
+            '<span>✕ 答错了　'+esc(input.value.trim())+'</span><b>正确答案</b> '+esc(a)
+          find('#another').innerHTML=action('nextAsk','再来一题 ↵')
+          find('#another').prepend(output)
           on('#nextAsk',()=>recite(true))
-          find('input').readOnly=true
           find('#nextAsk').focus()
         }
-        SchoolQuiz.track(find('input'),item)
-        find('input').focus()
-        find('form').onsubmit=e=>{e.preventDefault();result(matches(find('input').value,a))}
+        SchoolQuiz.track(input,item)
+        input.focus()
+        find('form').onsubmit=e=>{e.preventDefault();result(matches(input.value,a))}
       }
       function inspect(){
         const groups=new Map()

@@ -23,7 +23,16 @@ dialog.schoolPlanner {
 .schoolPlanner .nowCard button {background:#ffdb78}
 .schoolPlanner .clockTools {justify-content:start;font-size:.9em}
 .schoolPlanner .plannerLine {margin-top:.8em}
-.schoolPlanner :is(.subjectTabs,.gameChoices) button {flex:1}
+.schoolPlanner :is(.subjectTabs,.gameChoices) {align-items:stretch}
+.schoolPlanner :is(.subjectTabs,.gameChoices) button {
+  flex:1;display:grid;grid-template-columns:auto minmax(0,5.8em);
+  justify-content:center;align-items:center;text-align:left
+}
+@media(max-width:520px) {
+  .schoolPlanner :is(.subjectTabs,.gameChoices) button {
+    grid-template-columns:1fr;justify-items:center;text-align:center;padding-inline:.2em
+  }
+}
 .schoolPlanner .gameChoices {margin:.55em 0 1em}
 .schoolPlanner .gameChoices button {background:#e0f2e9;color:#155749}
 .schoolPlanner table {margin-top:.6em;width:100%;table-layout:fixed;font-size:.9em}

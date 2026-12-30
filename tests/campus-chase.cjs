@@ -12,6 +12,12 @@ async function check(browser){
   await page.goto(process.env.PETAL_URL||pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   const type=w=>page.keyboard.type(w)
   const text=s=>page.textContent(s)
+  const checkRequest=async()=>{
+    const portrait=await page.locator('.chaseRequest .portrait').boundingBox()
+    const title=await page.locator('.chaseRequest strong').boundingBox()
+    const button=await page.locator('.chaseYes').boundingBox()
+    assert.ok(portrait.x+portrait.width<=title.x && portrait.y+portrait.height<=button.y)
+  }
   const saved=()=>page.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const win=async()=>{
     await page.evaluate(()=>{
@@ -23,10 +29,12 @@ async function check(browser){
   }
   await page.evaluate(()=>{Math.random=()=>.15})
   await page.clock.fastForward(31000)
+  await checkRequest()
   await page.click('.chaseInvite .chaseNo')
   await type('chasez')
   await page.click('.chaseExit')
   await type('help')
+  await checkRequest()
   await page.click('.chaseYes')
   assert.match(await text('.chaseDistance'),/36 米/)
   await page.click('[data-bank=review]')
@@ -78,6 +86,10 @@ async function check(browser){
   await type('race')
   await page.click('[data-bank=pet]')
   assert.match(await text('.chaseDistance'),/并肩/)
+  const runner=await page.locator('.chasePlayer').boundingBox()
+  const pet=await page.locator('.chasePet').boundingBox()
+  assert.ok(Math.abs(runner.y+runner.height-pet.y-pet.height)<5)
+  assert.ok(Math.abs(runner.x-pet.x)>runner.width*.8)
   await type('z')
   await page.clock.fastForward(90000)
   assert.match(await text('.chaseDesk'),/宠物先到/)

@@ -9,12 +9,116 @@
   font-size:clamp(11px,1.95cqh,20px);background:#fff7dc;color:#754027;
   border:1px solid #bf8545;padding:.18em 1em;box-shadow:0 .23cqh .5cqh #6b36134d
 }
+/* Reserve the entire writing surface. Lesson details sit beside the clock. */
+.dayHead .lessonTools {display:flex;align-items:center;gap:1em;color:#705739;white-space:nowrap}
+.dayHead .lessonTools .quickQuiz {background:#e5efe1}
+.lessonTools svg {width:1.22em;height:1.22em}
+@media(max-width:1050px) {
+  .dayHead .lessonTools small {display:none}
+  .classLobby:has(.lessonTools:not([hidden])) .dayHead {gap:.45em}
+}
+.classLobby:has(>.palCall[data-stage]:not([hidden])) .chalk>* {display:none}
+.classLobby>.palCall[data-stage]:not([hidden]) {
+  top:9.5%;width:34%;height:12.7%;max-width:none;
+  padding:0;border:0;box-shadow:none;border-radius:.36em;background:transparent;
+  display:grid;grid-template-columns:24% 42% 34%;align-items:center;
+  gap:0;container-type:size;overflow:visible;line-height:1.2;
+  text-align:center;color:#fffbea;text-shadow:0 .08em .15em #123a2c
+}
+.classLobby.fromFront>.palCall[data-stage]:not([hidden]) {top:2%;width:30%;height:13%}
+.classLobby>.palCall[data-stage]:focus-visible {outline:2px dashed #ffedaa}
+:is(.palCall[data-stage],.askBoard)>div {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:min(3.55cqw,18cqh);min-width:0;height:100%;gap:.36em
+}
+.boardSpeaker i {
+  display:grid;place-items:center;position:relative;height:min(63cqh,15cqw);aspect-ratio:1;
+  border-radius:50%;background:#fff6d5;border:.14em solid #ffe397;
+  box-shadow:0 .14em .25em #11291870;color:#255543;font-style:normal;text-shadow:none
+}
+.boardSpeaker i .portrait {
+  position:static;translate:none;width:100%;height:100%;min-height:0;border-radius:50%;overflow:hidden
+}
+.boardSpeaker>svg {height:min(63cqh,15cqw);width:70%}
+.boardSpeaker i>svg:not(.portrait) {
+  position:absolute;right:-24%;top:12%;width:51%;transform:rotate(15deg);filter:drop-shadow(0 1px 1px #203423)
+}
+.boardSpeaker b {max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:.93em}
+.boardPrompt b {
+  display:flex;align-items:center;gap:.55em;color:#ffedac;
+  font-size:1.02em;letter-spacing:.1em
+}
+.boardPrompt b::before,.boardPrompt b::after {
+  content:"";width:1.1em;height:.12em;border-radius:50%;background:currentColor;transform:rotate(-5deg)
+}
+.boardPrompt b::after {transform:rotate(5deg)}
+.boardPrompt span {
+  margin-bottom:.16em;font-size:min(8cqw,40cqh,calc(39cqw / var(--length)));
+  font-weight:800;position:relative;letter-spacing:.05em;color:#fffef0
+}
+.boardPrompt :is(span,h2)>svg {position:absolute;left:-9%;bottom:-.15em;width:118%;height:.19em;color:#ffd978}
+.boardAction small {
+  display:inline-flex;gap:.36em;align-items:center;justify-content:center;
+  padding:.49em .8em;font-size:1.05em;letter-spacing:.02em;text-shadow:none;
+  border-radius:.7em;color:#603a16;background:linear-gradient(#fff4b4,#ffd266);
+  border:1px solid #fff3b8;box-shadow:0 .16em #c38132,0 .27em .35em #14281577
+}
+.boardAction small svg {width:1.4em;height:1.4em;transform:rotate(-12deg)}
+.palCall:hover .boardAction small {filter:brightness(1.08);transform:translateY(-.08em)}
+.boardAction time {
+  display:flex;align-items:center;gap:.52em;font-variant-numeric:tabular-nums;margin-top:.22em;font-size:.9em
+}
+.boardAction time::before {
+  content:"";width:5.3em;height:.35em;border-radius:.4em;
+  background:linear-gradient(to right,#ffdf83 calc(100% * var(--remaining)),#fff4 0)
+}
+.boardResult b,.teacherCue b {
+  color:#164b34;background:#b2f8c7;font-size:1em;line-height:1.35;
+  border-radius:.35em;padding:.05em .6em;text-shadow:none
+}
+.boardResult strong {color:#fffbea;font-size:min(1.6em,calc(56cqw / var(--letters)))}
+.palCall[data-stage=retry] .boardResult {gap:.16em}
+.palCall[data-stage=retry] .boardResult b {background:#ffd0b8;color:#7f281b}
+.boardResult del {font-size:min(1em,calc(53cqw / var(--letters)));color:#ffd4be}
+.palCall[data-stage=retry] .boardResult strong {
+  color:#b2f8c7;font-size:min(1.3em,calc(54cqw / (var(--letters) + 2.7)))
+}
+.boardResult strong small {font-size:.73em}
+:is([data-stage=right],[data-stage=retry],[data-stage=write]) .boardPrompt b {letter-spacing:0;gap:.3em}
+:is([data-stage=right],[data-stage=retry],[data-stage=write]) .boardPrompt b::before,
+:is([data-stage=right],[data-stage=retry],[data-stage=write]) .boardPrompt b::after {width:.65em}
+.classLobby [data-stage] {--accent:#17675e}
+.classLobby [data-stage=hand],.classLobby [data-stage=called] {--accent:#a64c13}
+.classLobby [data-stage=right] {--accent:#24733c}
+.classLobby [data-stage=retry] {--accent:#945017}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.still) .palCall[data-stage] :is(.boardSpeaker i,.boardResult) {animation:boardSpeaker .28s ease-out}
+  body:not(.still) .palCall[data-stage=ask] .boardPrompt svg {animation:chalkStroke .42s ease-out}
+  @keyframes boardSpeaker {from {opacity:.35;transform:translateY(.3em)}}
+  @keyframes chalkStroke {from {clip-path:inset(0 100% 0 0)}}
+}
 .classLobby .pupil.myDesk>span:first-of-type {background:#ffdd72;box-shadow:0 0 0 2px #c87c18}
 .classLobby .seat .deskTag {position:absolute;left:3%;top:3%;background:#ffdc70;color:#683513;border-radius:50%;padding:.12em .32em;font-size:2cqh;z-index:2}
 .classLobby .myDesk .deskTag {left:0;top:0;translate:-30% 0;font-size:1em;box-shadow:0 0 0 1px #ad6c20}
 .room.lesson .pupil span.palBubble {
   position:absolute;left:65%;top:0;bottom:auto;width:auto;font-size:2.5cqh;background:#fff9d9;
   border:1px solid #946437;border-radius:50%;line-height:1.2;z-index:4;cursor:pointer
+}
+.room.lesson .pupil span.palBubble[data-stage] {
+  left:84%;top:-5%;display:grid;place-items:center;width:1.65em;height:1.45em;padding:0;
+  background:var(--accent);border:1.5px solid #fff8db;border-radius:.65em;color:white;
+  font-size:2cqh;box-shadow:0 .12em .28em #49220f55;overflow:visible
+}
+.room.lesson .pupil span.palBubble[data-stage]::after {
+  content:"";position:absolute;bottom:-.21em;left:18%;border-top:.32em solid var(--accent);
+  border-right:.36em solid transparent
+}
+.room.lesson .pupil span.palBubble[data-stage=hand] {
+  --accent:#fff9e8;border-color:#b26825;font-size:2.55cqh;top:-10%
+}
+.palBubble svg {width:1.28em;height:1.28em}
+.room.lesson .pupil:has(.palBubble[data-stage])>span:first-of-type {
+  background:#ffec9d;box-shadow:0 0 0 1px #b57026
 }
 dialog.palBook {
   width:min(890px,94vw);padding:1.2em;border-radius:24px;overflow:auto;overscroll-behavior:contain;

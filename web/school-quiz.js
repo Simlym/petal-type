@@ -13,9 +13,50 @@ const SchoolQuiz=(()=>{
     ['千山鸟飞绝','万径人踪灭'],['小时不识月','呼作白玉盘']
   ]
   const opposite=[['高','低'],['远','近'],['冷','热'],['快','慢'],['轻','重'],['开','关'],['左','右'],['长','短']]
+  // Compare whole syllables, never replace lettering across a character boundary.
+  // Tone-only contrasts cannot be distinguished by the keyboard exercise.
+  const readings={
+    觉:'jiao jue',乐:'le yue',长:'chang zhang',重:'zhong chong',朝:'chao zhao',行:'xing hang',
+    角:'jiao jue',参:'can shen',柏:'bai bo',落:'luo la',盛:'sheng cheng',
+    称:'chen cheng',泊:'bo po',调:'tiao diao',模:'mo mu',纤:'xian qian'
+  }
+  const sounds=new Map()
+  for(const pair of [
+    'zi zhi','ci chi','si shi','zu zhu','cu chu','su shu','zai zhai','zao zhao','san shan',
+    'sao shao','zhan zan','zhang zang','zhun zun','chun cun','chao cao','chen cen',
+    'shui sui','shou sou','chong cong','zhou zou','chuan cuan',
+    'an ang','ban bang','dan dang','fan fang','gan gang','han hang','lan lang','man mang',
+    'pan pang','shan shang','tan tang','wan wang','yan yang','zhan zhang','jian jiang','qian qiang',
+    'xian xiang','lian liang','guan guang','huan huang','chuan chuang',
+    'chen cheng','fen feng','hen heng','men meng','ren reng','shen sheng','wen weng','zhen zheng',
+    'bin bing','jin jing','lin ling','min ming','qin qing','xin xing','yin ying',
+    'na la','nan lan','nao lao','ni li','niu liu','ning ling','lv lu'
+  ]){
+    const [a,b]=pair.split(' ')
+    if(!sounds.has(a)) sounds.set(a,b)
+    if(!sounds.has(b)) sounds.set(b,a)
+  }
+  function confusion(item) {
+    if(!item?.pinyin) return
+    const syllables=item.pinyin.split(' ')
+    const keys=syllables.map(s=>s.replace(/[üǖǘǚǜ]/g,'v').normalize('NFD').replace(/[\u0300-\u036f]/g,''))
+    if(keys.length!==item.text.length || keys.join('')!==item.keys.toLowerCase()) return
+    let candidate
+    for(const [i,key] of keys.entries()){
+      const char=item.text[i],pair=readings[char]?.split(' ')
+      const other=pair?.includes(key) && pair.find(s=>s!==key)
+      const alternative=other||sounds.get(key)
+      if(!alternative || (candidate && !other)) continue
+      const wrong=keys.map((v,j)=>i===j?alternative:v).join('')
+      candidate={wrong,note:'“'+char+'”读 '+syllables[i],polyphone:!!other}
+      if(other) break
+    }
+    return candidate
+  }
   // Draw only from the current book. A unit selection belongs to its own language.
   const last=new Map()
-  function textbook(n,shuffle) {
+  const turns=new Map()
+  function textbook(n,shuffle,classroom=false) {
     const lang=n===1?'zh':'en',book=School.book()
     const unit=School.subject()===lang && !Materials.active()?state.group:''
     const all=(n===1?SchoolChinese:SchoolEnglish).filter(w=>w.book===book)
@@ -23,7 +64,21 @@ const SchoolQuiz=(()=>{
     const pool=selected.length?selected:all
     if(!pool.length) return
     const id=[lang,book,unit].join('/')
-    const batch=shuffle(pool.slice())
+    let batch=shuffle(pool.slice())
+    if(classroom && n===1) {
+      const turn=turns.get(id)||0
+      turns.set(id,(turn+1)%4)
+      // Three focused turns and one open draw. The first favours polyphones and past errors.
+      if(turn!==3) {
+        const rank=w=>{
+          if(w.keys===last.get(id)) return -1
+          const mix=confusion(w)
+          if(!turn && (mix?.polyphone || (typeof Learning!=='undefined' && Learning.hasMistake(w)))) return 2
+          return mix?1:0
+        }
+        batch=batch.map(w=>({w,score:rank(w)})).sort((a,b)=>b.score-a.score).map(entry=>entry.w)
+      }
+    }
     if(batch.length>1 && batch[0].keys===last.get(id)) batch.push(batch.shift())
     last.set(id,batch[0].keys)
     while(batch.length<5) batch.push(...shuffle([...pool]))
@@ -66,10 +121,46 @@ const SchoolQuiz=(()=>{
       return [prompt,row[index],shuffle([...choices,row[index]])]
     })
   }
-  function distractor(batch) {
-    const answer=batch[0][1]
+  const raisedHand=`<svg viewBox="0 0 28 28" aria-hidden="true">
+    <path fill="#ffcf64" stroke="#864119" stroke-width="1.6" stroke-linejoin="round"
+      d="M9 15V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v7c0 13-13 13-17 6l-5-8c-1-3 2-4 4-2Z"/>
+  </svg>`
+  // The teacher is already at the lectern in the student view.
+  const chalkBook=`<svg viewBox="0 0 72 59" aria-hidden="true" fill="none" stroke="#fffde2" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5">
+    <g transform="rotate(-7 34 32)">
+      <path d="M35 25Q24 17 9 19L9 46Q24 44 35 51Q45 44 61 46L61 19Q47 17 35 25V51"/>
+      <path d="M6 24L4 50Q20 48 35 54Q49 48 65 50L64 24M15 27l13 3m-13 4 10 2m17-6 12-3m-12 10 8-2" stroke-width="1.8"/>
+    </g>
+    <path stroke="#ffdf82" d="M22 4l4 8M10 11l6 3M44 4l-4 7M31 2l1 6M60 4q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7Z"/>
+  </svg>`
+  const chalkLine=`<svg viewBox="0 0 120 9" preserveAspectRatio="none" aria-hidden="true"><path
+    d="M2 6Q52 -1 118 4M21 7Q57 3 90 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`
+  function boardQuestion(n,[prompt,,,item]) {
+    return {task:['','写出拼音','算一算','写出英文'][n],word:item?.text||prompt}
+  }
+  function boardContent({face,who,hand,task,word},esc) {
+    const length=/^[\d +−=?]+$/.test(word)?6.5:word.length
+    return `<div class="boardSpeaker">
+        ${face?`<i aria-hidden="true">${Characters.draw(face)}${hand?raisedHand:''}</i>`:chalkBook}
+        <b>${esc(who)}</b>
+      </div>
+      <div class="boardPrompt">
+        <b>${esc(task)}</b>
+        <span style="--length:${length}">${esc(word)}${chalkLine}</span>
+      </div>`
+  }
+  function classroom(n,shuffle){
+    return (n===1 && typeof School!=='undefined' && textbook(n,shuffle,true)) || questions(n,0,shuffle)
+  }
+  function distractor(n,answer,item) {
     if(/^\d+$/.test(answer)) return String(Number(answer)+1)
-    return batch.find(row=>row[1]!==answer)?.[1]||answer+'x'
+    if(n===1) return confusion(item)?.wrong
+    if(n===3 && /^[a-z]{3,}$/i.test(answer)) {
+      if(/([a-z])\1/i.test(answer)) return answer.replace(/([a-z])\1/i,'$1')
+      if(/e$/i.test(answer)) return answer.slice(0,-1)
+      const i=1+Math.floor(Math.random()*(answer.length-2))
+      return answer.slice(0,i)+answer.slice(i+1)
+    }
   }
   function track(input,item,hinted=false) {
     if(!item) return
@@ -126,5 +217,5 @@ const SchoolQuiz=(()=>{
     }
     draw()
   }
-  return {names,questions,play,track,distractor}
+  return {names,questions,classroom,boardQuestion,boardContent,chalkLine,raisedHand,play,track,confusion,distractor}
 })()

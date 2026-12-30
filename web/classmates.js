@@ -78,6 +78,8 @@ const Classmates=(()=>{
     }
     function stop(){liveQuestion=null;clearInterval(timer);root.querySelector('dialog.palBook')?.remove()}
     function attach(host,room=false,callPupil) {
+      // Changing the camera or the active role should not draw another question.
+      let carried=room && takeQuestion()
       stop()
       if(!me) return
       const peers=students.filter(p=>p!==me)
@@ -91,6 +93,7 @@ const Classmates=(()=>{
       book.onclick=()=>open()
       host.append(book)
       const seats=[...host.querySelectorAll('.pupil[data-index]')]
+      const teacher=data.people.find(p=>p.role==='老师')
       const mine=seats.find(el=>data.people[el.dataset.index]===me)
       mine?.classList.add('myDesk')
       if(!peers.length || host.classList.contains('atRecess')) return
@@ -98,60 +101,101 @@ const Classmates=(()=>{
       call.className='palCall'
       call.hidden=true
       host.append(call)
-      let speaker,batch,snapshot,step=0
+      const durations=[10,8,8]
+      let speaker,batch,snapshot,step=0,left=0
+      function updateTimer(){
+        const countdown=call.querySelector('time')
+        if(!countdown) return
+        const seconds=left+(step%3===1?durations[1]:0)
+        countdown.textContent=seconds+' 秒'
+        countdown.style.setProperty('--remaining',seconds/(durations[0]+durations[1]))
+      }
       function tick(){
         if(!host.isConnected || document.hidden || root.querySelector('dialog[open]')) return
         const s=schedule.current()
         if(!s.inSchool) {
           liveQuestion=null
+          snapshot=null
           return
         }
         const lesson=s.game
-        if(snapshot!==s.key+':'+lesson) step=0
+        if(snapshot!==s.key+':'+lesson || (lesson && step%3 && !liveQuestion)) step=0
+        else if(--left>0) {
+          updateTimer()
+          return
+        }
         const phase=step++%3
+        left=lesson?durations[phase]:4
         if(!phase) {
           snapshot=s.key+':'+lesson
-          const pool=lesson?seats.map(el=>data.people[el.dataset.index]).filter(p=>p!==me && p.role==='同学') : peers
+          const pool=lesson?seats.filter(el=>!el.querySelector('.eventToken,.pupilNote'))
+            .map(el=>data.people[el.dataset.index]).filter(p=>p!==me && p.role==='同学') : peers
           const weight=p=>random(0,100)+p.npc.values[1]+(lesson?status(p).focus:p.npc.values[6]+relation(p).values[0])
           speaker=(pool.length?pool:peers).map(p=>[p,weight(p)]).sort((a,b)=>b[1]-a[1])[0][0]
-          batch=lesson && !data.life.noEvents?SchoolQuiz.questions(s.game,0,shuffle):null
+          batch=lesson && !data.life.noEvents?(carried||SchoolQuiz.classroom(lesson,shuffle)):null
+          carried=null
           liveQuestion=batch?{key:s.key,game:lesson,batch}:null
         }
         host.querySelectorAll('.palBubble').forEach(el=>el.remove())
         if(data.life.noEvents){call.hidden=true;return}
         const p=speaker,v=p.npc.values
         let caption,mark
+        call.removeAttribute('data-stage')
         if(lesson){
-          const [prompt,answer,,item]=batch[0]
+          const [,answer,,item]=batch[0]
+          const {task,word}=SchoolQuiz.boardQuestion(lesson,batch[0])
           if(phase===2) liveQuestion=null
-          const correct=random(1,100)<=chance(p,s.game)
-          const reply=correct?answer:SchoolQuiz.distractor(batch)
-          mark=['💭','🙋',correct?'⭐':'💡'][phase]
-          const called=step%9===8
-          const cue=item?(s.game===1?'拼音 · ':'英文 · ')+item.text:prompt
-          caption=called?me.name+'，请回答 ›':[cue,p.name+' 举手了！',p.name+' 答「'+reply+'」'+(correct?' ✓':' · 正解 '+answer)][phase]
-          call.onclick=()=>{if(!callPupil?.(called?me:p)) open(p,'学习')}
+          const correct=phase===2 && random(1,100)<=chance(p,s.game)
+          const reply=phase===2 && !correct?SchoolQuiz.distractor(lesson,answer,item):answer
+          const student=host.dataset.role==='学生'
+          const called=student && step%9===8
+          const stage=['ask',called?'called':'hand',correct?'right':'retry'][phase]
+          const face=phase===0?(host.classList.contains('fromFront')?teacher:null):called?me:p
+          const label=['老师提问',called?'请回答':'举手了','回答'][phase]
+          const who=phase===0?label:face.name+' '+label
+          const hint=student && phase!==2
+          const verdict=correct?'答对了':reply?'答错了':'没答出'
+          const note=phase===2 && lesson===1 && SchoolQuiz.confusion(item)?.note
+          caption=who+'，'+task+' '+word+(phase===2?'，'+verdict+' '+(reply||'')+(correct?'':'，正解 '+answer):hint?'，点击或按空格举手':'')
+          call.dataset.stage=stage
+          const action=student?'空格举手':host.dataset.role==='老师'?'课堂提问':'查看同学'
+          call.innerHTML=SchoolQuiz.boardContent({face,who,hand:stage==='hand',task:note||task,word},esc)+
+            (phase===2?`<div class="boardResult" style="--letters:${Math.max(reply?.length||0,answer.length)}">
+              <b>${correct?'✓':reply?'✕':'?'} ${verdict}</b>
+              ${!correct && reply?'<del>'+esc(reply)+'</del>':''}
+              <strong>${correct?'':'<small>正解</small> '}${esc(answer)}</strong></div>`:
+              `<div class="boardAction"><small>${student?SchoolQuiz.raisedHand:''}${action}</small><time></time></div>`)
+          updateTimer()
+          mark=phase===0?'•••':called?'!':phase===1?'':correct?'✓':'?'
+          call.onclick=()=>{if(!callPupil?.(hint?me:p)) open(p,'学习')}
         } else {
           const bond=relation(p).values
           const invite=v[5]+bond[3]>v[3]+bond[1]?'比赛':v[4]+bond[2]>v[6]+bond[5]?'互助':'合作'
           caption=p.name+' 邀你'+invite+' ›'
+          call.textContent=caption
           mark='👋'
           call.onclick=()=>open(p,invite)
         }
         call.hidden=false
-        call.textContent=caption
-        call.title=caption
-        const seat=seats.find(el=>data.people[el.dataset.index]===p)
+        call.setAttribute('aria-label',caption)
+        call.title=lesson?'':caption
+        const active=call.dataset.stage==='called'?me:p
+        const seat=seats.find(el=>data.people[el.dataset.index]===active)
         if(seat && !seat.querySelector('.eventToken')) {
           const bubble=document.createElement('span')
           bubble.className='palBubble'
           bubble.textContent=mark
-          bubble.onclick=e=>{e.stopPropagation();open(p)}
+          if(lesson) {
+            bubble.dataset.stage=call.dataset.stage
+            if(call.dataset.stage==='hand') bubble.innerHTML=SchoolQuiz.raisedHand
+          }
+          bubble.title=caption
+          bubble.onclick=e=>{e.stopPropagation();open(active)}
           seat.append(bubble)
         }
       }
       tick()
-      timer=setInterval(tick,4000)
+      timer=setInterval(tick,1000)
     }
     function attachWalkers(host,peers) {
       // Show a small sample of the class moving between landmarks.

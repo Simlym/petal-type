@@ -117,10 +117,19 @@ const SchoolTime=(()=>{
         room.classList.toggle('betweenClasses',s.name==='课间')
         if(teacherLabel) teacherLabel.textContent=s.teacher||originalTeacher
         const topic=['', '古诗 · 拼音 · 词语','口算 · 数列 · 比大小','Words · 拼写 · 翻译'][s.game]
+        const tools=room.querySelector('.lessonTools')
+        const interactive=topic && tools
+        if(tools) {
+          tools.hidden=!interactive
+          if(interactive) {
+            tools.querySelector('small').textContent=(s.period||s.stamp)+' · 剩 '+s.remaining+' 分钟'
+            tools.querySelector('button').title=topic
+          }
+        }
         const html=!s.inSchool
           ? `<small>${s.stamp}</small><strong>${esc(s.name)}</strong><div>${s.next?'接下来 '+esc(s.next):'教室里暂时没有人'}</div>`
           : room.classList.contains('atRecess')?original:s.remaining?`<small>${esc(s.period || s.stamp)} · 还剩 ${s.remaining} 分钟</small>
-          <strong>${esc(s.name)}</strong><div>${topic?'<button class="quickQuiz">'+topic+' ›</button>':places[s.place]}${!teacherLabel && s.teacher?' · '+esc(s.teacher):''}</div>`:original
+          <strong>${esc(s.name)}</strong><div>${interactive?'':topic?'<button class="quickQuiz">'+topic+' ›</button>':places[s.place]}${!teacherLabel && s.teacher?' · '+esc(s.teacher):''}</div>`:original
         if(board.innerHTML!==html) {
           board.innerHTML=html
           const launch=board.querySelector('.quickQuiz')
@@ -216,6 +225,17 @@ const SchoolTime=(()=>{
         strip.className='dayHead'
         strip.append(button)
         host.prepend(strip)
+        if(board && room.querySelector('.palCall') && !data.life.noEvents) {
+          const tools=document.createElement('div')
+          tools.className='lessonTools'
+          tools.hidden=true
+          tools.innerHTML=`<small></small><button class="quickQuiz">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/>
+            </svg>随堂练习</button>`
+          tools.querySelector('button').onclick=()=>planner('quiz')
+          strip.append(tools)
+        }
         if(!room) {
           const go=document.createElement('button')
           go.className='followTime'

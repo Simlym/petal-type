@@ -32,7 +32,7 @@ async function check(browser){
   await press('Space')
   await page.waitForSelector('.classLobby')
   await snap('student')
-  const bubble=await page.textContent('.palCall')
+  const bubble=await page.textContent('.palCall span')
   for(const lang of ['zh','en']){
     if(lang==='en') await time('10:30')
     await press('Space')
@@ -40,10 +40,11 @@ async function check(browser){
     const question=await page.textContent('.roleBoard h2')
     const answer=await page.evaluate(({lang,question})=>{
       const bank=lang==='zh'?School.pool():SchoolEnglish.filter(w=>w.book==='四下')
-      return bank.find(w=>question.endsWith('　'+w.text) && question.includes(w.unit))?.keys
+      const source=document.querySelector('.rolePanel header small').textContent
+      return bank.find(w=>question===w.text && source.includes(w.unit))?.keys
     },{lang,question})
     assert.ok(answer,question)
-    if(lang==='zh' && bubble.startsWith('拼音 · ')) assert.ok(question.endsWith(bubble.slice(5)))
+    if(lang==='zh') assert.equal(question,bubble)
     await page.keyboard.type(answer.toLowerCase())
     await snap(lang)
     await press('Enter')

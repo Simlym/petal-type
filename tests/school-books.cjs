@@ -31,4 +31,31 @@ for(const [n,subject,bank] of [[1,'zh',ctx.SchoolChinese],[3,'en',ctx.SchoolEngl
     }
   }
 }
-console.log('Verified 20 books and '+units+' units.')
+const word=text=>ctx.SchoolChinese.find(w=>w.text===text)
+for(const [text,wrong] of [['睡觉','shuijue'],['音乐','yinle'],['快乐','kuaiyue'],['雨珠','yuzu'],['明天','mintian']]){
+  const w=word(text)
+  assert.equal(quiz.distractor(1,w.keys.toLowerCase(),w),wrong)
+}
+assert.equal(quiz.confusion(word('睡觉')).note,'“觉”读 jiào')
+assert.equal(quiz.distractor(1,'qidi',word('汽笛')),undefined)
+assert.equal(quiz.distractor(3,'apple',null),'aple')
+assert.equal(quiz.distractor(2,'21',null),'22')
+let contrasts=0
+for(const w of ctx.SchoolChinese){
+  const wrong=quiz.distractor(1,w.keys.toLowerCase(),w)
+  if(!wrong) continue
+  contrasts++
+  const parts=w.pinyin.replace(/[üǖǘǚǜ]/g,'v').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(' ')
+  assert.notEqual(wrong,w.keys.toLowerCase())
+  assert.ok(parts.some((_,i)=>wrong.startsWith(parts.slice(0,i).join('')) && wrong.endsWith(parts.slice(i+1).join(''))),w.text)
+}
+Object.assign(ctx.state,{subject:'zh',grade:'三',term:'上',group:word('睡觉').unit})
+const draw=()=>quiz.classroom(1,v=>v)[0][3]
+const sequence=Array.from({length:4},draw)
+assert.equal(sequence[0].text,'睡觉')
+assert.ok(sequence.slice(0,3).every(w=>quiz.confusion(w)))
+assert.ok(sequence.every((w,i)=>w.unit===ctx.state.group && w!==sequence[i-1]))
+ctx.state.group=word('早晨').unit
+ctx.Learning={hasMistake:w=>w.text==='孔雀'}
+assert.equal(draw().text,'孔雀')
+console.log('Verified 20 books, '+units+' units and '+contrasts+' pinyin contrasts.')

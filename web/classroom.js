@@ -328,7 +328,7 @@ const Classroom = (() => {
     if(featured) {
       $('#classEvent').onclick=()=>launch(featured)
       $('#eventAlbum').onclick=()=>panel('<h2>班级趣事簿</h2><small>选择一项挑战，收集个人纪录</small><section>'+ClassEvents.album(log)+'</section>',[['回教室',()=>{}]])
-      const seat=!recess && shuffle([...room.querySelectorAll('.pupil')])[0]
+      const seat=!recess && shuffle([...room.querySelectorAll('.pupil:not(:has(.palBubble))')])[0]
       if(seat) {
         const marker={cat:deskCat,plane:paperPlane,party:cake}[featured.id] || featured.icon
         seat.insertAdjacentHTML('beforeend','<u data-prop="'+featured.id+'" class="eventToken" title="'+featured.name+'">'+marker+'</u>')
@@ -955,14 +955,14 @@ const Classroom = (() => {
     function activity() {
       if(!room.isConnected) return
       if(!document.hidden && !document.querySelector('dialog[open]') && !room.querySelector('.aisleWalker')) {
-        const kind=['wave','nap','duty'][turn++%3]
-        stopPupil=ClassAisle.idle(room,ClassAisle.path(plan,project),people,kind)
+        const kind=turn++%2?'nap':'wave'
+        stopPupil=ClassAisle.idle(room,people,kind)
       }
       pupilTimer=setTimeout(()=>{
         stopPupil?.()
         stopPupil=null
         pupilTimer=setTimeout(activity,8500)
-      },room.querySelector(".aisleWalker")?13500:5200)
+      },5200)
     }
     if(state.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       pupilTimer=setTimeout(activity,8000)

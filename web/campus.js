@@ -306,6 +306,7 @@ const Campus = (() => {
           <button id="openReport">家长报告<small>最近七天的校园练习</small></button>
           <button id="allPractice">学习概览<small>各模块统计与易错键</small></button>
         </div></div>
+        <div class="mapStatus"></div>
         <div class="campusVista"><section class="gardenSide" aria-label="我的花园">
           <div class="mapLawn gardenLawn" aria-hidden="true"></div><div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
         </section><div class="schoolSide"><div class="campusMap">
@@ -326,9 +327,10 @@ const Campus = (() => {
           <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" src="art/game-center.png" alt=""><span>游戏中心</span></button>
         </section></div>`
       connectMap(streetPosition,garden,waterBed)
-      schedule.attach(root.querySelector(".schoolSide"))
+      const status=root.querySelector('.mapStatus')
+      schedule.attach(status)
       pals.attach(root.querySelector('.schoolSide'))
-      attachRoles(root.querySelector('.schoolSide'))
+      attachRoles(status)
       $('#managePals').onclick=()=>{
         $('#parentPanel').hidePopover()
         if(people.some(p=>p.resident)) pals.open()

@@ -11,6 +11,7 @@ async function check(browser){
   const role=i=>click('[data-identity="'+i+'"]')
   const read=()=>p.evaluate(()=>JSON.parse(Profiles.store.getItem('petalType.classroom.v1')))
   const task=d=>d.life.roles.records[d.people.find(q=>q.resident).schoolId][0]
+  await p.clock.setFixedTime(new Date('2026-06-01T08:35:00'))
   await p.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href,{timeout:30000})
   await click('.roleEntry')
   await role(2)

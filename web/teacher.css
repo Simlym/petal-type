@@ -5,17 +5,31 @@ dialog.teach {
 }
 .teach::backdrop {background:transparent;backdrop-filter:none}
 .classLobby:has(.teach) :is(.classWelcome,.wordTrigger,.palCall,.palBubble,.eventToken,.aisleWalker,.pupilNote,.chalk>*) {visibility:hidden}
+#classroom:has(.teach) :is(.todayGroup,#expandLesson,.deskBook) {visibility:hidden}
+.classLobby:has(.teach) .dayHead :is(.lessonTools,#followClass) {display:none}
 .teach .askBoard {
-  position:absolute;display:grid;place-content:center;text-align:center;color:white;
-  pointer-events:none;gap:.3em;line-height:1.25;overflow-wrap:anywhere
+  position:absolute;display:grid;grid-template-columns:24% 42% 34%;container-type:size;
+  text-align:center;color:#fffbea;font-weight:700;text-shadow:0 .08em .15em #123a2c;
+  pointer-events:none;gap:0;line-height:1.2;white-space:nowrap;padding:.9cqh 1cqw
 }
-.askBoard small {font-weight:600}
-.askBoard b {color:#ffe492;font-size:1.25em}
-.askBoard.expanded {background:#18473d;border-radius:.5em;min-width:50vw;translate:-9vw 0;height:auto!important;min-height:14vh;padding:.3em;z-index:2}
-.askBoard.expanded b {font-size:1em}
+.teacherCue b {background:#ffe395;color:#603e17;font-size:.94em}
+.teacherCue strong {font-size:min(1.29em,calc(53cqw / var(--letters)));max-width:100%}
+.askBoard[data-stage=right] .teacherCue b {background:#b2f8c7;color:#164b34}
+.askBoard:is([data-stage=review],[data-stage=write]) .teacherCue b {background:#ffd0b8;color:#7f281b}
+.askBoard:is([data-stage=review],[data-stage=write]) .teacherCue strong {color:#b2f8c7}
+.askBoard.expanded {
+  background:#204d3e;border:.3em ridge #d69959;border-radius:.5em;width:60vw!important;left:20vw!important;
+  grid-template-columns:18% 52% 30%;z-index:2;white-space:normal;overflow-wrap:anywhere
+}
+.askBoard.expanded .boardPrompt span,.askBoard.expanded .teacherCue strong {
+  max-width:100%;font-size:min(1.14em,14cqh,1.76cqw);line-height:1.25
+}
+.askBoard.expanded .boardPrompt svg {display:none}
+.askSource {max-width:23vw;overflow:hidden;text-overflow:ellipsis;color:#705739;font-size:.9em}
 .askSeats button {position:absolute;background:none;border:none;box-shadow:none;padding:0}
 .askSeats button:hover,.askPick {outline:3px solid #ffd34e;border-radius:12px}
 .askSeats i {position:absolute;right:-.15em;top:-.42em;background:#fff6cd;border:1px solid #aa6c21;border-radius:50%;font:normal 1.1em sans-serif;padding:.1em}
+.askSeats i svg {display:block;width:1.25em;height:1.25em}
 .room.lesson .pupil.askStand {z-index:8;filter:drop-shadow(0 0 .3em #ffe371)}
 .room.lesson .pupil.askStand .rollReply {clip-path:inset(-30% -30% -13%);transform:translateY(-20%)}
 .askReply:not(:empty) {

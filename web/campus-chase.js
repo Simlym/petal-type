@@ -63,8 +63,8 @@ const CampusChase=(()=>{
     }
     function request(host,person,item,accept,decline){
       host.innerHTML=`<div class="chaseRequest">${person?Characters.draw(person):'🎒'}
-        <div><strong></strong><br>${pet.name}叼走了我的${item}，能帮我追回来吗？</div>
-        <button class="chaseYes">我来帮你</button><button class="chaseNo">下次吧</button></div>`
+        <div><strong></strong>${pet.name}叼走了我的<span>${item}，</span><br>能帮我追回来吗？</div>
+        <div class="chaseActions"><button class="chaseYes">我来帮你</button><button class="chaseNo">下次吧</button></div></div>`
       host.querySelector('strong').textContent=(person?.name||'值日生')+' 正在求助'
       host.querySelector('.chaseYes').onclick=accept
       host.querySelector('.chaseNo').onclick=decline
@@ -186,10 +186,14 @@ const CampusChase=(()=>{
       const duration=45+total/20
       function render(){
         const a=point(player),b=point(rival)
+        // Make room side by side without lifting either runner off the road.
+        const overlap=Math.max(0,54-Math.abs(b.x-a.x))
+        const spread=overlap*.5*clamp((76-Math.abs(b.y-a.y))/44,0,1)*(b.x<a.x?-1:1)
         place(get('.chasePlayer'),a)
         place(get('.chasePet'),b)
+        get('.chasePlayer').style.translate=-spread/11.2+'cqw'
+        get('.chasePet').style.translate=spread/11.2+'cqw'
         const gap=rival-player
-        get('.chasePet').classList.toggle('near',Math.hypot(a.x-b.x,a.y-b.y)<65)
         for(const [selector,p] of [['circle',b],['circle:last-child',a]]){
           const dot=get('.chaseMini '+selector)
           dot.setAttribute('cx',p.x)

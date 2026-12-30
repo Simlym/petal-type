@@ -15,12 +15,12 @@ const ClassAisle=(()=>{
       return {left:x+'%',top:y+'%',width:(4+depth*.65)*left.width+'%'}
     }).sort((a,b)=>parseFloat(a.top)-parseFloat(b.top))
   }
-  function walk(room,route,source,person,book=false) {
+  function walk(room,route,source,person) {
     if(!route.length || !source || !state.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const actor=document.createElement('div')
     actor.className='aisleWalker'
     actor.setAttribute('aria-hidden','true')
-    actor.innerHTML=Characters.draw(person,true)+(book?'<b>作业</b>':'')
+    actor.innerHTML=Characters.draw(person,true)
     room.append(actor)
     const box=room.getBoundingClientRect(),rect=source.getBoundingClientRect()
     const origin={left:(rect.left+rect.width/2-box.left)*100/box.width+'%',top:(rect.bottom-box.top)*100/box.height+'%',width:route[0].width}
@@ -35,13 +35,9 @@ const ClassAisle=(()=>{
     animation.onfinish=stop
     return stop
   }
-  function idle(room,route,people,kind) {
-    const pupils=[...room.querySelectorAll('.pupil')].filter(b=>people[b.dataset.index].role==='同学')
+  function idle(room,people,kind) {
+    const pupils=[...room.querySelectorAll('.pupil')].filter(b=>people[b.dataset.index].role==='同学' && !b.querySelector('.palBubble'))
     if(!pupils.length) return
-    if(kind==='duty' && route.length>1) {
-      const nearest=beside(pupils,route.at(-1))
-      return walk(room,route.reverse(),nearest,people[nearest.dataset.index],true)
-    }
     const seat=pupils[Math.floor(Math.random()*pupils.length)]
     const nap=kind==='nap'
     const note=document.createElement('strong')

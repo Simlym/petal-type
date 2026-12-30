@@ -36,7 +36,7 @@ async function check(browser){
   await snap('called')
   await press('F2')
   await p.waitForSelector('.askBoard')
-  assert.equal(await p.textContent('.askBoard b'),rows[1][0])
+  assert.equal(await p.textContent('.askBoard .boardPrompt span'),rows[1][3]?.text||rows[1][0])
   await snap('lead')
   await press('Enter')
   await press('1')

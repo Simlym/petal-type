@@ -21,7 +21,9 @@
 #classroom .mapBar[data-scene=school] > #showTasks {background:#ffedbd;color:#754318}
 #classroom .mapBar[data-scene=school] > #parentCenter {border:1px solid var(--day-line)}
 #classroom .mapBar[data-scene=school] > button:hover {background:#e2efdb}
-.campusVista .schoolSide>.campusMap {height:calc(100% - var(--day-height))}
+/* Keep the panorama at one height even halfway between scenes. */
+.mapBar:not([data-scene=school]) + .mapStatus {display:none}
+#classroom > .mapBar:not([data-scene=school]) {height:var(--day-height);padding-block:0;flex-shrink:0}
 .dayHead {
   height:var(--day-height);display:flex;align-items:center;gap:.85em;position:relative;
   font-size:var(--day-font);padding-inline:1.45%;z-index:5;
@@ -114,7 +116,8 @@
   #classroom:has(> .campusVista) .mapBar[data-scene=school] {
     position:static;justify-content:center;height:40px;background:var(--day-paper);width:100%
   }
-  .schoolSide>.dayHead {justify-content:center}
+  .mapStatus>.dayHead {justify-content:center}
+  #classroom > .mapBar:not([data-scene=school]) {height:calc(var(--day-height) + 40px)}
   .dayHead .schoolClock :is(b,small) {max-width:29vw}
 }
 .todayGroup {margin-left:auto;margin-right:7em;color:#786549;font-size:.94em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

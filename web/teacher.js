@@ -22,6 +22,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
   const find=q=>box.querySelector(q)
   const board=find('.askBoard'),targets=find('.askSeats'),reply=find('.askReply'),bar=find('.askBar')
   const names=['','语文','数学','英语']
+  const teacher=data.people.find(p=>p.role==='老师')
   const valid=t=>t && names[t.n] && Number.isInteger(t.n) && [t.q,t.a].every(v=>typeof v==='string' && v.length && v.length<=120)
   const saved=Array.isArray(data.life.askBank)?data.life.askBank.filter(valid):[]
   const history=p=>Array.isArray(p.npc.lessons)?p.npc.lessons.filter(valid):[]
@@ -65,7 +66,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
       const pool=seats.flatMap(s=>history(s.p).filter(t=>!t.ok && t.n===subject && !same(t,task)).map(t=>({s,t})))
       if(pool.length){cooldown=3;return retry(random(pool))}
     }
-    prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0]))
+    prepare(fromRow(subject,SchoolQuiz.classroom(subject,shuffle)[0]))
   }
   let pinned=seats.find(s=>s.p===called)
   const random=a=>a[Math.floor(Math.random()*a.length)]
@@ -133,19 +134,35 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     box.focus({preventScroll:true})
     layout()
   }
-  function show(note){
-    board.innerHTML='<small>'+esc(note)+'</small><b>'+esc(task.q)+'</b>'
-    board.classList.toggle('expanded',task.q.length>20)
+  function show(stage,label,detail,person){
+    const {n,q,a,item}=task
+    const arithmetic=n===2 && /^[\d +−=?]+$/.test(q)
+    const prompt=item||arithmetic?SchoolQuiz.boardQuestion(n,[q,a,null,item]):{task:names[n]+'提问',word:q}
+    const graded=stage==='write'||stage==='right'
+    const note=graded && n===1 && SchoolQuiz.confusion(item)?.note
+    const face=person||teacher
+    const who=person?person.name:teacher?teacher.name.replace(/老师$/,'')+'老师':'老师提问'
+    board.dataset.stage=stage
+    board.classList.toggle('expanded',(!arithmetic && prompt.word.length>7) || detail.length>16 || /[\u4e00-\u9fff]{8}/.test(detail))
+    board.innerHTML=SchoolQuiz.boardContent({
+      face,who,task:note||prompt.task,word:prompt.word,
+      hand:stage==='choose' && hands.some(s=>s.p===person)
+    },esc)+`<div class="teacherCue" style="--letters:${Math.max(1,detail.length)}">
+      <b>${esc(label)}</b><strong>${esc(detail)}</strong></div>`
   }
   function prepare(t){
     reset()
-    task=t
+    // History entries omit textbook metadata. Resolve the exact word when possible.
+    const item=t.item||([1,3].includes(t.n) && (t.n===1?SchoolChinese:SchoolEnglish)
+      .find(w=>w.keys===t.a.toUpperCase() && (t.q===w.text || t.q.endsWith('　'+w.text))))
+    task={...t,item}
     subject=t.n
-    show((guided?guided.title():names[t.n])+' · '+(pinned?'请'+pinned.p.name+'回答':'准备提问'))
+    show('prepare',pinned?'请你回答':'准备提问','回车出题',pinned?.p)
+    const source=guided?guided.title():item?item.book+' · '+item.unit:''
     controls('prepare',guided?[['Enter','出题',ask]]:[
-      ['Enter','出题',ask],['2','换题',()=>prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0]))],
+      ['Enter','出题',ask],['2','换题',()=>prepare(fromRow(subject,SchoolQuiz.classroom(subject,shuffle)[0]))],
       ['3','选题库',()=>bank(subject)],['4','自定义',custom]
-    ])
+    ],source?'<span class="askSource">'+esc(source)+'</span>':'')
     actions['1']=actions.Enter
     actions[' ']=actions.Enter
   }
@@ -235,7 +252,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
       b.tabIndex=-1
       b.setAttribute('aria-label','请'+s.p.name+'回答')
       if(hands.includes(s)) {
-        b.innerHTML=s===volunteer?'<i class="eager">我来！</i>':'<i>🙋</i>'
+        b.innerHTML=s===volunteer?'<i class="eager">我来！</i>':'<i>'+SchoolQuiz.raisedHand+'</i>'
         b.style.setProperty('--think',Math.round((100-s.p.npc.values[1])*9)+'ms')
       }
       b.onclick=()=>call(s)
@@ -254,7 +271,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
   function select(s){
     selected=s
     for(const peer of seats) peer.el.classList.toggle('askPick',peer===s)
-    show(hands.length+' 人举手 · '+(s?s.p.name+'　'+s.p.py:'没有匹配，请退格'))
+    show('choose',hands.length+' 人举手',s?s.p.py:'请退格重选',s?.p)
     find('.askName').textContent=typed||'输入拼音 / 方向键选座'
   }
   function move(key){
@@ -278,13 +295,9 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     }
     select(next)
   }
-  function mistake(a){
+  function mistake({n,a,item}){
     if(/^\d+$/.test(a)) return String(+a+random(+a>1?[1,-1,2]:[1,2]))
-    if(/^[a-z]+$/i.test(a) && a.length>2){
-      const i=1+Math.floor(Math.random()*(a.length-2))
-      return a.slice(0,i)+a.slice(i+1)
-    }
-    return '还没想出来'
+    return SchoolQuiz.distractor(n,a,item)||'还没想出来'
   }
   function call(s,hint=false){
     reset()
@@ -295,13 +308,13 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     const bonus=previous?(previous.ok?14:8):0
     const chance=pals.chance(p,subject)+bonus+(hint?25:0)
     correct=(hint && correct) || Math.random()*100<Math.min(99,chance)
-    answer=correct?task.a:mistake(task.a)
+    answer=correct?task.a:mistake(task)
     if(!correct && answer===task.a) answer='请再提示一下'
     attempts.set(s,correct && !(hint && attempts.get(s)===false))
     const mate=neighbor(s)
     const uncertain=!hint && !data.life.noEvents && p.npc.values[1]<45
     const request=event==='求助' && !assisted && !correct && mate
-    show(p.name+(request?' · 想请同桌帮忙':hint?' · 提示 '+task.a[0]+'…':previous?' · 再试一次':' · 起立回答'))
+    show('answer',request?'想请同桌帮忙':hint?'提示 '+task.a[0]+'…':previous?'再次回答':'请判题',answer,p)
     original=el.querySelector('.portrait')
     const wrap=document.createElement('div')
     wrap.innerHTML=Characters.draw(p,true)
@@ -323,13 +336,13 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     actions.j.focus({preventScroll:true})
   }
   function judge(yes){
-    if(yes!==correct){show('再判断一次 · 参考答案 '+task.a);return}
+    if(yes!==correct){show('review','再判断 · 正解',task.a,selected.p);return}
     if(!correct) return explain()
     done()
   }
   function explain(){
     wrote=true
-    show('板书订正 · '+task.a)
+    show('write',correct?'板书讲解':answer==='还没想出来'?'没答出 · 正解':'答错了 · 正解',task.a,selected.p)
     controls('write',[['Enter','提交',submit]],'<input aria-label="板书" placeholder="输入参考答案" autocomplete="off" spellcheck="false">')
     const input=find('input')
     input.focus()
@@ -337,7 +350,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     function submit(){
       if(input.value.trim().toLowerCase()!==task.a.toLowerCase()){
         input.select()
-        show('再试一次 · '+task.a)
+        show('review','再试一次 · 正解',task.a,selected.p)
         return
       }
       done()
@@ -364,13 +377,13 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     const savedOK=guided?guided.record(report):saveClass({...data,life:{...data.life,lastLesson:report}})
     if(savedOK) data.life.lastLesson=report
     else for(const [npc,lessons] of old) npc.lessons=lessons
-    show(savedOK?(correct?'回答正确！':'订正完成！')+' · '+a:'记录未保存')
+    show(savedOK?'right':'review',savedOK?(correct?'✓ 答对了':'✓ 已订正'):'记录未保存',a,p)
     reply.textContent=correct?'⭐ '+p.name+' 答对了':'我记住了！'+a
     const curious=!guided && event==='追问' && p.npc.values[4]>=45 && schedule.current().key===start.key
     if(curious) reply.textContent=p.name+'：老师，能再考我一题吗？'
     controls('done',[
       ['Enter',guided?(guided.next()?'下一题':'本课小结'):schedule.current().key===start.key?'再来一题':'下课小结',next,'nextAsk'],
-      ...(curious?[['q','再问一题',()=>{pinned=selected;prepare(fromRow(subject,SchoolQuiz.questions(subject,0,shuffle)[0]))}]]:[]),
+      ...(curious?[['q','再问一题',()=>{pinned=selected;prepare(fromRow(subject,SchoolQuiz.classroom(subject,shuffle)[0]))}]]:[]),
       ['p',correct?'表扬':'鼓励',()=>{
         praised=selected
         reply.textContent=p.name+'：谢谢老师！'

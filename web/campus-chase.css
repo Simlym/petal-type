@@ -1,8 +1,12 @@
 .chaseInvite,.chaseDialog{color:#624028;background:#fffbed;font-size:clamp(14px,1.5vw,24px)}
 .chaseInvite{position:absolute;z-index:12;top:3%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:1em;border:2px solid #945632;border-radius:1.4em;box-shadow:0 5px 12px #48251040}
-.chaseRequest,.chaseBar,.chaseDesk{display:flex;align-items:center;justify-content:center;gap:.8em}
-.chaseRequest{flex-wrap:wrap}
-.chaseRequest .portrait{width:3.8em;height:auto;stroke:none}
+.chaseDialog:not(.playing){width:min(24em,93vw);padding:1.4em}
+.chaseActions,.chaseBar,.chaseDesk{display:flex;align-items:center;justify-content:center;gap:.8em}
+.chaseRequest{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1em;text-align:left;line-height:1.6}
+.chaseRequest strong{display:block;margin-bottom:.2em}
+.chaseRequest span{white-space:nowrap}
+.chaseActions{grid-column:1/-1}
+.chaseRequest .portrait,.chaseThanks .portrait{position:static;translate:none;width:3.8em;height:auto;stroke:none}
 .chaseRequest strong,.chaseDesk strong{color:#146957;font-size:1.2em}
 .chaseInvite button,.chaseDialog button{background:#ffe7ac;color:#703b22;padding:.52em 1em;border-radius:2em;font-size:inherit}
 .chaseRequest .chaseYes,.chaseDialog .chaseAgain{background:#126d5c;color:white}
@@ -21,11 +25,11 @@
 .chaseSign{background:#784627;color:white;padding:.15em .45em;border-radius:.5em;transform:translate(-50%,.8em);z-index:1}
 .chaseFlag{font-size:min(4cqw,8cqh)}
 .chasePlayer,.chasePet{z-index:2;width:min(5cqw,11cqh)}
+body:not(.still) :is(.chasePlayer,.chasePet){transition:translate .12s ease-out}
 .chaseWorld :is(.figure,.petPal){display:block;width:100%;height:auto;stroke:none;stroke-width:3}
 .chaseWorld .figure{stroke-width:initial}
 .chasePlayer b,.chasePet b{display:inline-block;white-space:nowrap;border-radius:1em;background:#106859;color:white;padding:.1em .55em;border:2px solid white}
-.chasePet b{background:#aa441b}
-.chasePet.near{translate:0 -9cqh}
+.chasePet b{background:#aa441b;position:relative;left:50%;translate:-50% 0}
 .chasePet .palSeat{display:none}
 .chasePet em{position:absolute;bottom:6%;right:-15%;font-size:1.8em;font-style:normal}
 .chasePet.running .petPal{animation:palTrot .18s infinite alternate;transform-origin:bottom}
@@ -47,7 +51,7 @@
 .chaseType{font-size:min(clamp(26px,5vh,56px),calc(50vw / var(--letters)))}
 .chaseSpeech:not(:empty){position:absolute;left:50%;bottom:104%;transform:translateX(-50%);background:#fff6cf;color:#763811;white-space:nowrap;border:2px solid #a0552e;border-radius:1em;padding:.3em .6em;font-weight:bold}
 .chaseThanks{padding:.45em 1.5em .45em .6em;color:#116552}
-.chaseThanks .portrait{width:3em;height:auto;stroke:none}
+.chaseThanks .portrait{width:3em}
 .chaseThanks span{font-size:1.6em}
 .chaseThanks.animated span{animation:chaseReturn .75s ease-out}
 @keyframes chaseReturn{from{transform:translate(4em,15cqh) scale(1.6) rotate(30deg)}to{transform:none}}

@@ -53,13 +53,64 @@ dialog.rolePanel {
 .rolePanel #schoolFestival {margin-top:.75em;background:#e2f2e7;color:#185c4d;border-color:#8dbb9b}
 .deskView .schoolDial {position:absolute;left:49.65%;top:0;width:4.95%;height:13.6%;border-width:2px}
 
-/* Keep the classroom visible while answering. */
+/* Zoom in on the same painted board for the student's turn. */
 dialog.rolePanel:has(#another) {
-  width:min(580px,94vw);padding:1em;border:3px solid #895732;
-  box-shadow:0 5px #613f2e,0 16px 50px #39281852;text-align:center
+  --answer-gold:#ffdf87;
+  width:min(600px,91vw);padding:1em 1.6em 1.3em;color:#fffef0;
+  background:linear-gradient(#163f34a6,#123e32aa),url(art/lesson-front.png) 54% 11.3% / 270% 855% no-repeat #234b3d;
+  border:.52em solid #d69952;border-radius:1em;text-align:center;
+  box-shadow:0 0 0 2px #ffdc94,0 0 0 4px #935628,0 .45em #75411e,0 1.1em 2.8em #26180877,
+             inset 0 0 0 2px #804718,inset 0 .2em 1em #0a1d1699;
+  font-size:clamp(14px,min(3vw,2.55vh),19px)
 }
-.rolePanel:has(#another)::backdrop {background:#102e2840;backdrop-filter:none}
-.rolePanel:has(#another) .roleBoard {margin:.75em 0;padding:.7em}
+.rolePanel:has(#another)::backdrop {background:#102e2859;backdrop-filter:blur(3px)}
+.rolePanel:has(#another) header {
+  border-bottom:1px solid #fffbd440;gap:.5em;margin:0;padding-bottom:.8em;flex-wrap:nowrap
+}
+.rolePanel:has(#another) header strong {
+  display:flex;align-items:center;gap:.6em;color:#fffdeb;text-align:left;font-size:1em;min-width:0
+}
+.rolePanel:has(#another) header i {
+  width:2.7em;height:2.7em;flex:none;border:2px solid var(--answer-gold);
+  background:#fff1c6;border-radius:50%;overflow:hidden
+}
+.rolePanel:has(#another) i .portrait {position:static;translate:none;width:100%;height:100%}
+.rolePanel:has(#another) header span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rolePanel:has(#another) header small {
+  display:block;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:#d9eadc;font-size:.8em
+}
+.rolePanel:has(#another) header button {
+  background:transparent;border:0;color:white;font-size:.88em;margin:0;padding:.4em;
+  gap:.12em;white-space:nowrap
+}
+.rolePanel:has(#another) header button:hover {background:#ffffff20}
+.rolePanel .roleBoard.boardPrompt {
+  display:grid;justify-items:center;gap:.45em;margin:0;padding:1.15em 0 1.6em;
+  background:none;border:0;box-shadow:none;text-shadow:0 .12em .2em #10261e88
+}
+.rolePanel .boardPrompt h2 {
+  position:relative;font-size:min(3.15em,10vw);line-height:1.2;letter-spacing:.05em;
+  margin:0 0 .14em;color:#fffef0
+}
+.rolePanel:has(#another) form,.rolePanel #another:not(:empty) {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75em;align-items:center;min-height:5.1em
+}
+.rolePanel:has(#another) input {
+  width:100%;height:2.6em;background:#fffdf1;color:#154c42;font-size:1.24em;
+  letter-spacing:.04em;padding:.45em .8em;border:2px solid #fff9da;border-radius:.58em
+}
+.rolePanel:has(#another) input::placeholder {color:#747b6d;font-size:.84em;font-weight:500}
+.rolePanel:has(#another) input:focus {outline:2px solid var(--answer-gold);outline-offset:2px}
+.rolePanel:has(#another) form p {grid-column:1/-1;font-size:.84em;color:#d8ebdb;margin:0}
+.rolePanel:has(#another) form button,.rolePanel #nextAsk {
+  min-height:2.9em;padding:0 1.15em;margin:0;border:1px solid #ffefaf;border-radius:.65em;
+  background:linear-gradient(#ffefae,#ffce63);color:#563412;font-size:1.08em;box-shadow:0 .18em #ae6829
+}
+.rolePanel:has(#another) button:hover {filter:brightness(1.08)}
+.rolePanel:has(#another) button:focus-visible {outline:2px solid #fff7c2;outline-offset:4px}
 .rolePanel:has(#another) output:empty {display:none}
-.rolePanel:has(#another) input {width:min(60%,20em);letter-spacing:.1em}
-.rolePanel:has(#another) button:focus-visible {outline:3px solid #11715c;outline-offset:2px}
+.rolePanel #another output {
+  color:#fffef0;font-size:1.35em;text-align:left;overflow-wrap:anywhere;margin:0
+}
+.rolePanel #another output span {display:block;color:#ffcfaa;font-size:.68em}
+.rolePanel #another output b {font-size:.8em;color:#bafac8;margin-right:.3em}
