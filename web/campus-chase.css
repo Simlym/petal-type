@@ -1,0 +1,39 @@
+.chaseInvite,.chaseDialog{color:#624028;background:#fffbed;font-size:clamp(14px,1.5vw,24px)}
+.chaseInvite{position:absolute;z-index:12;top:3%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:1em;border:2px solid #945632;border-radius:1.4em;box-shadow:0 5px 12px #48251040}
+.chaseRequest,.chaseBar,.chaseDesk{display:flex;align-items:center;justify-content:center;gap:.8em}
+.chaseRequest{flex-wrap:wrap}
+.chaseRequest .portrait{width:3.8em;height:auto;stroke:none}
+.chaseRequest strong,.chaseDesk strong{color:#146957;font-size:1.2em}
+.chaseInvite button,.chaseDialog button{background:#ffe7ac;color:#703b22;padding:.52em 1em;border-radius:2em;font-size:inherit}
+.chaseRequest .chaseYes,.chaseDialog .chaseAgain{background:#126d5c;color:white}
+.chaseDialog.playing[open]{display:grid;grid-template-rows:auto 1fr auto;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;margin:0;padding:0;box-shadow:none;overflow:hidden}
+.chaseBar,.chaseDesk{padding:.75em 2vw;white-space:nowrap}
+.chaseBar strong{color:#146957}
+.chaseProgress{flex:1;background:#ffcf84;height:.65em;position:relative;border-radius:2em}
+.chaseProgress i{display:block;height:100%;background:#208573;border-radius:inherit}
+.chaseProgress b{position:absolute;top:50%;transform:translate(-50%,-50%);width:1.2em;height:1.2em;border:3px solid white;background:#e76425;border-radius:50%;box-shadow:0 1px 4px #72341888}
+.chaseView{position:relative;overflow:hidden;container-type:size;background:#799349}
+.chaseWorld,.chaseMini{background:linear-gradient(#34221528,#34221528),url(art/campus-panorama.png) center/300% 100%}
+.chaseWorld{position:absolute;inset:0;transform-origin:0 0;transition:transform .25s ease-out}
+.chaseWorld>svg{position:absolute;inset:0;width:100%;height:100%}
+.chaseMini{position:absolute;right:1.2%;top:2%;width:15%;height:auto;aspect-ratio:2;border:3px solid #fffbed;border-radius:1em;box-shadow:0 3px 9px #4226}
+.chasePlayer,.chasePet,.chaseSign,.chaseFlag{position:absolute;transform:translate(-50%,-90%);filter:drop-shadow(0 2px 2px #47290e66);font-size:clamp(11px,min(1.3cqw,2.7cqh),21px)}
+.chaseSign{background:#784627;color:white;padding:.15em .45em;border-radius:.5em;transform:translate(-50%,.8em);z-index:1}
+.chaseFlag{font-size:min(4cqw,8cqh)}
+.chasePlayer,.chasePet{z-index:2;width:min(5cqw,11cqh)}
+.chaseWorld :is(.figure,.petPal){display:block;width:100%;height:auto;stroke:none;stroke-width:3}
+.chaseWorld .figure{stroke-width:initial}
+.chasePlayer b,.chasePet b{display:inline-block;white-space:nowrap;border-radius:1em;background:#106859;color:white;padding:.1em .55em;border:2px solid white}
+.chasePet b{background:#aa441b}
+.chasePet.near{translate:0 -9cqh}
+.chasePet .palSeat{display:none}
+.chasePet em{position:absolute;bottom:6%;right:-15%;font-size:1.8em;font-style:normal}
+.chasePet.running .petPal{animation:palTrot .18s infinite alternate;transform-origin:bottom}
+.chaseDesk{justify-content:space-around;border-top:4px solid #dbb77a}
+.chaseDesk>div{min-width:23%}
+.chaseDesk small{display:block;margin-top:.35em;color:#865430}
+.chaseType{font:bold clamp(26px,5vh,56px) monospace;letter-spacing:.15em}
+.chaseType span{color:#13806c}
+.chaseType b{background:#ffda74;border-radius:.2em;padding-left:.12em}
+.chaseType b.miss{background:#ffd3c9;color:#b33018}
+@media(max-width:760px){.chaseBar,.chaseDesk{font-size:12px;gap:.3em}.chaseBar button{padding:.5em}.chaseDesk>div{min-width:0}}

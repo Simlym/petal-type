@@ -76,7 +76,7 @@ const Classmates=(()=>{
       liveQuestion=null
       if(q && q.key===current.key && q.game===current.game) return q.batch
     }
-    function stop(){liveQuestion=null;clearInterval(timer);root.querySelector('.palBook')?.remove()}
+    function stop(){liveQuestion=null;clearInterval(timer);root.querySelector('dialog.palBook')?.remove()}
     function attach(host,room=false,callPupil) {
       stop()
       if(!me) return

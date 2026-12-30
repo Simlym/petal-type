@@ -33,7 +33,7 @@ const CampusPet=(()=>{
     garden:['哇！发现新大陆啦！点我一起玩吧！','闻闻，小花好香呀！','我来帮你找花苞！'],
     district:['哇！这里藏着一座小镇！','猜猜谁住在这里？','一起去串门吧！']
   }
-  function mount(map,log,save,visit) {
+  function mount(map,log,save,visit,people) {
     const {name,food,foodIcon,icon,toy,greeting,art,patSound}=Outings.companionInfo(log,true)
     const found=new Set(keys.filter(k=>Array.isArray(log.petWords)&&log.petWords.includes(k)))
     map.insertAdjacentHTML('beforeend',`
@@ -48,6 +48,7 @@ const CampusPet=(()=>{
       <div class="palActions" hidden>
         <button class="throwToy">${icon} 扔${toy}</button>
         <button class="palBook">口令本</button>
+        <button class="startChase">🐾 追宠物</button>
         <button class="visitPets">照顾萌宠 ›</button>
       </div>
       <div class="palWords" hidden>
@@ -59,6 +60,11 @@ const CampusPet=(()=>{
         </section>
         <div></div>
         <small>点一格看提示，敲英文收集爪印！</small>
+        <section aria-label="校园追逐">
+          <button data-chase="CHASE">CHASE 追</button>
+          <button data-chase="HELP">HELP 帮</button>
+          <button data-chase="RACE">RACE 赛</button>
+        </section>
       </div>`)
     const get=s=>map.querySelector(s)
     const pal=get('.mapPal'), pat=get('.patPal'), speech=get('.patPal span')
@@ -518,6 +524,17 @@ const CampusPet=(()=>{
         }
       }
     }
+    const commands={CHASE:'追宠物',HELP:'帮助同学',RACE:'和宠物赛跑'}
+    const prompts={...words,...commands}
+    const pursuit=CampusChase.mount(map,people,log,{
+      ready:()=>area==='school'&&!grip&&!typed&&book.hidden&&menu.hidden,
+      suspend(){stop();close();typed='';pose('idle');say('')},
+      resume:rest
+    })
+    for(const button of book.querySelectorAll('[data-chase]')){
+      button.onclick=()=>pursuit.start(button.dataset.chase)
+    }
+    get('.startChase').onclick=()=>pursuit.start('HELP')
     function key(e) {
       if(area==='travel'||grip||e.isComposing||e.keyCode===229||document.querySelector('dialog[open]')||
         e.target.closest('input,textarea,select,[contenteditable]')) return
@@ -538,16 +555,17 @@ const CampusPet=(()=>{
       if(e.key==='Backspace') typed=typed.slice(0,-1)
       else typed+=e.key.toUpperCase()
       if(!typed) return rest()
-      const matches=keys.filter(k=>k.startsWith(typed))
+      const matches=Object.keys(prompts).filter(k=>k.startsWith(typed))
       const guided=matches.includes(promptWord)
       const match=guided?promptWord:matches[0]
       if(!match) {
         const prefix=typed.slice(0,-1)
-        const hint=promptWord&&promptWord.startsWith(prefix)?promptWord:keys.find(k=>k.startsWith(prefix))||'JUMP'
+        const hint=promptWord&&promptWord.startsWith(prefix)?promptWord:Object.keys(prompts).find(k=>k.startsWith(prefix))||'JUMP'
         typed=''
-        return respond('hello','再试试 '+hint+' · '+words[hint],5000,hint)
+        return respond('hello','再试试 '+hint+' · '+prompts[hint],5000,hint)
       }
       if(e.key!=='Backspace') audio.hit(typed.length-1)
+      if(Object.hasOwn(commands,typed)) return pursuit.start(typed)
       if(typed===match) {
         const fresh=!found.has(match)
         if(fresh) {
@@ -557,8 +575,8 @@ const CampusPet=(()=>{
         }
         return play(match,fresh)
       }
-      const text=!guided&&matches.length>1?typed+' · '+matches.map(k=>words[k]).join(' / '):
-        typed+' _'.repeat(match.length-typed.length)+' · '+words[match]
+      const text=!guided&&matches.length>1?typed+' · '+matches.map(k=>prompts[k]).join(' / '):
+        typed+' _'.repeat(match.length-typed.length)+' · '+prompts[match]
       say(text,guided?match:'')
       later(()=>{typed='';respond('hello','试试 '+match+'！',4000,match)},9000)
     }
@@ -791,7 +809,7 @@ const CampusPet=(()=>{
     resize.observe(vista)
     const starter=['BALL','FISH','FOOD'].find(k=>!found.has(k))||pick(keys)
     respond('hello',invite(starter),4300,starter)
-    return {key,follow,stop(){stop();endFlights();resize.disconnect()}}
+    return {key,follow,stop(){pursuit.destroy();stop();endFlights();resize.disconnect()}}
   }
   return {body,mount}
 })()

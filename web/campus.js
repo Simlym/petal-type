@@ -181,7 +181,7 @@ const Campus = (() => {
       }
       let fraction=garden?0:streetPosition==null?1:2,drag=null
       syncScene(fraction)
-      pet=CampusPet.mount(vista.querySelector('.campusMap'),data.life,save,()=>visit(14))
+      pet=CampusPet.mount(vista.querySelector('.campusMap'),data.life,save,()=>visit(14),people)
       const toGarden=vista.querySelector('#toGarden')
       const showGarden=()=>{
         if(!west.firstElementChild) Nursery.open({host:west,waterBed,log:data.life,students:people.filter(p=>p.role==='同学'),esc,
