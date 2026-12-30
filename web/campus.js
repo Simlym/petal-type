@@ -181,7 +181,34 @@ const Campus = (() => {
       }
       let fraction=garden?0:streetPosition==null?1:2,drag=null
       syncScene(fraction)
-      pet=CampusPet.mount(vista.querySelector('.campusMap'),data.life,save,()=>visit(14),people)
+      function settleChase({practice,pace,won,person,item,me,companion}){
+        const log=data.life,previous=log.chase
+        const date=today()
+        const wins=previous?.date===date?number(previous.wins):0
+        const reward=won&&wins<3
+        const before={chase:previous,coins:log.coins,bonds:log.bonds}
+        const links=data.friendships
+        log.chase={date,wins:wins+Number(reward),practice,
+          pace:{...previous?.pace,[practice]:pace}}
+        if(reward){
+          log.coins=number(log.coins)+5
+          log.bonds=[0,1,2].map(i=>number(log.bonds?.[i])+Number(i===companion))
+          if(person&&me){
+            data.friendships={...links}
+            Classmates.connect(data,me,person,'一起追回了'+item,[2,0,1])
+          }
+        }
+        if(!save()){
+          Object.assign(log,before)
+          data.friendships=links
+          return '本次未能保存'
+        }
+        if(!won) return '加油，下次再试！'
+        if(!reward) return '今日三次奖励已领完'
+        updateBalance()
+        return '校园币 +5 · 亲密度 +1'+(person&&me?' · 已记入同学录':'')
+      }
+      pet=CampusPet.mount(vista.querySelector('.campusMap'),data.life,save,()=>visit(14),people,settleChase)
       const toGarden=vista.querySelector('#toGarden')
       const showGarden=()=>{
         if(!west.firstElementChild) Nursery.open({host:west,waterBed,log:data.life,students:people.filter(p=>p.role==='同学'),esc,

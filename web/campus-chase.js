@@ -15,19 +15,47 @@ const CampusChase=(()=>{
   ]
   const items=['📕 作业本','🧢 帽子','✏️ 铅笔','🧤 手套','🎀 发带']
   const pick=a=>a[Math.floor(Math.random()*a.length)]
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
+  const commands='ball fish book bell food gate flower jump play love run dance hello spin sleep'
+    .split(' ').map(word=>({keys:word.toUpperCase(),text:'宠物口令'}))
+  function banks(){
+    const en=SchoolEnglish.filter(w=>w.book===School.book())
+    const zh=SchoolChinese.filter(w=>w.book===School.book())
+    const seen=new Set()
+    const review=[...School.bank('en'),...School.bank('zh'),...commands].filter(w=>{
+      const id=w.pinyin?w.text+'/'+w.keys:w.keys
+      if(seen.has(id)||!/^[A-Z]{1,18}$/.test(w.keys)||!Learning.hasMistake(w)) return false
+      seen.add(id)
+      return true
+    })
+    return {pet:commands,en,zh,review}
+  }
+  const styles=[
+    {say:'喵，跟得上吗？',speed:1.35,icon:'🐾'},
+    {say:'飞盘！等我一下！',speed:.48,icon:'🥏'},
+    {say:'先吃口胡萝卜～',speed:0,icon:'🥕'}
+  ]
   let nextInvite=0
   function mount(map,people,log,hooks) {
     const students=people.filter(p=>p.role==='同学')
     const me=students.find(p=>p.resident)||students[0]||people[0]
     const others=students.filter(p=>p!==me)
     const pet=Outings.companionInfo(log,true)
-    let panel,banner,frame,timer
+    const companion=[0,1,2].includes(log.companion)?log.companion:0
+    const style=styles[companion]
+    let panel,banner,frame,timer,autoPause
+    const hidden=()=>{if(document.hidden) autoPause?.()}
+    const blur=()=>autoPause?.()
+    window.addEventListener('blur',blur)
+    document.addEventListener('visibilitychange',hidden)
     function dismiss(){
       banner?.remove()
       banner=null
     }
     function close(){
       cancelAnimationFrame(frame)
+      autoPause=null
+      Learning.pause()
       panel?.close()
       panel?.remove()
       panel=null
@@ -70,13 +98,20 @@ const CampusChase=(()=>{
     function run(race,person,item){
       const [title,end,total,d]=pick(courses)
       const motion=!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
-      const words=['ball','fish','book','bell','food','gate','flower','jump','play','love','run','dance','hello','spin','sleep']
+      const pools=banks()
+      const labels={pet:'口令',en:School.book()+'英语',zh:School.book()+'拼音',review:'错词 '+pools.review.length}
+      let practice=Object.hasOwn(pools,log.chase?.practice)&&pools[log.chase.practice].length?log.chase.practice:'pet'
+      let entry,word,pace,attempt
       const route=`<path d="${d}" fill="none" stroke-linecap="round"`
       panel.classList.add('playing')
       panel.innerHTML=`<div class="chaseBar"><strong>${race?'萌宠赛跑':'萌宠大追捕'} · ${title}</strong>
         <div class="chaseProgress"><i></i><b></b></div><span>🏁 ${end} · ${total} 米</span>
         <button class="chasePause">暂停</button><button class="chaseExit">退出</button></div>
-        <div class="chaseView"><div class="chaseWorld">
+        <div class="chaseView">
+          <div class="chaseChoices" aria-label="选择题库">
+            ${Object.keys(labels).map(key=>`<button data-bank="${key}" ${pools[key].length?'':'disabled'}>${labels[key]}</button>`).join('')}
+          </div>
+          <div class="chaseWorld">
           <svg viewBox="0 0 1120 560" preserveAspectRatio="none">
             ${route} stroke="#754320" stroke-width="22"/>
             ${route} stroke="#ffca52" stroke-width="18"/>
@@ -87,13 +122,13 @@ const CampusChase=(()=>{
           </svg>
           <div class="chaseFlag">🏁</div>
           <div class="chasePlayer"><b>我</b>${me?Characters.draw(me,true):'🏃'}</div>
-          <div class="chasePet"><b>${pet.name}</b>${pet.art}<em>${race?'':item.split(' ')[0]}</em></div>
+          <div class="chasePet"><span class="chaseSpeech"></span><b>${pet.name}</b>${pet.art}<em>${race?'':item.split(' ')[0]}</em></div>
         </div>
         <svg class="chaseMini" viewBox="0 0 1120 560">${route} stroke="#ffe6a0" stroke-width="22"/>
           <circle fill="#ff872e" r="34"/><circle fill="#62ffda" r="28"/></svg>
         </div>
         <div class="chaseDesk"><div><strong class="chaseDistance"></strong><small class="chaseMeters"></small></div>
-          <div><div class="chaseType"></div><small class="chaseHint"></small></div>
+          <div><div class="chaseMeaning"></div><div class="chaseType"></div><small class="chaseHint"></small></div>
           <div><strong class="chaseCombo"></strong><small>${race?'抢先冲过终点':'追回 '+item}</small></div></div>`
       const get=s=>panel.querySelector(s)
       const path=get('.chaseDone'),length=path.getTotalLength()
@@ -123,7 +158,31 @@ const CampusChase=(()=>{
         place(sign,point(m))
       }
       let player=0,target=0,rival=race?0:total*.18,elapsed=0,last=0,paused=false,started=false
-      let word=pick(words),pos=0,combo=0,correct=0,errors=0
+      let pos=0,combo=0,correct=0,errors=0,velocity=0,wait=0,rested=false
+      let surprise=total*(.25+Math.random()*.15),surpriseTime=0
+      function nextWord(){
+        const pool=pools[practice]
+        entry=pick(pool.length===1?pool:pool.filter(w=>w!==entry))
+        word=entry.keys.toLowerCase()
+        attempt={}
+        pos=0
+        get('.chaseMeaning').textContent=entry.text+(entry.pinyin?' · '+entry.pinyin:'')
+        get('.chaseType').style.setProperty('--letters',Math.max(7,word.length))
+      }
+      function choose(key){
+        if(started||!pools[key].length) return
+        practice=key
+        const history=log.chase?.pace?.[key]
+        pace=Number.isFinite(history)?clamp(history,22,180):55
+        for(const button of panel.querySelectorAll('[data-bank]')){
+          button.setAttribute('aria-pressed',button.dataset.bank===key)
+        }
+        nextWord()
+        prompt()
+      }
+      get('.chaseChoices').onclick=e=>{
+        if(e.target.dataset.bank) choose(e.target.dataset.bank)
+      }
       const duration=45+total/20
       function render(){
         const a=point(player),b=point(rival)
@@ -143,7 +202,7 @@ const CampusChase=(()=>{
         get('.chaseDistance').textContent=gap===0?'并肩奔跑':(gap<0?'领先 ':'还差 ')+Math.ceil(Math.abs(gap))+' 米'
         get('.chaseMeters').textContent='我 '+Math.floor(player)+' 米 · 宠物 '+Math.floor(rival)+' 米'
         if(started&&motion){
-          const zoom=Math.min(1.55,880/(Math.abs(a.x-b.x)+1),430/(Math.abs(a.y-b.y)+1))
+          const zoom=Math.max(1,Math.min(1.85-.7*Math.min(1,Math.abs(gap)/(.42*total)),820/(Math.abs(a.x-b.x)+1),345/(Math.abs(a.y-b.y)+1)))
           const shift=n=>Math.max(1-zoom,Math.min(0,.5-n*zoom))*100
           get('.chaseWorld').style.transform=`translate(${shift((a.x+b.x)/2240)}%,${shift((a.y+b.y)/1120)}%) scale(${zoom})`
         }
@@ -154,38 +213,86 @@ const CampusChase=(()=>{
         get('.chaseCombo').textContent='连击 × '+combo
       }
       function finish(won){
+        autoPause=null
+        Learning.pause()
         panel.onkeydown=e=>e.stopPropagation()
+        // Smooth speeds separately for each bank. Very short runs are too noisy.
+        const measured=clamp(correct*60/elapsed,22,180)
+        const nextPace=elapsed<5||correct<5?pace:Math.round(.65*pace+.35*measured)
+        const reward=hooks.settle({practice,pace:nextPace,won,person:race?null:person,item,me,companion})
+        get('.chaseSpeech').textContent=''
         const message=race?(won?'你先冲线啦！':'宠物先到啦！'):won?'追回了'+item+'！':'还差 '+Math.ceil(rival-player)+' 米就追上了！'
         get('.chasePlayer').dataset.motion=won?'wave':''
         get('.chasePet').classList.remove('running')
+        get('.chaseBar').classList.remove('sprint')
         if(won&&!race){
-          get('.chasePlayer b').textContent=item.split(' ')[0]
           get('.chasePet em').remove()
+          const thanks=document.createElement('div')
+          thanks.className='chaseThanks'+(motion?' animated':'')
+          thanks.innerHTML=`${person?Characters.draw(person):'🎒'}<span>${item.split(' ')[0]}</span><b></b>`
+          thanks.querySelector('b').textContent=(person?.name||'值日生')+'：谢谢你帮我找回来！'
+          get('.chaseView').append(thanks)
         }
         get('.chasePause').hidden=true
         get('.chaseDesk').innerHTML=`<div><strong>${message}</strong><small></small></div>
-          <div>打对 ${correct} 次 · 准确率 ${Math.round(100*correct/(correct+errors))}%</div>
+          <div>打对 ${correct} 次 · 准确率 ${Math.round(100*correct/(correct+errors))}%<small>${reward}</small></div>
           <button class="chaseAgain">再来一局</button>`
-        get('.chaseDesk small').textContent=won&&!race?(person?.name||'值日生')+'说，谢谢你！':'用时 '+Math.ceil(elapsed)+' 秒'
+        get('.chaseDesk small').textContent='用时 '+Math.ceil(elapsed)+' 秒 · '+Math.round(correct*60/Math.max(1,elapsed))+' 字母/分'
         get('.chaseAgain').onclick=()=>run(race,person,item)
         get('.chaseAgain').focus()
         audio.cue(won?'discover':'landing')
       }
+      // Each correct key earns distance. Ease into that distance so releasing
+      // the keyboard gives a short coast but never moves past the earned point.
+      function advance(dt){
+        elapsed+=dt
+        const gap=rival-player
+        if(!race&&!rested&&gap>total*.31&&rival<total*.85){
+          rested=true
+          wait=4
+        }
+        if(!wait&&rival>=surprise&&rival<total*.93){
+          surpriseTime=1.6
+          surprise=rival+total*(.22+Math.random()*.16)
+        }
+        const speed=wait?0:surpriseTime?style.speed:1
+        rival=Math.min(total,rival+dt*total*(race?1:.82)/duration*pace/55*speed)
+        wait=Math.max(0,wait-dt)
+        surpriseTime=Math.max(0,surpriseTime-dt)
+        const desired=Math.min(total/6,(target-player)*2.8)
+        velocity+=(desired-velocity)*(1-Math.exp(-dt*8))
+        player=Math.min(target,player+velocity*dt)
+        if(target-player<.01){player=target;velocity=0}
+      }
       function tick(now){
         if(paused) return
-        const dt=Math.max(0,(now-last)/1000)
+        let remaining=Math.max(0,(now-last)/1000)
         last=now
-        elapsed+=dt
-        rival=Math.min(total,rival+dt*total*(race?1:.82)/duration)
-        player=Math.min(target,player+dt*total/6)
-        get('.chasePlayer').dataset.motion=motion&&player<target?'run':''
+        // Split long frames to settle the first crossing, even on slow devices.
+        while(remaining>0){
+          const step=Math.min(.04,remaining)
+          advance(step)
+          remaining-=step
+          if(player>=(race?total:rival)||rival>=total) break
+        }
+        const stopped=wait>0||(surpriseTime>0&&!style.speed)
+        get('.chasePet').classList.toggle('running',motion&&!stopped)
+        const sprint=total-Math.max(rival,player)<=Math.min(50,total*.15)
+        get('.chaseBar').classList.toggle('sprint',sprint)
+        const speech=wait?'我等等你！':surpriseTime?style.icon+' '+style.say:sprint?'最后冲刺！':''
+        if(get('.chaseSpeech').textContent!==speech) get('.chaseSpeech').textContent=speech
+        const runner=get('.chasePlayer')
+        const pose=motion&&velocity>total*.001?'run':''
+        if(runner.dataset.motion!==pose) runner.dataset.motion=pose
         render()
         if(race?player>=total:player>=rival) return finish(true)
         if(rival>=total) return finish(false)
         frame=requestAnimationFrame(tick)
       }
+      autoPause=()=>{if(started&&!paused) pause()}
       function pause(){
         paused=!paused
+        Learning.pause()
         cancelAnimationFrame(frame)
         get('.chasePause').textContent=paused?'继续':'暂停'
         get('.chasePet').classList.toggle('running',motion&&started&&!paused)
@@ -205,11 +312,17 @@ const CampusChase=(()=>{
         e.preventDefault()
         if(!started){
           started=true
+          Learning.pause()
+          get('.chasePause').focus()
+          get('.chaseChoices').hidden=true
           last=performance.now()
           get('.chasePet').classList.toggle('running',motion)
           frame=requestAnimationFrame(tick)
         }
+        Learning.press({module:'campus',course:'chase/'+practice,campus:true,
+          actual:e.key.toUpperCase(),target:entry.keys[pos],item:entry,pos,attempt})
         if(e.key.toLowerCase()!==word[pos]){
+          velocity*=.55
           errors++
           combo=0
           return prompt(true)
@@ -220,15 +333,16 @@ const CampusChase=(()=>{
         const complete=++pos===word.length
         target=Math.min(total,target+total/duration*(1+Math.min(combo,10)*.035+(complete ? .7 : 0)))
         if(complete){
-          pos=0
-          word=pick(words.filter(w=>w!==word))
+          nextWord()
         }
         prompt()
       }
-      prompt()
+      choose(practice)
       render()
     }
     return {start,destroy(){
+      window.removeEventListener('blur',blur)
+      document.removeEventListener('visibilitychange',hidden)
       clearInterval(interval)
       clearTimeout(timer)
       dismiss()

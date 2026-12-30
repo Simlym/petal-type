@@ -33,7 +33,7 @@ const CampusPet=(()=>{
     garden:['哇！发现新大陆啦！点我一起玩吧！','闻闻，小花好香呀！','我来帮你找花苞！'],
     district:['哇！这里藏着一座小镇！','猜猜谁住在这里？','一起去串门吧！']
   }
-  function mount(map,log,save,visit,people) {
+  function mount(map,log,save,visit,people,settleChase) {
     const {name,food,foodIcon,icon,toy,greeting,art,patSound}=Outings.companionInfo(log,true)
     const found=new Set(keys.filter(k=>Array.isArray(log.petWords)&&log.petWords.includes(k)))
     map.insertAdjacentHTML('beforeend',`
@@ -529,6 +529,7 @@ const CampusPet=(()=>{
     const pursuit=CampusChase.mount(map,people,log,{
       ready:()=>area==='school'&&!grip&&!typed&&book.hidden&&menu.hidden,
       suspend(){stop();close();typed='';pose('idle');say('')},
+      settle:settleChase,
       resume:rest
     })
     for(const button of book.querySelectorAll('[data-chase]')){

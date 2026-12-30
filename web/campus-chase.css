@@ -37,3 +37,19 @@
 .chaseType b{background:#ffda74;border-radius:.2em;padding-left:.12em}
 .chaseType b.miss{background:#ffd3c9;color:#b33018}
 @media(max-width:760px){.chaseBar,.chaseDesk{font-size:12px;gap:.3em}.chaseBar button{padding:.5em}.chaseDesk>div{min-width:0}}
+.chaseChoices,.chaseThanks{position:absolute;z-index:4;top:3%;left:50%;transform:translateX(-50%);background:#fffbed;border:2px solid #96613b;box-shadow:0 4px 0 #74462444;border-radius:2em;white-space:nowrap;padding:.28em;display:flex;align-items:center;gap:.35em}
+.chaseChoices[hidden]{display:none}
+.chaseChoices button{padding:.45em .85em;background:transparent}
+.chaseChoices button[aria-pressed=true]{background:#126d5c;color:white}
+.chaseChoices button:disabled{opacity:.5}
+.chaseChoices button:not(:disabled):hover{box-shadow:inset 0 0 0 2px #188372}
+.chaseMeaning{color:#924510;font-weight:bold;font-size:1.05em;margin-bottom:.15em;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+.chaseType{font-size:min(clamp(26px,5vh,56px),calc(50vw / var(--letters)))}
+.chaseSpeech:not(:empty){position:absolute;left:50%;bottom:104%;transform:translateX(-50%);background:#fff6cf;color:#763811;white-space:nowrap;border:2px solid #a0552e;border-radius:1em;padding:.3em .6em;font-weight:bold}
+.chaseThanks{padding:.45em 1.5em .45em .6em;color:#116552}
+.chaseThanks .portrait{width:3em;height:auto;stroke:none}
+.chaseThanks span{font-size:1.6em}
+.chaseThanks.animated span{animation:chaseReturn .75s ease-out}
+@keyframes chaseReturn{from{transform:translate(4em,15cqh) scale(1.6) rotate(30deg)}to{transform:none}}
+@media(max-width:760px){.chaseChoices{font-size:12px;left:2%;transform:none}.chaseChoices button{padding:.45em .5em}.chaseDesk small{white-space:normal}.chaseDesk>div{max-width:39vw}}
+.chaseBar.sprint{background:#fff0ba;box-shadow:inset 0 -4px #ec9432}
