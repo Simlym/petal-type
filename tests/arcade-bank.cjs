@@ -9,7 +9,7 @@ async function check(browser) {
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   page.setDefaultTimeout(10000)
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
+  await page.goto(process.env.ARCADE_TEST_URL || pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
   await openActivity(page,'arcade')
   const click=s=>page.click(s)
   const pick=async (art,source)=>{
@@ -101,6 +101,41 @@ async function check(browser) {
       assert.match(k,/^[0-9;,./]$/)
       await page.keyboard.type(k)
       assert.match(await page.textContent('#goal'),new RegExp('^'+(i+1)+' /'))
+    }
+    await click('#lobby')
+  }
+  // A long, ordered list exercises wrapping and the timed mole retry path.
+  await pick('mole','custom')
+  await click('[data-bank-level="2"]')
+  await click('#bankEdit')
+  const long='abcdefghijklmnopqrstuvwxyzabcdef'
+  await page.fill('#unitText',long+',很长的测试单词用来确认换行不挡住游戏区域\ncat,猫')
+  await page.check('#ordered')
+  await click('#unitSave')
+  await click('#bankStart')
+  for(const art of ['mole','fruit','road']) {
+    if(art!=='mole') {
+      await pick(art,'custom')
+      await click('#bankStart')
+    }
+    assert.equal(await page.textContent('#spelling'),long.toUpperCase())
+    const fits=await page.evaluate(()=>{
+      const card=document.querySelector('.bankPrompt,.postcard').getBoundingClientRect()
+      const play=document.querySelector('.play-space').getBoundingClientRect()
+      const board=document.querySelector('.moleGarden,.fruitFrame,.courier').getBoundingClientRect()
+      return card.left>=0 && card.right<=innerWidth && card.top>=play.top &&
+        card.bottom<=board.top && board.bottom<=play.bottom+1
+    })
+    assert.ok(fits,art+' prompt should fit above the board')
+    if(art==='mole') {
+      await page.keyboard.type('a')
+      await page.waitForTimeout(2600)
+      assert.equal(await page.textContent('.burrow.up b'),'B')
+      assert.equal(await page.locator('#spelling .sent').count(),1)
+    }
+    if(art==='road') {
+      await page.keyboard.type(long)
+      assert.equal(await page.textContent('#spelling'),'CAT')
     }
     await click('#lobby')
   }

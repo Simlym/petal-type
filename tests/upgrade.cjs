@@ -13,6 +13,7 @@ async function check(browser) {
   const click=s=>page.click(s)
   const button=text=>page.getByRole('button',{name:text,exact:true}).click()
   const backup=async()=>{await click('#settings');await click('#backup')}
+  await click('nav [data-page=learn]')
   await click('#pick')
   await page.selectOption('#chapter','8')
   await click('[data-i="80"]')
@@ -73,8 +74,17 @@ async function check(browser) {
   assert.deepEqual(await page.evaluate(()=>state.wordRounds),rounds)
   await click('nav [data-page=classroom]')
   await click('.landmark.school')
+  await click('.roleEntry')
+  await click('[data-identity="1"]')
+  await click('.classWelcome [popovertarget]')
   await click('[data-mode="17"]')
   assert.match(await page.textContent('.gradeRow.checking'),/狗|猫/)
+  await click('#backClass')
+  await click('#campusHome')
+  await page.evaluate(()=>{
+    state.arcadeBank={art:'fruit',source:'custom',list:state.customLists[1].id}
+    save()
+  })
   await backup()
   const getFile=async name=>{
     const download=page.waitForEvent('download')
@@ -106,6 +116,7 @@ async function check(browser) {
   await Promise.all([page.waitForNavigation(),button('归档并替换')])
   assert.equal(await page.evaluate(()=>state.customLists.length),2)
   assert.equal(await page.evaluate(()=>state.learn),80)
+  assert.deepEqual(await page.evaluate(()=>GameBank.resolve(GameBank.choice()).items.map(w=>w.keys)),['DOG','CAT'])
   await backup()
   const family=await getFile('导出全部（含归档）')
   assert.equal(family.profiles.length,2)

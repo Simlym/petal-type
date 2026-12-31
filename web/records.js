@@ -106,6 +106,7 @@ window.PracticeStats = (() => {
 
 window.GameRecords = (() => {
   const labels={letters:'字母',en:'英语',zh:'拼音'}
+  const practiceLabel=subject=>'自选 · '+(subject==='letters'?'按键':labels[subject])
   const {levels} = ArcadeCatalog
   const timed=art=>ArcadeCatalog.get(art)?.timed
   const type=(art,d)=>timed(art)?School.mode():ArcadeCatalog.get(art)?.subject?.(d) || 'letters'
@@ -206,7 +207,7 @@ window.GameRecords = (() => {
           const practice=get(art,d,subject,true)
           if(!practice) continue
           const r=practice[field]
-          line([name,'自选 · '+labels[subject],r?.score??'—',r?.speed??'—',r?PracticeStats.percent(r):'—'])
+          line([name,practiceLabel(subject),r?.score??'—',r?.speed??'—',r?PracticeStats.percent(r):'—'])
         }
         const old=state.records[art+d]
         if (old && field==='best') line([name,'历史',timed(art)?'—':old,timed(art)?old:'—','—'],true)
@@ -221,5 +222,5 @@ window.GameRecords = (() => {
     }
     draw()
   }
-  return {labels,load,best,type,medals,finish,show}
+  return {labels,practiceLabel,load,best,type,medals,finish,show}
 })()

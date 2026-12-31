@@ -57,7 +57,13 @@
 
 在游戏中心上方选择难度，再点一台游戏机开始。把鼠标移到机台上，或按 Tab 键选中它，就能看到玩法和成绩。按左右方向键切换机台，按 Enter 键进入游戏。超过五台时，可拖动机台区或点两侧箭头浏览。游戏名称旁的奖章表示这一档难度已经通关。点右上角「查看纪录」可查看详细成绩。
 
-向右翻到最后两台机台可以玩以下游戏。按 Esc 暂停或继续。
+点「练习内容」可以给小猫快递员、水果消消乐和键盘打地鼠选题。选好游戏、题库和难度，确认预览后点「开始游戏」。三台机共用上次选择，每个孩子单独保存。想恢复原玩法就选「经典玩法」。这里的选书不会改变词语练习、赛车或花园保卫战的选书。
+
+- 初学时可选定位 F J、中排、全部字母或数字标点。英语教材和中文拼音可以选册次、分组。「易混拼音」练 in / ing、en / eng、an / ang。「同学姓名」使用当前花名册中同学的拼音，ü 按 V。
+- 「我的词库」可以导入词表或短文，支持按原顺序练习。「错词复习」只从教材和我的词库中选仍需巩固的词。「智能推荐」优先出错词和到期复习词，再选易错或到期的按键。没有记录时按难度从定位键、中排或全部字母开始。
+- 选词语时，小猫每拼完一个词送一封信。水果要拼完整个词才摘下一组。地鼠按拼写顺序冒头，超时后仍练当前字母。自选成绩分为按键、英语和拼音三类，与经典成绩分开保存。每台机每档难度仍只计一枚奖章。
+
+向右翻到最后两台机台可以玩以下经典游戏。按 Esc 暂停或继续。
 
 | 水果消消乐 | 键盘打地鼠 |
 | --- | --- |
@@ -433,6 +439,7 @@
 | `web/app.js`、`web/lessons.js` | 主界面、课程设置与基础练习。 |
 | `web/vocab.js`、`web/school.js` | 词语练习与选词筛选。 |
 | `web/audio.js`、`web/studio.js` | 配乐、琴声与乐曲创作。 |
+| `web/game-bank.js`、`web/bank-picker.js` | 游戏题库、选题预览与按档案保存的练习设置。 |
 | `web/arcade-lobby.js`、`web/arcade.js`、`web/picnic.js`、`web/rush.js` | [大厅与机台扩展](docs/arcade.md)、经典游戏与限时挑战。 |
 | `web/story.js`、`web/story-battle.js`、`web/story-art.js`、`web/story-scenes.js` | 绘本冒险界面、战斗逻辑、矢量角色与地图。 |
 | `web/classroom.js`、`web/campus.js`、`web/life.js` | 班级、校园地图与校园生活。 |
@@ -481,6 +488,9 @@ node tests/smoke.cjs
 node tests/play.cjs
 node tests/game-center.cjs
 node tests/arcade-extension.cjs
+node tests/game-bank.cjs
+node tests/arcade-bank.cjs
+node tests/arcade-bank-save.cjs
 node tests/picnic.cjs
 node tests/pet.cjs
 

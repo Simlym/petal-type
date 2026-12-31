@@ -73,7 +73,7 @@ window.Arcade = (() => {
   function finish() {
     const {game,d,goal,score,subject,verb,unit} = round
     const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
-    const roundLabel=round.bank?'自选 · '+GameRecords.labels[subject]:GameRecords.labels[subject]
+    const roundLabel=round.bank?GameRecords.practiceLabel(subject):GameRecords.labels[subject]
     const old=round.bank?0:state.records[game.art+d] || 0
     const message=earned?'获得新奖章':improved && score>old?'新纪录！':'最好 '+Math.max(old,best.score)+' 分'
     leave()
