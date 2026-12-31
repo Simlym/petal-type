@@ -82,7 +82,7 @@ async function check(browser) {
   await click('#backClass')
   await click('#campusHome')
   await page.evaluate(()=>{
-    state.arcadeBank={art:'fruit',source:'custom',list:state.customLists[1].id}
+    state.arcadeBank={art:'fruit',source:'custom',list:state.customLists[1].id,adaptive:false}
     save()
   })
   await backup()
@@ -116,6 +116,7 @@ async function check(browser) {
   await Promise.all([page.waitForNavigation(),button('归档并替换')])
   assert.equal(await page.evaluate(()=>state.customLists.length),2)
   assert.equal(await page.evaluate(()=>state.learn),80)
+  assert.equal(await page.evaluate(()=>GameBank.choice().adaptive),false)
   assert.deepEqual(await page.evaluate(()=>GameBank.resolve(GameBank.choice()).items.map(w=>w.keys)),['DOG','CAT'])
   await backup()
   const family=await getFile('导出全部（含归档）')

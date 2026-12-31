@@ -61,6 +61,8 @@
 
 - 初学时可选定位 F J、中排、全部字母或数字标点。英语教材和中文拼音可以选册次、分组。「易混拼音」练 in / ing、en / eng、an / ang。「同学姓名」使用当前花名册中同学的拼音，ü 按 V。
 - 「我的词库」可以导入词表或短文，支持按原顺序练习。「错词复习」只从教材和我的词库中选仍需巩固的词。「智能推荐」优先出错词和到期复习词，再选易错或到期的按键。没有记录时按难度从定位键、中排或全部字母开始。
+- 自选练习默认开启「自动调节」。连续按错时会出现指法提示，拼词会优先安排较短的词，按键消消乐会减少可选组数，进阶和高手档的地鼠会多等一会儿。熟练后会逐渐增加挑战。轻松档地鼠始终不限时，按顺序练习的词库始终保持原顺序。
+- 想按原来的节奏玩，可以在「练习内容」中取消勾选「自动调节」，再点「开始游戏」。开关随孩子的档案保存。自动调节不会改变选定的难度档、通关目标或奖章归属。
 - 选词语时，小猫每拼完一个词送一封信。水果要拼完整个词才摘下一组。地鼠按拼写顺序冒头，超时后仍练当前字母。自选成绩分为按键、英语和拼音三类，与经典成绩分开保存。每台机每档难度仍只计一枚奖章。
 
 向右翻到最后两台机台可以玩以下经典游戏。按 Esc 暂停或继续。
@@ -439,6 +441,7 @@
 | `web/app.js`、`web/lessons.js` | 主界面、课程设置与基础练习。 |
 | `web/vocab.js`、`web/school.js` | 词语练习与选词筛选。 |
 | `web/audio.js`、`web/studio.js` | 配乐、琴声与乐曲创作。 |
+| `web/arcade-pace.js` | 根据独立作答速度、正确率和连续失误调整游戏节奏。 |
 | `web/game-bank.js`、`web/bank-picker.js` | 游戏题库、选题预览与按档案保存的练习设置。 |
 | `web/arcade-lobby.js`、`web/arcade.js`、`web/picnic.js`、`web/rush.js` | [大厅与机台扩展](docs/arcade.md)、经典游戏与限时挑战。 |
 | `web/story.js`、`web/story-battle.js`、`web/story-art.js`、`web/story-scenes.js` | 绘本冒险界面、战斗逻辑、矢量角色与地图。 |
@@ -489,6 +492,8 @@ node tests/play.cjs
 node tests/game-center.cjs
 node tests/arcade-extension.cjs
 node tests/game-bank.cjs
+node tests/arcade-pace.cjs
+node tests/arcade-adaptive.cjs
 node tests/arcade-bank.cjs
 node tests/arcade-bank-save.cjs
 node tests/picnic.cjs

@@ -41,11 +41,32 @@ ArcadeCatalog.register({
 
 `state.arcadeBank` 只保存选项，具体题目在每次开局时从本档案读取。经典成绩键如 `road0.en`，自选成绩键如 `road0.en.bank`，两者按 `road0` 合并奖章。限时挑战继续使用原有的 School 选书。
 
+## 自适应难度
+
+只有自选练习且 `state.arcadeBank.adaptive !== false` 时，框架才创建 `round.pace`。旧档案默认开启，经典玩法沿用原逻辑。玩家选的 `round.d` 与难度对应的奖章、目标都保持不变。每局从 0 开始，点「再玩一次」时沿用上局结束时的调节方向，最多带入一级。返回大厅或换档后重新开始。档案只新增开关，调节模块不保存逐键数据。
+
+框架在 `record` 中每四次首次作答评估一次。四次全对且至少三次够快时加一级。两次或以上出错、至少三次正确但偏慢都会减一级。连续两次出错或地鼠超时会立即减一级并重启统计。改正错键不会当成一次新的快速作答。负级时四次全对且均未触及慢速阈值也会回升一级。
+
+| 难度 | 快速作答上限 | 慢速作答下限 |
+| --- | --- | --- |
+| 轻松 | 1400 毫秒 | 3200 毫秒 |
+| 进阶 | 1000 毫秒 | 2400 毫秒 |
+| 高手 | 700 毫秒 | 1600 毫秒 |
+
+机台可以选用以下接口。
+
+- `play.hintKey(round)` 返回当前可按的键。调节等级低于 0 时，框架复用打字课程的指法提示。
+- 在新题开始前调用 `GameBank.adjustNext(bank,queue,index,level)`，从本轮队列中挑选难度合适的下一题。只交换尚未展示的题目，跳过指定顺序的词库。单键优先级由定位键、中排和其他键区分，词语按键数区分。
+- `round.pace.choices()` 给出按键消消乐的可选组数上限。`round.pace.duration(base)` 将计时目标的基础毫秒数按调节等级 −2 到 +2 分别乘以 1.55、1.25、1、0.9、0.8。基础值为 0 时始终不限时。
+- 超时调用 `round.pace.timeout()`，并将 `round.lastTimeout` 设为 `performance.now()-round.origin`，以免下一题重复计算等待时间。超时不会虚构按键。暂停和棋盘下落沿用框架的有效计时。
+
 ## 替换窗景
 
 `web/art/arcade/room.webp` 是空房间，`view.webp` 是独立的社区插画。可以在 `.arcadeRoom` 上设置 CSS 变量 `--community-view` 为另一幅本地图片的 url，或用 `--community-light` 设置滤镜，例如 `brightness(.75) sepia(.2)`。这两个变量只影响窗外，不会改变机台亮度。
 
 ## 验证
+
+用 `node tests/arcade-pace.cjs` 检查调节规则与出题边界，用 `node tests/arcade-adaptive.cjs` 在模拟时钟下检查真实游戏的暂停、连锁下落、超时和重玩。
 
 运行 `node tests/game-bank.cjs` 检查抽题和教材。用 `node tests/arcade-bank.cjs` 与 `node tests/arcade-bank-save.cjs` 检查三款游戏、错题、存档兼容和档案隔离。
 

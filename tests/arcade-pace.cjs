@@ -41,6 +41,15 @@ for(const d of [0,1,2]) {
   assert.equal(create(d,2).level,1)
   assert.equal(create(d).level,0)
 }
+// An isolated slow response or typo does not lower the pace.
+const novice=create(0)
+hits(novice,2)
+hits(novice,1,6000)
+novice.press(false,1000)
+assert.equal(novice.level,0)
+const experienced=create(2)
+hits(experienced,4,1700)
+assert.equal(experienced.level,-1)
 const boundary=create(1)
 hits(boundary,3)
 boundary.press(false,400)
@@ -70,4 +79,14 @@ adjustNext(pool,q,0,1)
 assert.equal(q[0].keys,'Q')
 adjustNext(pool,q,0,-1)
 assert.equal(q[0].keys,'J')
+// A swap at the beginning or end of a pass must not duplicate
+// the adjacent card, even when the two passes have different orders.
+const pass=[{keys:'A'},{keys:'BALL'},{keys:'CAT'}]
+const rounds=[...pass,pass[1],pass[2],pass[0]]
+const pool2={items:pass,subject:'en'}
+adjustNext(pool2,rounds,3,-1)
+assert.notEqual(rounds[2],rounds[3])
+const ordered=rounds.slice()
+adjustNext({...pool2,ordered:true},ordered,3,-1)
+assert.deepEqual(ordered,rounds)
 console.log('Passed pace bounds, speed, accuracy, retries, recovery, timeouts and deck constraints.')

@@ -64,7 +64,7 @@ async function check(browser) {
   assert.ok(await page.isDisabled('#bankStart'))
   await click('#dismiss')
   await page.evaluate(()=>{
-    state.arcadeBank={source:'home',art:'mole'}
+    state.arcadeBank={source:'home',art:'mole',adaptive:false}
     save()
   })
   await click('#profileButton')
@@ -73,10 +73,10 @@ async function check(browser) {
   await choose('新朋友')
   await page.getByRole('textbox',{name:'昵称'}).fill('小红')
   await enter('创建并进入')
-  assert.deepEqual(await page.evaluate(()=>[GameBank.choice().source,GameRecords.medals().size]),['classic',0])
+  assert.deepEqual(await page.evaluate(()=>[GameBank.choice().source,GameBank.choice().adaptive,GameRecords.medals().size]),['classic',true,0])
   await click('#profileButton')
   await enter('我的花园')
-  assert.deepEqual(await page.evaluate(()=>[GameBank.choice().source,GameRecords.medals().size]),['home',1])
+  assert.deepEqual(await page.evaluate(()=>[GameBank.choice().source,GameBank.choice().adaptive,GameRecords.medals().size]),['home',false,1])
   assert.deepEqual(errors,[])
 }
 chromium.launch({executablePath:process.env.CHROMIUM_PATH}).then(async browser=>{
