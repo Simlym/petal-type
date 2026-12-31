@@ -184,5 +184,38 @@ const ClassKeys=(()=>{
     const scene=root.querySelector('.classPractice,.lesson[data-game]')
     return scene && activate(scene,e)
   }
-  return {lobby,card,roles,practice,key,mark,planner}
+  function browse(root,e,typing) {
+    if(!/^(Arrow(Left|Right|Up|Down)|PageUp|PageDown|Escape|0)$/.test(e.key) ||
+       e.repeat || !navigationKey(e) || root.querySelector('.dedup')) return false
+    if(e.key==='0') {
+      const bar=root.querySelector('.campusBar')
+      return bar && activate(bar,e)
+    }
+    if(e.key==='Escape') {
+      if(typing && root.querySelector('.spelling')) return false
+      if(!root.querySelector('.mall,.activityGrid,.campusBar > .sceneTabs,.showRoom')) return false
+      e.preventDefault()
+      root.querySelector('#toCloset,#campusHome').click()
+      return true
+    }
+    const horizontal=e.key==='ArrowLeft' || e.key==='ArrowRight'
+    const page=e.key.startsWith('Page')
+    const prev=e.key==='ArrowLeft' || e.key==='PageUp'
+    if(page || (horizontal && root.querySelector('.showRoom'))) {
+      const selector=page
+        ? (prev?'#prevShelf,#prevCast,[data-shelf="-1"]':'#nextShelf,#nextCast,[data-shelf="1"]')
+        : (prev?'#prevModel':'#nextModel')
+      const button=root.querySelector(selector)
+      if(!button?.getClientRects().length) return false
+      e.preventDefault()
+      button.click()
+      return true
+    }
+    if(horizontal && !root.querySelector('#wearer')) {
+      if(cycleButtons(e,root.querySelectorAll('.sceneTabs button[data-scene],.mallNav [data-section]'),true)) return true
+    }
+    if(!horizontal && cycleButtons(e,root.querySelectorAll('[data-wear-category]'),true)) return true
+    return cycleButtons(e,root.querySelectorAll('.directory [data-trip],.storyHub .lifeCards button'))
+  }
+  return {lobby,card,roles,practice,key,browse,mark,planner}
 })()

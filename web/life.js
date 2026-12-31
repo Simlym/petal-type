@@ -255,7 +255,7 @@ const SchoolLife = (() => {
         hint='给同学送家具或鲜花'
       }
       root.innerHTML=header('校园商城')+`<div class="lifeHub mall" data-catalog="${section}">
-        <div class="mallNav">
+        <div class="mallNav" title="← → 切换展馆，PageUp / PageDown 翻页">
           ${sections.map(([id,title,hint])=>`<button data-section="${id}" aria-pressed="${section===id}">${title}<small>${hint}</small></button>`).join('')}
           <button id="seasonPick" ${pick.price>log.coins?'disabled':''}>${pick.image}<b>当季推荐 · ${pick.title}<small>${offer(pick)}</small></b></button>
         </div>

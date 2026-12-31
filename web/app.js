@@ -751,11 +751,43 @@ document.addEventListener('pointerdown', () => audio.unlock(), true)
 document.addEventListener('click', event => {
   if (event.target.closest('button') && !document.querySelector('dialog[open]')) document.activeElement.blur()
 })
+// Keep native controls and IME candidate selection in charge of their own keys.
+function navigationKey(e) {
+  return !e.defaultPrevented && !e.isComposing && e.keyCode!==229 &&
+    !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey &&
+    !e.target.closest('input,textarea,select,[contenteditable]') &&
+    !document.querySelector('dialog[open],:popover-open')
+}
+function cycleButtons(e,buttons,activate=false) {
+  const items=[...buttons].filter(b=>!b.disabled && b.getClientRects().length)
+  if(!items.length) return false
+  const index=items.findIndex(b=>activate ? b.getAttribute('aria-pressed')==='true' : b===document.activeElement)
+  const step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1
+  const next=items[index<0 ? (step<0?items.length-1:0) : (index+step+items.length)%items.length]
+  e.preventDefault()
+  if(activate) {
+    if(next!==items[index]) next.click()
+  } else next.focus({preventScroll:!!next.closest('.campusVista')})
+  return true
+}
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.altKey || event.metaKey) return
-  if (event.repeat && !(page==='classroom' && ['ArrowLeft','ArrowRight'].includes(event.key) && $('#wearer'))) return
+  const arrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)
+  if (event.repeat && !(page==='classroom' && ['ArrowLeft','ArrowRight'].includes(event.key) && $('#wearer'))) {
+    if(arrow && page==='classroom' && $('.campusVista') && navigationKey(event)) event.preventDefault()
+    return
+  }
   audio.unlock()
   if (dialog.open) return Daily.key(event)
+  if(arrow && navigationKey(event)) {
+    if(page==='musicRoom' || page==='library') {
+      return cycleButtons(event,document.querySelectorAll(page==='musicRoom'?'#musicRoom button':'.albums [data-song]'))
+    }
+    if(page==='arcade' && $('.arcadeRoom')) {
+      const levels=event.key==='ArrowUp' || event.key==='ArrowDown'
+      return cycleButtons(event,document.querySelectorAll(levels?'.arcadeRoom [data-level]':'.cabinets button'),levels)
+    }
+  }
   if (page === 'musicRoom' || page === 'library') {
     if (event.key === 'Escape') showPage(page === 'musicRoom' ? 'classroom' : 'musicRoom')
     return

@@ -113,7 +113,21 @@ async function check(browser) {
   assert.ok(layouts.every(layout=>layout.orientation==='none'))
   for(const key of ['road','houses','trees']) assert.equal(new Set(layouts.slice(0,5).map(l=>l[key])).size,5)
   const layers=await streetLayers()
-  assert.match(await page.locator('.townBlock:nth-child(2) .townLandscape').evaluate(el=>getComputedStyle(el).backgroundImage),/campus-panorama/)
+  const scenes=await page.locator('.townLandscape').evaluateAll(els=>Promise.all(els.slice(0,5).map(async el=>{
+    const bg=getComputedStyle(el,'::before')
+    const props=[...el.querySelectorAll('i[style*=".webp"]')]
+    const img=new Image()
+    img.src=props[0].style.backgroundImage.slice(5,-2)
+    await img.decode()
+    return [bg.backgroundImage,bg.transform,img.src.split('/').pop(),new Set(props.map(p=>p.style.backgroundPosition)).size]
+  })))
+  assert.equal(scenes[0][0],'none') // The first street reveals the original districtLawn.
+  assert.deepEqual(scenes.map(scene=>scene[2]),['sakura','star','sun','bell','laurel'].map(name=>'town-'+name+'.webp'))
+  assert.ok(scenes.every(scene=>scene[3]===4))
+  scenes.slice(1).forEach(([image,transform],i)=>{
+    assert.match(image,/campus-panorama/)
+    assert.equal(transform==='none',i%2===1)
+  })
   await page.mouse.wheel(0,200)
   await page.waitForFunction(()=>document.querySelector('.campusVista').scrollLeft-2*innerWidth===200)
   assert.deepEqual(await streetLayers(),layers.map(x=>x-200))

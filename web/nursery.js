@@ -321,7 +321,7 @@ const Nursery=(()=>{
               <button id="water"><b>浇水练习</b></button>
               <button data-nursery="2"><b>鲜花图鉴</b></button>
               <button data-nursery="4"><b>键盘花田</b></button>
-              <button class="mapSign east" id="leaveGarden"><b>回校园</b></button>
+              <button class="mapSign east" id="leaveGarden" aria-keyshortcuts="ArrowRight"><b>回校园</b></button>
             </div>`
         const status=`<div role="status">${message||[
             host?(visible.length?'轻点浇水或收获，拖动换位置。':free?'点草地种下第一朵雏菊，首包免费。':'点草地选位置，或把种子拖到草地上。'):'练习按对 10 次得 1 滴水，离开后植物不会枯萎。',

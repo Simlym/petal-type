@@ -281,22 +281,27 @@
 .mapSign.west b{padding-inline:1.25em .55em}
 .mapSign b:before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(#ffe6a3,#f6b762 48%,#eaa256 50%,#ffd385)}
 .mapSign:is(:hover,:focus-visible) b:before{background:#ffe698}
+.mapSign:after{content:"→";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  font:bold .84em/1.1 system-ui;padding:0 .28em;border:1px solid #80401d;
+  border-radius:.32em;background:#fff4ce;box-shadow:0 2px #80401d}
+.mapSign.west:after{content:"←"}
+.campusVista:has(:is(.landmark,.gardenPlaces button:not(.mapSign),[data-door]):focus) .mapSign:after{content:"Esc →"}
+.campusVista:has(:is(.landmark,.gardenPlaces button:not(.mapSign),[data-door]):focus) .mapSign.west:after{content:"Esc ←"}
 
 /* The same continuous street is accessible from the campus and from a cottage. */
 .villageMap{container-type:size;position:relative;display:flex;flex:1;min-height:0;overflow:auto;overflow-y:hidden;
   overscroll-behavior:contain;scrollbar-width:none;isolation:isolate}
 .villageMap::-webkit-scrollbar{display:none}
 .village .villageMap{border-radius:1em}
-/* Blend just the panorama edge. Buildings, trees and paths keep their own orientation. */
-.village .townLandscape,.townStreet .townBlock:not(:first-child) .townLandscape{
-  background:url(art/campus-panorama.png) right center / 385% 100% no-repeat
-}
-.townBlock:nth-child(3n) .townLandscape{background-size:425% 100%}
-.townBlock:nth-child(3n+1):not(:first-child) .townLandscape{background-size:365% 100%}
+/* Continue the campus at its native scale. Reflect only the open meadow
+   beyond the first block, keeping the orchard on the campus side. */
+.village .townBlock:first-child .townLandscape:before,
 .townBlock + .townBlock .townLandscape:before{
-  content:"";position:absolute;inset:0;background:inherit;transform:scaleX(-1);
-  mask-image:linear-gradient(to left,#000,transparent 9%)
+  content:"";position:absolute;inset:0;
+  background:url(art/campus-panorama.png) right center / 360% 100% no-repeat
 }
+.village .townBlock:first-child .townLandscape:before{background-size:300% 100%}
+.townBlock:nth-child(even) .townLandscape:before{transform:scaleX(-1)}
 .townBlock{position:relative;flex:0 0 100%;height:100%;isolation:isolate}
 .townLandscape{position:absolute;inset:0;pointer-events:none}
 .townLandscape svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;overflow:hidden}
@@ -356,8 +361,6 @@
   border-radius:50%;font-size:1.28em;width:1.55em;line-height:1.55;color:#a63257;box-shadow:0 2px 5px #75382955;pointer-events:none}
 .townPlot.awaitingVisit:is(:hover,:focus-visible):after{display:none}
 .townPlot[data-locked]:not(:hover,:focus-visible) em{display:none}
-.townBlock:first-child .townLandscape:after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 0%,#ffefaa44,transparent 50%)}
 @media(max-width:1080px){
   .mapBar .districtInfo{gap:.35em}
   .mapBar[data-scene=district] > strong{max-width:16%}

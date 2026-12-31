@@ -273,41 +273,46 @@ const Community = (() => {
   // feet of the houses. Door numbers and ownership still come from streetOrder.
   // Each plot records its doorstep and the junction on the main path.
   // Neighboring paths meet at y=335 with a horizontal tangent.
+  // Map the original scenery slots to the four cells of each painted sheet:
+  // tree, bench, plaza landmark and flower bed. Other plants and fences are shared.
+  const themedCells={1:0,5:1,4:2,8:3}
+  const streetArt=['sakura','star','sun','bell','laurel']
   const layouts=[
     {
       road:'C282 337 353 289 473 332 S699 288 877 325 Q968 356 1031 304 C1090 260 1120 335 1205 335',
       plots:[[224,246,283,332],[466,209,463,328],[755,226,757,315],[1030,253,1031,304],
         [311,518,319,321],[715,521,601,344],[1010,502,951,337]],
-      props:[[0,111,251,149],[3,341,248,112],[2,597,204,98],[1,914,230,169],[8,1140,279,110],
-        [5,164,488,112],[0,437,520,146],[8,385,545,92],[2,912,552,108],[3,1108,548,134],[1,185,638,135],[8,824,627,114]],
-      plaza:[600,345,4]
+      props:[[1,94,249,131],[3,341,248,106],[0,594,208,125],[1,900,230,143],[8,1144,278,90],
+        [5,145,476,123],[0,459,511,132],[8,406,542,72],[2,899,529,95],[3,1117,542,122],[1,181,622,125],[8,823,614,92]],
+      plaza:[600,345,135]
     },{
       road:'C120 335 175 286 324 305 S521 401 687 378 S938 275 1060 310 Q1150 335 1205 335',
       plots:[[180,209,218,304],[530,265,474,347],[926,218,964,308],
         [185,508,121,324],[407,545,366,313],[728,514,781,358],[1036,475,989,305]],
-      props:[[1,340,248,182],[8,286,264,98],[3,410,241,100],[0,716,270,152],[2,777,249,92],
-        [5,1096,261,128],[2,292,470,85],[8,315,489,79],[1,550,570,176],[8,611,581,95],
-        [3,897,520,134],[0,1120,604,148]]
+      props:[[1,338,239,151],[8,278,266,75],[3,422,242,88],[0,754,246,131],[2,812,257,78],
+        [5,1090,254,132],[2,294,471,83],[8,315,496,70],[1,551,548,146],[3,901,518,114],[0,1115,593,118]],
+      plaza:[655,381,128]
     },{
       road:'C163 335 226 413 386 367 S524 282 655 299 S879 397 1020 366 Q1146 335 1205 335',
       plots:[[159,260,106,343],[428,222,485,324],[676,201,635,297],[1010,266,951,375],
         [252,524,295,384],[590,476,644,298],[925,545,850,359]],
-      props:[[2,302,257,108],[8,329,276,82],[1,828,243,168],[3,1126,283,115],
-        [0,116,531,166],[8,376,565,102],[5,451,525,112],[2,775,488,107],[8,737,510,108],[1,1090,542,180]],
-      plaza:[389,366,5]
+      props:[[2,302,247,96],[8,337,271,79],[1,836,229,153],[3,1130,282,109],
+        [0,106,521,139],[8,379,593,90],[5,451,511,120],[2,784,479,94],[8,728,502,94],[1,1090,533,147]],
+      plaza:[342,369,130]
     },{
       road:'C112 335 233 402 372 365 C558 315 692 305 815 327 S1045 335 1205 335',
       plots:[[232,251,171,361],[618,203,541,328],[1021,237,1074,338],
         [188,520,252,377],[451,495,394,359],[781,552,695,317],[1063,507,998,340]],
-      props:[[3,98,265,122],[1,410,260,198],[8,465,280,105],[3,791,231,128],[8,874,244,101],
-        [2,291,558,113],[8,337,581,102],[0,589,512,172],[8,624,537,87],[5,912,519,127],[2,1123,601,86]],
-      plaza:[821,328,0]
+      props:[[3,98,264,110],[1,407,251,158],[8,475,272,80],[3,761,200,108],[8,895,206,81],
+        [2,287,544,91],[8,332,571,87],[1,593,513,142],[5,918,514,123],[2,1130,594,82]],
+      plaza:[833,328,136]
     },{
       road:'C161 335 222 298 355 312 C505 328 539 391 685 386 S972 335 1205 335',
       plots:[[175,211,112,328],[429,239,375,315],[730,270,805,374],[1063,205,994,347],
         [340,508,269,310],[648,548,574,374],[977,510,1048,341]],
-      props:[[0,300,246,145],[8,271,266,99],[2,561,271,103],[1,893,222,155],[3,927,251,131],
-        [1,137,508,191],[8,181,531,105],[5,491,487,123],[3,774,567,147],[2,842,516,101],[8,1127,469,105]]
+      props:[[1,303,239,133],[8,262,265,72],[2,561,254,95],[1,899,216,129],[3,947,244,95],
+        [0,137,502,147],[8,188,530,84],[5,487,490,115],[3,781,558,122],[2,845,504,92],[8,1127,472,90]],
+      plaza:[552,362,130]
     }
   ]
   const blockSize=layouts[0].plots.length
@@ -319,12 +324,12 @@ const Community = (() => {
       x+(section*13+i*7)%29-14,y+(section*7+i*11)%23-11,u,v
     ])
     const props=layout.props.map(([cell,x,y,w],i)=>[
-      cell<2?(cell+section+i)%2:cell,x,y+(section*11+i*5)%37-18,w
+      cell,x,y+(section*11+i*5)%37-18,w
     ])
     return {...layout,plots,props}
   }
-  function sprite(sheet,cell,cols,rows) {
-    return `background-image:url(art/town-${sheet}.png);background-size:${cols*100}% ${rows*100}%;background-position:${cell%cols*100/(cols-1)}% ${Math.floor(cell/cols)*100/(rows-1)}%`
+  function sprite(sheet,cell,cols,rows,format='png') {
+    return `background-image:url(art/town-${sheet}.${format});background-size:${cols*100}% ${rows*100}%;background-position:${cell%cols*100/(cols-1)}% ${Math.floor(cell/cols)*100/(rows-1)}%`
   }
   function exterior(plan) {
     const index=plans.indexOf(plan)
@@ -346,7 +351,10 @@ const Community = (() => {
       return `M${x} ${y-6} Q${(x+u)/2+bend} ${(y+v)/2} ${u} ${v}`
     }).join(' ')
     const paths=([thick,thin],color)=>`<path d="${main}" stroke="${color}" stroke-width="${thick}"/><path d="${lanes}" stroke="${color}" stroke-width="${thin}"/>`
-    const scenery=plaza?[...props,[plaza[2],plaza[0],plaza[1]+19,143]]:props
+    const sheet=streetArt[section%streetsigns.length]
+    const greenery=cell=>sheet && cell in themedCells
+      ?sprite(sheet,themedCells[cell],2,2,'webp'):sprite('green',cell,3,3)
+    const scenery=[...props,[4,plaza[0],plaza[1]+20,plaza[2]]]
     return `<div class="townLandscape" aria-hidden="true">
       <svg viewBox="0 0 1200 660" preserveAspectRatio="none" stroke-linecap="round">
         <defs><pattern id="paving${section}" width="53" height="30" patternUnits="userSpaceOnUse" patternTransform="scale(.72)">
@@ -359,7 +367,7 @@ const Community = (() => {
         ${paths([38,21],'url(#paving'+section+')')}
       </svg>
       <span class="wings"></span>
-      ${scenery.map(([cell,x,y,w])=>`<i style="left:${x/12}%;top:${y/6.6}%;width:${w/12}%;${sprite('green',cell,3,3)}"></i>`).join('')}
+      ${scenery.map(([cell,x,y,w])=>`<i style="left:${x/12}%;top:${y/6.6}%;width:${w/12}%;${greenery(cell)}"></i>`).join('')}
     </div>`
   }
   const streetsigns=['樱花街','星光街','向日葵街','风铃街','月桂街','彩虹街']
@@ -427,7 +435,7 @@ const Community = (() => {
         </button>`
     })
     root.innerHTML=(view.host?'':header(esc(options.communityName)))+`<div class="${view.host?'townStreet':'lifeHub village'}">
-      ${view.host?'<button class="mapSign west" id="backSchool"><b>回校园</b></button>':
+      ${view.host?'<button class="mapSign west" id="backSchool" aria-keyshortcuts="ArrowLeft"><b>回校园</b></button>':
         `<div class="streetBar"><button id="ownHome">‹ 我的小屋</button>${status}${picker}${notice}<button id="classGarden">班级花园</button></div>`}
       <div class="villageMap" aria-label="社区门牌">${townBlocks(doors,blocks,esc(options.communityName))}</div>
     </div>`

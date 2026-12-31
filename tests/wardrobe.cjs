@@ -146,6 +146,7 @@ async function check(browser){
   assert.equal(await count(),200)
   assert.deepEqual((await people())[0],first)
   await click('#wearDone')
+  await click('[popovertarget="classMore"]')
   await select('mode',3)
   assert.equal(await page.locator('.photo .seat').count(),200)
   assert.deepEqual(errors,[])

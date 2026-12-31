@@ -119,13 +119,16 @@ const Campus = (() => {
     }
     function sceneTabs(id,progress='') {
       const {name,color,ids}=areas.find(area=>area.ids.includes(id))
-      return `<div class="sceneTabs" role="group" aria-label="${name}" style="--area:${color}">
+      return `<div class="sceneTabs" role="group" aria-label="${name}" title="${id==='closet'?'← → 切换人物，↑ ↓ 切换分类':'← → 切换活动'}" style="--area:${color}">
         ${ids.map(n=>`<button data-scene="${n}" aria-pressed="${id===n}">${activity(n)[0]}</button>`).join('')}
         ${progress?`<b>${progress}</b>`:''}</div>`
     }
     function bindTabs() {
       const tabs=root.querySelector('.campusBar > .sceneTabs')
-      if(tabs) schedule.venue(tabs)
+      if(tabs) {
+        ClassKeys.mark(root.querySelector('#campusHome'),'0')
+        schedule.venue(tabs)
+      }
       root.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{
         // An active game shouldn't restart on a stray click. Multi-stage games
         // can return to their own chapter or activity picker.
@@ -242,6 +245,8 @@ const Campus = (() => {
       follow()
       let viewportWidth=vista.clientWidth
       viewportObserver=new ResizeObserver(()=>{
+        // The initial observation can arrive after a keyboard slide has started.
+        if(viewportWidth===vista.clientWidth) return
         viewportWidth=vista.clientWidth
         vista.scrollLeft=Math.round(fraction*viewportWidth)
         follow()
@@ -314,8 +319,8 @@ const Campus = (() => {
           ${landmarks(stats)}
           <button class="landmark venue" id="musicHouse" style="--x:69.3%;--y:32.5%;--area:#546297"><span>音乐小屋</span></button>
         </div>
-        <button class="mapSign west" id="toGarden"><b>去花园</b></button>
-        <button class="mapSign east" id="returnDistrict" title="${esc(communityName)}"><b>${esc(communityName)}</b></button>
+        <button class="mapSign west" id="toGarden" aria-keyshortcuts="ArrowLeft"><b>去花园</b></button>
+        <button class="mapSign east" id="returnDistrict" aria-keyshortcuts="ArrowRight" title="${esc(communityName)}"><b>${esc(communityName)}</b></button>
         <section class="daily" id="dailyPanel" popover aria-label="今日任务">
         <strong>今日任务<small>每项 +10 币，首项再奖 50 币</small></strong>
         <button id="dayPlan">${trip.label} ›</button>
@@ -610,15 +615,86 @@ const Campus = (() => {
       panel.querySelector('#buyTheme').onclick=()=>{panel.close();commit()}
       panel.showModal()
     }
-    function petKey(e) {
+    function entrances(vista,scene) {
+      if(scene==='school') return [...vista.querySelectorAll('.campusMap .landmark')]
+      if(scene==='garden') return [...vista.querySelectorAll('.gardenPlaces button:not(.mapSign)')]
+      const street=root.querySelector('.streetPicker').selectedIndex
+      const block=vista.querySelectorAll('.townBlock')[street]
+      const doors=[...block.querySelectorAll('[data-door]')]
+      if(!street) doors.unshift(vista.querySelector('#gameBuilding'))
+      return doors
+    }
+    function moveOnMap(e,buttons) {
+      const current=document.activeElement
+      if(!buttons.includes(current)) return cycleButtons(e,buttons)
+      e.preventDefault()
+      const [dx,dy]={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+      const center=button=>{
+        const r=button.getBoundingClientRect()
+        return [r.left+r.width/2,r.top+r.height/2]
+      }
+      const [x,y]=center(current)
+      let next,best=Infinity
+      for(const button of buttons) {
+        if(button.disabled || !button.getClientRects().length) continue
+        const [u,v]=center(button)
+        const ahead=dx*(u-x)+dy*(v-y),offset=Math.abs(dy*(u-x)-dx*(v-y))
+        // Ignore small differences in height between neighbors on the same row.
+        if(ahead<=offset*.45) continue
+        const cost=Math.hypot(ahead,offset)+offset
+        if(cost<best) {best=cost;next=button}
+      }
+      next?.focus({preventScroll:true})
+    }
+    function mapKey(e) {
       const vista=root.querySelector('.campusVista')
+      if(vista && navigationKey(e) && !e.repeat && /^(Arrow(Left|Right|Up|Down)|PageUp|PageDown|Escape)$/.test(e.key)) {
+        const scene=root.querySelector('.mapBar').dataset.scene
+        const panel=vista.querySelector('.gardenPanel')
+        const horizontal=e.key==='ArrowLeft' || e.key==='ArrowRight'
+        // Native horizontal scrolling can leave the map halfway between two signs.
+        if(horizontal) e.preventDefault()
+        if(e.key==='Escape') {
+          if(!panel && document.activeElement.matches('.landmark,.gardenPlaces button:not(.mapSign),[data-door]')) {
+            e.preventDefault()
+            document.activeElement.blur()
+            return
+          }
+        } else if(vista.matches('.panning') || vista.querySelector('.arranging,.panorama,.seedTray,.beds.dragging,.gardenMenu:not([hidden]),.palActions:not([hidden]),.palWords:not([hidden]),.gardenPalActions:not([hidden])')) return
+        else if(panel) {
+          if(horizontal || e.key.startsWith('Page')) {
+            e.preventDefault()
+            const prev=e.key==='ArrowLeft' || e.key==='PageUp'
+            panel.querySelector('.panelPages:not([hidden]) button:'+(prev?'first-child':'last-child'))?.click()
+          }
+          return
+        } else if(e.key.startsWith('Arrow')) {
+          const buttons=entrances(vista,scene)
+          if(!horizontal || buttons.includes(document.activeElement)) return moveOnMap(e,buttons)
+          const signs={school:['#toGarden','#returnDistrict'],garden:[null,'#leaveGarden'],district:['#backSchool',null]}
+          const sign=signs[scene][Number(e.key==='ArrowRight')]
+          if(sign) vista.querySelector(sign)?.click()
+          return
+        }
+        if(scene==='district' && e.key.startsWith('Page')) {
+          const picker=root.querySelector('.streetPicker')
+          e.preventDefault()
+          const index=picker.selectedIndex+(e.key==='PageUp'?-1:1)
+          if(picker.options[index]) {
+            if(vista.contains(document.activeElement)) document.activeElement.blur()
+            picker.selectedIndex=index
+            picker.dispatchEvent(new Event('change'))
+          }
+          return
+        }
+      }
       if(vista && vista.scrollLeft<.5*vista.clientWidth && e.key==='Escape' && !e.target.closest('dialog')) {
         const close=vista.querySelector('.gardenPanel [data-nursery="0"]')
         if(close) return close.click()
       }
       if(vista && vista.scrollLeft<=1.5*vista.clientWidth) return pet?.key(e)
     }
-    return {themeList,applyTheme,map,stopPet,petKey,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
+    return {themeList,applyTheme,map,stopPet,mapKey,bar,bind,sceneTabs,bindTabs,directory,bindTrips,manage:()=>edit(data)}
   }
   return {open,record,decor}
 })()

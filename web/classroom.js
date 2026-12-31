@@ -1403,8 +1403,9 @@ const Classroom = (() => {
         return $('#campusHome').click()
       }
     }
-    if (root.querySelector('.campusMap')) return campus.petKey(e)
+    if (root.querySelector('.campusMap')) return campus.mapKey(e)
     if (grading) return grading.key(e)
+    if(!challenge && ClassKeys.browse(root,e,(typed || attempt?.missed) && !responding)) return
     if(lobby && (e.defaultPrevented || e.keyCode===229 || e.isComposing ||
        root.querySelector(':popover-open') || e.target.closest('input,textarea,select,[contenteditable]'))) return
     if(lobby && e.key==='Enter' && !document.activeElement.matches('button')) {
