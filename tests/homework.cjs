@@ -7,7 +7,7 @@ let seed=437
 const math=Object.create(Math)
 math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32)
 const window={}
-const Homework=vm.runInNewContext(read('english')+'\n'+read('chinese')+'\n'+read('homework')+'\nHomework',{window,Math:math})
+const Homework=vm.runInNewContext(read('practice-utils')+'\n'+read('english')+'\n'+read('chinese')+'\n'+read('homework')+'\nHomework',{window,Math:math})
 const shuffle=list=>{
   for(let i=list.length-1;i>0;i--) {
     const j=Math.floor(math.random()*(i+1))

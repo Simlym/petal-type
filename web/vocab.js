@@ -6,14 +6,7 @@ window.Vocab = (() => {
   const el = name => root.querySelector('#v-' + name)
   const current = () => pool[run.words[run.index]]
   const reading = word => zh ? word.pinyin : (word.word || word.keys.toLowerCase())
-  function shuffled(values) {
-    const copy = values.slice()
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i+1))
-      ;[copy[i], copy[j]] = [copy[j], copy[i]]
-    }
-    return copy
-  }
+  const {shuffled}=PracticeUtils
 
   function mount() {
     root = document.querySelector('#vocab')

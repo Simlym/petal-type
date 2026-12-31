@@ -1,8 +1,7 @@
 'use strict'
 // Custom units stay inside the current profile. Never render pasted text as markup.
 window.Materials=(()=>{
-  const plain=py=>py.toLowerCase().normalize('NFD').replaceAll('u\u0308','v')
-    .replace(/[\u0300-\u036f ']/g,'').toUpperCase()
+  const plain=PracticeUtils.keys
   const safe=s=>typeof s==='string' && /^[^<>&"\r\n\t,]{1,24}$/.test(s)
   function validLists(lists) {
     return Array.isArray(lists) && new Set(lists.map(l=>l.id)).size===lists.length &&

@@ -39,7 +39,7 @@ const SchoolQuiz=(()=>{
   function confusion(item) {
     if(!item?.pinyin) return
     const syllables=item.pinyin.split(' ')
-    const keys=syllables.map(s=>s.replace(/[üǖǘǚǜ]/g,'v').normalize('NFD').replace(/[\u0300-\u036f]/g,''))
+    const keys=syllables.map(PracticeUtils.syllable)
     if(keys.length!==item.text.length || keys.join('')!==item.keys.toLowerCase()) return
     let candidate
     for(const [i,key] of keys.entries()){

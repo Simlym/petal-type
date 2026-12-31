@@ -4,7 +4,7 @@ const path=require('node:path')
 const assert=require('node:assert/strict')
 const ctx=vm.createContext({state:{}})
 ctx.window=ctx
-for(const file of ['chinese','english','materials','school','school-quiz']){
+for(const file of ['practice-utils','chinese','english','materials','school','school-quiz']){
   vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../web/'+file+'.js'),'utf8'),ctx)
 }
 const quiz=vm.runInContext('SchoolQuiz',ctx)

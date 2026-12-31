@@ -17,15 +17,8 @@ window.Daily = (() => {
     p.attempt && typeof p.attempt==='object' && !Array.isArray(p.attempt) &&
     Number.isInteger(p.clean) && p.clean>=0 && p.clean<=p.index
   const current=()=>valid(Learning.daily())?Learning.daily():null
-  const mix=values=>{
-    const a=values.slice()
-    for (let i=a.length-1;i>0;i--) {
-      const j=Math.floor(Math.random()*(i+1))
-      ;[a[i],a[j]]=[a[j],a[i]]
-    }
-    return a
-  }
-  const plain=s=>s.toLowerCase().normalize('NFD').replaceAll('u\u0308','v').replace(/[\u0300-\u036f]/g,'').toUpperCase()
+  const mix=PracticeUtils.shuffled
+  const plain=s=>PracticeUtils.syllable(s).toUpperCase()
   const display=k=>k===' '?'空格':k
   function lesson(n,focus) {
     const {keys,title}=lessons[state.learn]

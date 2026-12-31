@@ -7,8 +7,7 @@ window.SchoolChinese = (() => {
       for (const pair of line.split('、')) {
         const [text, pinyin] = pair.split('·')
         // 先保留 ü 的键位，再去声调和音节分隔符。
-        const keys = pinyin.replace(/[üǖǘǚǜ]/g, 'v').normalize('NFD')
-          .replace(/[\u0300-\u036f ]/g, '').toUpperCase()
+        const keys = PracticeUtils.keys(pinyin)
         words.push({book, unit, text, pinyin, keys})
       }
     })

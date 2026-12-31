@@ -8,8 +8,7 @@ const Classroom = (() => {
   const genders = ['未设置','女','男']
   const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
   const reading = name => pinyinPro.pinyin(name, {surname:'head'})
-  const letters = py => py.toLowerCase().normalize('NFD').replaceAll('u\u0308','v')
-    .replace(/[\u0300-\u036f\s']/g,'')
+  const letters=PracticeUtils.letters
   const student = p => p.role === '同学'
   const keys = p => letters(p.py)
   // Keep manual readings authoritative. Recover missing spaces only if all
@@ -470,13 +469,7 @@ const Classroom = (() => {
     responding=false
     life?.stop()
   }
-  function shuffle(list) {
-    for(let i=list.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1))
-      ;[list[i],list[j]]=[list[j],list[i]]
-    }
-    return list
-  }
+  const shuffle=PracticeUtils.shuffleInPlace
   let attempt
   function newPrompt() { attempt={}; Learning.cue() }
   function begin(n,chapter) {

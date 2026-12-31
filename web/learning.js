@@ -11,8 +11,7 @@ window.Learning = (() => {
     if (locked) warning.textContent='学习档案无法读取，原记录已保留。本次练习不会更新学习档案。'
     warning.hidden=false
   }
-  const normalize = s => s.toLowerCase().normalize('NFD').replaceAll('u\u0308','v')
-    .replace(/[\u0300-\u036f\s']/g,'').toUpperCase()
+  const normalize=PracticeUtils.keys
   const wordId = item => item.pinyin ? 'zh/'+item.text+'/'+item.keys : 'en/'+item.keys
   const questionId = (course,id) => 'question/'+course+'/'+id
   const keyId = key => 'key/'+key

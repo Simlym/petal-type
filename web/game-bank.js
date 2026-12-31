@@ -2,14 +2,7 @@
 // Resolve a bank once per round. Items follow the School/Learning word shape.
 // Single-key drills have no word identity and never create vocabulary records.
 const GameBank = (() => {
-  const shuffle = source => {
-    const deck = [...source]
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i+1))
-      ;[deck[i],deck[j]] = [deck[j],deck[i]]
-    }
-    return deck
-  }
+  const shuffle=PracticeUtils.shuffled
   const lettersToDeliver = [
     'CAT猫 DOG狗 SUN太阳 RED红色 BOX盒子 BEE蜜蜂 TEA茶 EGG鸡蛋 KEY钥匙 SKY天空 MOON月亮 FISH鱼 BOOK书 MILK牛奶 DUCK鸭子 CAKE蛋糕 TREE树 BIRD小鸟 KITE风筝 STAR星星 FROG青蛙 LION狮子 SNOW雪 BLUE蓝色 WISH愿望 PLAY玩',
     'HUA花 CAO草 SHUI水 XIAOMAO小猫 HUADUO花朵 SHUGUO蔬果 TIANKONG天空 FENG风 XINGXING星星 PINGGUO苹果 HUOCHE火车 MIANBAO面包 CAIHONG彩虹 XUEHUA雪花 HEYE荷叶 XIAONIAO小鸟 TAIYANG太阳 YUELIANG月亮 XIAOYU小鱼 SHULIN树林 HULI狐狸 XIAOTU小兔 HAIYANG海洋 FANGZI房子 HUAER花儿 FENGZHENG风筝',
@@ -102,7 +95,7 @@ const GameBank = (() => {
         return words(source,textbook(source).filter(w=>w.book===book && (!unit || w.unit===unit)),'本组暂无内容，请换一组。')
       case 'sounds':
         return words('zh',SchoolChinese.filter(w=>w.pinyin.split(/[\s']+/).some(s=>{
-          const sound=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+          const sound=PracticeUtils.syllable(s)
           return sound.endsWith(pair) || sound.endsWith(pair+'g')
         })),'暂无这组拼音。')
       case 'names':
@@ -136,7 +129,7 @@ const GameBank = (() => {
     const breaks=new Set()
     let pos=0
     for(const s of item.pinyin?.split(/[\s']+/) || []) {
-      pos+=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').length
+      pos+=PracticeUtils.syllable(s).length
       breaks.add(pos)
     }
     box.replaceChildren(...[...item.keys].map((key,i)=>{

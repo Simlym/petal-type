@@ -10,6 +10,7 @@ const context=vm.createContext({
   pinyinPro:{pinyin:()=>''}
 })
 const run=file=>vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/'+file+'.js'),'utf8'),context)
+run('practice-utils')
 run('game-bank')
 const bank=vm.runInContext('GameBank',context)
 const home=bank.keyboard('home')
