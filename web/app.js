@@ -144,7 +144,10 @@ function waterSequence() {
 function showPage(name, index) {
   stopDemo()
   if (page === 'classroom') Classroom.leave()
-  if (page === 'arcade') Arcade.leave()
+  if (page === 'arcade') {
+    Arcade.leave()
+    $('#arcade').replaceChildren()
+  }
   if (page === 'studio') Studio.stop()
   if (dialog.open) dialog.close()
   const garden = name === 'garden'

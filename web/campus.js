@@ -173,7 +173,9 @@ const Campus = (() => {
         origin.focus({preventScroll:true})
       }
       const updateBalance=()=>$('#mapMall').textContent='🪙 '+number(data.life.coins)+' · 校园商城'
+      const building=vista.querySelector('#gameBuilding img')
       const load=()=>{
+        if(!building.hasAttribute('src')) building.src='art/game-center.png'
         if(!district.firstElementChild) life().district({host:district,homeButton:bar.querySelector('#districtHome'),info:bar.querySelector('.districtInfo'),
           back:()=>back(returnDistrict),updateBalance})
       }
@@ -329,7 +331,7 @@ const Campus = (() => {
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
         </section></div>
         <section class="district" aria-label="${esc(communityName)}"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div>
-          <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" src="art/game-center.png" alt=""><span>游戏中心</span></button>
+          <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" decoding="async" alt=""><span>游戏中心</span></button>
         </section></div>`
       connectMap(streetPosition,garden,waterBed)
       const status=root.querySelector('.mapStatus')

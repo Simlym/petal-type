@@ -13,6 +13,8 @@ body {
   margin:0;min-height:100vh;user-select:none;cursor:default;
   background:#ace1f3 url(meadow.png) center var(--header)/100% calc(100vh - var(--header)) no-repeat fixed;
 }
+/* The initial campus supplies its own background once the profile loads. */
+body:not([data-page]) {background-image:none}
 button,select {
   font:inherit;font-weight:700;color:inherit;background:none;
   border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;
