@@ -31,9 +31,7 @@
 .postcard strong {font-size:clamp(18px,2.65vh,28px)}
 .postcard .envelope {width:calc(4 * var(--u))}
 #spelling {margin-top:calc(1.2 * var(--u))}
-#spelling b {font:bold calc(3.8 * var(--u)) Arial;background:#f4e7d1;color:#58412e;padding:.25em .3em;min-width:1.4em;text-align:center;border-radius:8px;line-height:1.1}
-#spelling .needed {background:#e14d71;color:white;box-shadow:0 3px #9e2948}
-#spelling .sent {background:#d8f4b7;color:#427b3e}
+#spelling b {font:bold calc(3.8 * var(--u)) Arial;color:#58412e;padding:.25em .3em;min-width:1.4em;text-align:center;border-radius:8px;line-height:1.1}
 .postbox {position:absolute;right:5%;bottom:24%;width:calc(7 * var(--u));text-align:center;background:#eb5058;border:2px solid #8b3737;border-radius:10px;box-shadow:inset 0 4px #f98d7d;color:white;font-size:calc(3.2 * var(--u))}
 .postbox i {position:absolute;width:18%;height:110%;top:100%;left:41%;background:#885333;box-shadow:inset -3px 0 #643622}
 .game-end {text-align:center;padding:calc(4.5 * var(--u)) 0}

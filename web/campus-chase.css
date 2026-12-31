@@ -42,9 +42,8 @@
 .chaseDesk>div{min-width:23%}
 .chaseDesk small{display:block;margin-top:.35em;color:#865430}
 .chaseType{font:bold clamp(26px,5vh,56px) monospace;letter-spacing:.15em}
-.chaseType span{color:#13806c}
-.chaseType b{background:#ffda74;border-radius:.2em;padding-left:.12em}
 .chaseType b.miss{background:#ffd3c9;color:#b33018}
+.chaseSyllableGap{display:inline-block;width:.16em;height:.16em;margin:0 .24em .23em .09em;border-radius:50%;background:#ad8966}
 @media(max-width:760px){.chaseBar,.chaseDesk{font-size:12px;gap:.3em}.chaseBar button{padding:.5em}.chaseDesk>div{min-width:0}}
 .chaseChoices,.chaseThanks{position:absolute;z-index:4;top:3%;left:50%;transform:translateX(-50%);background:#fffbed;border:2px solid #96613b;box-shadow:0 4px 0 #74462444;border-radius:2em;white-space:nowrap;padding:.28em;display:flex;align-items:center;gap:.35em}
 .chaseChoices[hidden]{display:none}

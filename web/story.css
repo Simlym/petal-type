@@ -75,8 +75,7 @@ svg.story-art {width:100%;height:100%;filter:drop-shadow(0 3px 1px #53402b3b);ov
 .story-foot {height:7vh}
 #story-prompt {font-size:1.42em;letter-spacing:.06em}
 #story-prompt span {font-size:.72em;letter-spacing:0}
-#story-prompt mark {background:#ffe283;border-radius:6px;color:#9f2543;padding:0 .15em}
-#story-prompt i {color:#238457;font-style:normal}
+#story-prompt i {font-style:normal}
 #story-info {font-weight:bold;color:#24775a;white-space:nowrap}
 @keyframes story-sway {to {transform:rotate(3deg) translateY(-3%)}}
 .still .story-unit .story-art,.story-field:has(#story-overlay:not([hidden])) .story-art {animation:none}

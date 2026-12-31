@@ -17,9 +17,7 @@
 #dailyRun {outline:none}
 #dailyTitle {display:block;font-size:clamp(23px,4vh,32px);margin-top:10px;overflow-wrap:anywhere}
 #dailyKeys {display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:22px auto}
-#dailyKeys span {display:grid;place-items:center;background:#fff5df;border:2px solid #e1c9a5;border-radius:12px;min-width:40px;padding:0 5px;height:51px;font:700 24px Arial;color:#836344}
-#dailyKeys .past {background:#e4f2d1;border-color:#a5c785;color:#47783a}
-#dailyKeys .now {background:#fa7898;color:white;border-color:#b64366;box-shadow:0 3px #b64366}
+#dailyKeys span {display:grid;place-items:center;min-width:40px;padding:0 5px;height:51px;font:700 24px Arial;color:#836344}
 @media(max-height:700px) {
   #today {padding:6px 10px;gap:6px}
   #dailyKeys {margin:14px auto}

@@ -95,13 +95,13 @@ const CampusChase=(()=>{
       else run(mode==='RACE',person,item)
       panel.showModal()
     }
-    function run(race,person,item){
+    function run(race,person,item,initialBank='en'){
       const [title,end,total,d]=pick(courses)
       const motion=!document.body.classList.contains('still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
       const pools=banks()
       const labels={pet:'口令',en:School.book()+'英语',zh:School.book()+'拼音',review:'错词 '+pools.review.length}
-      let practice=Object.hasOwn(pools,log.chase?.practice)&&pools[log.chase.practice].length?log.chase.practice:'pet'
-      let entry,word,pace,attempt
+      let practice=pools[initialBank].length?initialBank:pools.en.length?'en':'pet'
+      let entry,word,parts,pace,attempt
       const route=`<path d="${d}" fill="none" stroke-linecap="round"`
       panel.classList.add('playing')
       panel.classList.toggle('stillChase',!motion)
@@ -165,10 +165,12 @@ const CampusChase=(()=>{
         const pool=pools[practice]
         entry=pick(pool.length===1?pool:pool.filter(w=>w!==entry))
         word=entry.keys.toLowerCase()
+        parts=entry.pinyin?Classroom.syllables({name:entry.text,py:entry.pinyin}):[word]
+        if(parts.join('')!==word) parts=[word]
         attempt={}
         pos=0
         get('.chaseMeaning').textContent=entry.text+(entry.pinyin?' · '+entry.pinyin:'')
-        get('.chaseType').style.setProperty('--letters',Math.max(7,word.length))
+        get('.chaseType').style.setProperty('--letters',Math.max(7,word.length+parts.length-1))
       }
       function choose(key){
         if(started||!pools[key].length) return
@@ -256,7 +258,14 @@ const CampusChase=(()=>{
         }
       }
       function prompt(wrong=false){
-        get('.chaseType').innerHTML=paused?'已暂停':`<span>${word.slice(0,pos)}</span><b class="${wrong?'miss':''}">${word[pos]}</b>${word.slice(pos+1)}`
+        let offset=0
+        get('.chaseType').innerHTML=paused?'已暂停':parts.map(part=>{
+          const i=pos-offset
+          offset+=part.length
+          if(i<0) return part
+          if(i>=part.length) return `<span>${part}</span>`
+          return `<span>${part.slice(0,i)}</span><b class="${wrong?'miss':''}">${part[i]}</b>${part.slice(i+1)}`
+        }).join('<i class="chaseSyllableGap"></i>')
         get('.chaseHint').textContent=paused?'按空格继续':wrong?'再试一次，按 '+word[pos].toUpperCase():started?'连续打对加速 · 空格暂停':'照着字母打，第一键出发！'
         get('.chaseCombo').textContent='连击 × '+combo
       }
@@ -288,7 +297,7 @@ const CampusChase=(()=>{
           <div>打对 ${correct} 次 · 准确率 ${Math.round(100*correct/(correct+errors))}%<small>${reward}</small></div>
           <button class="chaseAgain">再来一局</button>`
         get('.chaseDesk small').textContent='用时 '+Math.ceil(elapsed)+' 秒 · '+Math.round(correct*60/Math.max(1,elapsed))+' 字母/分'
-        get('.chaseAgain').onclick=()=>run(race,person,item)
+        get('.chaseAgain').onclick=()=>run(race,person,item,practice)
         get('.chaseAgain').focus()
         audio.cue(won?'discover':'landing')
       }

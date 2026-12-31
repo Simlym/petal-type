@@ -153,15 +153,19 @@ const SchoolRoles=(()=>{
         ]
         const label=role===0?w?['写作业','查看提交','订正作业','查看评语','查看奖状'][w.stage]:'打开作业本':
           role===1?!w || w.stage===4?'布置作业':w.stage===1?'批改作业':'查看作业':w?.stage===3?'颁发荣誉':'查看学习记录'
+        const summary=role===0
+          ? (w?subjects[w.subject]+'作业 · '+stages[w.stage]:'暂无作业')
+          : role===1
+            ? '全班 '+pupils.length+' 人 · '+(w?.stage===1?'有作业待批改':log.lastLesson?'可查看上次课堂小结':'可开始课堂提问')
+            : '全班 '+pupils.length+' 人 · 班级成长 Lv.'+ClassGrowth.level(log)+(w?.stage===3?' · 有荣誉待颁发':'')
         screen('校园身份 · '+esc(data.group),`
           <div class="roleTabs">${roles.map((name,i)=>`<button data-identity="${i}" aria-pressed="${i===role}">
             <span>${staff[i]?Characters.draw(staff[i]):['🎒','📚','🏫'][i]}</span><div><b>${name} · Lv.${1+Math.floor((points[keys[i]]||0)/10)}</b><small>${esc(staff[i]?.name||['请选择学生','代课老师','值班校长'][i])}</small></div></button>`).join('')}</div>
           ${!me?action('addStudent','添加学生'):`<div class="roleBoard">
           <small>${esc(s.stamp)} · ${esc(s.name)}　 /　${['我的班级','教师办公室','校长室'][role]}</small>
-          <h2>${esc(me.name)} · ${w?subjects[w.subject]+'作业 · '+stages[w.stage]:['今天还没有作业','准备布置作业','学习记录'][role]}</h2>
-          <p>${w?esc(w.award||w.note||w.date):['可以举手回答，或到课桌前打开课本练习。','选择语文、数学或英语，给学生布置三道练习题。','查看学生荣誉记录，作业通过后可以颁奖。'][role]}</p>
-          ${action('roleWork',label)}</div>
-          <div class="roleActions">${menus[role].map(row=>action(...row)).join('')}</div>
+          <h2>${esc(staff[role]?.name||roles[role])} · ${['我的学习','教学安排','班级概况'][role]}</h2>
+          <p>${summary}</p></div>
+          <div class="roleActions roleMenu">${action('roleWork',label)}${menus[role].map(row=>action(...row)).join('')}</div>
           <button id="schoolFestival">校园活动 · ${festival?events[festival.kind]+' · '+(festival.finished?'已完成':festival.team.length?'待参赛':'待组队'):'校长发起接力赛'} ›</button>
           ${role && data.life.lastLesson?'<details class="lastLesson"><summary>上次课堂小结</summary>'+lessonReport(data.life.lastLesson,esc)+'</details>':''}
           <p>${roles[role]}经验 ${points[keys[role]]%10} / 10　·　作业通过和颁奖可提升身份等级</p>`}`,null)
@@ -187,7 +191,15 @@ const SchoolRoles=(()=>{
         on('#packBag',bag)
         on('#studentCard',awards)
         on('#askPupil',()=>{close();teach(null,()=>open())})
-        on('#rollCall',()=>{close();begin(1)})
+        on('#rollCall',()=>{
+          screen('点名册 · '+esc(data.group),`
+            <p>按名单顺序，依次打出全班同学的姓名拼音。</p>
+            ${action('classRoll','课堂点名')}
+            <p>自己选择一位同学，或直接输入姓名拼音。</p>
+            ${action('freeRoll','自由点名')}`)
+          on('#classRoll',()=>{close();begin(1)})
+          on('#freeRoll',()=>{close();begin(0,'free')})
+        })
         on('#deliver',()=>{close();begin(2)})
         on('#planLesson',()=>{close();schedule.week()})
         on('#inspect',inspect)

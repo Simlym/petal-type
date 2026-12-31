@@ -60,9 +60,16 @@
   position:absolute;right:.35em;top:50%;transform:translateY(-50%)
 }
 #classroom button[data-key-cap] {gap:.25em}
-#classroom .classCard section button[data-key-cap] {display:grid;grid-template-columns:auto 1fr;text-align:left}
-#classroom .classCard section button[data-key-cap]::before {grid-row:span 2}
-#classroom .classCard section button[data-key-cap] small {grid-column:2}
+.classCard:has(.eventTitle) {width:min(92vw,27em)}
+.classCard section:has(.eventTitle) {grid-template-columns:repeat(auto-fit,minmax(min(100%,11.8em),1fr))}
+#classroom .classCard section button[data-key-cap] {
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;
+  text-align:left;align-items:start;padding:.75em .6em;gap:.35em
+}
+#classroom .classCard section button[data-key-cap]::before {grid-row:span 2;margin:0}
+.classCard .eventTitle {display:flex;gap:.3em;line-height:1.4}
+.classCard .eventTitle span {width:1.3em;text-align:center}
+#classroom .classCard section button[data-key-cap] small {grid-column:2;margin:0;line-height:1.45}
 #classroom :is(.photo .seat,.lesson .floorSpot):focus-visible {outline:3px solid #146452;box-shadow:0 0 0 5px #fff1a8;border-radius:10px}
 @media(min-width:880px) {
   dialog.classWords:has(section button:nth-child(11)) {width:min(46em,94vw)}

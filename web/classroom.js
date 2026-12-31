@@ -3,7 +3,7 @@ const Classroom = (() => {
   const root = document.getElementById('classroom')
   const editor = document.getElementById('roster')
   const storage = 'petalType.classroom.v1'
-  const modes = new Map([[0,'认识同学'],[1,'课堂点名'],[2,'分发作业'],[17,'批改作业'],[3,'班级合影']])
+  const modes = new Map([[0,'自由点名'],[1,'课堂点名'],[2,'分发作业'],[17,'批改作业'],[3,'班级合影']])
   const roles = ['同学','老师','校长']
   const genders = ['未设置','女','男']
   const esc = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -173,7 +173,7 @@ const Classroom = (() => {
     challengeClock=null
     challenge=null
   }
-  function panel(content,actions,back) {
+  function showPanel(content,actions,back) {
     const box=document.createElement('dialog')
     box.className='classCard'
     box.innerHTML=content+'<footer>'+actions.map(([label],i)=>`<button data-action="${i}">${label}</button>`).join('')+'</footer>'
@@ -192,7 +192,7 @@ const Classroom = (() => {
   const home=()=>begin(0)
   function launch(task,run=null) {
     const round=ClassEvents.prepare(data.life,task,people.filter(student),shuffle,keys)
-    panel(`<small>课堂挑战 · ${round.limit} 秒</small><h2>${task.icon} ${task.name}</h2>
+    showPanel(`<small>课堂挑战 · ${round.limit} 秒</small><h2>${task.icon} ${task.name}</h2>
       <p>${task.goal}，共 ${round.list.length} 位。</p><small>时间到也能继续，按 Esc 退出</small>`,
       [['开始挑战',()=>begin(0,{round,run})],run?['跳过',()=>nextStage(run)]:['回教室',home]],home)
   }
@@ -209,7 +209,7 @@ const Classroom = (() => {
       delete data.life.classRun
       saveClass(data)
       audio.cue('schoolBell')
-      return panel(`<small>今天我当小老师</small><h2>下课啦！</h2>
+      return showPanel(`<small>今天我当小老师</small><h2>下课啦！</h2>
         <p>点名 ${run.ids.length} 人 · ${run.collect?'收':'发'}作业 ${run.ids.length} 本 · 批改 1 本</p>
         <p>谢谢你帮忙，全班可以休息啦！</p>`,[['回教室',home],['再上一节',startCourse]],home)
     }
@@ -243,7 +243,7 @@ const Classroom = (() => {
     const game=i=>`<button data-mode="${i}">${modes.get(i)}</button>`
     board.innerHTML=`<small>${esc(data.school)} · ${esc(data.group)}</small>
       <strong>${recess?'课间十分钟':teaching?'今天我当小老师':inspecting?'班级巡视':'我的班级'}</strong>
-      <div>${!desks.length?'先添加同学，开始上课吧':recess?'点点过道里的同学，打个招呼吧':teaching?'点名 → 收发作业 → 批改作业':inspecting?'查看出勤与班级成长':'点点同学，认识新朋友'}</div>`
+      <div>${!desks.length?'先添加同学，开始上课吧':recess?'点点过道里的同学，打个招呼吧':'点击人物查看档案'}</div>`
     room.insertAdjacentHTML('beforeend',`
       <div class="classWelcome">
         <button id="classAction" aria-keyshortcuts="Space"></button>
@@ -251,13 +251,13 @@ const Classroom = (() => {
         <button popovertarget="classMore">更多 ▴</button>
       </div>
       <div id="classMore" popover>
-        ${teaching?game(1)+game(2)+game(17):inspecting?'':game(0)}
-        ${role==='学生'?'':'<button id="arrange">调座位</button>'+game(0)}
+        ${teaching?game(2)+game(17):''}
+        ${role==='学生'?'':'<button id="arrange">调座位</button>'}
         ${game(3)}
         ${featured?`<button id="classEvent">${featured.name} ${featured.icon} ›</button>`:''}
       </div>
       ${featured?'<button id="eventAlbum" class="deskBook" title="班级趣事簿">趣事簿</button>':''}`)
-    room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode,b.dataset.mode==='0'?'free':undefined))
+    room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode))
     if($('#arrange')) $('#arrange').onclick=()=>{swapHistory=[];arrange()}
     $('#schoolDay').onclick=()=>{
       if(recess) {recess=false;draw();return}
@@ -327,7 +327,7 @@ const Classroom = (() => {
     })
     if(featured) {
       $('#classEvent').onclick=()=>launch(featured)
-      $('#eventAlbum').onclick=()=>panel('<h2>班级趣事簿</h2><small>选择一项挑战，收集个人纪录</small><section>'+ClassEvents.album(log)+'</section>',[['回教室',()=>{}]])
+      $('#eventAlbum').onclick=()=>showPanel('<h2>班级趣事簿</h2><small>选择一项挑战，收集个人纪录</small><section>'+ClassEvents.album(log)+'</section>',[['回教室',()=>{}]])
       const seat=!recess && shuffle([...room.querySelectorAll('.pupil:not(:has(.palBubble))')])[0]
       if(seat) {
         const marker={cat:deskCat,plane:paperPlane,party:cake}[featured.id] || featured.icon
@@ -439,7 +439,7 @@ const Classroom = (() => {
     }
     endChallenge()
     audio.win()
-    panel(result,run?[['继续上课',()=>runStage(run)],['回教室',home]]:
+    showPanel(result,run?[['继续上课',()=>runStage(run)],['回教室',home]]:
       [['再来一次',()=>launch(r.task)],['回教室',home]],home)
   }
   let patrolTimer,stopWalk,pupilTimer,stopPupil
@@ -799,7 +799,7 @@ const Classroom = (() => {
       }
       const standing=p===principal || (fromFront && p===teacher)
       return `<button class="seat ${place} ${standing?'standing':''}" data-index="${index}"
-        ${location} title="${esc(label(p))}">
+        ${location} title="${lobby?'查看档案 · ':''}${esc(label(p))}">
         ${!fromFront && place==='pupil'?Characters.reading(p):portrait(p,standing,'desk')}
         ${standing?'':'<div class="deskTop" aria-hidden="true"></div>'}
         <span>${esc(label(p))}</span>
@@ -1052,7 +1052,7 @@ const Classroom = (() => {
     const title = esc(data.school+' · '+data.group)
     const board = free() ? (recess?'课间 · '+esc(data.group):title) : `${mode===2 && delivery?deliveryLabels[delivery]:modes.get(mode)}　${done} / ${queue.length}`
     const stage=course?'第 '+(course.at+1)+'/'+course.steps.length+' 项 · ':''
-    tabs(photo()?classPhoto(title,full):room(stage+(free()?'点名册 · 认识同学':board)))
+    tabs(photo()?classPhoto(title,full):room(stage+(free()?'自由点名 · 输入姓名拼音':board)))
     if(!photo()) {
       const scene=root.querySelector('.lesson')
       if(challenge) scene.classList.add(fromFront?'rollBook':'bookDelivery')
@@ -1073,10 +1073,15 @@ const Classroom = (() => {
     root.querySelectorAll('.seat[data-index]').forEach(b=> b.onclick = () => {
       if (challenge || (!free() && !photo()) || responding) return
       const p = people[+b.dataset.index]
-      if(photo() || lobby) {
-        const back=photo()
+      if(lobby) {
+        if(student(p)) return pals.open(p)
+        return showPanel(`<div class="staffPortrait">${portrait(p)}</div>
+          <h2>${esc(label(p))}</h2><small>${esc(p.py)}</small>
+          <p>${esc(data.school)} · ${esc(data.group)}</p>`,[['回教室',()=>{}]])
+      }
+      if(photo()) {
         begin(0,'free')
-        photoReturn=back
+        photoReturn=true
       }
       chosen = p
       newPrompt()
@@ -1390,7 +1395,6 @@ const Classroom = (() => {
     if (grading) return grading.key(e)
     if(lobby && (e.defaultPrevented || e.keyCode===229 || e.isComposing ||
        root.querySelector(':popover-open') || e.target.closest('input,textarea,select,[contenteditable]'))) return
-    if(lobby && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[a-z]$/i.test(e.key)) begin(0,'free')
     if(lobby && e.key==='Enter' && !document.activeElement.matches('button')) {
       e.preventDefault()
       return $('#schoolDay').click()

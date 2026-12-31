@@ -74,13 +74,21 @@ h1 {font-size:clamp(22px,3.1vh,31px);font-weight:900}
 .tile,kbd {display:grid;place-items:center;position:relative;line-height:1;font-family:'Trebuchet MS',Arial,sans-serif;font-weight:700}
 .tile {
   width:10%;height:calc(10.1 * var(--unit));border-radius:17px;
-  font-size:calc(5.4 * var(--unit));background:#fff;color:#625344;
-  border:2px solid #dfd1b9;box-shadow:0 5px #e8decc
+  font-size:calc(5.4 * var(--unit));color:#625344
 }
 .tile small {font:700 .44em "Microsoft YaHei UI",sans-serif}
-.tile.current {color:#fff;border-color:#a73858;background:#ff7695;box-shadow:0 5px #d64b6d,0 7px #a73858,inset 0 4px #ff98ac;transform:translateY(-3px)}
-.current:after {content:"";position:absolute;top:calc(-3.2 * var(--unit));width:.5em;height:.32em;background:#f05579;clip-path:polygon(0 0,100% 0,50% 100%);animation:point 1.15s ease-in-out infinite}
-.tile.done {background:#e0f2c7;border-color:#b3d28c;box-shadow:0 5px #bdd69f;color:#4e8640}
+[data-page=song] .current:after {content:"";position:absolute;top:calc(-3.6 * var(--unit));width:.5em;height:.32em;background:#f05579;clip-path:polygon(0 0,100% 0,50% 100%);animation:point 1.15s ease-in-out infinite}
+/* Shared typing feedback on paper and chalkboards. */
+:root {--typing-next:#995300;--typing-done:#007657}
+.lesson:not(.rollBook) .chalk,.lesson[data-game=riddle] .chalk,.lesson .chalk:has(.paired),
+#race-keys {--typing-next:#ffdf78;--typing-done:#99ffbf}
+body:not([data-page=song]) .tile.current,.spelling mark,.chaseType b,.bug-tag strong,#story-prompt mark,#dailyKeys .now,
+#spelling .needed,#race-keys .needed,#passKeys .target,#passText mark {
+  background:transparent;color:var(--typing-next);
+  text-decoration:underline .09em;text-underline-offset:.14em;text-decoration-skip-ink:none
+}
+.tile.done,.spelling em,.chaseType span,.bug-tag .solved,#story-prompt i,#dailyKeys .past,
+#spelling .sent,#race-keys .typed,#passage .read {color:var(--typing-done)}
 #guide {position:relative;justify-content:center;gap:.56em;height:calc(5.6 * var(--unit));font-weight:bold;font-size:clamp(17px,2.5vh,25px);color:#6d5843}
 #guide strong {color:#d43d63;font-size:1.1em;margin:0 .12em}
 .hand {width:1.94em;height:1.94em;fill:#ffe1b8;stroke:#a46943;stroke-width:1.55}
@@ -107,7 +115,6 @@ kbd.lit {background:#ff7797;color:white;border-color:#aa3e5a;box-shadow:0 4px #d
   background:hsl(calc(339 + var(--pitch)*37),88%,85%);border:2px solid hsl(calc(339 + var(--pitch)*37),55%,61%);
   color:#534138;box-shadow:inset 0 -5px #57411614,inset 0 5px #ffffff85}
 [data-page=song] .current span {outline:3px solid #f05579;outline-offset:3px}
-[data-page=song] .current:after {top:calc(-3.6 * var(--unit))}
 [data-page=song] .done span {background:#e3f4c8;border-color:#95be69}
 .tile img {width:68%;filter:hue-rotate(calc(var(--pitch)*37deg))}
 #demo,#memory {background:#f2eaff;color:#7044a3;border:1px solid #c5a7ee;box-shadow:0 2px #c5a7ee;font-size:16px}

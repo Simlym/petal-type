@@ -33,8 +33,7 @@ body[data-page=classroom] main{width:100%;padding:0}
 .copybook{position:relative;z-index:4;font-size:.58em;color:#256f68;border:3px solid #399382;border-left:9px double #278576;padding:1em .4em;background:#fffce9;box-shadow:0 3px #6c9385;border-radius:5px;white-space:nowrap;transform:rotate(-6deg)}
 .spelling{max-width:54%;overflow-wrap:anywhere}
 .spelling div{font-size:1.36em;letter-spacing:.06em;color:#77533c}
-.spelling em{font-style:normal;color:#19816e}
-.spelling mark{background:#ffdb79;border-radius:5px;color:#6c3d11}
+.spelling em{font-style:normal}
 .classActions{display:flex;flex-wrap:wrap;justify-content:center;max-width:22%;gap:5px;font-size:.84em}
 .classPrompt button,#roster button:not(#saveClass){background:#f7ebd5}
 .classPrompt button:hover,#roster button:hover,#manage:hover{background:#d2edc3;color:#296742}
@@ -64,7 +63,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 .confetti i{position:absolute;top:-15px;width:8px;height:14px;border-radius:3px;animation:paperFall 2.8s ease-in}
 @keyframes paperFall{to{top:110%;transform:translateX(-2em) rotate(640deg)}}
 .spelling .syllable{display:inline-block;position:relative;max-width:100%;padding:.05em .17em;border-radius:.3em}
-.spelling .syllable.now:has(mark){background:#fff0ca}
 .spelling .syllable+.syllable{margin-left:.48em}
 .spelling .syllable+.syllable:before{content:"";position:absolute;left:-.32em;top:48%;width:.16em;height:.16em;border-radius:50%;background:#ad8966}
 
@@ -131,8 +129,6 @@ body[data-page=classroom]{background:radial-gradient(ellipse at top,#fff9dc,tran
 .lesson .spelling small {color:#fff9dc;margin-top:.24em;font-size:.85em}
 .lesson .assignment.focusName+.spelling {display:contents}
 .lesson .assignment.focusName+.spelling small {width:100%;order:1}
-.lesson .spelling em {color:#9bffb9}
-.lesson .spelling .syllable.now:has(mark) {background:#ffffff21}
 .lesson .syllable+.syllable:before {background:#ffefbf}
 .lesson .classActions {position:absolute;left:-38.6cqw;top:.6cqh;flex-wrap:wrap;max-width:25cqw;font-size:1em}
 .fromFront .classActions {left:-27.6cqw;top:8.9cqh}
@@ -549,8 +545,6 @@ body.still .photo .confetti {display:none}
 }
 .lesson.rollBook .chalk strong,.lesson.rollBook .assignment,.lesson.rollBook .spelling div {color:#503925}
 .lesson.rollBook .chalk .spelling small {color:#76502c}
-.lesson.rollBook .spelling em {color:#007657}
-.lesson.rollBook .spelling .syllable.now:has(mark) {background:#ffdf8977}
 .lesson.rollBook .classActions {left:-25cqw;top:9cqh}
 .lesson.rollBook .chalk:has(.nameRecall) {
   gap:.65em;
@@ -570,10 +564,7 @@ body.still .photo .confetti {display:none}
 }
 .lesson.rollBook .nameRecall .spelling div {font-size:1.05em}
 .lesson.rollBook .nameRecall .spelling small {margin:0;font-size:.82em}
-.lesson .chalk .spelling .paired {display:flex;justify-content:center;gap:.8em;font-size:1.45em}
 .lesson .paired .syllable {margin:0;display:inline-block;line-height:1.1}
-.lesson .paired .syllable:before {position:static;background:none;width:auto;height:auto;content:attr(data-han);display:block;font-size:.78em;color:#ffeb9b;margin-bottom:.12em}
-.lesson.rollBook .paired .syllable:before {color:#865128}
 .lesson .assignment.aligned>div {display:none}
 .lesson .assignment.aligned {position:absolute;left:0}
 .lesson .assignment.aligned .copybook {left:-4em}
@@ -584,6 +575,8 @@ body.still .photo .confetti {display:none}
 .classCard {width:min(92vw,520px);max-height:88vh;padding:1.45em;text-align:center;background:#fff9ea;color:#674126;border:3px solid #b97d48;border-radius:24px;box-shadow:0 6px #844823}
 .classCard::backdrop {background:#271d1666}
 .classCard h2 {color:#176550;margin:.35em 0}
+.classCard .staffPortrait {position:relative;height:8em}
+.classCard .staffPortrait .portrait {height:100%;bottom:0}
 .classCard small {display:block;color:#765539}
 .classCard footer,.classCard section {display:flex;justify-content:center;gap:.65em;margin-top:1em}
 .classCard button {border-radius:12px;padding:.65em 1em;background:#f8e7c6;color:#724126}
@@ -632,14 +625,25 @@ body:not(.still) .newBest {animation:popIn .45s}
 .room.lesson[data-game] .visitor {left:16%;top:35%;height:17%;pointer-events:none}
 .lesson .visitor:before {content:"";position:absolute;left:25%;right:25%;bottom:3%;height:9%;background:#6535094d;border-radius:50%;filter:blur(2px);z-index:-1}
 .room.lesson[data-game] .classActions {left:auto;right:-22cqw;top:10cqh}
-.room.lesson[data-game=riddle] .chalk {
+.room.lesson.rollBook .chalk:has(.paired),.room.lesson[data-game=riddle] .chalk {
   background:radial-gradient(ellipse at top,#346649,#184434);text-shadow:0 1px 2px #132c26;
   border:.65cqh ridge #d9a053;border-radius:.3em;box-shadow:inset 0 0 1em #15291c80,0 4px 5px #563a2360;
   color:#fff9d9;gap:.3em
 }
-.lesson[data-game=riddle] .chalk strong,.lesson[data-game=riddle] .paired .syllable:before {color:#ffe397}
-.lesson[data-game=riddle] .chalk .spelling div,.lesson[data-game=riddle] .chalk .spelling small {color:#fffce7}
-.lesson[data-game=riddle] .chalk .spelling em {color:#99ffb5}
+.lesson.rollBook .chalk:has(.paired) strong,.lesson[data-game=riddle] .chalk strong {color:#ffe397}
+.lesson .chalk .spelling .paired {
+  display:flex;justify-content:center;gap:.65em;font-size:1.45em;color:#fffce7;
+  letter-spacing:.065em;padding-bottom:.16em;font-kerning:none
+}
+.lesson .paired .syllable:before {
+  position:static;background:none;width:auto;height:auto;content:attr(data-han);display:block;
+  color:#d2e5da;font-size:.72em;letter-spacing:0;margin-bottom:.14em
+}
+.lesson .paired .syllable.now:before {color:var(--typing-next)}
+.lesson .paired .syllable:has(em):not(.now):before {color:var(--typing-done)}
+.lesson[data-game=riddle] .chalk .spelling div {color:#fffce7}
+.lesson .chalk .spelling .paired+small {color:#d2e5da;font-size:.8em}
+.lesson.fromBack .chalk:has(.paired) {font-size:clamp(11px,calc(2.04 * var(--unit-room)),23px)}
 .lesson[data-game=riddle] .classPrompt>b {font-size:1.2em}
 .lesson .rowHint {position:absolute;right:105%;bottom:28%;padding:.16em .25em;border-radius:.4em;white-space:nowrap;color:#fffbe0;background:#215f50;font-size:.9em}
 .lesson .rowHint.rightHint {left:105%;right:auto}

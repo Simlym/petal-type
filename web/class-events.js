@@ -100,7 +100,8 @@ const ClassEvents=(()=>{
   function album(log) {
     return tasks.map(t=>{
       const score=recordFor(log,t.id)
-      return `<button data-game="${t.id}">${t.icon} ${t.name}<small>${score?'完成 '+score.count+' 次 · 最佳 '+seconds(score.best)+' / '+score.bestLetters+' 字母':'尚未收集'}</small></button>`
+      return `<button data-game="${t.id}"><span class="eventTitle"><span>${t.icon}</span>${t.name}</span>
+        <small>${score?'完成 '+score.count+' 次 · '+score.bestLetters+' 字母<br>最佳 '+seconds(score.best):'尚未收集'}</small></button>`
     }).join('')
   }
   return {tasks,pick,prepare,phase,clock,finish,album,recordFor}

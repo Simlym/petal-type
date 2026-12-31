@@ -14,6 +14,7 @@ dialog.rolePanel {
 .rolePanel button:hover {background:#ffda83}
 .rolePanel button:is([aria-pressed=true],#handIn,#markWork,#awardWork,#assignWork,#checkBag) {color:white;background:#156757;border-color:#125446}
 .rolePanel :is(.roleTabs,.roleActions) button {flex:1;margin:0}
+.rolePanel .roleMenu button {flex:1 1 7em;padding-inline:.35em;white-space:nowrap;font-size:.9em}
 .roleTabs button span {width:3.3em;height:3.5em;display:grid;place-items:center}
 .roleTabs span .portrait,.deskTeacher .figure {position:static;translate:none;width:100%;height:100%}
 .roleTabs button div {min-width:0;text-align:left;overflow-wrap:anywhere}

@@ -40,10 +40,8 @@
 @keyframes nitro {0%,45% {opacity:1}100% {opacity:0;width:5%}}
 #race-banner {position:absolute;top:3.3%;left:50%;transform:translateX(-50%);max-width:88%;background:#fffdf6f5;color:#4b3b30;text-align:center;font-size:clamp(15px,2.2vh,22px);font-weight:bold;border:2px solid #7b6051;border-radius:12px;box-shadow:0 3px #693d2529;padding:.25em 1.05em}
 #race-keys {display:flex;align-items:center;justify-content:center;gap:1.45%;height:calc(10 * var(--u));margin:calc(1.9 * var(--u)) auto}
-#race-keys b {display:grid;align-items:center;text-align:center;min-width:8.6%;height:84%;background:#fff;border:2px solid #dfd1b9;box-shadow:0 4px #e8decc;border-radius:13px;font:700 calc(4.55 * var(--u)) Arial;color:#5c473b}
+#race-keys b {display:grid;align-items:center;text-align:center;min-width:8.6%;height:84%;font:700 calc(4.55 * var(--u)) Arial;color:#fffce7}
 #race-keys b[data-key=" "] {font-size:calc(2.45 * var(--u))}
-#race-keys .typed {background:#e0f2c7;color:#4e8640}
-#race-keys .needed {background:#ff7996;border-color:#ad3a5d;box-shadow:0 4px #bc4365;color:white;transform:translateY(-3px)}
 .orchard .rush-track {height:calc(45.5 * var(--u))}
 .orchard #standing {color:#d33658;letter-spacing:.09em;font-size:clamp(19px,3vh,30px)}
 .garden-lane {position:absolute;width:100%}
@@ -54,8 +52,6 @@
 @keyframes scurry {to{transform:translateY(-4%) rotate(-4deg)}}
 .bug-tag {font:bold calc(2.94 * var(--u)) 'Trebuchet MS',Arial;color:#483934;letter-spacing:.09em;order:-1;background:#fffef2;border:2px solid #78482f;border-radius:9px;padding:.11em .4em;box-shadow:0 2px #7149213b;white-space:nowrap;text-align:center;font-size:min(calc(2.94 * var(--u)),calc(24 * var(--u) / var(--word-size)))}
 .bug-tag small {display:block;letter-spacing:0;font:bold clamp(12px,1.67vh,16px)/1.22 'Microsoft YaHei UI',sans-serif;max-width:calc(14 * var(--u));overflow:hidden;text-overflow:ellipsis}
-.bug-tag strong {color:#b12c50;border-bottom:2px solid}
-.solved {color:#54935f}
 .bug.priority .bug-tag {background:#fff0ae;border-color:#a36819;box-shadow:0 0 0 2px #ffda49,0 3px #945421}
 .bug.priority:before {content:"";background:#ffd221;clip-path:polygon(0 28%,45% 28%,45% 0,100% 50%,45% 100%,45% 72%,0 72%);width:calc(3.5 * var(--u));height:calc(3.3 * var(--u));position:absolute;top:4%;right:calc(100% + .6em);animation:point .85s infinite}
 .bug.danger .bug-tag {background:#ffded9;border-color:#c94149}

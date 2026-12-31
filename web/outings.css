@@ -115,7 +115,6 @@
 .lifeResult span :is(img,.petPal){height:12vh;width:auto;display:block}
 :is(.scene14,.scene16) .lifeResult{gap:.55em;padding:.9em;width:66%;right:17%}
 :is(.scene14,.scene16)+.lifePrompt .spelling div{font-size:1.45em;letter-spacing:.08em}
-:is(.scene14,.scene16)+.lifePrompt .spelling mark{box-shadow:0 3px #e9ac37;padding-inline:.06em}
 :is(.scene14,.scene16).lifeDone+.lifePrompt .spelling small{color:#137567;font-weight:bold}
 
 /* Companions */
