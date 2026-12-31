@@ -2,14 +2,6 @@
 window.Arcade = (() => {
   'use strict'
   const {levels} = ArcadeCatalog
-  const words = [
-    'CAT猫 DOG狗 SUN太阳 RED红色 BOX盒子 BEE蜜蜂 TEA茶 EGG鸡蛋 KEY钥匙 SKY天空 MOON月亮 FISH鱼 BOOK书 MILK牛奶 DUCK鸭子 CAKE蛋糕 TREE树 BIRD小鸟 KITE风筝 STAR星星 FROG青蛙 LION狮子 SNOW雪 BLUE蓝色 WISH愿望 PLAY玩',
-    'HUA花 CAO草 SHUI水 XIAOMAO小猫 HUADUO花朵 SHUGUO蔬果 TIANKONG天空 FENG风 XINGXING星星 PINGGUO苹果 HUOCHE火车 MIANBAO面包 CAIHONG彩虹 XUEHUA雪花 HEYE荷叶 XIAONIAO小鸟 TAIYANG太阳 YUELIANG月亮 XIAOYU小鱼 SHULIN树林 HULI狐狸 XIAOTU小兔 HAIYANG海洋 FANGZI房子 HUAER花儿 FENGZHENG风筝',
-    'BLUE_SKY蓝天 RED_ROSE红玫瑰 I_CAN_RUN我会跑 MY_PET我的宠物 LITTLE_CAT小猫 OPEN_IT打开它 GREEN_TEA绿茶 WHITE_SNOW白雪 GOOD_DAY美好的一天 HAVE_FUN玩得开心 LET_US_GO我们走吧 PINK_HAT粉色帽子 FLY_HIGH高高飞 UP_AND_DOWN上上下下 HAPPY_DOG快乐的小狗 HELLO_MOM妈妈好 SWIM_FAST游得快 ICE_CREAM冰淇淋 GOOD_LUCK祝你好运 I_LIKE_YOU我喜欢你 MAKE_A_WISH许个愿 SING_A_SONG唱首歌 AT_HOME在家里 MY_FRIEND我的朋友'
-  ].map(bank => bank.split(' ').map(item => {
-    const [,word,meaning] = item.match(/^([A-Z_]+)(.+)$/)
-    return {word:word.replaceAll('_',' '), meaning}
-  }))
   const frog = `<svg class="froggie" viewBox="0 0 40 32" aria-hidden="true" stroke-linejoin="round">
     <ellipse cx="20" cy="29" rx="17" ry="2.5" fill="#226849" opacity=".35" stroke="none"/>
     <path fill="#8dc936" d="M8 28Q1 29 3 24Q4 21 9 22L12 17H28L31 22Q36 21 37 24Q39 29 32 28Z"/>
@@ -24,14 +16,7 @@ window.Arcade = (() => {
 
   const cat = '<img alt="小猫" src="cat.svg">'
   const root = () => $('#arcade')
-  const shuffle = source => {
-    const deck = [...source]
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i+1))
-      ;[deck[i],deck[j]] = [deck[j],deck[i]]
-    }
-    return deck
-  }
+  const {shuffle} = GameBank
   let round, frame, lastTime
   function mount() {
     leave()
@@ -202,11 +187,6 @@ window.Arcade = (() => {
     Learning.press({module:round.game.art,course:round.d+'/'+round.subject,activeMs,attempt:round.attempt ||= {},
       actual:c,target,item,pos})
   }
-  function roadItem({meaning,word}) {
-    if (round.d!==1) return {text:meaning,keys:word}
-    const py=pinyinPro.pinyin(meaning,{toneType:'none'})
-    return {text:meaning,keys:word,pinyin:py.replaceAll(' ','').toUpperCase()===word?py:word}
-  }
   const sky = {
     init() {
       const n = round.d+2
@@ -308,7 +288,7 @@ window.Arcade = (() => {
   }
   const road = {
     init() {
-      round.queue = Learning.prefer(shuffle(words[round.d]),q=>Learning.wordScore(roadItem(q)),2).slice(0, round.goal)
+      round.queue = GameBank.draw(GameBank.mail(round.d),round.goal)
       round.offset = 0
       round.mistakes = 0
       $('.play-space').innerHTML = `<div class="postcard"><div>${letter}<strong></strong></div><div id="spelling"></div></div>
@@ -317,7 +297,7 @@ window.Arcade = (() => {
       this.draw()
     },
     draw() {
-      const {word,meaning} = round.queue[round.progress]
+      const {keys:word,text:meaning} = round.queue[round.progress]
       $('.postcard strong').textContent = meaning
       $('#spelling').innerHTML = [...word].map((c,i) => {
         const cls = i<round.offset ? 'sent' : i===round.offset ? 'needed' : ''
@@ -328,9 +308,9 @@ window.Arcade = (() => {
       if (state.animate) courier.firstChild.animate([{transform:'translateY(0)'},{transform:'translateY(-15%)'},{transform:'translateY(0)'}],{duration:175})
     },
     key(c) {
-      const target = round.queue[round.progress].word
+      const target = round.queue[round.progress].keys
       const letter = target[round.offset]
-      record(c,letter,roadItem(round.queue[round.progress]),round.offset)
+      record(c,letter,round.queue[round.progress],round.offset)
       if (letter !== c) {
         round.mistakes++
         return miss('下一步按 ' + (letter === ' ' ? '空格' : letter) + '，小猫在等你哦！')
