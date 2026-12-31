@@ -104,6 +104,7 @@ const CampusChase=(()=>{
       let entry,word,pace,attempt
       const route=`<path d="${d}" fill="none" stroke-linecap="round"`
       panel.classList.add('playing')
+      panel.classList.toggle('stillChase',!motion)
       panel.innerHTML=`<div class="chaseBar"><strong>${race?'萌宠赛跑':'萌宠大追捕'} · ${title}</strong>
         <div class="chaseProgress"><i></i><b></b></div><span>🏁 ${end} · ${total} 米</span>
         <button class="chasePause">暂停</button><button class="chaseExit">退出</button></div>
@@ -184,17 +185,59 @@ const CampusChase=(()=>{
         if(e.target.dataset.bank) choose(e.target.dataset.bank)
       }
       const duration=45+total/20
-      function render(){
-        const a=point(player),b=point(rival)
-        // Make room side by side without lifting either runner off the road.
-        const overlap=Math.max(0,54-Math.abs(b.x-a.x))
-        const spread=overlap*.5*clamp((76-Math.abs(b.y-a.y))/44,0,1)*(b.x<a.x?-1:1)
-        place(get('.chasePlayer'),a)
-        place(get('.chasePet'),b)
-        get('.chasePlayer').style.translate=-spread/11.2+'cqw'
-        get('.chasePet').style.translate=spread/11.2+'cqw'
+      const runner=get('.chasePlayer'),animal=get('.chasePet'),world=get('.chaseWorld')
+      const child=ChaseMotion.student(get('.chasePlayer .figure'),me)
+      const petMotion=PetMotion.mount(get('.chasePet .petPal'))
+      const prize=get('.chasePet em')
+      // Sample a short arc rather than a single pixel at sharp joins.
+      function direction(m){
+        const distance=length*m/total
+        const from=path.getPointAtLength(Math.max(0,distance-9))
+        const to=path.getPointAtLength(Math.min(length,distance+12))
+        return [to.x-from.x,to.y-from.y]
+      }
+      const space=76*total/length
+      function render(dt=0){
         const gap=rival-player
-        for(const [selector,p] of [['circle',b],['circle:last-child',a]]){
+        // Leave one body length between the sprites at contact. Take that
+        // space along the curve so neither lands in the flower beds on turns.
+        // The route paint, meters and mini-map always show the exact positions.
+        const separation=Math.hypot(gap,space)
+        const rear=clamp((player+rival-separation)/2,0,total-separation)
+        const p=race?player:rear,r=race?rival:rear+separation
+        const a=point(p),b=point(r)
+        const playerHeading=direction(p),petHeading=direction(r)
+        const markers=[point(rival),point(player)]
+        // In a race the lead can change. Open two lanes perpendicular to
+        // the track near a pass, starting side by side at the whistle.
+        if(race&&Math.abs(gap)<space*2){
+          const [vx,vy]=direction((player+rival)/2)
+          const angle=Math.atan2(vx,-vy)*Math.min(1,elapsed*2)
+          const offset=38*clamp(2-Math.abs(gap)/space,0,1)
+          const x=offset*Math.cos(angle),y=offset*Math.sin(angle)
+          a.x-=x
+          b.x+=x
+          a.y-=y
+          b.y+=y
+        }
+        const dx=b.x-a.x,dy=b.y-a.y
+        place(runner,a)
+        place(animal,b)
+        runner.classList.toggle('labelBeside',dy<0&&Math.abs(dx)<55&&dy>-135)
+        animal.classList.toggle('labelBeside',dy>0&&Math.abs(dx)<65&&dy<135)
+        if(dt&&motion){
+          child.step(dt,...playerHeading,velocity*duration/total)
+          if(wait||(surpriseTime&&!style.speed)){
+            petMotion.rest()
+            prize.style.cssText=''
+          }else{
+            const paceFactor=clamp(pace/55,.75,1.4)*(surpriseTime?style.speed:1)
+            const mouth=petMotion.step(dt,...petHeading,true,paceFactor)
+            prize.style.left=mouth.x/1.2+'%'
+            prize.style.top=mouth.y/1.39+'%'
+          }
+        }
+        for(const [selector,p] of [['circle',markers[0]],['circle:last-child',markers[1]]]){
           const dot=get('.chaseMini '+selector)
           dot.setAttribute('cx',p.x)
           dot.setAttribute('cy',p.y)
@@ -206,9 +249,10 @@ const CampusChase=(()=>{
         get('.chaseDistance').textContent=gap===0?'并肩奔跑':(gap<0?'领先 ':'还差 ')+Math.ceil(Math.abs(gap))+' 米'
         get('.chaseMeters').textContent='我 '+Math.floor(player)+' 米 · 宠物 '+Math.floor(rival)+' 米'
         if(started&&motion){
-          const zoom=Math.max(1,Math.min(1.85-.7*Math.min(1,Math.abs(gap)/(.42*total)),820/(Math.abs(a.x-b.x)+1),345/(Math.abs(a.y-b.y)+1)))
+          const zoom=Math.max(1,Math.min(1.85-.7*Math.min(1,Math.abs(gap)/(.42*total)),930/(Math.abs(dx)+1),560/(Math.abs(dy)+212)))
           const shift=n=>Math.max(1-zoom,Math.min(0,.5-n*zoom))*100
-          get('.chaseWorld').style.transform=`translate(${shift((a.x+b.x)/2240)}%,${shift((a.y+b.y)/1120)}%) scale(${zoom})`
+          world.style.transform=`translate(${shift((a.x+b.x)/2240)}%,${shift((a.y+b.y-118)/1120)}%) scale(${zoom})`
+          world.style.setProperty('--label-scale',1/Math.sqrt(zoom))
         }
       }
       function prompt(wrong=false){
@@ -226,8 +270,10 @@ const CampusChase=(()=>{
         const reward=hooks.settle({practice,pace:nextPace,won,person:race?null:person,item,me,companion})
         get('.chaseSpeech').textContent=''
         const message=race?(won?'你先冲线啦！':'宠物先到啦！'):won?'追回了'+item+'！':'还差 '+Math.ceil(rival-player)+' 米就追上了！'
-        get('.chasePlayer').dataset.motion=won?'wave':''
-        get('.chasePet').classList.remove('running')
+        child.rest()
+        petMotion.rest()
+        prize.style.cssText=''
+        runner.dataset.motion=won&&motion?'wave':''
         get('.chaseBar').classList.remove('sprint')
         if(won&&!race){
           get('.chasePet em').remove()
@@ -271,6 +317,7 @@ const CampusChase=(()=>{
       function tick(now){
         if(paused) return
         let remaining=Math.max(0,(now-last)/1000)
+        const dt=remaining
         last=now
         // Split long frames to settle the first crossing, even on slow devices.
         while(remaining>0){
@@ -279,16 +326,11 @@ const CampusChase=(()=>{
           remaining-=step
           if(player>=(race?total:rival)||rival>=total) break
         }
-        const stopped=wait>0||(surpriseTime>0&&!style.speed)
-        get('.chasePet').classList.toggle('running',motion&&!stopped)
         const sprint=total-Math.max(rival,player)<=Math.min(50,total*.15)
         get('.chaseBar').classList.toggle('sprint',sprint)
         const speech=wait?'我等等你！':surpriseTime?style.icon+' '+style.say:sprint?'最后冲刺！':''
         if(get('.chaseSpeech').textContent!==speech) get('.chaseSpeech').textContent=speech
-        const runner=get('.chasePlayer')
-        const pose=motion&&velocity>total*.001?'run':''
-        if(runner.dataset.motion!==pose) runner.dataset.motion=pose
-        render()
+        render(dt)
         if(race?player>=total:player>=rival) return finish(true)
         if(rival>=total) return finish(false)
         frame=requestAnimationFrame(tick)
@@ -299,8 +341,7 @@ const CampusChase=(()=>{
         Learning.pause()
         cancelAnimationFrame(frame)
         get('.chasePause').textContent=paused?'继续':'暂停'
-        get('.chasePet').classList.toggle('running',motion&&started&&!paused)
-        get('.chasePlayer').dataset.motion=''
+        panel.classList.toggle('paused',paused)
         prompt()
         last=performance.now()
         if(started&&!paused) frame=requestAnimationFrame(tick)
@@ -320,7 +361,6 @@ const CampusChase=(()=>{
           get('.chasePause').focus()
           get('.chaseChoices').hidden=true
           last=performance.now()
-          get('.chasePet').classList.toggle('running',motion)
           frame=requestAnimationFrame(tick)
         }
         Learning.press({module:'campus',course:'chase/'+practice,campus:true,

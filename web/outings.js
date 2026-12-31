@@ -87,10 +87,10 @@ const Outings = (() => {
       '<ellipse cx="40" cy="33" rx="13" ry="31"/><ellipse cx="40" cy="33" rx="6" ry="22" fill="#ffa9ac" stroke="none"/>'
     ][n]
     const pair=s=>s+'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>'
-    return `<svg class="petPal" viewBox="0 0 120 139" aria-hidden="true">
+    return `<svg class="petPal" data-pet="${n}" viewBox="0 0 120 139" aria-hidden="true">
       <ellipse cx="60" cy="131" rx="50" ry="6" fill="#64342042" stroke="none"/>
       <g fill="${fur}" stroke="#673e31">
-        ${outside?CampusPet.body(n):''}
+        ${outside?PetMotion.body(n):''}
         <g class="palSeat">
         <rect x="29" y="78" width="62" height="52" rx="24"/>
         <ellipse cx="60" cy="110" rx="19" ry="18" fill="#fff8e7" stroke="none"/>
@@ -100,8 +100,11 @@ const Outings = (() => {
         ${pair('<g class="palEar">'+ear+'</g>')}
         <path d="M17 70Q17 37 60 37T103 70Q106 99 60 99T17 70Z"/>
         ${n===0?'<path d="M49 43l3 8m8-9v10m11-9-3 8" stroke="#df8149" stroke-width="5"/>':''}
+        <g class="palFeatures">
         ${pair('<ellipse cx="33" cy="80" rx="8" ry="4" stroke="none" fill="#ff9c90"/><g class="palEye"><ellipse cx="42" cy="69" rx="5" ry="7" fill="#553128"/><circle cx="41" cy="66" r="2" fill="white" stroke="none"/></g>')}
         <path d="M56 75q4-3 8 0l-4 4Z" fill="#a75745"/><path d="M51 81q5 6 9-2q4 8 9 2" fill="none"/>
+        ${outside&&n===0?'<path d="M29 78L11 75M29 84L13 88M90 78L107 75M90 84L105 88" stroke-width="2.3"/>':''}
+        </g>
         ${bond>=4?'<path d="M33 95Q60 103 87 95L84 103Q60 112 36 103Z" fill="#52c9b0"/><circle cx="60" cy="107" r="5" fill="#ffcd51"/>':''}
         ${bond>=12?'<path d="M47 39L43 23L53 29L60 18L67 29L77 23L73 39Z" fill="#ffd357"/>':''}
         </g>

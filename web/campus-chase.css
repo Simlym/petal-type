@@ -22,17 +22,22 @@
 .chaseWorld>svg{position:absolute;inset:0;width:100%;height:100%}
 .chaseMini{position:absolute;right:1.2%;top:2%;width:15%;height:auto;aspect-ratio:2;border:3px solid #fffbed;border-radius:1em;box-shadow:0 3px 9px #4226}
 .chasePlayer,.chasePet,.chaseSign,.chaseFlag{position:absolute;transform:translate(-50%,-90%);filter:drop-shadow(0 2px 2px #47290e66);font-size:clamp(11px,min(1.3cqw,2.7cqh),21px)}
-.chaseSign{background:#784627;color:white;padding:.15em .45em;border-radius:.5em;transform:translate(-50%,.8em);z-index:1}
+.chaseSign{background:#784627;color:white;padding:.15em .45em;border-radius:.5em;transform:translate(-50%,.8em) scale(var(--label-scale,1));z-index:1}
 .chaseFlag{font-size:min(4cqw,8cqh)}
-.chasePlayer,.chasePet{z-index:2;width:min(5cqw,11cqh)}
-body:not(.still) :is(.chasePlayer,.chasePet){transition:translate .12s ease-out}
-.chaseWorld :is(.figure,.petPal){display:block;width:100%;height:auto;stroke:none;stroke-width:3}
+.chasePlayer,.chasePet{z-index:2;width:min(6.6cqw,14cqh);transform:translate(-50%,-96%);filter:drop-shadow(0 1px 1px #50240888)}
+.chasePet{transform:translate(-50%,-94%)}
+.chaseWorld :is(.figure,.petPal){display:block;width:100%;height:auto;stroke:none;stroke-width:3;overflow:visible}
 .chaseWorld .figure{stroke-width:initial}
-.chasePlayer b,.chasePet b{display:inline-block;white-space:nowrap;border-radius:1em;background:#106859;color:white;padding:.1em .55em;border:2px solid white}
-.chasePet b{background:#aa441b;position:relative;left:50%;translate:-50% 0}
-.chasePet .palSeat{display:none}
-.chasePet em{position:absolute;bottom:6%;right:-15%;font-size:1.8em;font-style:normal}
-.chasePet.running .petPal{animation:palTrot .18s infinite alternate;transform-origin:bottom}
+.chasePlayer .figure.striding g,.chasePlayer .figure.striding .shoeShadow{transform-origin:0 0}
+.chasePlayer .figure:not(.away) .chaseBack,.chasePlayer .away :is(.schoolHead,.pendant){display:none}
+.chasePlayer b,.chasePet b{position:absolute;bottom:105%;left:50%;translate:-50%;scale:var(--label-scale,1);transform-origin:bottom;white-space:nowrap;border-radius:1em;background:#106859;color:white;padding:.1em .65em;border:2px solid white}
+.chasePet b{background:#aa441b}
+.chaseWorld .labelBeside b{left:-6%;bottom:45%;translate:-100% 50%;transform-origin:right}
+.chasePet.labelBeside b{left:106%;translate:0 50%;transform-origin:left}
+.chasePet em{position:absolute;left:50%;top:60%;translate:-50% -10%;font-size:min(2.1cqw,4.45cqh);line-height:1;font-style:normal}
+.chaseDialog.paused .chaseWorld *{animation-play-state:paused!important}
+.chaseDialog.stillChase .chaseWorld{transition:none}
+.chaseDialog.stillChase .chaseWorld *{animation:none!important}
 .chaseDesk{justify-content:space-around;border-top:4px solid #dbb77a}
 .chaseDesk>div{min-width:23%}
 .chaseDesk small{display:block;margin-top:.35em;color:#865430}
@@ -49,7 +54,7 @@ body:not(.still) :is(.chasePlayer,.chasePet){transition:translate .12s ease-out}
 .chaseChoices button:not(:disabled):hover{box-shadow:inset 0 0 0 2px #188372}
 .chaseMeaning{color:#924510;font-weight:bold;font-size:1.05em;margin-bottom:.15em;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
 .chaseType{font-size:min(clamp(26px,5vh,56px),calc(50vw / var(--letters)))}
-.chaseSpeech:not(:empty){position:absolute;left:50%;bottom:104%;transform:translateX(-50%);background:#fff6cf;color:#763811;white-space:nowrap;border:2px solid #a0552e;border-radius:1em;padding:.3em .6em;font-weight:bold}
+.chaseSpeech:not(:empty){position:absolute;left:50%;bottom:142%;transform:translateX(-50%) scale(var(--label-scale,1));transform-origin:bottom;background:#fff6cf;color:#763811;white-space:nowrap;border:2px solid #a0552e;border-radius:1em;padding:.3em .6em;font-weight:bold}
 .chaseThanks{padding:.45em 1.5em .45em .6em;color:#116552}
 .chaseThanks .portrait{width:3em}
 .chaseThanks span{font-size:1.6em}

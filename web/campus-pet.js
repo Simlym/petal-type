@@ -1,15 +1,5 @@
 'use strict'
 const CampusPet=(()=>{
-  // The same head, markings and accessories as the pet in the cottage.
-  function body(n) {
-    const tail=['M39 95 Q4 92 7 62 Q8 48 17 55','M39 95 Q11 91 9 66','M34 96 Q13 82 22 100'][n]
-    const leg=(x,far)=>`<path class="stride${far?' far':''}" d="M${x} 97 v24 q0 9 7 9 h6 q9 0 3-9 l-2-23"/>`
-    return `<g class="palTail" fill="none"><path d="${tail}" stroke-width="17"/>
-      <path d="${tail}" stroke="${['#ffbc6f','#d8945a','#fffbee'][n]}" stroke-width="11"/></g>
-      <g class="palWalk">${leg(34,true)}${leg(79,false)}
-        <rect x="21" y="74" width="78" height="39" rx="19"/>
-        ${leg(25,false)}${leg(72,true)}</g>`
-  }
   const tricks={
     JUMP:'跳一跳', HELLO:'打招呼', RUN:'快跑', SLEEP:'睡觉',
     DANCE:'跳舞', SPIN:'转圈', LOVE:'送爱心', PLAY:'玩玩具'
@@ -71,6 +61,7 @@ const CampusPet=(()=>{
     const menu=get('.palActions'), book=get('.palWords'), ball=get('.mapToy')
     const effect=get('.mapPal i')
     const prop=get('.palProp')
+    const animal=PetMotion.mount(pat.querySelector('.petPal'))
     let w,h,size,x,y,obstacles,grip,frame,timer,goal,typed='',turn=0,rubbing=0
     const vista=map.closest('.campusVista')
     const sides={garden:vista.querySelector('.gardenSide'),district:vista.querySelector('.district')}
@@ -159,6 +150,7 @@ const CampusPet=(()=>{
       pat.setAttribute('aria-expanded','false')
     }
     function pose(action) {
+      if(action!=='walk'&&action!=='run') animal.rest()
       pal.dataset.pose=action
       effect.textContent=({love:'♥',sleep:'Z ᶻ',dance:'♫',hello:'✦',happy:'♥',jump:'★',held:'!',spin:'✧'})[action]||''
     }
@@ -211,15 +203,15 @@ const CampusPet=(()=>{
         if(!map.isConnected) return
         const next=route[0]||goal
         const dx=next.x-x,dy=next.y-y,d=Math.hypot(dx,dy)
-        const advance=Math.min(50,now-prev)*size*(fast ? .006 : .00165)
+        const dt=clamp(now-prev,0,50)/1000
+        const advance=dt*size*(fast ? 6 : 1.65)
         prev=now
-        const turnDistance=grip&&!grip.held?size*.1:1
-        if(Math.abs(dx)>turnDistance) pal.classList.toggle('left',dx<0)
         if(still()||(!route.length&&d<=advance)) {
           place(goal)
           goal=null
           return done()
         }
+        animal.step(dt,dx,dy,fast)
         if(d<=advance) place(route.shift())
         else place({x:x+dx*advance/d,y:y+dy*advance/d})
         frame=requestAnimationFrame(step)
@@ -743,6 +735,7 @@ const CampusPet=(()=>{
       place(safe({x,y}))
       rest()
     }
+    let lastScroll=0
     function follow(fraction) {
       const next=fraction===1?'school':fraction===0?'garden':fraction===2?'district':'travel'
       if(next===area&&area!=='travel') return
@@ -772,7 +765,9 @@ const CampusPet=(()=>{
         const start=(width-map.clientWidth)/2+schoolPoint[0]*map.clientWidth
         const end=clamp(u*width,size*.55,width-size*.55)
         const bottom=clamp(v*height,size+6,height-6)
-        pal.classList.toggle('left',left)
+        const now=performance.now()
+        if(!still()) animal.step(Math.min(.05,(now-lastScroll)/1000),left?-1:1,0,true)
+        lastScroll=now
         pal.style.left=(vista.scrollLeft+start*(1-t)+end*t)+'px'
         pal.style.top=(height*schoolPoint[1]*(1-t)+bottom*t)+'px'
         return
@@ -800,6 +795,12 @@ const CampusPet=(()=>{
       if(area==='travel') return follow(progress)
       const surface=area==='school'?map:sides[area]
       if(w===surface.clientWidth&&h===map.clientHeight) return
+      // The school toolbar can finish laying out after the greeting starts.
+      if(pal.dataset.pose==='hello'&&!grip&&!goal){
+        measure()
+        say(speech.textContent,promptWord)
+        return
+      }
       stop()
       close()
       typed=''
@@ -812,5 +813,5 @@ const CampusPet=(()=>{
     respond('hello',invite(starter),4300,starter)
     return {key,follow,stop(){pursuit.destroy();stop();endFlights();resize.disconnect()}}
   }
-  return {body,mount}
+  return {mount}
 })()
