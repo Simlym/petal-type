@@ -23,21 +23,23 @@ window.Arcade = (() => {
     audioSettings()
     ArcadeLobby.render(root(),start)
   }
-  function start(game) {
+  function start(game,previous=0) {
     leave()
     const d = state.difficulty
     if (game.open) return game.open(game.art,d,mount)
-    const bank=game.bank && GameBank.resolve(GameBank.choice(),d)
+    const choice=game.bank && GameBank.choice()
+    const bank=choice && GameBank.resolve(choice,d)
     if(bank && !bank.items.length) {
       mount()
       return BankPicker.open(start,game)
     }
-    round = {d, game, bank, art:game.art, subject:bank?.subject || GameRecords.type(game.art,d),
+    const pace=bank && choice.adaptive ? ArcadePace.create(d,previous) : null
+    round = {d, game, bank, pace, art:game.art, subject:bank?.subject || GameRecords.type(game.art,d),
       correct:0, attempts:0, elapsed:0, ...ArcadeCatalog.objective(game,d,bank), progress:0, score:0, streak:0, jumps:0, paused:false}
     audioSettings()
     root().innerHTML = `<div class="play-world"><div class="line game-top">
       <button class="pick" id="lobby">‹ 返回</button><h1>${game.name}<small>${levels[d]}</small></h1>
-      <span id="mission"></span>
+      <span id="mission"></span><span id="paceHint" hidden></span>
       <span id="goal"></span><button id="pause" class="circle" title="暂停或继续（Esc）" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg></button>
       </div><div class="arena"><div id="field" class="scene ${game.art}"><div class="play-space"></div></div>
       <div id="rest" hidden><button class="primary" id="continue">${icon('play')}继续游戏</button></div></div>
@@ -53,8 +55,26 @@ window.Arcade = (() => {
     stats()
     resumeRound()
   }
+  const paceLabels=['慢慢来','放轻松','自适应','很熟练','挑战中']
+  function paceStatus(r) {
+    const level=r.pace.level
+    const badge=$('.game-top small')
+    if(badge.dataset.pace!==String(level)) {
+      badge.dataset.pace=level
+      badge.textContent=levels[r.d]+' · '+paceLabels[level+2]
+    }
+    const target=level<0 && !r.busy && r.progress<r.goal && r.game.play.hintKey?.(r)
+    $('#mission').hidden=!!target
+    const hint=$('#paceHint')
+    hint.hidden=!target
+    if(target) {
+      const i=fingerFor(target)
+      hint.textContent=(i<4?'左手':'右手')+fingers[i]+' 按 '+target
+    }
+  }
   function stats() {
     const r = round
+    if(r.pace) paceStatus(r)
     $('#goal').textContent = r.progress + ' / ' + r.goal + ' ' + r.unit
     $('#score').textContent = '得分 ' + r.score
     $('#combo').textContent = r.game.jumps ? '跳了 ' + r.jumps + ' 步' : '连击 × ' + r.streak
@@ -71,7 +91,7 @@ window.Arcade = (() => {
     signal(hint)
   }
   function finish() {
-    const {game,d,goal,score,subject,verb,unit} = round
+    const {game,d,goal,score,subject,verb,unit,pace} = round
     const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
     const roundLabel=round.bank?GameRecords.practiceLabel(subject):GameRecords.labels[subject]
     const old=round.bank?0:state.records[game.art+d] || 0
@@ -90,7 +110,7 @@ window.Arcade = (() => {
       ${d+1<levels.length ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div></div>`
     $('.play-world').style.backgroundImage = 'url("'+game.background+'")'
     $('#lobby').onclick = mount
-    $('#replay').onclick = () => start(game)
+    $('#replay').onclick = () => start(game,pace?.level)
     if ($('#harder')) $('#harder').onclick = () => { state.difficulty++; save(); start(game) }
   }
   function leave() {
@@ -187,6 +207,10 @@ window.Arcade = (() => {
   function record(c,target,item,pos) {
     const elapsed=performance.now()-round.origin
     const activeMs=elapsed-round.elapsed
+    if(round.pace) {
+      const ms=elapsed-Math.max(round.elapsed,round.lastTimeout || 0)
+      round.pace.press(c===target,ms)
+    }
     round.elapsed=elapsed
     round.attempts++
     if (c===target) round.correct++
@@ -296,9 +320,11 @@ window.Arcade = (() => {
     }
   }
   const road = {
+    hintKey:r=>r.queue[r.progress].keys[r.offset],
     init() {
       if(round.bank) $('.play-world').classList.add('bankRound')
       round.queue = GameBank.draw(round.bank || GameBank.mail(round.d),round.goal)
+      if(round.pace) GameBank.adjustNext(round.bank,round.queue,0,round.pace.level)
       round.offset = 0
       round.mistakes = 0
       $('.play-space').innerHTML = `<div class="postcard"><div>${letter}<strong></strong></div><div id="spelling"></div></div>
@@ -331,7 +357,10 @@ window.Arcade = (() => {
         round.mistakes = 0
         round.progress++
         round.offset = 0
-        if (round.progress<round.goal) audio.cue('step')
+        if (round.progress<round.goal) {
+          if(round.pace) GameBank.adjustNext(round.bank,round.queue,round.progress,round.pace.level)
+          audio.cue('step')
+        }
         sparkle($('.postcard strong'))
         signal('信送到啦！我们再出发吧。')
       }

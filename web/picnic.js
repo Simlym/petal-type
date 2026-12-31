@@ -4,7 +4,12 @@ function registerPicnicGames({good,miss,shuffle}) {
   const pools = ['DFJK',rows[1],rows.join('')]
   const fruit = ['apple','orange','grapes','pear','berry']
   const background = 'art/picnic.webp'
-  const drawKeys = r => Learning.prefer(shuffle(r.keys || pools[r.d]),Learning.keyScore,2)
+  function drawKeys(r) {
+    if(!r.pace) return Learning.prefer(shuffle(r.keys || pools[r.d]),Learning.keyScore,2)
+    const batch=GameBank.draw(r.bank,r.bank.items.length)
+    GameBank.adjustNext(r.bank,batch,0,r.pace.level)
+    return batch.map(q=>q.keys)
+  }
   const wordGoals=[3,4,5]
   function prepare(r) {
     if(!r.bank) return
@@ -13,6 +18,7 @@ function registerPicnicGames({good,miss,shuffle}) {
       return
     }
     r.queue=GameBank.draw(r.bank,r.goal)
+    if(r.pace) GameBank.adjustNext(r.bank,r.queue,0,r.pace.level)
     r.offset=0
     $('.play-world').classList.add('bankRound')
     $('.play-space').insertAdjacentHTML('afterbegin','<div class="bankPrompt"><strong></strong><div id="spelling"></div></div>')
@@ -26,6 +32,7 @@ function registerPicnicGames({good,miss,shuffle}) {
   function advance(r) {
     if(r.queue && ++r.offset<r.queue[r.progress].keys.length) return false
     r.progress++
+    if(r.pace && r.queue) GameBank.adjustNext(r.bank,r.queue,r.progress,r.pace.level)
     r.offset=0
     return true
   }
@@ -58,6 +65,7 @@ function registerPicnicGames({good,miss,shuffle}) {
     }
     if(r.progress>=r.goal) {r.busy=false;return}
     const keys=r.queue?[prompt(r)]:drawKeys(r)
+    if(r.pace && !r.queue) keys.length=Math.min(keys.length,r.pace.choices())
     r.choices=new Map()
     for (const group of groups.sort((a,b)=>b.length-a.length)) {
       const key=group.length>1 && keys.length ? keys.shift() : ''
@@ -118,6 +126,7 @@ function registerPicnicGames({good,miss,shuffle}) {
     r.wait=175
   }
   const harvest = {
+    hintKey:r=>r.choices.keys().next().value,
     init(r) {
       r.cols=6+r.d
       r.height=r.d===2?6:5
@@ -193,12 +202,14 @@ function registerPicnicGames({good,miss,shuffle}) {
     }
     r.hole.classList.remove('caught')
     r.hole.classList.add('up')
-    r.duration=[0,3600,2200][r.d]+r.extra
+    const base=[0,3600,2200][r.d]
+    r.duration=r.pace?r.pace.duration(base):base+r.extra
     r.remaining=r.duration
     $('#mission').textContent='地鼠冒头啦！按 '+r.target
     r.hole.style.setProperty('--time',1)
   }
   const mole = {
+    hintKey:r=>r.target,
     init(r) {
       r.extra=0
       r.deck=[]
@@ -249,7 +260,10 @@ function registerPicnicGames({good,miss,shuffle}) {
       r.hole.classList.remove('up')
       // Revisit skipped letters before starting another pass through the keyboard.
       if(!r.queue) r.deck.push(r.target)
-      r.extra=Math.min(2000,r.extra+500)
+      if(r.pace) {
+        r.lastTimeout=performance.now()-r.origin
+        r.pace.timeout()
+      } else r.extra=Math.min(2000,r.extra+500)
       miss('慢一点也没关系，下一只会多等一会儿。')
       emerge(r)
       return true

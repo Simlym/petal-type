@@ -11,10 +11,15 @@ const BankPicker = (() => {
       <div class="bankFilters"></div>
       <div class="bankSample" role="status"></div>
       <div class="bankActions"><div class="switch" role="group" aria-label="练习难度"></div>
+      <label class="paceSwitch" title="根据正确率和反应速度调整后续题目、提示和等待时间">
+        <input type="checkbox" id="bankAdaptive">自动调节</label>
       <button id="bankStart" class="primary">开始游戏 ›</button></div>
     </section>`)
     const root=$('#bankPicker')
     const find=s=>root.querySelector(s)
+    const adaptive=find('#bankAdaptive')
+    adaptive.checked=draft.adaptive
+    adaptive.onchange=()=>{draft.adaptive=adaptive.checked}
     function option(container,key,value,title,select,image) {
       const b=document.createElement('button')
       b.type='button'
@@ -82,6 +87,7 @@ const BankPicker = (() => {
       }
       const bank=GameBank.resolve(draft,level)
       const game=ArcadeCatalog.get(art)
+      find('.paceSwitch').hidden=!bank
       find('.bankSample').textContent=bank ? GameBank.preview(bank) : game.modes[level]
       find('#bankStart').disabled=!!bank && !bank.items.length
     }

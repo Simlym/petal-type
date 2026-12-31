@@ -41,6 +41,11 @@ for(const d of [0,1,2]) {
   assert.equal(create(d,2).level,1)
   assert.equal(create(d).level,0)
 }
+const boundary=create(1)
+hits(boundary,3)
+boundary.press(false,400)
+boundary.press(false,400)
+assert.equal(boundary.level,-1,'consecutive misses can straddle a sample window')
 const mixed=create(1)
 for(const ok of [false,true,true,false,true,true]) mixed.press(ok,400)
 assert.equal(mixed.level,-1)

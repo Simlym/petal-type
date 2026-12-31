@@ -175,3 +175,17 @@ body:has(#typingCoin:not([hidden])) .play-world #mission {visibility:hidden}
   .play-world .play-space:after,.play-world.victory .medal:after,
   .play-world.rally .rush-track:before,.play-world.rally .rush-track:after {animation:none}
 }
+.play-world>.game-top small[data-pace] {background:#d9f3d9;color:#21634a}
+.play-world>.game-top small[data-pace^="-"] {background:#d9efff;color:#255c80}
+.play-world #paceHint {
+  margin-left:auto;white-space:nowrap;padding:.38em 1em;font-weight:bold;
+  color:#255c80;background:#f2fbff;border:2px solid #4f819d;
+  border-radius:1.5em;box-shadow:0 3px #48221638
+}
+body:has(#typingCoin:not([hidden])) .play-world #paceHint {visibility:hidden}
+@media(max-width:1050px){
+  .play-world .game-top small[data-pace] {font-size:12px;padding:.3em .5em}
+}
+@media(max-width:800px){
+  .play-world #paceHint {display:none}
+}

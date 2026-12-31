@@ -10,7 +10,7 @@ const ArcadePace=(()=>{
     function shift(step) {
       level=Math.max(-2,Math.min(2,level+step))
       samples=[]
-      consecutive=0
+      if(step) consecutive=0
     }
     function press(correct,ms) {
       const first=!retry

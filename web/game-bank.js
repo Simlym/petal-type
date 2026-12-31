@@ -70,7 +70,7 @@ const GameBank = (() => {
     const s=state.arcadeBank
     const source=typeof s?.source==='string' && Object.hasOwn(labels,s.source)?s.source:'classic'
     const book=books('zh').includes(s?.book)?s.book:School.book()
-    return {source,art:s?.art,book,
+    return {source,art:s?.art,book,adaptive:s?.adaptive!==false,
       unit:['zh','en'].includes(source) && units(source,book).includes(s?.unit)?s.unit:'',
       lang:['zh','en'].includes(s?.lang)?s.lang:School.subject(),
       pair:typeof s?.pair==='string' && Object.hasOwn(contrasts,s.pair)?s.pair:'in',

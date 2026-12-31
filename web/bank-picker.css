@@ -36,3 +36,9 @@ dialog:has(#bankPicker) {width:min(720px,94vw);padding:24px 28px;max-height:94dv
 }
 .bankTypes [data-source=custom] {grid-column:1/-1}
 .bankTypes [data-source=custom]:after {content:" · 导入词表或短文";font-size:.9em;font-weight:500}
+.paceSwitch {
+  display:flex;align-items:center;gap:.32em;padding:.42em .7em;
+  font-size:.93em;font-weight:700;color:#6d472c;border-radius:2em;cursor:pointer
+}
+.paceSwitch:has(:checked) {background:#e3f5db;color:#1f6953}
+.paceSwitch input {width:1.18em;height:1.18em;margin:0;accent-color:#237c69}
