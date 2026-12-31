@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+ <defs>
+  <linearGradient id="dirt" x2="0" y2="1">
+   <stop stop-color="#ffe39a"/><stop offset=".45" stop-color="#d88942"/><stop offset="1" stop-color="#9d4926"/>
+  </linearGradient>
+  <linearGradient id="cave" x2="0" y2="1">
+   <stop stop-color="#241224"/><stop offset=".52" stop-color="#49232a"/><stop offset="1" stop-color="#8e4231"/>
+  </linearGradient>
+  <linearGradient id="leaf" x2="0" y2="1">
+   <stop stop-color="#d8f568"/><stop offset="1" stop-color="#479328"/>
+  </linearGradient>
+  <g id="grass" stroke="#558125" stroke-width="2.2" stroke-linejoin="round" fill="url(#leaf)">
+   <path d="M44 81Q20 81 5 56Q15 54 28 64Q13 45 18 22Q38 34 41 58Q42 37 55 33Q56 59 44 81Z"/>
+   <path stroke="#eaf979" stroke-linecap="round" d="M35 63Q31 45 23 36"/>
+  </g>
+  <g id="clod">
+   <path d="M2 10Q0 3 9 1Q19 0 22 11Q20 15 11 15Q4 15 2 10" fill="url(#dirt)" stroke="#944625" stroke-width="1.7"/>
+   <path d="M6 6L10 4" stroke="#ffe8a3" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <ellipse cx="120" cy="84" rx="116" ry="29" fill="#47531c" opacity=".4"/>
+ <use href="#grass"/><use href="#grass" transform="translate(240 8) scale(-1 .9)"/>
+ <path d="M10 71Q8 56 24 47Q28 32 50 32Q61 17 84 20Q100 9 121 15Q148 9 161 20Q190 19 196 32Q218 34 218 46Q234 53 228 70Q238 84 216 90Q207 105 179 100Q166 112 134 108Q106 115 92 105Q64 112 54 99Q31 103 25 91Q3 91 10 71Z" fill="url(#dirt)" stroke="#843f26" stroke-width="4"/>
+ <ellipse cx="120" cy="60" rx="95" ry="35" fill="#ffe4a1"/>
+ <ellipse cx="120" cy="63" rx="95" ry="34" fill="url(#cave)" stroke="#7d3723" stroke-width="3"/>
+ <path d="M40 76Q110 107 200 76Q171 96 120 96T40 76" fill="#b35c34"/>
+ <use href="#clod" x="17" y="75"/><use href="#clod" x="42" y="86"/>
+ <use href="#clod" x="197" y="73"/><use href="#clod" x="174" y="90"/>
+ <use href="#clod" transform="translate(6 90) scale(.6)"/><use href="#clod" transform="translate(213 88) scale(.7)"/>
+</svg>

@@ -8,7 +8,7 @@
 2. 在 `web/arcade.js` 末尾的 `games` 数组注册玩法。也可以把独立脚本放到 `web/index.html` 的 `arcade.js` 之后、`app.js` 之前，通过 `ArcadeCatalog.register` 注册。注册必须早于读档。使用唯一的小写英文标识，可包含数字和连字符。
 3. 实现每局的 `init(round)` 和 `key(char, round, record)`。使用 `record` 记录每次输入和目标键，框架会计算正确数、尝试次数与用时。玩法负责更新分数和进度，进度达到目标后框架负责结算、重玩与奖章。三档对应轻松、进阶、高手。
 
-下面是一段最小示例，复用了现有插图。测试用的第六台机子只在测试页面注册。
+下面是一段最小示例，复用了现有插图。测试用的第八台机子只在测试页面注册。
 
 ```js
 ArcadeCatalog.register({
@@ -25,6 +25,8 @@ ArcadeCatalog.register({
 })
 ```
 
+如需随游戏暂停的计时，在 `play` 上提供 `tick(round, dt)`。每帧收到自上一帧起经过的毫秒数，暂停期间不调用，返回真值会刷新分数并检查通关。消除动画期间可以设置 `round.busy` 暂停接收输入和结算，动画结束时清除它并返回真值。参见 `web/picnic.js` 和 `tests/picnic.cjs`。
+
 普通游戏默认按字母记分，`subject(d)` 可返回 `letters`、`en` 或 `zh`。限时挑战使用 `timed:true`、`hint(d)` 和 `open(art,d,returnToLobby)`，按输入类型分别记录键速。现有赛车和保卫战共用 Rush。全新的独立计时玩法还需接入按键、暂停、离开和结算流程。
 
 ## 替换窗景
@@ -33,4 +35,4 @@ ArcadeCatalog.register({
 
 ## 验证
 
-运行 `node tests/game-center.cjs` 检查现有机台与背景，再运行 `node tests/arcade-extension.cjs` 检查临时第六台、拖动、键盘、成绩与少量机台居中。发布新游戏时同步更新测试中的固定名单和奖章数量预期。安装环境如禁止直接打开本地 HTML，可用 `ARCADE_TEST_URL` 指向本机静态服务的首页。
+运行 `node tests/game-center.cjs` 检查现有机台与背景，再运行 `node tests/arcade-extension.cjs` 检查临时第八台、拖动、键盘、成绩与少量机台居中。发布新游戏时同步更新测试中的固定名单和奖章数量预期。安装环境如禁止直接打开本地 HTML，可用 `ARCADE_TEST_URL` 指向本机静态服务的首页。

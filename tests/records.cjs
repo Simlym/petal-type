@@ -63,7 +63,7 @@ async function check(browser) {
     }
     assert.equal(await page.getAttribute('#rush','data-win'),'true')
     await click('#lobby')
-    assert.match(await text('#arcade-badges'),/3\s*\/\s*15/)
+    assert.match(await text('#arcade-badges'),/3\s*\/\s*21/)
   }
   await page.reload()
   await openActivity(page,'arcade')

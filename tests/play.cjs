@@ -96,7 +96,7 @@ async function check(browser) {
       assert((await text(card + ' .record')).includes(score))
     }
   }
-  assert.match(await text('#arcade-badges'), /9\s*\/\s*15/)
+  assert.match(await text('#arcade-badges'), /9\s*\/\s*21/)
   await click('#settings')
   assert.equal(await page.inputValue('select[name="theme"]'), 'auto')
   assert.equal(await page.inputValue('[name=loopMode]'), 'list')

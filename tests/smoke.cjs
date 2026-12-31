@@ -56,7 +56,7 @@ async function check(browser) {
   })
   await page.reload()
   await openActivity(page,'arcade')
-  assert.match(await text('#arcade-badges'), /1\s*\/\s*15/)
+  assert.match(await text('#arcade-badges'), /1\s*\/\s*21/)
   assert.match(await text('[data-game="0"]'), /124/)
   await click('[data-level="2"]')
   assert.equal(await page.evaluate(() => localStorage.getItem('petalType.v3')), v3)

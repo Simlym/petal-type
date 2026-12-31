@@ -35,7 +35,7 @@ async function check(browser) {
   const enter = i => click('[data-game="' + i + '"]')
   const raceKey = () => attr('#race-keys .needed', 'data-key')
   const badges = async n => {
-    assert.equal((await text('#arcade-badges')).replace(/\s/g, '').match(/\d+\/\d+/)?.[0], n + '/15')
+    assert.equal((await text('#arcade-badges')).replace(/\s/g, '').match(/\d+\/\d+/)?.[0], n + '/21')
   }
   await page.goto('https://test.local/')
   await openActivity(page,'arcade')

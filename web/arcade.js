@@ -61,7 +61,7 @@ window.Arcade = (() => {
     round.origin=performance.now()
     Learning.cue()
     stats()
-    game.resume?.()
+    resumeRound()
   }
   function stats() {
     const r = round
@@ -134,15 +134,30 @@ window.Arcade = (() => {
     $('#pause').innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></svg>'
     $('#pause').setAttribute('aria-label','暂停')
     signal(round.game.line)
-    round.game.resume?.()
+    resumeRound()
+  }
+  // Keep timed targets and settling boards on the same pause/leave clock as stars.
+  function resumeRound() {
+    if (!round.game.play.tick) return round.game.resume?.()
+    lastTime = performance.now()
+    function tick(now) {
+      const dt = Math.max(0, now-lastTime)
+      lastTime = now
+      if (round.game.play.tick(round,dt)) {
+        stats()
+        if (!round.busy && round.progress >= round.goal) return finish()
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
   }
   function key(char) {
     if (GardenStory.active()) return GardenStory.key(char)
     if (Rush.active()) return Rush.key(char)
-    if (!round || round.paused) return
+    if (!round || round.paused || round.busy) return
     round.game.play.key(char,round,record)
     stats()
-    if (round.progress >= round.goal) finish()
+    if (!round.busy && round.progress >= round.goal) finish()
   }
   function sparkle(el) {
     if (!state.animate) return
@@ -349,6 +364,7 @@ window.Arcade = (() => {
       hint:()=>'快速挑战 · 绘本冒险', open:Rush.open}
   ]
   games.forEach(ArcadeCatalog.register)
+  registerPicnicGames({good,miss,shuffle})
   const theme = () => GardenStory.active() ? GardenStory.theme() : Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
   return {mount,key,pause,togglePause,leave,theme}
 })()

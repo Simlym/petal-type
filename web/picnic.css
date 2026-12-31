@@ -1,0 +1,101 @@
+/* Keep both fruit trees in view on taller displays. */
+.play-world .scene:is(.fruit,.mole) {background-size:100% 100%;background-color:#b9db77}
+:is(.fruit,.mole) .play-space {display:grid;place-items:center}
+.fruitFrame {
+  --cell:min(calc(86vw / var(--cols)),calc((100dvh - 2 * var(--hud)) / (var(--rows) + .7)));
+  font-size:var(--cell);padding:.21em;border-radius:.38em;
+  background:repeating-linear-gradient(4deg,#ac64221a 0 .025em,transparent .03em .11em),
+    linear-gradient(#ffe198,#e69543 52%,#ffc869);
+  box-shadow:inset 0 .05em #fff4b3,0 0 0 .035em #924623,0 .1em #af5926,
+    0 .14em #763b24,0 .26em .28em #3b330d63;
+  position:relative
+}
+.fruitTray {
+  position:relative;overflow:hidden;border-radius:.2em;
+  width:calc(var(--cols)*1em);height:calc(var(--rows)*1em);
+  background:#ffeabd;box-shadow:0 0 0 .035em #a55328,0 .055em #ffeca0,inset 0 .04em .14em #903a224d
+}
+.fruitFrame:after {
+  content:"";position:absolute;inset:.04em;pointer-events:none;
+  --stud:radial-gradient(circle,#fff4ac 12%,#eca23a 41%,#9d5329 54%,transparent 62%);
+  background:var(--stud) left top,var(--stud) right top,var(--stud) left bottom,var(--stud) right bottom;
+  background-size:.16em .16em;background-repeat:no-repeat;margin:.07em
+}
+.produce {
+  position:absolute;left:calc(var(--x)*1em);top:calc(var(--y)*1em);height:1em;width:1em;
+  display:grid;place-items:center;isolation:isolate;
+  color:white;font:900 1em/1 Arial,sans-serif;
+  background:linear-gradient(#fffcdf,#ffdf9d);border-radius:19%;
+  box-shadow:inset 0 0 0 .019em #d99b52,inset 0 .05em .04em #fffef5,inset 0 -.045em #efb15e
+}
+.produce.apple {--sprite:url(art/picnic/apple.webp);--tone:#861834}
+.produce.orange {--sprite:url(art/picnic/orange.webp);--tone:#8d3906}
+.produce.grapes {--sprite:url(art/picnic/grapes.webp);--tone:#491177}
+.produce.pear {--sprite:url(art/picnic/pear.webp);--tone:#385f0a}
+.produce.berry {--sprite:url(art/picnic/berry.webp);--tone:#113683}
+.produce:before {
+  content:"";position:absolute;inset:4% 5% 7%;z-index:-1;background:var(--sprite) center/contain no-repeat;
+  filter:drop-shadow(0 .04em .02em #64210857)
+}
+.produce:empty:before {scale:.82;opacity:.78}
+.fruitTray[aria-busy] .produce:before {scale:1;opacity:1}
+.produce:not(:empty) {
+  background:linear-gradient(white,color-mix(in srgb,var(--tone) 18%,#fffbe0));
+  box-shadow:inset 0 0 0 .022em #fffbe5,inset 0 -.04em .05em #a23b1926
+}
+.produce span {
+  margin-top:16%;font-size:.47em;-webkit-text-stroke:.105em var(--tone);
+  paint-order:stroke fill;text-shadow:0 .07em .04em var(--tone)
+}
+.produce.popping:before {animation:pickFruit .18s ease-in forwards}
+.produce.popping:after {
+  content:"✦";position:absolute;color:#ffbc14;font-size:.54em;
+  text-shadow:.46em .23em #fff,-.49em -.27em #fff,0 0 .12em #ff8400;animation:pickGlow .18s ease-out
+}
+.produce.fallingFruit {animation:fruitGravity .29s ease-in}
+@keyframes fruitGravity {from{transform:translateY(calc(var(--fall)*100%))} 72%{transform:translateY(4%) scaleY(.88)} 86%{transform:translateY(-5%)}}
+@keyframes pickFruit {40%{scale:1.13} to{scale:.12;opacity:0}}
+@keyframes pickGlow {from{scale:0} to{scale:1.35}}
+
+.moleGarden {font-size:min(9.1vw,15.8vh);margin-top:6vh}
+.moleGarden.tier0 {font-size:min(20vw,30vh)}
+.moleGarden.tier1 {font-size:min(10.2vw,23vh)}
+.moleGarden>div {display:flex;justify-content:center}
+.moleGarden>div:nth-child(2) {translate:-.23em}
+.moleGarden>div:nth-child(3) {translate:-.66em}
+.burrow {width:1em;height:1.4em;position:relative;display:grid;justify-items:center}
+.burrow:before {
+  content:"";position:absolute;top:38%;width:100%;aspect-ratio:2;
+  background:url(art/picnic/burrow.svg) center/contain no-repeat
+}
+.burrow i {
+  position:absolute;bottom:34%;width:100%;height:70%;overflow:hidden;border-radius:0 0 48% 48% / 0 0 19% 19%
+}
+.burrow i:before {
+  content:"";position:absolute;inset:0;background:url(art/picnic/mole.webp) center/contain no-repeat;
+  transform:translateY(100%);transition:transform .14s ease-in
+}
+.burrow.up i:before {transform:translateY(4%);transition-timing-function:cubic-bezier(.16,.87,.34,1.27)}
+.burrow b {
+  position:absolute;top:66%;border-radius:26%;background:linear-gradient(#fffef5,#ffdfa3);
+  box-shadow:0 0 0 .08em #95592e,inset 0 -.09em #e3ac68,0 .16em #87452a,0 .25em .15em #4e41194a;
+  width:1.5em;height:1.28em;color:#734526;display:grid;place-items:center;font:900 .31em/1 Arial,sans-serif
+}
+.burrow.up b {
+  background:#ffec54;color:#58260c;scale:1.16;
+  box-shadow:0 0 0 .09em #fffed8,inset 0 -.1em #ffb225,0 .18em #c36417,0 0 .45em .21em #fff786
+}
+.moleGarden:not(.tier0) .up b:after {
+  content:"";position:absolute;top:128%;width:130%;height:.13em;border-radius:.3em;
+  background:linear-gradient(to right,#00885c calc(var(--time)*100%),#eddcb8 0);box-shadow:0 0 0 .05em #fff7d7
+}
+.caught:after {
+  content:"✦";position:absolute;top:20%;font-size:.53em;color:#fff298;
+  text-shadow:0 0 .06em #b55504,.47em .22em white,-.42em .3em white;
+  animation:moleStars .38s ease-out forwards
+}
+body.still .caught:after {display:none}
+@keyframes moleStars {from{scale:.4} to{translate:0 -75%;opacity:0;scale:1.4}}
+@media(max-width:850px) {
+  .play-world:has(.fruit,.mole) #mission {font-size:1.5vw}
+}

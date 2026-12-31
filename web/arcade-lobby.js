@@ -97,8 +97,8 @@ const ArcadeLobby = (() => {
       selected = buttons[Math.round((row.scrollLeft+row.clientWidth/2)/step()-.5)]?.dataset.art
     }
     row.onscroll = sync
-    prev.onclick = () => row.scrollLeft -= step()
-    next.onclick = () => row.scrollLeft += step()
+    prev.onclick = () => row.scrollLeft -= row.clientWidth
+    next.onclick = () => row.scrollLeft += row.clientWidth
     sync()
     let drag
     row.onpointerdown = e => {
