@@ -17,3 +17,19 @@ article .recordNote {font-size:15px;line-height:1.6;margin:14px 0 0}
 .game-end .roundStats {font-size:clamp(15px,2.2vh,21px);margin:.5em 0 1em;color:#427448;font-weight:700}
 #practiceStats {font-size:16px;line-height:1.6;margin-bottom:12px;background:#f5efdf;border-radius:12px;padding:6px}
 #practiceStats summary {cursor:pointer;font-weight:700}
+.gameFeedback {
+  display:flex;align-items:center;gap:.85em;text-align:left;margin:.65em auto;
+  color:#295e56;background:#e2f4df;border:1px solid #b0d3aa;border-radius:1em;
+  padding:.26em .85em .26em .5em;font-size:clamp(14px,2.05vh,22px);font-weight:700
+}
+.gameFeedback .roundGuide {width:3.6em;flex:none}
+.roundGuide svg.portrait {position:static;translate:none;pointer-events:none;display:block;width:100%;height:auto;overflow:visible}
+.gameFeedback strong {color:#a95a10;font-size:1.18em;letter-spacing:.08em}
+.gameFeedback button,.gameFeedback>span {margin-left:auto;white-space:nowrap}
+.gameFeedback button {padding:.55em .9em;border-radius:2em;background:#276854;color:white}
+.gameFeedback button:hover {background:#194a40}
+.play-world .rush-end:has(.gameFeedback)>img,.play-world .game-end:has(.gameFeedback) .medal {height:10vh}
+@media(max-height:680px) {
+  #arcade .play-world :is(.rush-end,.game-end):has(.gameFeedback) {padding:12px 22px}
+  .play-world :is(.rush-end,.game-end):has(.gameFeedback) .choices {margin-top:.6em}
+}

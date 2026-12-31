@@ -1,0 +1,57 @@
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+const openActivity=require('./open-activity.cjs')
+async function check(browser) {
+  const page=await browser.newPage({viewport:{width:900,height:610}})
+  const errors=[]
+  page.on('pageerror',e=>{console.error(e);errors.push(e.message)})
+  page.setDefaultTimeout(10000)
+  await page.goto(process.env.ARCADE_TEST_URL || pathToFileURL(path.resolve(__dirname,'../web/index.html')).href)
+  await openActivity(page,'arcade')
+  const click=s=>page.click(s)
+  const hit=async()=>page.keyboard.type((await page.textContent('#spelling .needed')).toLowerCase())
+  await click('#chooseBank')
+  await click('[data-source=home]')
+  await click('#bankStart')
+  const target=await page.textContent('#spelling .needed')
+  await page.keyboard.type('zz')
+  for(let i=0;i<4;i++) await hit()
+  const note=()=>page.textContent('.gameFeedback')
+  assert.ok((await note()).includes(target+' × 2'))
+  assert.equal(await page.textContent('.gameFeedback strong'),'★☆☆')
+  assert.equal(await page.getAttribute('.roundGuide svg','data-reaction'),'cheer')
+  if(process.env.ARCADE_SHOTS) {
+    await page.waitForTimeout(500)
+    await page.screenshot({path:path.join(process.env.ARCADE_SHOTS,'feedback.png')})
+  }
+  const saved=()=>page.evaluate(()=>[state.gameRecords,Learning.daily(),GameRecords.medals().size])
+  const before=await saved()
+  await click('.gameFeedback button')
+  await page.waitForSelector('#dailyRun')
+  for(let i=0;i<4;i++) {
+    const keys=await page.textContent('#dailyKeys')
+    assert.ok(keys.includes(target))
+    await page.keyboard.type(keys.replaceAll('空格',' ').toLowerCase())
+  }
+  await click('#returnReport')
+  assert.deepEqual(await saved(),before)
+  await page.evaluate(()=>state.animate=false)
+  await click('#replay')
+  for(let i=0;i<4;i++) await hit()
+  assert.equal(await page.textContent('.gameFeedback strong'),'★★★')
+  assert.equal(await page.locator('.gameFeedback button,.roundGuide [data-reaction]').count(),0)
+  assert.equal((await saved())[2],1)
+  await click('#lobby')
+  await click('[data-art=sky]')
+  await page.keyboard.type('z')
+  for(let i=0;i<10;i++) await page.keyboard.type((await page.textContent('.falling b')).toLowerCase())
+  assert.equal(await page.textContent('.gameFeedback strong'),'★★☆')
+  assert.equal(await page.locator('.gameFeedback button').count(),0)
+  assert.deepEqual(errors,[])
+}
+chromium.launch({executablePath:process.env.CHROMIUM_PATH}).then(async browser=>{
+  try {await check(browser);console.log('Passed star ratings, gestures, retry drills and reward isolation.')}
+  finally {await browser.close()}
+}).catch(e=>{console.error(e);process.exitCode=1})

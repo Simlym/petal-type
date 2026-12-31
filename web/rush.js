@@ -17,6 +17,7 @@ window.Rush = (() => {
   }
   function record(c,item,pos,holder) {
     const activeMs=game.elapsed-(game.lastInput||0)
+    GameFeedback.record(game,c,item.keys[pos])
     game.lastInput=game.elapsed
     Learning.press({module:game.art,activeMs,course:game.d+'/'+(game.items.length?School.identity():'letters'),
       target:item.keys[pos],actual:c,item:game.items.length?item:null,pos,attempt:holder.attempt ||= {}})
@@ -469,13 +470,13 @@ window.Rush = (() => {
     const win = reached && PracticeStats.qualified(game)
     root().dataset.win = String(win)
     Learning.finishClock(game.elapsed-(game.lastInput||0))
-    const {earned,improved}=GameRecords.finish(game,win)
+    const summary=GameRecords.finish(game,win)
+    const {earned,improved}=summary
     if (win) audio.win()
     else audio.cue('settle')
-    consecutive++
     const tip = win ? earned ? '获得新奖章！' : improved ? '刷新了这类输入的纪录！' : '挑战成功，试试再加快一点！' :
       reached ? '再练准一点，准确率到 90% 就能拿奖章。' : '再来一次，试试超过刚才的自己！'
-    signal(consecutive%3===0 ? '完成三轮了，先放松手指，看看远处吧。' : tip)
+    signal(tip)
     const item = g ? 'blossom' : 'kart-cat'
     root().innerHTML = `<div class="rush-end">${sprite(item)}
       <h2>${title}</h2><p>${GameRecords.labels[game.subject]} · ${detail} ${earned ? '★ 获得奖章' : win ? (improved?'★ 新纪录':'挑战成功') : reached ? '准确率达到 90% 可得奖章。' : ''}</p>
@@ -486,6 +487,7 @@ window.Rush = (() => {
       <div class="choices"><button id="lobby">换个游戏</button><button class="primary" id="replay">再试一次</button>
       ${win && pace<180 ? '<button id="push">加速 6 键/分</button>' : ''}</div></div>`
     $('#lobby').onclick = lobby
+    GameFeedback.show($('.rush-end'),game.missedKeys,summary)
     $('#replay').onclick = () => open(art,d,lobby)
     if ($('#push')) $('#push').onclick = () => { open(art,d,lobby); setPace(6) }
   }

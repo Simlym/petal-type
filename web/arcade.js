@@ -106,15 +106,16 @@ window.Arcade = (() => {
   }
   function finish() {
     const {game,d,goal,score,subject,verb,unit,pace} = round
-    const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
+    const missed=round.missedKeys
+    const summary=GameRecords.finish(round,true)
+    const {earned,improved,result:metrics,best}=summary
     const roundLabel=round.bank?GameRecords.practiceLabel(subject):GameRecords.labels[subject]
     const old=round.bank?0:state.records[game.art+d] || 0
     const message=earned?'获得新奖章':improved && score>old?'新纪录！':'最好 '+Math.max(old,best.score)+' 分'
     leave()
     audioSettings()
     audio.win()
-    consecutive++
-    signal(consecutive % 3 ? (!earned ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？') : '完成三轮啦，伸伸手，看看远处吧。')
+    signal(!earned ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？')
     const result = (verb || '完成了')+' '+goal+' '+unit
     root().innerHTML = `<div class="play-world victory"><div class="game-end">
       <div class="medal">${star}</div><h2>${result}！</h2>
@@ -122,6 +123,7 @@ window.Arcade = (() => {
       <div class="roundStats">${roundLabel}　${metrics.speed} 正确键/分　准确率 ${PracticeStats.percent(metrics)}</div>
       <div class="choices"><button id="lobby">换个游戏</button><button id="replay" class="primary">再玩一次</button>
       ${d+1<levels.length ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div></div>`
+    GameFeedback.show($('.game-end'),missed,summary)
     $('.play-world').style.backgroundImage = 'url("'+game.background+'")'
     $('#lobby').onclick = mount
     $('#replay').onclick = () => start(game,pace?.level)
@@ -219,6 +221,7 @@ window.Arcade = (() => {
       round.pace.press(c===target,ms)
     }
     round.elapsed=elapsed
+    GameFeedback.record(round,c,target)
     round.attempts++
     if (c===target) round.correct++
     if(round.bank && round.subject==='letters') item=undefined
