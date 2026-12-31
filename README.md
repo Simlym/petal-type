@@ -405,6 +405,8 @@
 
 ## 游戏纪录与按键统计
 
+普通游戏和限时挑战通关后按本局准确率显示星级，达到 98% 得三星，达到 90% 得两星，其余得一星。星级只作本局提示。出现明确的错键时，点「练练错键」可复习失误最多的三个目标键，完成后返回成绩页，不会重复领奖或改动今日计划。绘本冒险保留自己的星级规则。
+
 - 在「游戏中心 → 查看纪录」按难度查看各输入类型的最佳成绩、最快键速、最高准确率及最近一局。前三项只评选通关对局，最快键速另外要求准确率达到 90%。每项保留同一局的得分、有效毫秒数、正确键数、尝试次数、正确键速、准确率和时间戳。
 - 主存档的 `gameRecords` 使用游戏、难度和输入类型组合键，如 `rally0.en`。旧版 `records` 原样保留并单列为历史纪录。奖章按游戏和难度合并去重，共 21 枚。
 - 「设置 → 学习档案 → 练习统计」中的全模块统计从本次升级后开始，保留累计数据和最近 31 个有记录的本地日期。先合并原始次数与时长再计算比率。键速为每分钟正确按键数，准确率为正确键数除以有效按键数，首次正确率只统计首次尝试。游戏扣除倒计时与暂停时间，其他练习不计失焦中断和超过 30 秒的单次等待。缺少计时的输入仍计入准确率。
@@ -432,7 +434,7 @@
 
 ### 技术结构
 
-[项目架构与复用指南](docs/architecture.md) 汇总模块职责、七台机的接入情况、角色动作、存档边界和对应的回归测试。新增玩法可先查[游戏中心扩展指南](docs/arcade.md)。
+[项目架构与复用指南](docs/architecture.md) 汇总模块职责、七台机的接入情况、角色动作、存档边界和对应的回归测试。新增玩法可从[键盘卡片模板](templates/arcade-game.js)开始，接入步骤见[游戏中心扩展指南](docs/arcade.md)。
 
 应用使用 Go、Wails v2 和 WebView2，所有界面资源嵌入 Windows x64 单文件程序。
 
@@ -493,6 +495,11 @@ node tests/smoke.cjs
 node tests/play.cjs
 node tests/game-center.cjs
 node tests/arcade-extension.cjs
+node tests/practice-utils.cjs
+node tests/arcade-lifecycle.cjs
+node tests/arcade-template.cjs
+node tests/game-feedback.cjs
+node tests/scene-assets.cjs
 node tests/game-bank.cjs
 node tests/arcade-pace.cjs
 node tests/arcade-adaptive.cjs

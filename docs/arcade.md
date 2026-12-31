@@ -4,6 +4,14 @@
 
 游戏中心由房间、窗景、机台和交互控件四层组成。大厅每屏容纳五台，较少时居中，超过五台时支持横向拖动、按钮和键盘导航。机台按注册顺序排列。游戏名称和插图可以更新，已发布的 `art` 标识应保持不变，避免孩子原有的成绩、奖章和限时目标失去关联。
 
+## 从可运行模板开始
+
+[键盘卡片模板](../templates/arcade-game.js) 包含经典键池、自选题库、自动调节、指法提示和逐键计分。它位于打包目录外，正式版仍是七台机。运行 `node tests/arcade-template.cjs` 会在测试页面临时加载模板，并验证按键、整词、重新加载后的存档和奖章。
+
+1. 把模板复制到 `web/`，改文件名和唯一的 `art`、名称、图片与关卡目标。在 `web/index.html` 的 `app.js` 前添加对应的 `<script defer>`。
+2. 在 `init` 初始化题面，在 `key` 判定输入并更新得分。每次输入调用一次传入的 `record`。错键反馈、学习记录和结算由框架处理。
+3. 需要清理自有资源时实现 `play.leave(round)`。用完后取消玩法自建的定时器和监听器。正式注册后同步更新固定名单和奖章总数测试。
+
 ## 添加一个计分游戏
 
 1. 把带透明通道、留白较少的竖版正面机台图放到 `web/art/arcade/<art>.webp`，把游戏背景放到 `web/art/<art>.webp`。也可以通过 `cabinet` 和 `background` 指定相对 `web/` 的资源路径。
@@ -29,7 +37,9 @@ ArcadeCatalog.register({
 
 如需随游戏暂停的计时，在 `play` 上提供 `tick(round, dt)`。每帧收到自上一帧起经过的毫秒数，暂停期间不调用，返回真值会刷新分数并检查通关。消除动画期间可以设置 `round.busy` 暂停接收输入和结算，动画结束时清除它并返回真值。参见 `web/picnic.js` 和 `tests/picnic.cjs`。
 
-普通游戏默认按字母记分，`subject(d)` 可返回 `letters`、`en` 或 `zh`。限时挑战使用 `timed:true`、`hint(d)` 和 `open(art,d,returnToLobby)`，按输入类型分别记录键速。现有赛车和保卫战共用 Rush。全新的独立计时玩法还需接入按键、暂停、离开和结算流程。
+普通游戏默认按字母记分，`subject(d)` 可返回 `letters`、`en` 或 `zh`。限时挑战使用 `timed:true`、`hint(d)` 和 `open(art,d,returnToLobby)`，按输入类型分别记录键速。现有赛车和保卫战共用 Rush。独立模式的 `open` 在初始化前调用 `Arcade.activate(mode)`，控制器提供 `key(char)`、`pause()`、`togglePause()`、`leave()` 和 `theme()`。可选的 `acceptsDigits()` 控制数字输入，`pauseOnComposition:true` 在输入法组合时暂停。切换控制器时先校验新接口，再退出旧模式。普通玩法无需自行调用此接口。
+
+独立模式可参照 `rush.js`，在按键时调用 `GameFeedback.record(game,actual,target)`，结束时只调用一次 `GameRecords.finish`。结果页包含 `.choices` 后，调用 `GameFeedback.show(host,game.missedKeys,summary)`，其中 `summary` 为结算返回值。
 
 ## 接入游戏题库
 
