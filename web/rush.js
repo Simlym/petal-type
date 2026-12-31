@@ -129,6 +129,7 @@ window.Rush = (() => {
     $('#lobby').onclick = lobby
     $('#pause').onclick = togglePause
     $('#continue').onclick = togglePause
+    GameCoach.mount()
     phase('countdown')
     game.mode = g ? orchard : rally
     game.mode.init()
@@ -185,6 +186,7 @@ window.Rush = (() => {
     if (game.phase === 'result') return
     game.held = performance.now()
     game.prev = game.phase
+    GameCoach.pause(true)
     phase('paused')
     cancelAnimationFrame(frame)
     $('#hold').hidden = false
@@ -197,6 +199,7 @@ window.Rush = (() => {
   function togglePause() {
     if (game.phase !== 'paused') return pause()
     game.origin += performance.now() - game.held
+    GameCoach.pause(false)
     phase(game.prev)
     Learning.cue()
     $('#hold').hidden = true
@@ -214,6 +217,7 @@ window.Rush = (() => {
     if (game.phase !== 'playing') return
     game.attempts++
     game.mode.key(c)
+    GameCoach.respond()
     if (game.phase === 'playing') stats()
   }
   function hit() {
@@ -423,6 +427,7 @@ window.Rush = (() => {
     },
     update() {
       while (game.bugs.length && game.bugs[0].end <= game.elapsed) {
+        GameCoach.timeout()
         game.hearts--
         game.streak = 0
         audio.cue('leak')
@@ -464,6 +469,7 @@ window.Rush = (() => {
   }
 
   function finish(reached, title, detail) {
+    GameCoach.leave()
     phase('result')
     cancelAnimationFrame(frame)
     const {art,g,d,lobby,pace,longest} = game

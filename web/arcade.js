@@ -29,6 +29,7 @@ window.Arcade = (() => {
   function leave() {
     const old=current
     current=null
+    GameCoach.leave()
     old?.leave()
   }
   function mount() {
@@ -63,6 +64,7 @@ window.Arcade = (() => {
     $('#continue').onclick = togglePause
     signal(game.line)
     $('#field').style.backgroundImage = 'url("'+game.background+'")'
+    GameCoach.mount()
     game.play.init(round)
     round.origin=performance.now()
     Learning.cue()
@@ -138,6 +140,7 @@ window.Arcade = (() => {
     if (!round || round.paused) return
     cancelAnimationFrame(frame)
     round.held=performance.now()
+    GameCoach.pause(true)
     round.paused = true
     audioSettings()
     $('#rest').hidden = false
@@ -149,6 +152,7 @@ window.Arcade = (() => {
     if (!round) return
     if (!round.paused) return pause()
     round.origin+=performance.now()-round.held
+    GameCoach.pause(false)
     round.paused = false
     Learning.cue()
     audioSettings()
@@ -176,6 +180,7 @@ window.Arcade = (() => {
   function key(char) {
     if (!round || round.paused || round.busy) return
     round.game.play.key(char,round,record)
+    GameCoach.respond()
     stats()
     if (!round.busy && round.progress >= round.goal) finish()
   }
@@ -202,6 +207,7 @@ window.Arcade = (() => {
         if (s.y > 1) {
           if (round.d === 0) s.y = 1
           else {
+            GameCoach.timeout()
             round.streak = 0
             sky.spawn(s)
             stats()

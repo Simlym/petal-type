@@ -269,6 +269,7 @@ function registerPicnicGames({good,miss,shuffle}) {
         r.lastTimeout=performance.now()-r.origin
         r.pace.timeout()
       } else r.extra=Math.min(2000,r.extra+500)
+      GameCoach.timeout()
       miss('慢一点也没关系，下一只会多等一会儿。')
       emerge(r)
       return true

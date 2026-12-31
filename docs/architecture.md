@@ -77,6 +77,7 @@ flowchart TD
 | 场景 | 已有接口 | 调用方责任 |
 | --- | --- | --- |
 | 同学、老师、换装预览 | [characters.js](../web/characters.js) 的 `Characters.draw`、`Characters.react(host,mood,delay)` | 传入包含人物 SVG 的容器，动作支持 `clap`、`cheer`、`think`、`thanks`。用 `Characters.react(host)` 清除。参照 `teacher.js` 与 `campus.js` |
+| 游戏内实时互动 | [game-coach.js](../web/game-coach.js) 的 `GameCoach` | 从 `Classroom.gameCast()` 取得同学和老师，从 `storyCompanion()` 取得宠物。按局缓存头像，独立统计连续正确键数，不写入存档 |
 | 校园宠物、追逐活动 | [pet-motion.js](../web/pet-motion.js) 的 `PetMotion.mount`、[chase-motion.js](../web/chase-motion.js) 的 `ChaseMotion.student` | 返回 `step` 与 `rest`。由使用场景推进时间并响应暂停，参照 `campus-chase.js` |
 | 页面陪伴猫 | [pet.js](../web/pet.js) 的 `Huahua`、[cat-motion.js](../web/cat-motion.js) 的 `catMotion` | 使用 Canvas 绘制，切换页面时由 `showPage` 调用 `Huahua.reset`。小猫快递员另用 `cat.svg` |
 
@@ -118,7 +119,7 @@ flowchart TD
 | 改动 | 对应的 tests/ 下脚本 |
 | --- | --- |
 | 公共方法、生命周期与模板 | `practice-utils.cjs`、`arcade-lifecycle.cjs`、`arcade-template.cjs` |
-| 成长反馈与按需加载 | `game-feedback.cjs`、`scene-assets.cjs` |
+| 成长反馈与按需加载 | `game-coach.cjs`、`game-feedback.cjs`、`scene-assets.cjs` |
 | 注册、布局、经典玩法 | `game-center.cjs`、`arcade-extension.cjs`、`play.cjs`、`picnic.cjs` |
 | 选题、自动调节与计时 | `game-bank.cjs`、`arcade-bank.cjs`、`arcade-pace.cjs`、`arcade-adaptive.cjs` |
 | 结算、限时与绘本 | `records.cjs`、`rush.cjs`、`story.cjs` |

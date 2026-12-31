@@ -100,6 +100,7 @@
 
 ![同学鼓掌、欢呼、托腮思考和点头致谢](docs/screenshots/reactions.gif)
 
+- 游戏中心的七台游戏机共用底部提示区。连对 3 键时同学鼓掌，连对 5 键时宠物跳舞，连对 10 键时同学欢呼。连续打错且有明确目标键时，老师会提示指法，改对后点头鼓励。
 - 点名时连续两次打错同一位置，正在举手的同学会托腮思考。按对后恢复举手。
 - 在课堂提问中按 P 表扬或鼓励，回答的同学会点头致谢，其他同学会陆续鼓掌。换题后恢复原来的姿势。
 - 同学收到喜欢的卡片会欢呼，收到其他卡片会致谢。一起完成小屋任务后，来访同学会鼓掌。萌宠追逐中追回物品，失主也会向你道谢。
@@ -498,6 +499,7 @@ node tests/arcade-extension.cjs
 node tests/practice-utils.cjs
 node tests/arcade-lifecycle.cjs
 node tests/arcade-template.cjs
+node tests/game-coach.cjs
 node tests/game-feedback.cjs
 node tests/scene-assets.cjs
 node tests/game-bank.cjs

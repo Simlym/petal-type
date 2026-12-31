@@ -3,6 +3,7 @@
 // drills (several fruits, stars or lily pads may be legal at the same time).
 const GameFeedback=(()=>{
   function record(round,actual,target) {
+    GameCoach.record(actual,target)
     if(actual===target || !target) return
     const missed=round.missedKeys ||= new Map()
     missed.set(target,(missed.get(target)||0)+1)
@@ -15,7 +16,8 @@ const GameFeedback=(()=>{
     const guide=document.createElement('div')
     guide.className='roundGuide'
     guide.setAttribute('aria-hidden','true')
-    guide.innerHTML=Characters.draw({face:result.won?0:10,outfit:result.won?2:4})
+    const {peer,teacher}=Classroom.gameCast()
+    guide.innerHTML=Characters.draw(result.won?peer:teacher)
     if(state.animate) Characters.react(guide,!result.won?'think':earned||improved?'cheer':'clap')
     const note=document.createElement('div')
     const rating=document.createElement('strong')

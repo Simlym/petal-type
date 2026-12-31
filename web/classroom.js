@@ -86,6 +86,7 @@ const Classroom = (() => {
   }
   function mount(home=true,waterBed) {
     leave()
+    people=null
     let isNew
     try {
       const stored=Profiles.store.getItem(storage)
@@ -1661,6 +1662,12 @@ const Classroom = (() => {
     }
     Profiles.store.setItem(storage,JSON.stringify(profile))
   }
+  function gameCast() {
+    const roster=people || []
+    const peer=roster.find(p=>student(p) && !p.resident)
+    const adult=roster.find(p=>p.role==='老师')
+    return {peer:peer || {face:0,outfit:2},teacher:adult || {face:14,outfit:4}}
+  }
   // Always read the active profile, even before the classroom has been mounted.
   function storyCompanion() {
     let archive
@@ -1710,5 +1717,5 @@ const Classroom = (() => {
       return false
     }
   }
-  return {mount,leave,key,resetProgress,storyCompanion,grantSeeds,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
+  return {mount,leave,key,resetProgress,gameCast,storyCompanion,grantSeeds,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
 })()

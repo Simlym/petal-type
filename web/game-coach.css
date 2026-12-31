@@ -1,0 +1,30 @@
+/* Use the existing caption lane between the two game counters. */
+main:has(#arcade:not([hidden]) .play-world) .friend:has(.coachFace) {
+  gap:0;width:max-content;max-width:61vw
+}
+main:has(#arcade:not([hidden]) .live) .friend:has(.coachFace) {max-width:39vw}
+main:has(#arcade:not([hidden]) .play-world) .coachFace+#speech {
+  padding:.34em 1em .34em 1.45em;background:#fffdf3f7;line-height:1.26;
+  font-size:clamp(14px,2vh,22px);min-width:0
+}
+.coachFace {
+  flex:none;z-index:1;display:grid;place-items:center;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+  height:calc(var(--hud) - 7px);width:calc(var(--hud) - 7px);margin-right:-.95em;
+  background:linear-gradient(#fff7c4,#ffd58c);border:2px solid #8a4d26;
+  box-shadow:inset 0 0 0 3px #fff9e3,0 3px #693a2355;border-radius:50%
+}
+.coachFace[data-role=teacher] {background:linear-gradient(#eafaff,#96d7ef)}
+.coachFace[data-role=pet] {background:linear-gradient(#e7ffca,#aada8f)}
+.coachFace :is(svg.portrait,svg.petPal) {
+  position:static;translate:none;width:96%;height:auto;max-height:100%;display:block;overflow:visible
+}
+.coachFace svg.petPal {width:81%;translate:0 -3%;stroke-width:3}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.still) .coachFace[data-mood=dance] .petPal>g {transform-origin:60px 130px;animation:palDance .32s ease-in-out 4 alternate}
+  body:not(.still) .coachFace[data-mood=listen] .palHead {transform-origin:60px 96px;animation:palNuzzle .45s ease-in-out 2 alternate}
+}
+.coachFace.resting *,.still .coachFace * {animation-play-state:paused!important}
+@media(max-width:1050px) {
+  main:has(#arcade:not([hidden]) .live) .coachFace+#speech {font-size:13px;padding-right:.6em}
+}

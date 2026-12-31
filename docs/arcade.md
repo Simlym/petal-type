@@ -41,6 +41,10 @@ ArcadeCatalog.register({
 
 独立模式可参照 `rush.js`，在按键时调用 `GameFeedback.record(game,actual,target)`，结束时只调用一次 `GameRecords.finish`。结果页包含 `.choices` 后，调用 `GameFeedback.show(host,game.missedKeys,summary)`，其中 `summary` 为结算返回值。
 
+普通玩法调用传入的 `record` 即可获得实时角色反馈。若目标会超时，漏掉目标时调用 `GameCoach.timeout()` 重置连续正确键数。这个计数按键计算，与玩法自己的连击和得分分开。
+
+独立模式可在开局调用 `GameCoach.mount()`，在 `GameFeedback.record` 和本次按键的玩法提示完成后调用 `GameCoach.respond()`。暂停、继续时分别调用 `GameCoach.pause(true)` 和 `GameCoach.pause(false)`。原地显示结算前调用 `GameCoach.leave()`，切换模式则由 `Arcade.leave()` 自动清理。
+
 ## 接入游戏题库
 
 普通机台注册时设置 `bank:true`，机台就会出现在「练习内容」中。它需要同时支持以下三种情况。
