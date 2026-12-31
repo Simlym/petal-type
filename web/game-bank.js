@@ -42,6 +42,23 @@ const GameBank = (() => {
     }
     return result
   }
+  // A swap can only affect future cards within the current pass through
+  // the deck. Never reorder an imported passage or repeat a boundary card.
+  function adjustNext(bank,queue,index,level) {
+    if(!level || bank.ordered || index>=queue.length-1) return
+    const size=bank.items.length
+    const end=Math.min(index+1+Math.abs(level)*2,queue.length,index+size-index%size)
+    function cost(item) {
+      if(bank.subject!=='letters') return item.keys.length
+      return keySets.home.includes(item.keys)?0:keySets.middle.includes(item.keys)?1:2
+    }
+    let best=index
+    for(let i=index+1;i<end;i++) {
+      if(queue[i]===queue[index-1] || queue[index]===queue[i+1]) continue
+      if((cost(queue[i])-cost(queue[best]))*level>0) best=i
+    }
+    if(best!==index) [queue[index],queue[best]]=[queue[best],queue[index]]
+  }
   const labels={classic:'经典玩法',smart:'智能推荐',weak:'易错按键',review:'错词复习',
     home:'定位 F J',middle:'中排字母',letters:'全部字母',symbols:'数字标点',
     en:'英语教材',zh:'中文拼音',sounds:'易混拼音',names:'同学姓名',custom:'我的词库'}
@@ -131,5 +148,5 @@ const GameBank = (() => {
       return b
     }))
   }
-  return {shuffle,mail,keySets,keyboard,draw,choice,resolve,labels,preview,books,units,contrasts,showKeys}
+  return {shuffle,mail,keySets,keyboard,draw,adjustNext,choice,resolve,labels,preview,books,units,contrasts,showKeys}
 })()
