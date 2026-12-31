@@ -27,7 +27,12 @@ window.Arcade = (() => {
     leave()
     const d = state.difficulty
     if (game.open) return game.open(game.art,d,mount)
-    round = {d, game, art:game.art, subject:GameRecords.type(game.art,d),
+    const bank=game.bank && GameBank.resolve(GameBank.choice(),d)
+    if(bank && !bank.items.length) {
+      mount()
+      return BankPicker.open(start,game)
+    }
+    round = {d, game, bank, art:game.art, subject:bank?.subject || GameRecords.type(game.art,d),
       correct:0, attempts:0, elapsed:0, goal:game.goals[d], progress:0, score:0, streak:0, jumps:0, paused:false}
     audioSettings()
     root().innerHTML = `<div class="play-world"><div class="line game-top">
@@ -68,7 +73,8 @@ window.Arcade = (() => {
   function finish() {
     const {game,d,goal,score,subject} = round
     const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
-    const old=state.records[game.art+d] || 0
+    const roundLabel=round.bank?'自选 · '+GameRecords.labels[subject]:GameRecords.labels[subject]
+    const old=round.bank?0:state.records[game.art+d] || 0
     const message=earned?'获得新奖章':improved && score>old?'新纪录！':'最好 '+Math.max(old,best.score)+' 分'
     leave()
     audioSettings()
@@ -79,7 +85,7 @@ window.Arcade = (() => {
     root().innerHTML = `<div class="play-world victory"><div class="game-end">
       <div class="medal">${star}</div><h2>${result}！</h2>
       <p>${game.name} · ${levels[d]}　<b>${score} 分</b>　${message}</p>
-      <div class="roundStats">${GameRecords.labels[subject]}　${metrics.speed} 正确键/分　准确率 ${PracticeStats.percent(metrics)}</div>
+      <div class="roundStats">${roundLabel}　${metrics.speed} 正确键/分　准确率 ${PracticeStats.percent(metrics)}</div>
       <div class="choices"><button id="lobby">换个游戏</button><button id="replay" class="primary">再玩一次</button>
       ${d+1<levels.length ? '<button id="harder">试试' + levels[d+1] + '</button>' : ''}</div></div></div>`
     $('.play-world').style.backgroundImage = 'url("'+game.background+'")'
@@ -184,6 +190,7 @@ window.Arcade = (() => {
     round.elapsed=elapsed
     round.attempts++
     if (c===target) round.correct++
+    if(round.bank && round.subject==='letters') item=undefined
     Learning.press({module:round.game.art,course:round.d+'/'+round.subject,activeMs,attempt:round.attempt ||= {},
       actual:c,target,item,pos})
   }
@@ -288,12 +295,12 @@ window.Arcade = (() => {
   }
   const road = {
     init() {
-      round.queue = GameBank.draw(GameBank.mail(round.d),round.goal)
+      round.queue = GameBank.draw(round.bank || GameBank.mail(round.d),round.goal)
       round.offset = 0
       round.mistakes = 0
       $('.play-space').innerHTML = `<div class="postcard"><div>${letter}<strong></strong></div><div id="spelling"></div></div>
         <div class="postbox"><i></i>✉</div><div class="courier">${cat}${letter}</div>`
-      $('#mission').textContent = ['跟着粉色字母拼英文','用英文键盘打拼音，不用选字','记得用空格分开单词哦！'][round.d]
+      $('#mission').textContent = round.bank?GameBank.labels[round.bank.source]:['跟着粉色字母拼英文','用英文键盘打拼音，不用选字','记得用空格分开单词哦！'][round.d]
       this.draw()
     },
     draw() {
@@ -336,7 +343,7 @@ window.Arcade = (() => {
       line:'按下星星里的字母，接住它！', modes:['中排 4 键 · 星星会等你','中排字母 · 慢速下落','26 个字母 · 快速下落']},
     {art:'pond', play:pond, jumps:true, trim:'#326d36', verb:'采到了', name:'青蛙跳荷叶', unit:'朵花', goals:[3,4,5],
       line:'按相邻荷叶的字母，去采花！', modes:['9 片荷叶 · 采 3 朵花','12 片荷叶 · 采 4 朵花','15 片荷叶 · 采 5 朵花']},
-    {art:'road', play:road, subject:d=>d===1?'zh':'en', trim:'#a33821', verb:'送出了', name:'小猫快递员', unit:'封信', goals:[4,5,6],
+    {art:'road', play:road, bank:true, subject:d=>d===1?'zh':'en', trim:'#a33821', verb:'送出了', name:'小猫快递员', unit:'封信', goals:[4,5,6],
       line:'拼出信封上的词，送信到家！', modes:['英文短词 · 4 封信','中文拼音 · 5 封信','英文短语 · 6 封信']},
     {art:'rally', name:'海风赛车', timed:true, trim:'#145f89',
       hint:d=>'30 秒争冠 · '+Rush.paceFor('rally',d)+' 键/分', open:Rush.open},
@@ -346,5 +353,5 @@ window.Arcade = (() => {
   games.forEach(ArcadeCatalog.register)
   registerPicnicGames({good,miss,shuffle})
   const theme = () => GardenStory.active() ? GardenStory.theme() : Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
-  return {mount,key,pause,togglePause,leave,theme}
+  return {mount,key,pause,togglePause,leave,theme,acceptsDigits:()=>round?.bank?.source==='symbols'}
 })()

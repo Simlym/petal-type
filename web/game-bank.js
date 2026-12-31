@@ -42,5 +42,16 @@ const GameBank = (() => {
     }
     return result
   }
-  return {shuffle,mail,keySets,keyboard,draw}
+  const labels={classic:'经典玩法',home:'定位 F J',middle:'中排字母',letters:'全部字母',symbols:'数字标点'}
+  function choice() {
+    const s=state.arcadeBank
+    return {source:Object.hasOwn(labels,s?.source)?s.source:'classic',art:s?.art}
+  }
+  function resolve({source}) {
+    return Object.hasOwn(keySets,source)?keyboard(source):null
+  }
+  function preview(bank) {
+    return bank.items.map(item=>item.keys).join('  ')
+  }
+  return {shuffle,mail,keySets,keyboard,draw,choice,resolve,labels,preview}
 })()

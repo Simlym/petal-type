@@ -1,0 +1,23 @@
+.arcadeBar #chooseBank {color:#25665a;background:#efffdc;border-color:#398263}
+.arcadeBar #chooseBank:hover {background:#c7f2bf}
+dialog:has(#bankPicker) {width:min(720px,94vw);padding:24px 28px;max-height:94dvh}
+#bankPicker {display:grid;gap:14px}
+#bankPicker h2 {color:#215e54;margin:0;font-size:1.42em}
+.bankGames,.bankTypes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.bankGames button,.bankTypes button {padding:.55em .35em;border-radius:14px;background:#faedd6;color:#6d472c;font-weight:700;border:2px solid transparent}
+.bankGames button {background:linear-gradient(#fff6e2,#ffe0b4);box-shadow:0 3px #cb9356;padding:.3em}
+.bankGames img {height:3.3em;filter:drop-shadow(0 2px 1px #51261455)}
+.bankGames button[aria-pressed=true] {border-color:#25816a;box-shadow:0 3px #14624f;background:#dff7db;color:#1b594c}
+.bankTypes {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.bankTypes button[aria-pressed=true] {background:#237c69;color:white;box-shadow:0 3px #125246}
+#bankPicker button:hover {filter:brightness(.95)}
+.bankSample {padding:.65em;background:#eef4db;border-radius:14px;color:#38644e;overflow-wrap:anywhere;font-weight:600}
+.bankActions {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bankActions .primary {font-size:1.06em;padding:.6em 1.5em}
+.bankFilters:empty {display:none}
+@media(max-height:680px),(max-width:800px){
+  dialog:has(#bankPicker) {font-size:15px;padding:18px 22px}
+  #bankPicker {gap:10px}
+  .bankGames img {height:2.65em}
+  .bankTypes button {padding:.37em .2em}
+}

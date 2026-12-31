@@ -20,9 +20,9 @@ const ArcadeCatalog = (() => {
 
 const ArcadeLobby = (() => {
   let selected
-  function recordText({art,timed},d) {
-    const best = GameRecords.best(art,d)
-    const old = state.records[art+d]
+  function recordText({art,timed},d,bank) {
+    const best = GameRecords.best(art,d,bank?.subject,!!bank)
+    const old = !bank && state.records[art+d]
     if (timed) {
       const label = GameRecords.labels[School.mode()]
       if (best) return label+' ★ '+best.speed+' 键/分'
@@ -36,27 +36,33 @@ const ArcadeLobby = (() => {
     const medals = GameRecords.medals()
     const {levels} = ArcadeCatalog
     const machines = ArcadeCatalog.list()
+    const choice=GameBank.choice()
+    const practice=GameBank.resolve(choice,d)
     const arrows = machines.length>5
     root.innerHTML = `<div class="arcadeRoom">
       <div class="arcadeWindow" aria-hidden="true"></div>
       <div class="arcadeBar">
         <button id="backDistrict">‹ 回社区</button><h1>游戏中心</h1>
+        <button id="chooseBank" aria-haspopup="dialog">练习内容 · ${GameBank.labels[choice.source]} ▾</button>
         <div class="switch" role="group" aria-label="游戏难度">${levels.map((label,i) =>
           `<button data-level="${i}" aria-pressed="${i===d}">${label}</button>`).join('')}</div>
         <button id="arcade-badges">🏆 奖章 ${medals.size} / ${machines.length*levels.length} · 查看纪录 ›</button>
       </div>
       <div class="cabinets">${machines.map((game,i) => {
         const {art,name,modes,hint,cabinet,trim} = game
+        const bank=game.bank && practice
+        const tip=bank?GameBank.labels[choice.source]+' · '+game.goals[d]+game.unit:modes?modes[d]:hint(d)
         return `<button data-game="${i}" data-art="${art}" style="--trim:${trim}">
           <img src="${cabinet}" alt="" draggable="false">
           <b>${medals.has(art+d) ? '🏅' : ''}${name}</b>
-          <span class="machineInfo"><small>${modes ? modes[d] : hint(d)}</small>
-            <span class="record">${recordText(game,d)}</span></span>
+          <span class="machineInfo"><small>${tip}</small>
+            <span class="record">${recordText(game,d,bank)}</span></span>
         </button>`
       }).join('')}</div>
       ${arrows ? '<button class="machinePrev" aria-label="向左查看游戏">‹</button><button class="machineNext" aria-label="向右查看游戏">›</button>' : ''}
     </div>`
     $('#backDistrict').onclick = () => showPage('classroom','district')
+    $('#chooseBank').onclick=()=>BankPicker.open(start)
     $('#arcade-badges').onclick = GameRecords.show
     root.querySelectorAll('[data-level]').forEach(btn => {
       btn.onclick = () => {

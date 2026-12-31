@@ -109,9 +109,9 @@ window.GameRecords = (() => {
   const {levels} = ArcadeCatalog
   const timed=art=>ArcadeCatalog.get(art)?.timed
   const type=(art,d)=>timed(art)?School.mode():ArcadeCatalog.get(art)?.subject?.(d) || 'letters'
-  const key=(art,d,subject)=>art+d+'.'+subject
-  const get=(art,d,subject=type(art,d))=>state.gameRecords[key(art,d,subject)]
-  const best=(art,d)=>get(art,d)?.best
+  const key=(art,d,subject,practice)=>art+d+'.'+subject+(practice?'.bank':'')
+  const get=(art,d,subject=type(art,d),practice=false)=>state.gameRecords[key(art,d,subject,practice)]
+  const best=(art,d,subject,practice)=>get(art,d,subject,practice)?.best
   function medals() {
     const owned=new Set(Object.keys(state.records))
     for (const [id,row] of Object.entries(state.gameRecords)) if (row.best) owned.add(id.split('.')[0])
@@ -121,10 +121,12 @@ window.GameRecords = (() => {
   function load(raw) {
     const result={}
     for (const [id,row] of Object.entries(raw||{})) {
-      const [slot,subject,extra]=id.split('.')
+      const [slot,subject,variant,extra]=id.split('.')
       const game=ArcadeCatalog.savedGame(slot)
       if (!game || extra!==undefined || !Object.hasOwn(labels,subject) || !Number.isSafeInteger(row?.rounds) || row.rounds<1) continue
-      if (!game.timed && subject!==type(game.art,+slot.at(-1))) continue
+      if (variant!==undefined) {
+        if (variant!=='bank' || !game.bank) continue
+      } else if (!game.timed && subject!==type(game.art,+slot.at(-1))) continue
       const clean={rounds:row.rounds}
       for (const field of ['best','fastest','accurate','last']) {
         const r=row[field]
@@ -143,9 +145,9 @@ window.GameRecords = (() => {
     if (timed(art)) return compareSpeed(result,prev)>0
     return (result.score-prev.score || compareAccuracy(result,prev) || compareSpeed(result,prev))>0
   }
-  function finish({art,d,subject,score=0,correct,attempts,elapsed},won) {
+  function finish({art,d,subject,bank,score=0,correct,attempts,elapsed},won) {
     const earned=won && !medals().has(art+d)
-    const id=key(art,d,subject)
+    const id=key(art,d,subject,!!bank)
     const row=state.gameRecords[id] ||= {rounds:0}
     const result={correct,attempts,elapsed,score,won,at:Date.now()}
     result.speed=PracticeStats.speed(result)
@@ -199,6 +201,12 @@ window.GameRecords = (() => {
         for (const subject of types) {
           const r=get(art,d,subject)?.[field]
           line([name,labels[subject],!timed(art)&&r?r.score:'—',r?.speed??'—',r?PracticeStats.percent(r):'—'])
+        }
+        for (const subject of Object.keys(labels)) {
+          const practice=get(art,d,subject,true)
+          if(!practice) continue
+          const r=practice[field]
+          line([name,'自选 · '+labels[subject],r?.score??'—',r?.speed??'—',r?PracticeStats.percent(r):'—'])
         }
         const old=state.records[art+d]
         if (old && field==='best') line([name,'历史',timed(art)?'—':old,timed(art)?old:'—','—'],true)

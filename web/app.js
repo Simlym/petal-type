@@ -805,7 +805,7 @@ document.addEventListener('keydown', event => {
     return
   }
   if (page === 'arcade' && GardenStory.active() && /^[0-9]$/.test(event.key)) return GardenStory.key(event.key)
-  if (!/^[a-z;,./ ]$/i.test(event.key) && !((page==="learn" || watering()) && /^[0-9]$/.test(event.key))) return
+  if (!/^[a-z;,./ ]$/i.test(event.key) && !((page==="learn" || watering() || (page==="arcade" && Arcade.acceptsDigits())) && /^[0-9]$/.test(event.key))) return
   if (event.key === ' ' && document.activeElement.matches('button,select')) return
   event.preventDefault()
   if (demoIndex >= 0) return
