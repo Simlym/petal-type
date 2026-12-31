@@ -26,3 +26,23 @@ for (const d of [0,1,2]) {
   assert.ok(batch.every(q=>q.text && /^[A-Z ]+$/.test(q.keys) && !!q.pinyin===(d===1)))
 }
 console.log('Passed classic mail, single keys, ordering, deck refill and empty banks.')
+context.window=context
+context.state={arcadeBank:{source:['custom']}}
+context.Materials={lists:()=>[]}
+context.School={book:()=>'三上',subject:()=>'zh',bank:()=>[]}
+run('english')
+run('chinese')
+assert.equal(bank.choice().source,'classic')
+for(const source of ['zh','en']) {
+  for(const book of bank.books(source)) {
+    const groups=bank.units(source,book)
+    assert.ok(groups.length)
+    for(const unit of groups) {
+      const {items}=bank.resolve({source,book,unit})
+      assert.ok(items.length && items.every(w=>w.book===book && w.unit===unit && /^[A-Z]+$/.test(w.keys)))
+    }
+  }
+}
+assert.equal(bank.resolve({source:'smart',lang:'zh'}).items[0].keys,'J')
+assert.equal(bank.resolve({source:'custom',list:'deleted'}).items.length,0)
+console.log('Passed textbook units, smart fallback and stale selections.')

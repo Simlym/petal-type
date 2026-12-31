@@ -42,16 +42,94 @@ const GameBank = (() => {
     }
     return result
   }
-  const labels={classic:'经典玩法',home:'定位 F J',middle:'中排字母',letters:'全部字母',symbols:'数字标点'}
+  const labels={classic:'经典玩法',smart:'智能推荐',weak:'易错按键',review:'错词复习',
+    home:'定位 F J',middle:'中排字母',letters:'全部字母',symbols:'数字标点',
+    en:'英语教材',zh:'中文拼音',sounds:'易混拼音',names:'同学姓名',custom:'我的词库'}
+  const textbook=lang=>lang==='zh'?SchoolChinese:SchoolEnglish
+  const books=lang=>[...new Set(textbook(lang).map(w=>w.book))]
+  const units=(lang,book)=>[...new Set(textbook(lang).filter(w=>w.book===book).map(w=>w.unit))]
+  const contrasts={in:'in / ing',en:'en / eng',an:'an / ang'}
   function choice() {
     const s=state.arcadeBank
-    return {source:Object.hasOwn(labels,s?.source)?s.source:'classic',art:s?.art}
+    const source=typeof s?.source==='string' && Object.hasOwn(labels,s.source)?s.source:'classic'
+    const book=books('zh').includes(s?.book)?s.book:School.book()
+    return {source,art:s?.art,book,
+      unit:['zh','en'].includes(source) && units(source,book).includes(s?.unit)?s.unit:'',
+      lang:['zh','en'].includes(s?.lang)?s.lang:School.subject(),
+      pair:typeof s?.pair==='string' && Object.hasOwn(contrasts,s.pair)?s.pair:'in',
+      list:typeof s?.list==='string'?s.list:Materials.lists()[0]?.id || ''}
   }
-  function resolve({source}) {
-    return Object.hasOwn(keySets,source)?keyboard(source):null
+  function names() {
+    try {
+      const {students}=Classroom.playerRoster(Profiles.store.getItem('petalType.classroom.v1'))
+      return students.map(p=>{
+        const parts=Classroom.syllables(p)
+        return {text:p.name,keys:parts.join('').toUpperCase(),pinyin:parts.join(' ')}
+      })
+    } catch {return []}
+  }
+  function review(lang,includeDue) {
+    const seen=new Set()
+    return School.bank(lang).filter(item=>{
+      const id=lang==='en'?item.keys:item.text+'/'+item.keys
+      if(seen.has(id) || !(includeDue?Learning.wordPriority(item)>0:Learning.hasMistake(item))) return false
+      seen.add(id)
+      return true
+    })
+  }
+  function resolve({source,book,unit,lang,pair,list},d=0) {
+    if(Object.hasOwn(keySets,source)) return keyboard(source)
+    const words=(subject,items,empty,ordered=false)=>({source,subject,items,empty,ordered})
+    switch(source) {
+      case 'en': case 'zh':
+        return words(source,textbook(source).filter(w=>w.book===book && (!unit || w.unit===unit)),'本组暂无内容，请换一组。')
+      case 'sounds':
+        return words('zh',SchoolChinese.filter(w=>w.pinyin.split(/[\s']+/).some(s=>{
+          const sound=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+          return sound.endsWith(pair) || sound.endsWith(pair+'g')
+        })),'暂无这组拼音。')
+      case 'names':
+        return words('zh',names(),'请先在校园的花名册里添加同学和拼音。')
+      case 'custom': {
+        const l=Materials.lists().find(l=>l.id===list)
+        return l?words(l.subject,Materials.words(l),'',l.ordered):words('en',[],'请先新建或选择一个词库。')
+      }
+      case 'review':
+        return words(lang,review(lang,false),'这个语种暂时没有错词，试试其他题库吧！')
+      case 'smart': case 'weak': {
+        const keys=[...keySets.letters+keySets.symbols]
+        if(source==='weak') return {...keyboard(source,keys.filter(k=>Learning.hasMistake(k))),empty:'暂时没有易错按键，试试中排字母吧！'}
+        for(const subject of [lang,lang==='en'?'zh':'en']) {
+          const items=review(subject,true)
+          if(items.length) return words(subject,items)
+        }
+        const focus=keys.filter(k=>Learning.keyScore(k)>0)
+        return keyboard(source,focus.length?focus:[keySets.home,keySets.middle,keySets.letters][d])
+      }
+      default: return null
+    }
   }
   function preview(bank) {
-    return bank.items.map(item=>item.keys).join('  ')
+    if(!bank.items.length) return bank.empty
+    if(bank.subject==='letters') return bank.items.map(item=>item.keys).join('  ')
+    return (bank.ordered?'按顺序 · ':'')+bank.items.length+' 项 · '+
+      bank.items.slice(0,3).map(w=>w.text+' '+(w.pinyin || w.word)).join('　')
   }
-  return {shuffle,mail,keySets,keyboard,draw,choice,resolve,labels,preview}
+  function showKeys(box,item,offset) {
+    const breaks=new Set()
+    let pos=0
+    for(const s of item.pinyin?.split(/[\s']+/) || []) {
+      pos+=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').length
+      breaks.add(pos)
+    }
+    box.replaceChildren(...[...item.keys].map((key,i)=>{
+      const b=document.createElement('b')
+      b.className=i<offset?'sent':i===offset?'needed':''
+      if(breaks.has(i)) b.classList.add('syllableStart')
+      if(key===' ') b.classList.add('space')
+      b.textContent=key===' '?'空格':key
+      return b
+    }))
+  }
+  return {shuffle,mail,keySets,keyboard,draw,choice,resolve,labels,preview,books,units,contrasts,showKeys}
 })()

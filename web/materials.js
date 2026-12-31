@@ -41,7 +41,7 @@ window.Materials=(()=>{
     if (!items.length) throw Error('请先输入练习内容，并确认语种。')
     return items
   }
-  function edit(item) {
+  function edit(item,onDone) {
     popup(`<div id="materials"><h2>我的词库</h2>
       <select id="myLists" aria-label="已有词库"><option value="">新建词库</option></select>
       <input id="unitName" maxlength="24" placeholder="词库名称" aria-label="词库名称">
@@ -58,8 +58,9 @@ window.Materials=(()=>{
     const select=$('#myLists'),lang=$('#unitLang'),mode=$('#unitMode'),order=$('#ordered')
     const input=$('#unitText'),status=$('#unitStatus'),name=$('#unitName')
     for (const l of lists()) select.add(new Option(l.name,l.id))
+    if(onDone) $('#unitSave').textContent='保存并返回游戏选题'
     select.value=item?.id||''
-    select.onchange=()=>edit(lists().find(l=>l.id===select.value))
+    select.onchange=()=>edit(lists().find(l=>l.id===select.value),onDone)
     name.value=item?.name||''
     lang.value=item?.subject||School.subject()
     order.checked=!!item?.ordered
@@ -127,6 +128,11 @@ window.Materials=(()=>{
     function apply(next,group,subject) {
       try {
         const updated={...state,customLists:next,group,subject}
+        if(onDone) {
+          const changed=item && state.group===item.id && (!group || subject!==item.subject)
+          updated.group=changed?'':state.group
+          updated.subject=state.subject
+        }
         if (item && !group) {
           updated.passages={...state.passages}
           delete updated.passages[item.id]
@@ -137,6 +143,7 @@ window.Materials=(()=>{
         Object.assign(state,updated)
       } catch {return status.textContent='未能保存，请检查本机存储空间。'}
       dialog.close()
+      if(onDone) return onDone(group)
       Vocab.mount()
     }
     $('#unitRemove').hidden=!item

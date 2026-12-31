@@ -191,7 +191,9 @@ window.Arcade = (() => {
     round.attempts++
     if (c===target) round.correct++
     if(round.bank && round.subject==='letters') item=undefined
-    Learning.press({module:round.game.art,course:round.d+'/'+round.subject,activeMs,attempt:round.attempt ||= {},
+    const campus=round.bank?.source==='names'
+    if(campus && item) item={...item,text:''}
+    Learning.press({module:round.game.art,campus,course:round.d+'/'+round.subject,activeMs,attempt:round.attempt ||= {},
       actual:c,target,item,pos})
   }
   const sky = {
@@ -295,6 +297,7 @@ window.Arcade = (() => {
   }
   const road = {
     init() {
+      if(round.bank) $('.play-world').classList.add('bankRound')
       round.queue = GameBank.draw(round.bank || GameBank.mail(round.d),round.goal)
       round.offset = 0
       round.mistakes = 0
@@ -306,10 +309,7 @@ window.Arcade = (() => {
     draw() {
       const {keys:word,text:meaning} = round.queue[round.progress]
       $('.postcard strong').textContent = meaning
-      $('#spelling').innerHTML = [...word].map((c,i) => {
-        const cls = i<round.offset ? 'sent' : i===round.offset ? 'needed' : ''
-        return `<b class="${cls}${c===' '?' space':''}">${c===' '?'空格':c}</b>`
-      }).join('')
+      GameBank.showKeys($('#spelling'),round.queue[round.progress],round.offset)
       const courier = $('#field .courier')
       courier.style.left = (8 + 78 * (round.progress + round.offset/word.length)/round.goal) + '%'
       if (state.animate) courier.firstChild.animate([{transform:'translateY(0)'},{transform:'translateY(-15%)'},{transform:'translateY(0)'}],{duration:175})
@@ -353,5 +353,5 @@ window.Arcade = (() => {
   games.forEach(ArcadeCatalog.register)
   registerPicnicGames({good,miss,shuffle})
   const theme = () => GardenStory.active() ? GardenStory.theme() : Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
-  return {mount,key,pause,togglePause,leave,theme,acceptsDigits:()=>round?.bank?.source==='symbols'}
+  return {mount,key,pause,togglePause,leave,theme,acceptsDigits:()=>round?.bank?.items.some(w=>/^[0-9]$/.test(w.keys))}
 })()

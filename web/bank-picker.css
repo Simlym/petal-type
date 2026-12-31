@@ -21,3 +21,16 @@ dialog:has(#bankPicker) {width:min(720px,94vw);padding:24px 28px;max-height:94dv
   .bankGames img {height:2.65em}
   .bankTypes button {padding:.37em .2em}
 }
+.bankFilters {display:flex;gap:.7em;justify-content:center}
+.bankFilters select,.bankFilters button {padding:.38em .85em;min-width:0;max-width:70%;background:white;border:2px solid #d5bf94;border-radius:12px;color:#694c30;font-weight:bold}
+.bankFilters button {background:#ffebc5;white-space:nowrap}
+.bankSample {max-height:4.25em;overflow:auto}
+.bankRound .postcard {width:max-content;max-width:85%}
+.bankRound .postcard strong {overflow-wrap:anywhere;text-align:center}
+.bankRound #spelling {flex-wrap:wrap;white-space:normal;gap:.35vh}
+.bankRound #spelling b {font-size:min(4vh,3vw,48px);min-width:1.25em;padding:.18em}
+.bankRound #spelling b.syllableStart {margin-left:.42em}
+@media(max-height:680px) {
+  #bankPicker {gap:8px}
+  #bankPicker button {transition:none}
+}
