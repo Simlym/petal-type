@@ -17,7 +17,20 @@ window.Arcade = (() => {
   const cat = '<img alt="小猫" src="cat.svg">'
   const root = () => $('#arcade')
   const {shuffle} = GameBank
-  let round, frame, lastTime
+  let round, frame, lastTime, current
+  // One owner for input, pause and cleanup. Each mode keeps its own clock.
+  function activate(mode) {
+    for(const name of ['key','pause','togglePause','leave','theme']) {
+      if(typeof mode?.[name]!=='function') throw Error('Missing arcade handler: '+name)
+    }
+    leave()
+    current=mode
+  }
+  function leave() {
+    const old=current
+    current=null
+    old?.leave()
+  }
   function mount() {
     leave()
     audioSettings()
@@ -33,6 +46,7 @@ window.Arcade = (() => {
       mount()
       return BankPicker.open(start,game)
     }
+    activate(standard)
     const pace=bank && choice.adaptive ? ArcadePace.create(d,previous) : null
     round = {d, game, bank, pace, art:game.art, subject:bank?.subject || GameRecords.type(game.art,d),
       correct:0, attempts:0, elapsed:0, ...ArcadeCatalog.objective(game,d,bank), progress:0, score:0, streak:0, jumps:0, paused:false}
@@ -113,15 +127,12 @@ window.Arcade = (() => {
     $('#replay').onclick = () => start(game,pace?.level)
     if ($('#harder')) $('#harder').onclick = () => { state.difficulty++; save(); start(game) }
   }
-  function leave() {
-    GardenStory.leave()
-    Rush.leave()
+  function stopRound() {
+    round?.game.play.leave?.(round)
     cancelAnimationFrame(frame)
     round = null
   }
   function pause() {
-    if (GardenStory.active()) return GardenStory.pause()
-    if (Rush.active()) return Rush.pause()
     if (!round || round.paused) return
     cancelAnimationFrame(frame)
     round.held=performance.now()
@@ -133,8 +144,6 @@ window.Arcade = (() => {
     signal('休息一下吧，按 Esc 或点继续就能回来。')
   }
   function togglePause() {
-    if (GardenStory.active()) return GardenStory.toggle()
-    if (Rush.active()) return Rush.togglePause()
     if (!round) return
     if (!round.paused) return pause()
     round.origin+=performance.now()-round.held
@@ -163,8 +172,6 @@ window.Arcade = (() => {
     frame = requestAnimationFrame(tick)
   }
   function key(char) {
-    if (GardenStory.active()) return GardenStory.key(char)
-    if (Rush.active()) return Rush.key(char)
     if (!round || round.paused || round.busy) return
     round.game.play.key(char,round,record)
     stats()
@@ -381,6 +388,17 @@ window.Arcade = (() => {
   ]
   games.forEach(ArcadeCatalog.register)
   registerPicnicGames({good,miss,shuffle})
-  const theme = () => GardenStory.active() ? GardenStory.theme() : Rush.active() ? Rush.theme() : round?.paused ? 'paused' : round?.game.art || 'meadow'
-  return {mount,key,pause,togglePause,leave,theme,acceptsDigits:()=>round?.bank?.items.some(w=>/^[0-9]$/.test(w.keys))}
+  const standard={
+    key,pause,togglePause,leave:stopRound,
+    theme:()=>round?.paused?'paused':round?.art || 'meadow',
+    acceptsDigits:()=>round?.bank?.items.some(w=>/^[0-9]$/.test(w.keys))
+  }
+  return {mount,activate,leave,
+    key:char=>current?.key(char),
+    pause:()=>current?.pause(),
+    togglePause:()=>current?.togglePause(),
+    theme:()=>current?.theme() || 'meadow',
+    acceptsDigits:()=>!!current?.acceptsDigits?.(),
+    composing:()=>{if(current?.pauseOnComposition) current.pause()}
+  }
 })()

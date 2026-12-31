@@ -32,7 +32,7 @@ window.Rush = (() => {
   }
 
   function open(art, d, lobby) {
-    leave()
+    Arcade.activate(Rush)
     const g = art==='orchard'
     game = {g,d,lobby,art,id:art+d,pace:paceFor(art,d),phase:'ready',
       correct:0, attempts:0, streak:0, longest:0, elapsed:0, cue:null}
@@ -65,7 +65,6 @@ window.Rush = (() => {
     </div>`
     $('#lobby').onclick = lobby
     if (g) $('#adventure').onclick = () => {
-      leave()
       GardenStory.open(() => open(art,d,lobby))
     }
     $('#launch').onclick = launch
@@ -490,5 +489,5 @@ window.Rush = (() => {
     $('#replay').onclick = () => open(art,d,lobby)
     if ($('#push')) $('#push').onclick = () => { open(art,d,lobby); setPace(6) }
   }
-  return {active,theme,paceFor,open,key,leave,pause,togglePause}
+  return {pauseOnComposition:true,active,theme,paceFor,open,key,leave,pause,togglePause}
 })()

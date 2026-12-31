@@ -52,6 +52,7 @@ window.GardenStory = (() => {
   ]
   let chapter
   function open(exit) {
+    Arcade.activate(GardenStory)
     back=exit
     chapter=chapters.findLastIndex((_,i)=>!i||stars(i*10-1))
     document.body.classList.add('story-open')
@@ -78,7 +79,7 @@ window.GardenStory = (() => {
       }).join('')}</div></div>
       <div class="story-tip">${first&&!stars(first-1)?'先守住第 '+first+' 关，即可进入'+chapters[chapter]+'。':'打字并守住花园得一星，准确率达到 90% 再得一星，同时剩余至少三颗心得三星。'}</div>`
     School.controls($('#story-book'),true,()=>{})
-    $('#story-exit').onclick=()=>{const exit=back; leave(); exit()}
+    $('#story-exit').onclick=back
     $('#story-guide').onclick=guide
     $('#story-review').onclick=practice
     $('#endless').onclick=()=>start(1,true)
@@ -519,6 +520,8 @@ window.GardenStory = (() => {
     b.plants.forEach((p,i)=>draw(p,tiles[i]))
     b.bugs.forEach(m=>draw(m))
   }
-  return {open,leave,key,pause,trophies,toggle:()=>phase==='paused'?resume():pause(),
+  const togglePause=()=>phase==='paused'?resume():pause()
+  return {open,leave,key,pause,trophies,togglePause,toggle:togglePause,
+    pauseOnComposition:true,acceptsDigits:()=>true,
     active:()=>!!back,theme:()=>phase==='paused'?'paused':'journey'+(battle?.chapter??chapter)}
 })()

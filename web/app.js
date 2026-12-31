@@ -800,11 +800,10 @@ document.addEventListener('keydown', event => {
     return stopDemo()
   }
   if (event.isComposing || event.keyCode === 229) {
-    if (page === 'arcade' && (Rush.active() || GardenStory.active())) Arcade.pause()
+    if (page === 'arcade') Arcade.composing()
     signal('请切换到英文输入法，再试一次。')
     return
   }
-  if (page === 'arcade' && GardenStory.active() && /^[0-9]$/.test(event.key)) return GardenStory.key(event.key)
   if (!/^[a-z;,./ ]$/i.test(event.key) && !((page==="learn" || watering() || (page==="arcade" && Arcade.acceptsDigits())) && /^[0-9]$/.test(event.key))) return
   if (event.key === ' ' && document.activeElement.matches('button,select')) return
   event.preventDefault()
