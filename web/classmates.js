@@ -159,6 +159,9 @@ const Classmates=(()=>{
           const note=phase===2 && lesson===1 && SchoolQuiz.confusion(item)?.note
           caption=who+'，'+task+' '+word+(phase===2?'，'+verdict+' '+(reply||'')+(correct?'':'，正解 '+answer):hint?'，点击或按空格举手':'')
           call.dataset.stage=stage
+          // One sound per board change, never on the one-second countdown.
+          if(host.dataset.role==='老师')
+            audio.cue(['classAsk','handUp',correct?'classReply':'classThink'][phase])
           const action=student?'空格举手':host.dataset.role==='老师'?'课堂提问':'查看同学'
           call.innerHTML=SchoolQuiz.boardContent({face,who,hand:stage==='hand',task:note||task,word},esc)+
             (phase===2?`<div class="boardResult" style="--letters:${Math.max(reply?.length||0,answer.length)}">
@@ -284,6 +287,8 @@ const Classmates=(()=>{
       const name=p=>esc(p.name)+(students.some(q=>q!==p && q.name===p.name)?' · '+(students.indexOf(p)+1)+'号':'')
       const friend=p=>p===me?'我':level(relation(p).values[0])
       function show(title,content,back) {
+        const album=find('.palGrid')
+        if(album) albumTop=album.scrollTop
         box.innerHTML=`<header>${back?'<button id="palBack">‹ 返回</button>':''}<strong>${title}</strong><button id="palClose">关闭</button></header>
           ${content}<output role="status"></output>`
         if(back) on('#palBack',back)
@@ -301,23 +306,66 @@ const Classmates=(()=>{
         find('output').textContent='本机保存失败，请检查存储空间'
       }
       const mate=neighbor()
+      const categories=['综合',...skills]
+      function standings(skill){
+        const rows=students.map(p=>({p,score:skill?p.npc.values[8+skill]:
+          p.npc.values.slice(9).reduce((sum,v)=>sum+v,0)})).sort((a,b)=>b.score-a.score)
+        rows.forEach((row,i)=>{
+          row.rank=i && rows[i-1].score===row.score?rows[i-1].rank:i+1
+        })
+        return rows
+      }
+      const mine=rows=>rows.find(row=>row.p===me)
+      function board(skill,back){
+        show('班级风云榜 · '+students.length+' 人',`
+          <div class="palTools">${categories.map((label,i)=>`<button data-rank="${i}">${label}</button>`).join('')}</div>
+          <p class="palStanding" aria-live="polite"></p>
+          <small>综合分为九项能力之和 · 同分并列 · 仅代表游戏能力</small>
+          <div class="palRankList" tabindex="0" role="region" aria-label="班级排名名单">
+            <table class="palRanks"><thead><tr><th>名次</th><th>同学</th><th>能力值</th></tr></thead><tbody></tbody></table>
+          </div>`,back)
+        const buttons=box.querySelectorAll('[data-rank]')
+        function select(i){
+          find('.palRankList').scrollTop=0
+          const rows=standings(i),self=mine(rows)
+          buttons.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rank===i)))
+          find('.palStanding').textContent=`我的${categories[i]}排名　 第 ${self.rank} 名 · ${self.score} / ${i?100:900} 分`
+          find('tbody').innerHTML=rows.map(({p,score,rank})=>`
+            <tr ${p===me?'class="palSelf"':''}><td>${rank}</td><td>${name(p)}${p===me?'（我）':''}</td><td>${score}</td></tr>`).join('')
+        }
+        buttons.forEach(b=>b.onclick=()=>select(+b.dataset.rank))
+        select(skill)
+      }
+      let query='',mode=0,albumTop=0
       function list(){
-        show('我的同学录 · '+students.length+' 人',`
-          <div class="palTools"><input placeholder="搜索姓名" aria-label="搜索姓名"><select aria-label="筛选同学"><option>全班</option><option>好友</option><option>同桌</option><option>有共同回忆</option></select>
-          <button id="palBatch">批量设置</button></div><section class="palGrid"></section>`)
+        show(`我的同学录 <small>${students.length} 人</small>`,`
+          <div class="palSearch">
+            <input type="search" placeholder="搜索姓名" aria-label="搜索姓名">
+            <div role="group" aria-label="筛选同学">${['全班','好友','同桌','共同回忆'].map((t,i)=>`<button data-filter="${i}">${t}</button>`).join('')}</div>
+            <button id="palBoard"><span aria-hidden="true">🏆</span> 风云榜</button>
+          </div><section class="palGrid" aria-label="同学相册"></section>`)
+        find('#palClose').insertAdjacentHTML('beforebegin','<button id="palBatch" title="批量设置" aria-label="批量设置">⚙</button>')
+        on('#palBoard',()=>board(0,list))
+        const grid=find('.palGrid'),search=find('input'),tabs=box.querySelectorAll('[data-filter]')
+        search.value=query
+        const isFriend=p=>p!==me && relation(p).values[0]>=50
         function filter(){
-          const mode=find('select').selectedIndex
-          const grid=find('.palGrid')
-          grid.innerHTML=[me,...students.filter(p=>p!==me)].filter(p=>p.name.includes(find('input').value) &&
-            [true,p!==me && relation(p).values[0]>=50,p===mate,relation(p).history.length][mode]).map(p=>`
-            <button data-pal="${students.indexOf(p)}">${avatar(p)}<span><b>${name(p)}</b> · ${friend(p)}
-            <small>${p===mate?'同桌 · ':''}${locations[status(p).place]} · ${hobbies[p.npc.hobby]}</small></span></button>`).join('')||'这里还没有同学'
+          query=search.value
+          tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))
+          grid.innerHTML=[me,...students.filter(p=>p!==me)].filter(p=>p.name.includes(query.trim()) &&
+            [true,isFriend(p),p===mate,relation(p).history.length][mode]).map(p=>{
+              const badge=p===me?'我':p===mate?'同桌':isFriend(p)?'好友':''
+              return `<button data-pal="${students.indexOf(p)}" title="${name(p)}">
+                ${avatar(p)}<span>${name(p)}</span>${badge?`<small data-badge="${badge}">${badge}</small>`:''}</button>`
+            }).join('')||'<p>没有符合条件的同学</p>'
+          grid.scrollTop=0
           grid.querySelectorAll('button').forEach(b=>b.onclick=()=>card(students[b.dataset.pal]))
         }
-        find('input').oninput=filter
-        find('select').onchange=filter
+        search.oninput=filter
+        tabs.forEach((b,i)=>b.onclick=()=>{mode=i;filter()})
         on('#palBatch',batch)
         filter()
+        grid.scrollTop=albumTop
       }
       function batch(){
         show('全班虚拟属性',`<p>只随机生成未锁定的数值，保留关系和回忆。</p>
@@ -331,28 +379,44 @@ const Classmates=(()=>{
         }
       }
       const stats=(keys,v)=>keys.map((key,i)=>`<label>${key}<meter min="0" max="100" value="${v[i]}"></meter> ${v[i]}</label>`).join('')
-      function card(p,notice=''){
+      function card(p,notice='',result=null){
         const self=p===me,n=p.npc,r=relation(p),s=status(p)
         const friends=students.filter(q=>q!==p && q!==me && (relation(q,p).history.length || relation(q,p).values[0]>=50 || q.npc.hobby===n.hobby))
           .sort((a,b)=>relation(b,p).values[0]-relation(a,p).values[0]).slice(0,4)
         const titles=['学习搭档','课间玩伴','竞赛伙伴'].filter((_,i)=>r.values[[4,5,3][i]]>=20)
-        show(name(p)+' · '+friend(p),`
-          <section class="palHero">${avatar(p)}<div><b>${p===mate?'我的同桌 · ':''}${labels(p)}</b>
-          <p>${esc(n.job)||'学生'} · ${hobbies[n.hobby]} · 喜欢${gifts[n.gift]} ${esc(n.birthday)}</p>
-          <small>${locations[s.place]} · ${esc(s.action)} · ${s.mood}　精力 ${s.energy}　饱腹 ${s.hunger}　专注 ${s.focus}　兴趣 ${s.interest}</small></div>
-          <button id="palEdit">调整属性</button></section>
-          <p class="palNotice">${esc(notice)}</p>
-          ${self?'<p>可在个人档案里切换主角。关系与回忆随每一对同学保存。</p>':`
-          <div class="palTools"><button id="palChat">聊天</button><button id="palGift">送礼物</button>
-          <button id="palHelp">互助</button><button id="palTeam">合作</button><button id="palRace">比赛</button>
-          <button id="palHome">邀请做客</button><button id="palGo">去${locations[s.place]}</button></div>
-          <h3>与${name(me)}的关系 ${titles.join(' · ')}</h3><div class="palStats">${stats(bonds,r.values)}</div>
-          <details ${notice?'open':''}><summary>共同回忆 · ${r.history.length}</summary>${r.history.map(h=>'<p>'+esc(h)+'</p>').join('')}</details>`}
-          <details><summary>性格与能力 · 虚拟游戏设定</summary><div class="palStats">${stats([...traits,...skills],n.values)}</div></details>
-          <h3>朋友圈</h3>${!self && students.length>=3?'<button id="palGroup">三人接力</button> ':''}${friends.map(q=>`<button data-peer="${students.indexOf(q)}">${name(q)} · ${relation(q,p).values[0]>=50?'好友':relation(q,p).history.length?'队友':'同好'}</button>`).join(' ')||'还没有结识同好'}`,list)
+        const action=(id,icon,label)=>`<button id="pal${id}"><span aria-hidden="true">${icon}</span>${label}</button>`
+        show(`${name(p)} <small>${p===mate?'同桌 · ':''}${friend(p)}</small>`,`
+          <section class="palHero palProfile">${avatar(p)}
+            ${self?`<div><b>${labels(p)}</b><p>${locations[s.place]} · ${esc(s.action)}</p>
+              <button id="palBoard">🏆 班级风云榜</button></div>`:`
+            <div class="palActionsGrid">
+              ${action('Chat','💬','聊天')}${action('Gift','🎁','送礼物')}
+              ${action('Home','🏠','邀请做客')}${action('Go','📍','去'+locations[s.place])}
+              ${action('Help','🤝','互助')}${action('Team','🧩','合作')}${action('Race','🏅','比赛')}
+              ${students.length>=3?action('Group','🏃','三人接力'):''}
+            </div>`}
+          </section>
+          <div class="palDetails">
+          ${notice?`<p class="palNotice" role="status">${esc(notice)}</p>`:''}
+          ${result?`<section class="palResult" role="status"><strong>我的排名</strong>
+            ${result.changes.map(line=>`<div>${line}</div>`).join('')}
+            <button id="palBoard">班级风云榜</button></section>`:''}
+          ${self?'':`
+          <details><summary>共同回忆 · ${r.history.length}</summary>${r.history.map(h=>'<p>'+esc(h)+'</p>').join('')||'<p>一起聊聊天，留下第一条回忆吧。</p>'}</details>
+          <details><summary>我们的关系 <small>友好度 ${r.values[0]}</small></summary>${titles.join(' · ')}<div class="palStats">${stats(bonds,r.values)}</div></details>`}
+          <details><summary>个人资料 <small>${hobbies[n.hobby]}</small></summary>
+            <p>${esc(n.job)||'学生'} · ${labels(p)} · 喜欢${gifts[n.gift]} ${esc(n.birthday)}</p>
+            <p>${locations[s.place]} · ${esc(s.action)} · ${s.mood}</p>
+            <div class="palStats">${stats(['精力','饱腹','专注','兴趣'],[s.energy,s.hunger,s.focus,s.interest])}</div>
+            ${self?'<p>可在个人档案里切换主角。</p>':''}</details>
+          <details><summary>性格与能力</summary><p>虚拟游戏设定</p><div class="palStats">${stats([...traits,...skills],n.values)}</div></details>
+          <details><summary>朋友圈</summary>${friends.map(q=>`<button data-peer="${students.indexOf(q)}">${name(q)} · ${relation(q,p).values[0]>=50?'好友':relation(q,p).history.length?'队友':'同好'}</button>`).join(' ')||'还没有结识同好'}</details>
+          </div>`,list)
+        find('#palClose').insertAdjacentHTML('beforebegin','<button id="palEdit" title="调整属性" aria-label="调整属性">⚙</button>')
         box.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>card(students[b.dataset.peer]))
         on('#palEdit',()=>edit(p))
-        if(self) return
+        if(result) on('#palBoard',()=>board(result.skill,()=>card(p,notice,result)))
+        if(self) return on('#palBoard',()=>board(0,()=>card(p)))
         if(find('#palGroup')) on('#palGroup',()=>{
           const partner=friends[0]||students.find(q=>q!==me && q!==p)
           choose(p,'接力',partner)
@@ -401,6 +465,7 @@ const Classmates=(()=>{
         }
       }
       function reward(p,text,change,skill,partner,eventRound=false){
+        const before=skill && [skill,0].map(i=>mine(standings(i)))
         commit(()=>{
           if(eventRound && relay && partner){
             data.life.roles.festival={...data.life.roles.festival,finished:true,winner:me.name}
@@ -416,7 +481,13 @@ const Classmates=(()=>{
           }
         },()=>{
           if(eventRound) relay.saved()
-          card(p,text+' · 友好度 '+relation(p).values[0])
+          const changes=skill && [skill,0].map((i,j)=>{
+            const old=before[j],now=mine(standings(i)),delta=old.rank-now.rank
+            const points=old.score===now.score?now.score:old.score+' → '+now.score
+            const rank=delta?`第 ${old.rank} 名 → 第 ${now.rank} 名（${delta>0?'上升':'下降'} ${Math.abs(delta)} 名）`:`第 ${now.rank} 名（不变）`
+            return `${categories[i]}　${points} 分 · ${rank}`
+          })
+          card(p,text+' · 友好度 '+relation(p).values[0],skill?{skill,changes}:null)
         })
       }
       function chat(p){
@@ -443,13 +514,15 @@ const Classmates=(()=>{
         let i=0,points=0,rival=0
         const race=mode==='比赛',team=mode==='合作'||!!partner,bond=relation(p).values
         function draw(){
-          const [prompt,answer]=questions[i]
+          const [prompt,answer,,item]=questions[i]
+          const word=item?.text||prompt
+          const title=n===1?`请输入「${word}」的拼音`:n===3?`「${word}」用英语怎么写？`:prompt
           const actor=partner && i===2?partner:p
           const chance=Math.round((actor.npc.values[8+skill]*3+status(actor).focus)/4)
           if(partner && i!==1) {
             const right=random(1,100)<=chance
             show('接力 · '+(i+1)+'/3',`<div class="palHero">${avatar(actor)}<b>${name(actor)}${right?' 答出了 '+answer:' 需要你帮忙'}</b></div>
-              <h2>${prompt}</h2><button id="passBaton">${right?'传给下一棒':'帮忙作答'}</button>`,()=>card(p))
+              <h2>${title}</h2><button id="passBaton">${right?'传给下一棒':'帮忙作答'}</button>`,()=>card(p))
             on('#passBaton',()=>{
               if(!right) return answerTurn()
               i++
@@ -462,14 +535,17 @@ const Classmates=(()=>{
           function answerTurn(){
             const success=random(1,100)<=chance
             const assisting=team && random(1,100)<=Math.min(100,chance+bond[1]/2+bond[4]/5)
+            const example=answer==='baiyun'?'小猫 → xiaomao':'白云 → baiyun'
+            const instruction=n===2?'输入数字':n===3?'输入英文单词':`拼音连着写，不加声调和空格。例：${example}`
             show(mode+' · '+activityNames[n]+' '+(i+1)+'/3',`<div class="palHero">${avatar(p)}<b>${name(p)} · ${race?'我们比比谁答对得多！':team?'我来帮你找线索！':'请你教教我吧！'}</b></div>
-              <h2>${prompt}</h2><p>${assisting?'搭档提示：'+answer.slice(0,Math.ceil(answer.length/2))+'…':['输入拼音，不加声调','输入数字','输入英文单词'][n-1]||'输入拼音，不加声调'}</p>
-              <form><input required autocomplete="off" aria-label="我的答案"><button>提交答案</button></form>`,()=>card(p))
+              <h2 id="palQuestion">${title}</h2><p id="palInstruction">${instruction}${assisting?'<br>搭档提示：'+answer.slice(0,Math.ceil(answer.length/2))+'…':''}</p>
+              <form><input required autocomplete="off" spellcheck="false" aria-label="我的答案" aria-describedby="palQuestion palInstruction" placeholder="${n===2||n===3?instruction:'输入拼音'}"><button>提交答案</button></form>`,()=>card(p))
             SchoolQuiz.track(find('input'),questions[i][3],assisting)
             find('input').focus()
             find('form').onsubmit=e=>{
               e.preventDefault()
               const right=find('input').value.trim().toLowerCase()===answer
+              audio.cue(right?'step':'retry')
               if(!race && !right){find('output').textContent='提示：'+answer+'，再试一次吧';find('input').dataset.hinted='true';find('input').select();return}
               points+=Number(right)
               rival+=Number(success)

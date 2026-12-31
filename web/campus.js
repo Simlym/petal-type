@@ -308,7 +308,7 @@ const Campus = (() => {
         </div></div>
         <div class="mapStatus"></div>
         <div class="campusVista"><section class="gardenSide" aria-label="我的花园">
-          <div class="mapLawn gardenLawn" aria-hidden="true"></div><div class="pollinators" aria-hidden="true"><i>🦋</i><i>🐝</i></div><div class="gardenHost"></div>
+          <div class="mapLawn gardenLawn" aria-hidden="true"></div><div class="pollinators" aria-hidden="true"></div><div class="gardenHost"></div>
         </section><div class="schoolSide"><div class="campusMap">
           ${Cottage.weather(data.life)}
           ${landmarks(stats)}

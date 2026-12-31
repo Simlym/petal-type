@@ -24,8 +24,9 @@ async function check(browser) {
       return samples.reduce((sum,v)=>sum+v*v,0)
     },{names,settings})
   }
-  for(const name of ['step','settle','nap','toss','catch','nibble','water','dance','win',
-    'puppy','bunny','rub','landing','paws','leaves','turn','switch','discover']) {
+  for(const name of ['classAsk','handUp','classReply','classThink',
+    'step','settle','nap','toss','catch','nibble','water','dance','win',
+    'puppy','bunny','rub','landing','paws','leaves','turn','switch','discover','retry','deskMove']) {
     assert.ok(await render([name])>0,name)
   }
   const pat=await render(['pat'])
@@ -33,7 +34,7 @@ async function check(browser) {
   assert.ok(Math.abs(await render(['pat','pat','pat'])-pat)<pat*1e-5)
   assert.ok(await render(['pat'],{volume:.2})<pat)
   for(const settings of [{paused:true},{volume:0},{enabled:false}]) {
-    assert.equal(await render(['step','pat','win'],settings),0)
+    assert.equal(await render(['step','pat','win','retry','deskMove'],settings),0)
   }
   console.log('Passed synthesized effects, pat rate limit, volume, pause and mute.')
 }

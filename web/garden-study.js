@@ -46,16 +46,31 @@ const GardenStudy=(()=>{
     $('#flowerEN').onclick=()=>spell(en,name+' · '+en)
   }
   const commands={
-    WATER:['wave','💧 练习打字，收集水滴！'],FLOWER:['garden','好香呀，我闻到花香啦！'],
-    BUTTERFLY:['jump','小蝴蝶，等等我！'],SLEEP:['sleep','在花香里打个盹……'],
-    DIG:['fish','找种子，去看看今日任务！'],DANCE:['dance','一起跳支花园舞吧！']
+    WATER:['wave','💧 练习打字，收集水滴！','💧','挥手打水'],
+    FLOWER:['garden','好香呀，我闻到花香啦！','🌸','闻花'],
+    BUTTERFLY:['jump','小蝴蝶，等等我！','🦋','追蝴蝶'],
+    SLEEP:['sleep','在花香里打个盹……','🌙','睡觉'],
+    DIG:['fish','找种子，去看看今日任务！','🌱','找种子'],
+    DANCE:['dance','一起跳支花园舞吧！','🎵','跳舞']
   }
   function mission() {
     const words=Object.keys(commands)
-    const word=words[Math.floor(Math.random()*words.length)]
-    popup(`<div class="flowerLesson"><h2>宠物小任务</h2><p>回到花圃可以直接敲口令。今天试试 <b>${word}</b>！</p>
-      <p>WATER 挥手打水 · FLOWER 闻花<br>BUTTERFLY 追蝴蝶 · SLEEP 睡觉<br>DIG 找种子 · DANCE 跳舞</p>
-      <div class="choices"><button id="skipMission">下次再玩</button><button id="tryMission" class="primary">练习 ${word}</button></div></div>`)
+    let word=words[Math.floor(Math.random()*words.length)]
+    const option=key=>{
+      const [,,icon,label]=commands[key]
+      return `<button data-command="${key}" aria-pressed="${key===word}"><span aria-hidden="true">${icon}</span>${key}<small>${label}</small></button>`
+    }
+    popup(`<div class="petMission"><h2>宠物小任务</h2>
+      <p>选一个口令练习，也可以回到花圃直接输入。</p>
+      <div class="petCommands" role="group" aria-label="选择宠物口令">${words.map(option).join('')}</div>
+      <div class="choices"><button id="skipMission">下次再玩</button><button id="tryMission" class="primary">开始练习</button></div></div>`)
+    const options=dialog.querySelectorAll('[data-command]')
+    options.forEach(button=>{
+      button.onclick=()=>{
+        word=button.dataset.command
+        options.forEach(el=>el.setAttribute('aria-pressed',el===button))
+      }
+    })
     $('#skipMission').onclick=()=>dialog.close()
     $('#tryMission').onclick=()=>practice({id:'garden/'+word,garden:{keys:word,title:'宠物口令 · '+word,course:'garden'}},0)
   }

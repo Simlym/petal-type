@@ -140,12 +140,13 @@ function guidedLesson({root,data,me,staff,schedule,shuffle,saveClass,esc,pals,ke
         const input=find('input')
         input.placeholder=instruction
         if(i===0 || helped) input.dataset.hinted='true'
-        if(item) SchoolQuiz.track(input,item)
+        SchoolQuiz.track(input,item)
         input.focus()
         function submit(){
           if(!input.value.trim()){input.focus();return}
           if(input.value.trim().toLowerCase()!==a.toLowerCase()){
             stop()
+            audio.cue('retry')
             helped=true
             input.dataset.hinted='true'
             if(!run.help) save({...run,help:true})
@@ -164,6 +165,8 @@ function guidedLesson({root,data,me,staff,schedule,shuffle,saveClass,esc,pals,ke
           again=showText=null
           board.querySelector('b').textContent=cue
           board.lastChild.textContent=a
+          if(index()===5) audio.win()
+          else audio.cue('step')
           line.textContent=helped?'订正完成！':peer?peer.name+'：谢谢你，我学会了！':'答对啦！'
           bar.replaceChildren()
           advance=question

@@ -104,8 +104,9 @@
   position:absolute;left:65%;top:0;bottom:auto;width:auto;font-size:2.5cqh;background:#fff9d9;
   border:1px solid #946437;border-radius:50%;line-height:1.2;z-index:4;cursor:pointer
 }
+.room.lesson .pupil:has(> .palBubble[data-stage]) {z-index:3}
 .room.lesson .pupil span.palBubble[data-stage] {
-  left:84%;top:-5%;display:grid;place-items:center;width:1.65em;height:1.45em;padding:0;
+  left:92%;top:6%;display:grid;place-items:center;width:1.65em;height:1.45em;padding:0;
   background:var(--accent);border:1.5px solid #fff8db;border-radius:.65em;color:white;
   font-size:2cqh;box-shadow:0 .12em .28em #49220f55;overflow:visible
 }
@@ -114,7 +115,7 @@
   border-right:.36em solid transparent
 }
 .room.lesson .pupil span.palBubble[data-stage=hand] {
-  --accent:#fff9e8;border-color:#b26825;font-size:2.55cqh;top:-10%
+  --accent:#fff9e8;border-color:#b26825;font-size:2.55cqh
 }
 .palBubble svg {width:1.28em;height:1.28em}
 .room.lesson .pupil:has(.palBubble[data-stage])>span:first-of-type {
@@ -130,12 +131,54 @@ dialog.palBook {
 .palBook :is(button,input,select) {font:inherit;padding:.45em .65em;border:1px solid #c29c69;border-radius:.8em;max-width:100%}
 .palBook button {font-weight:600;background:#ffe6ac;color:#623910}
 .palBook button:hover {background:#ffcd73}
-.palBook :is(form button:last-child,#palEdit,#palTeam) {color:white;background:#196957}
+.palBook :is(#palBoard,[data-rank][aria-pressed=true]) {background:#196957;color:white;border-color:#196957}
+dialog.palBook[open]:has(.palRankList,.palGrid,.palDetails) {display:flex;flex-direction:column;max-height:94dvh;box-sizing:border-box}
+.palBook:has(.palRankList,.palGrid,.palDetails)>:not(.palRankList,.palGrid,.palDetails) {flex:none}
+.palRankList {overflow:auto;overscroll-behavior:contain;margin-top:.8em;min-height:6em}
+.palRanks {width:100%;border-spacing:0;text-align:center;font-variant-numeric:tabular-nums}
+.palRanks :is(td,th) {padding:.55em;border-bottom:1px solid #ebd9bd;overflow-wrap:anywhere}
+.palRanks :is(td,th):nth-child(2) {width:55%;text-align:left}
+.palRanks th {position:sticky;top:0;color:#76532a;background:#faedcf}
+@media(max-height:540px) {
+  dialog.palBook:has(.palRankList) {padding:.6em;font-size:14px}
+  .palBook:has(.palRankList) header {margin-bottom:.4em;padding:0}
+  .palBook:has(.palRankList) .palTools {gap:.3em}
+  .palBook [data-rank] {padding:.3em .5em}
+  .palBook .palStanding {margin:.35em 0;padding:.3em .7em}
+}
+.palStanding,.palResult,.palRanks .palSelf {background:#def4e8;color:#145d50;font-weight:bold}
+.palStanding,.palResult {border-radius:.8em;padding:.7em 1em;line-height:1.7}
+.palResult {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25em}
+.palResult div {order:1;width:100%}
+.palBook form button:last-child {color:white;background:#196957}
 .palBook input[type=number] {width:5em}
-.palBook .palGrid,.palBook .palStats {display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.6em;margin:.8em 0;width:100%}
-.palBook .palGrid button {justify-content:start;text-align:left;background:#fff;border:2px solid #e3ccaa;overflow-wrap:anywhere}
-.palBook .palGrid button:hover {background:#e1f6eb;border-color:#197964}
-.palBook .palGrid small {display:block;color:#226853}
+.palBook .palStats {display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.6em;margin:.8em 0;width:100%}
+dialog.palBook:has(.palGrid,.palDetails) {font-size:clamp(14px,1.15vw,16px);padding:1em}
+.palBook:has(.palGrid,.palDetails) header {padding:0;margin:0 0 .8em;border:0;box-shadow:none}
+.palBook header strong small {font-size:.7em;font-weight:500;color:#66796d}
+.palBook :is(#palBatch,#palEdit) {background:transparent;border:0;color:#546b60;font-size:1.45em;padding:.15em .35em}
+.palBook :is(#palBatch,#palEdit):hover {background:#f6eacd}
+.palSearch,.palSearch [role=group] {display:flex;align-items:center;gap:.35em}
+.palSearch {flex-wrap:wrap;gap:.7em;margin-bottom:.7em}
+.palSearch input {flex:1;min-width:8em;background:white}
+.palSearch [data-filter] {border:0;background:transparent;color:#70573f;padding:.5em .65em}
+.palSearch [aria-pressed=true] {background:#d5efe4;color:#135e4d}
+.palGrid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(115px,30%),1fr));gap:.75em;
+  overflow:auto;overscroll-behavior:contain;padding:.25em;scrollbar-color:#cdbb96 transparent}
+.palGrid>p {grid-column:1/-1;text-align:center}
+.palBook .palGrid button {position:relative;display:flex;flex-direction:column;align-items:center;gap:.4em;
+  min-width:0;padding:.65em .35em;background:#fff;border:1px solid #eadbc2;box-shadow:0 2px 0 #80522412}
+.palBook .palGrid button:is(:hover,:focus-visible) {background:#eaf8ef;border-color:#197964}
+.palGrid .palFace {width:min(85%,106px);height:auto;aspect-ratio:1}
+.palGrid button>span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palGrid small {position:absolute;right:.35em;top:.35em;padding:.16em .5em;border-radius:1em;
+  font-size:.78em;background:#ffe6ae;color:#75410b;box-shadow:0 0 0 2px white}
+.palGrid [data-badge="我"] {background:#196957;color:white}
+.palGrid [data-badge="好友"] {background:#ffdfdf;color:#903144}
+@media(max-width:680px) {
+  .palSearch [role=group] {order:1;width:100%;gap:0}
+  .palSearch [data-filter] {padding:.4em .5em}
+}
 .palFace {position:relative;pointer-events:none;width:3.8em;height:4.2em;flex:none}
 .palFace .portrait {position:static;translate:none;width:100%;height:100%}
 .palHero {padding:1em;background:#e1f2e6;border-radius:1.2em;justify-content:space-between}
@@ -148,6 +191,31 @@ dialog.palBook {
 .palStats meter {width:45%}
 .palBook h3 {width:100%;color:#216451;margin:.65em 0}
 .palBook #palSave {position:sticky;bottom:0}
+.palBook .palProfile {display:grid;grid-template-columns:26% 1fr;gap:1em;padding:1em;
+  background:linear-gradient(115deg,#d7f1df,#edf6e7);margin-bottom:.5em}
+.palProfile .palFace {width:100%;height:clamp(120px,22dvh,195px)}
+.palActionsGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6em}
+.palBook .palActionsGrid button {display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:.35em;padding:.6em .1em;background:#fffdf7;color:#39554a;border:1px solid #d1e4d6;box-shadow:0 2px #bad6c5}
+.palActionsGrid button span {font-size:1.65em;line-height:1.15}
+.palBook .palActionsGrid button:is(:hover,:focus-visible) {background:#ffedbb;border-color:#c19949;color:#653d19}
+.palDetails {overflow:auto;overscroll-behavior:contain;scrollbar-color:#cdbb96 transparent;overflow-wrap:anywhere}
+.palDetails details {background:#fffdf7;border:1px solid #ebdfcc;margin:.4em 0}
+.palDetails summary {color:#305b50}
+.palDetails summary small {float:right;font-weight:500;color:#61726b}
+.palDetails details[open] summary {margin-bottom:.7em}
+@media(max-height:550px),(max-width:650px) {
+  .palBook .palProfile {padding:.5em;gap:.4em;grid-template-columns:22% 1fr}
+  .palProfile .palFace {height:115px}
+  .palActionsGrid {gap:.35em}
+  .palBook .palActionsGrid button {padding:.4em 0;font-size:13px;gap:.2em}
+  .palActionsGrid button span {font-size:1.4em}
+}
+@media(max-width:480px) {
+  .palBook .palProfile {grid-template-columns:28% 1fr}
+  .palActionsGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .palBook .palActionsGrid button {flex-direction:row}
+}
 .schoolSide .palWalker {position:absolute;translate:-50% -100%;width:4.4%;height:10%;z-index:0;filter:drop-shadow(0 .18em .12em #65381455);background:none}
 .schoolSide .palWalker .figure {width:100%;height:100%;pointer-events:none}
 .schoolSide .palWalker:is(:hover,:focus-visible) {filter:drop-shadow(0 0 3px white)}

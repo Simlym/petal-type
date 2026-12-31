@@ -14,6 +14,25 @@ async function check(browser) {
   await page.goto(pathToFileURL(path.resolve(__dirname,'../web/index.html')).href,{timeout:30000})
   await click('nav [data-page=classroom]')
   await click('.school[data-trip]')
+  await page.evaluate(()=>{
+    const play=audio.cue
+    window.boardSounds=[]
+    audio.cue=name=>{
+      if(['classAsk','handUp','classReply','classThink'].includes(name)) boardSounds.push(name)
+      play(name)
+    }
+  })
+  await page.keyboard.press('2')
+  await page.clock.runFor(10100)
+  const hand=page.locator('.palBubble[data-stage=hand]')
+  assert.ok(await hand.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    return [.2,.5,.8].every(y=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height*y)))
+  }))
+  await page.clock.runFor(8000)
+  const result=await page.getAttribute('.palCall','data-stage')
+  assert.deepEqual(await page.evaluate(()=>boardSounds),['classAsk','handUp',result==='right'?'classReply':'classThink'])
+  await page.keyboard.press('1')
   const prompt=page.locator('.palCall .boardPrompt span')
   const cue=await prompt.textContent()
   const position=await prompt.boundingBox()

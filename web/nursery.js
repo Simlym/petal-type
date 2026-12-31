@@ -225,6 +225,7 @@ const Nursery=(()=>{
         if(changed.length===1 && !waterBed) button.focus({preventScroll:true})
         button.classList.add(button.classList.contains('ripe')?'flowerPop':'gardenSplash')
       }
+      if(host && drops) modal.dispatchEvent(new CustomEvent('watered',{detail:changed}))
     }
     function draw(message='',changed=[]) {
       modal.classList.remove('arranging','panorama')

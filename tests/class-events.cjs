@@ -12,20 +12,34 @@ async function check(browser) {
   await page.evaluate(()=>localStorage.setItem('petalType.classroom.v1',JSON.stringify({
     school:'小学',group:'一班',people:[{name:'小雨',py:'xiao yu',role:'同学',gender:'女',lit:false}]
   })))
-  await click('nav [data-page=classroom]')
+  await page.clock.install({time:new Date('2026-06-01T08:35:00')})
+  await page.reload()
   await click('.school[data-trip]')
   const log=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('petalType.classroom.v1')).life)
-  await page.clock.install()
+  await page.keyboard.press('2')
+  await click('[popovertarget=classMore]')
   await click('#classEvent')
   await click('[data-action="1"]')
   assert.equal(await page.locator('#eventStatus').count(),0)
+  await page.evaluate(()=>{
+    const play=audio.cue
+    window.foundCount=0
+    audio.cue=name=>{
+      if(name==='discover') foundCount++
+      play(name)
+    }
+  })
   const games=['nap','wave','missing','cat','plane','duty','check','party','riddle','nap']
   for(const [i,id] of games.entries()) {
     await click('#eventAlbum')
     await click('[data-game="'+id+'"]')
     await click('[data-action="0"]')
     await page.waitForSelector('#eventStatus')
-    if(['cat','duty','riddle'].includes(id)) await click('.pupil')
+    if(['cat','duty','riddle'].includes(id)) {
+      const before=await page.evaluate(()=>foundCount)
+      await click('.pupil')
+      assert.equal(await page.evaluate(()=>foundCount),before+1)
+    }
     if(id==='missing') {
       await page.clock.fastForward(2300)
       assert.equal(await page.locator('.pupil.gone').count(),1)
@@ -42,6 +56,7 @@ async function check(browser) {
     if(i===9) assert.equal(await page.locator('.newBest').count(),1)
     await click('[data-action="1"]')
   }
+  await click('[popovertarget=classMore]')
   await click('#classEvent')
   await click('[data-action="0"]')
   await page.keyboard.press('Escape')

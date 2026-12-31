@@ -94,6 +94,7 @@ const SchoolRoles=(()=>{
         return
       }
       festival=event
+      if(role!==nextRole) audio.cue('switch')
       role=nextRole
       Object.assign(points,scores)
       log.roles=next
@@ -139,7 +140,10 @@ const SchoolRoles=(()=>{
       const commit=(changes,done)=>persist(changes,done,msg=>find('output').textContent=msg)
       function change(w,coins=0){
         const earned=w.stage===3?[3,2,0]:w.stage===4?[0,0,2]:[0,0,0]
-        commit({list:[w,...history().slice(1)],coins,earned},home)
+        commit({list:[w,...history().slice(1)],coins,earned},()=>{
+          audio.cue(w.stage===4?'treasure':w.stage===3?'stamp':w.stage===2?'pen':'turn')
+          home()
+        })
       }
       const action=(id,label)=>`<button id="${id}">${label}</button>`
       const currentSubject=()=>schedule.current().game||(School.subject()==='zh'?1:3)
@@ -249,7 +253,7 @@ const SchoolRoles=(()=>{
         generate()
         on('#assignWork',()=>{
           const w={subject:+find('select').value,tasks,answers:['','',''],stage:0,date:today(),award:'',note:''}
-          commit({list:[w,...history()].slice(0,10)},home)
+          commit({list:[w,...history()].slice(0,10)},()=>{audio.cue('turn');home()})
         })
       }
       function write(w){
@@ -332,6 +336,7 @@ const SchoolRoles=(()=>{
         on('#checkBag',()=>{
           const packed=[...box.querySelectorAll('[data-item][aria-pressed=true]')].map(b=>items[b.dataset.item])
           const missing=required.filter(t=>!packed.includes(t)),extra=packed.filter(t=>!required.includes(t))
+          audio.cue(missing.length || extra.length?'retry':'step')
           find('output').textContent=[missing.length?'还要带 '+missing.join('、'):'',extra.length?'取出 '+extra.join('、'):''].join(' ').trim()||'全部正确！明天的书包准备好了。'
         })
       }
@@ -355,6 +360,7 @@ const SchoolRoles=(()=>{
         const input=find('input')
         function result(ok){
           if(find('#nextAsk')) return
+          audio.cue(ok?'step':'retry')
           find('form').hidden=true
           const output=find('output')
           if(n===1 && item?.pinyin) find('.boardPrompt b').textContent=item.pinyin

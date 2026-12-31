@@ -33,6 +33,17 @@ async function check(browser){
   await page.waitForSelector('.classLobby')
   await snap('student')
   const bubble=await page.textContent('.palCall span')
+  await page.evaluate(()=>{
+    window.classSounds=[]
+    for(const method of ['hit','cue']){
+      const play=audio[method]
+      audio[method]=value=>{
+        classSounds.push(method==='hit'?'hit':value)
+        play(value)
+      }
+    }
+  })
+  const sounds=()=>page.evaluate(()=>classSounds.splice(0))
   for(const lang of ['zh','en']){
     if(lang==='en') await time('10:30')
     await press('Space')
@@ -45,17 +56,22 @@ async function check(browser){
     },{lang,question})
     assert.ok(answer,question)
     if(lang==='zh') assert.equal(question,bubble)
+    await sounds()
     await page.keyboard.type(answer.toLowerCase())
+    assert.deepEqual(await sounds(),Array(answer.length).fill('hit'))
     await snap(lang)
     await press('Enter')
     assert.match(await page.textContent('.rolePanel output'),/答对/)
+    assert.deepEqual(await sounds(),['step'])
     await press('Enter')
     assert.notEqual(await page.textContent('.roleBoard h2'),question)
     await press('Escape')
     await page.waitForSelector('.rolePanel',{state:'detached'})
   }
   await press('/')
+  await sounds()
   await page.keyboard.type('hx')
+  assert.deepEqual(await sounds(),['hit','retry'])
   assert.match(await page.textContent('.classWords output'),/再试/)
   await press('Backspace')
   await page.keyboard.type('ha')

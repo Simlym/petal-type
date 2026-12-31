@@ -72,7 +72,9 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
   const random=a=>a[Math.floor(Math.random()*a.length)]
   const pick=a=>random(a.length>1?a.filter(s=>s!==last):a)
   const fromRow=(n,[q,a,,item])=>({n,q,a:String(a),item})
+  let handTimer
   function reset(){
+    clearTimeout(handTimer)
     if(original) {
       selected.el.querySelector('.portrait').replaceWith(original)
       original=null
@@ -246,6 +248,13 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
       volunteer=eager.sort((a,b)=>b.score-a.score)[0].s
       if(!hands.includes(volunteer)) hands.push(volunteer)
     }
+    audio.cue('classAsk')
+    if(hands.length) {
+      const first=Math.min(...hands.map(s=>(100-s.p.npc.values[1])*9))
+      handTimer=setTimeout(()=>{
+        if(box.open && !document.hidden) audio.cue('handUp')
+      },Math.max(220,first))
+    }
     for(const s of seats){
       const b=document.createElement('button')
       s.target=b
@@ -322,6 +331,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     figure.setAttribute('class','portrait figure rollReply')
     figure.setAttribute('viewBox','-5 -3 110 112')
     original.replaceWith(figure)
+    audio.cue(hint?'pen':'classReply')
     el.classList.add('askStand')
     reply.classList.toggle('uncertain',uncertain)
     reply.textContent=p.name+'：'+(uncertain?'我想是……':s===volunteer?'我知道！':'')+answer
@@ -336,20 +346,22 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     actions.j.focus({preventScroll:true})
   }
   function judge(yes){
-    if(yes!==correct){show('review','再判断 · 正解',task.a,selected.p);return}
+    if(yes!==correct){audio.cue('retry');show('review','再判断 · 正解',task.a,selected.p);return}
     if(!correct) return explain()
     done()
   }
   function explain(){
+    audio.cue('pen')
     wrote=true
     show('write',correct?'板书讲解':answer==='还没想出来'?'没答出 · 正解':'答错了 · 正解',task.a,selected.p)
     controls('write',[['Enter','提交',submit]],'<input aria-label="板书" placeholder="输入参考答案" autocomplete="off" spellcheck="false">')
     const input=find('input')
     input.focus()
-    if(task.item && typeof task.item.keys==='string') SchoolQuiz.track(input,task.item,true)
+    SchoolQuiz.track(input,task.item,true)
     function submit(){
       if(input.value.trim().toLowerCase()!==task.a.toLowerCase()){
         input.select()
+        audio.cue('retry')
         show('review','再试一次 · 正解',task.a,selected.p)
         return
       }
@@ -375,6 +387,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     stats.reviews=[...new Set(review.map(r=>r.t.q))].slice(0,5)
     report={...stats}
     const savedOK=guided?guided.record(report):saveClass({...data,life:{...data.life,lastLesson:report}})
+    if(savedOK) audio.cue('step')
     if(savedOK) data.life.lastLesson=report
     else for(const [npc,lessons] of old) npc.lessons=lessons
     show(savedOK?'right':'review',savedOK?(correct?'✓ 答对了':'✓ 已订正'):'记录未保存',a,p)
@@ -404,6 +417,10 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     if(phase==='choose' && (/^[a-z]$/.test(k)||k==='Backspace')){
       typed=k==='Backspace'?typed.slice(0,-1):(typed+k).slice(0,40)
       filter()
+      if(k!=='Backspace' && !e.repeat) {
+        if(candidates.length) audio.hit(typed.length-1)
+        else audio.cue('retry')
+      }
     } else if(phase==='choose' && (k.startsWith('Arrow')||k==='Tab')) move(k)
     else if(actions[k]) {if(!e.repeat) actions[k].click()}
     else return

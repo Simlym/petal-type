@@ -18,6 +18,15 @@ async function check(browser){
   await page.reload({timeout:30000})
   const students=(await read()).people
   assert.equal(new Set(students.map(p=>p.schoolId)).size,3)
+  await page.evaluate(()=>{
+    const key='petalType.classroom.v1',data=JSON.parse(Profiles.store.getItem(key))
+    data.people.forEach((p,i)=>{
+      p.npc.values.fill(50,9)
+      p.npc.values[10]=i===0?49:50
+    })
+    Profiles.store.setItem(key,JSON.stringify(data))
+  })
+  await page.reload({timeout:30000})
   assert.equal(await page.locator('.schoolSide :is(.openPals,.palCall)').count(),0)
   assert.equal(await page.locator('.schoolSide .palWalker').count(),0)
   assert.ok(await page.isVisible('.dayHead .roleEntry'))
@@ -25,6 +34,22 @@ async function check(browser){
   await click('.school[data-trip]')
   assert.ok(await page.isVisible('.classLobby .palCall'))
   await click('.openPals')
+  await click('[data-filter="1"]')
+  assert.equal(await page.locator('[data-pal]').count(),0)
+  await click('[data-filter="0"]')
+  await page.fill('.palSearch input','小花')
+  assert.equal(await page.locator('[data-pal]').count(),2)
+  await page.fill('.palSearch input','')
+  await click('#palBoard')
+  const ranks=()=>page.locator('.palRanks tbody td:first-child').allTextContents()
+  assert.deepEqual(await ranks(),['1','1','3'])
+  assert.match(await page.textContent('.palStanding'),/第 3 名 · 449/)
+  assert.match(await page.textContent('.palRanks'),/小花 · 2号/)
+  for(let i=1;i<=9;i++){
+    await click(`[data-rank="${i}"]`)
+    assert.deepEqual(await ranks(),i===2?['1','1','3']:['1','1','1'])
+  }
+  await click('#palBack')
   await click('[data-pal="1"]')
   await click('#palEdit')
   await page.fill('[aria-label="数学"]','99')
@@ -35,6 +60,16 @@ async function check(browser){
   await click('#palYes')
   await click('#palGift')
   await click('[data-gift="0"]')
+  await click('#palHelp')
+  await click('[data-duo="1"]')
+  const question=await page.textContent('#palQuestion')
+  const [,word]=question.match(/^请输入「([^·]+)」的拼音$/)
+  assert.match(await page.textContent('#palInstruction'),/不加声调和空格。例：.+ → [a-z]+/)
+  const keys=await page.evaluate(word=>SchoolChinese.find(w=>w.text===word).keys,word)
+  await page.fill('[aria-label="我的答案"]',keys.toLowerCase())
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#palNext')
+  await click('#palBack')
   await click('#palTeam')
   await click('[data-duo="2"]')
   for(let i=0;i<3;i++){
@@ -44,6 +79,12 @@ async function check(browser){
     await click('#palNext')
   }
   const archive=await read()
+  assert.match(await page.textContent('.palResult'),/数学.*49 → 50 分 · 第 3 名 → 第 2 名/)
+  assert.match(await page.textContent('.palResult'),/综合.*449 → 450 分 · 第 3 名 → 第 2 名/)
+  await click('#palBoard')
+  assert.equal(await page.textContent('[data-rank][aria-pressed=true]'),'数学')
+  assert.deepEqual(await ranks(),['1','2','2'])
+  await click('#palBack')
   const [link]=Object.values(archive.friendships)
   assert.equal(link.history.length,3)
   assert.ok(link.values[0]>55)
@@ -89,6 +130,8 @@ async function check(browser){
     await click('#palNext')
   }
   assert.equal(Object.keys((await read()).friendships).length,3)
+  assert.match(await page.textContent('.palResult'),/数学.*0 → 1 分 · 第 2 名（不变）/)
+  assert.deepEqual((await read()).people.map(p=>p.npc.values[10]),[1,99,1])
   await click('#palHome')
   await click('#houseGuest')
   await page.keyboard.type('qianbi')
@@ -120,6 +163,50 @@ async function check(browser){
     }
   }
   assert.match(await page.textContent('.palBook summary'),/回忆 · 3/)
+  await page.evaluate(()=>{
+    const people=Array.from({length:45},(_,i)=>({name:'同学'+i,py:'hua',role:'同学',gender:'女',lit:false}))
+    Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'一班',people}))
+  })
+  await page.reload({timeout:30000})
+  await click('.school[data-trip]')
+  await click('.openPals')
+  const album=page.locator('.palGrid')
+  const albumTop=()=>page.locator('.palBook header,.palSearch').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top))
+  for(const [width,height] of [[900,650],[720,474],[580,500]]){
+    await page.setViewportSize({width,height})
+    const top=await albumTop()
+    const columns=await album.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)
+    assert.ok(columns>=4 && columns<=6)
+    await album.evaluate(el=>el.scrollTop=el.scrollHeight)
+    assert.ok(await album.evaluate(el=>el.scrollTop>0 && el.scrollWidth===el.clientWidth))
+    assert.deepEqual(await albumTop(),top)
+  }
+  await click('[data-pal="44"]')
+  assert.equal(await page.locator('.palActionsGrid button').count(),8)
+  assert.equal(await page.locator('.palDetails details[open]').count(),0)
+  await click('.palDetails summary:text("性格与能力")')
+  const profileTop=()=>page.locator('.palBook header,.palProfile').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top))
+  const fixed=await profileTop()
+  assert.ok(await page.locator('.palDetails').evaluate(el=>{
+    el.scrollTop=el.scrollHeight
+    return el.scrollTop>0 && el.closest('dialog').scrollHeight<=el.closest('dialog').clientHeight+1
+  }))
+  assert.deepEqual(await profileTop(),fixed)
+  await click('#palBack')
+  assert.ok(await album.evaluate(el=>el.scrollTop>0))
+  await click('#palBoard')
+  const list=page.locator('.palRankList')
+  const positions=()=>page.locator('.palBook header,.palTools,.palStanding,.palRanks th').evaluateAll(
+    nodes=>nodes.map(node=>node.getBoundingClientRect().top))
+  for(const [width,height] of [[900,650],[1079,474]]){
+    await page.setViewportSize({width,height})
+    const top=await positions()
+    await list.evaluate(el=>el.scrollTop=el.scrollHeight)
+    assert.ok(await list.evaluate(el=>el.scrollTop>0 && el.closest('dialog').scrollHeight<=el.closest('dialog').clientHeight+1))
+    assert.deepEqual(await positions(),top)
+    await click('[data-rank="2"]')
+    assert.equal(await list.evaluate(el=>el.scrollTop),0)
+  }
   assert.deepEqual(errors,[])
   console.log('Passed migration, locks, independent relationships, teamwork, rename, seat change, classroom and visits.')
 }

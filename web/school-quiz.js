@@ -163,12 +163,14 @@ const SchoolQuiz=(()=>{
     }
   }
   function track(input,item,hinted=false) {
-    if(!item) return
     const attempt={}
-    Learning.cue()
+    if(item) Learning.cue()
     input.addEventListener('input',e=>{
-      if(e.isComposing || e.inputType!=='insertText' || !/^[a-z]$/i.test(e.data||'')) return
+      if(e.isComposing || e.inputType!=='insertText' || !/^[a-z0-9]$/i.test(e.data||'')) return
       const pos=input.selectionStart-1
+      // The key sound must not give away the answer before submission.
+      if(pos>=0) audio.hit(pos)
+      if(typeof item?.keys!=='string' || !/^[a-z]$/i.test(e.data)) return
       if(pos<0 || pos>=item.keys.length) return
       Learning.press({module:'campus',campus:true,course:'class/'+item.book,attempt,item,pos,
         target:item.keys[pos],actual:e.data.toUpperCase(),recall:true,hinted:hinted || !!input.dataset.hinted})
@@ -194,12 +196,15 @@ const SchoolQuiz=(()=>{
         <output aria-live="polite"></output></section>`,main)
       const check=value=>{
         if(value.trim().toLowerCase()!==answer) {
+          audio.cue('retry')
           find('output').textContent='再试一次！提示：'+answer
           const input=find('input')
           if(input) {input.dataset.hinted='true';input.select()}
           return
         }
         i++
+        if(i===round.length) audio.win()
+        else audio.cue('step')
         draw()
       }
       if(choices) for(const choice of choices) {

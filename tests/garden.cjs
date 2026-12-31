@@ -226,7 +226,15 @@ async function check(browser) {
   await click('#skipMission')
   await click('.gardenSide .patPal')
   await click('#petMission')
-  const spell=(await page.textContent('#tryMission')).split(' ')[1]
+  const selected=page.locator('.petCommands [aria-pressed="true"]')
+  await click('[data-command="DIG"]')
+  const practiceButton=page.locator('#tryMission')
+  const practiceBounds=await practiceButton.boundingBox()
+  const spell='BUTTERFLY'
+  await click(`[data-command="${spell}"]`)
+  assert.equal(await selected.getAttribute('data-command'),spell)
+  assert.equal(await practiceButton.textContent(),'开始练习')
+  assert.deepEqual(await practiceButton.boundingBox(),practiceBounds)
   await click('#tryMission')
   await page.keyboard.type(spell.toLowerCase())
   await click('#returnReport')

@@ -88,6 +88,33 @@ dialog.nursery .beds .botanical{width:9vh}
 .flowerLesson .botanical{width:min(22vh,170px);margin:auto}
 .flowerLesson{text-align:center;max-width:28em}
 .flowerLesson p{margin:1em auto;line-height:1.6}
+dialog:has(.petMission){width:min(580px,94vw);padding:26px 30px 30px}
+.petMission h2{margin:0 0 6px}
+.petMission p{line-height:1.5}
+.petCommands{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 12px;margin-top:20px}
+.petCommands button{background:#fff7e3;border:2px solid #ebd9b8;padding:12px;gap:8px;justify-content:start;font-size:17px}
+.petCommands span{font-size:22px;line-height:1.25}
+.petCommands small{margin-left:auto;font-size:15px;font-weight:500;color:#765d45}
+.petCommands button:hover{background:#ffefba;border-color:#dca555}
+.petCommands button[aria-pressed=true]{background:#e6f8cd;border-color:#619541;color:#39592e}
+.petCommands button[aria-pressed=true] small{color:inherit;font-weight:700}
+.petMission .choices{margin-top:22px;gap:12px}
+.petMission .choices button{padding:.75em .4em;font-size:18px;flex:1}
+@media(max-width:560px){
+  dialog:has(.petMission){padding:20px 14px}
+  .petMission h2{font-size:23px}
+  .petCommands{gap:8px;margin-top:12px}
+  .petMission .choices{margin-top:14px}
+  .petCommands button{flex-direction:column;gap:2px;font-size:15px;padding:7px 2px}
+  .petCommands small{margin:0;font-size:14px}
+  .petMission .choices button,.petMission p{font-size:14px}
+}
+@media(max-height:480px){
+  dialog:has(.petMission){padding-block:14px 18px}
+  .petMission h2{font-size:22px}
+  .petCommands,.petMission .choices{margin-top:12px}
+  .petCommands button{padding-block:5px}
+}
 @media(max-height:620px){.keyGarden button .botanical{width:6.7vh}}
 .gardenHost[data-view="0"]:not(.arranging)>[role=status]:not(.gardenWarning){
   position:absolute;clip-path:inset(50%);height:1px;width:1px;min-height:0;overflow:hidden;white-space:nowrap;padding:0;margin:0;border:0}
@@ -100,8 +127,26 @@ dialog.nursery .beds .botanical{width:9vh}
 .gardenMilestones .locked i{filter:grayscale(1);opacity:.65}
 .pollinators{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:1}
 .gardenSide:has(.gardenHost[data-view="0"]:not(.arranging)) .pollinators{display:block}
-.pollinators i{position:absolute;font-style:normal;font-size:min(4.5vh,3.2vw);top:52%;left:4%;translate:-50% -50%;filter:drop-shadow(0 3px 2px #71422c44)}
-.pollinators i+i{top:78%;left:6%;font-size:min(3.6vh,2.6vw)}
+.pollinators i{position:absolute;--span:clamp(30px,min(6vh,4vw),56px);width:calc(var(--size)*var(--span));translate:-50% -50%;filter:drop-shadow(0 3px 2px #54382255)}
+.pollinators .honeyBee{--span:clamp(25px,min(5vh,3.4vw),46px)}
+.pollinators [data-variant=bumble]{--span:clamp(30px,min(6vh,4vw),54px)}
+.pollinators [data-variant=bumble] svg{transform:scale(.93,1.13)}
+.pollinators [data-variant=bumble] svg>path[stroke-width="6"]{stroke:#342338;stroke-width:8}
+.pollinators [data-variant=gold]{filter:drop-shadow(0 0 4px #fffbd0) drop-shadow(0 2px 3px #d67717)}
+.pollinators [data-variant=gold]:after{content:"✦";position:absolute;top:-23%;right:-14%;color:#fffbe1;text-shadow:0 0 3px #d07614;font-size:min(2.7vh,1.9vw)}
+.pollinators svg{display:block;width:100%;height:auto;overflow:visible}
+.butterflyWings{transform-origin:32px 31px}
+.beeWings{transform-origin:34px 28px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) .butterflyWings{animation:gardenFlutter var(--beat) ease-in-out infinite}
+  body:not(.still) .landed .butterflyWings{animation:gardenFold 2.4s ease-in-out infinite}
+  body:not(.still) .honeyBee:not(.landed) .beeWings{animation:gardenBuzz var(--beat) linear infinite alternate}
+  body:not(.still) .honeyBee:not(.landed) svg{animation:gardenHover .58s ease-in-out infinite alternate}
+}
+@keyframes gardenFlutter{0%,100%{transform:scaleX(.98)}42%{transform:scaleX(.32) skewY(-5deg)}}
+@keyframes gardenFold{50%{transform:scaleX(.64)}}
+@keyframes gardenBuzz{from{transform:rotate(-24deg) scaleY(.65)}to{transform:rotate(21deg)}}
+@keyframes gardenHover{to{translate:0 -7%}}
 .botanical.hybrid{background-image:url(art/hybrids.svg);background-size:400% 100%}
 .hybrid.moon{background-position:33.333% 0}
 .hybrid.crystal{background-position:66.667% 0}

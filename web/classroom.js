@@ -260,7 +260,7 @@ const Classroom = (() => {
     room.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>begin(+b.dataset.mode))
     if($('#arrange')) $('#arrange').onclick=()=>{swapHistory=[];arrange()}
     $('#schoolDay').onclick=()=>{
-      if(recess) {recess=false;draw();return}
+      if(recess) {recess=false;audio.cue('schoolBell');draw();return}
       if(!people.some(student)) return edit(data)
       if(!teaching) return identities.open(inspecting?'festival':'desk')
       if(!resume) return startCourse()
@@ -421,7 +421,8 @@ const Classroom = (() => {
       panel.innerHTML='<b>'+hint+'</b><small role="status">方向键选座，回车确认</small>'
       root.querySelectorAll('.pupil').forEach(el=>el.onclick=()=>{
         if(!r.waiting) return
-        if(el!==seat) {panel.querySelector('small').textContent='再找找看';return}
+        if(el!==seat) {audio.cue('retry');panel.querySelector('small').textContent='再找找看';return}
+        audio.cue('discover')
         r.waiting=false
         root.querySelectorAll('[data-clue]').forEach(el=>delete el.dataset.clue)
         root.querySelectorAll('.rowHint').forEach(el=>el.remove())
@@ -633,6 +634,7 @@ const Classroom = (() => {
     ClassKeys.mark($('#seatDone'),'0')
     $('#editPlan').onclick=()=>SeatPlan.edit(root,SeatPlan.valid(data.seatPlan)?data.seatPlan:null,desks,plan=>{
       if(!saveClass({...data,seatPlan:plan})) return false
+      audio.cue('deskMove')
       data.seatPlan=plan
       start=0
       swapHistory=[]
@@ -647,6 +649,7 @@ const Classroom = (() => {
         return saveOrder(last.order,'已撤销换座',true)
       }
       if(!saveClass({...data,seatPlan:last.plan})) return arrange(null,'撤销未保存')
+      audio.cue('deskMove')
       data.seatPlan=last.plan
       swapHistory.pop()
       start=last.start
@@ -676,6 +679,7 @@ const Classroom = (() => {
           selected.seatLocked=!selected.seatLocked
           return arrange(null,'锁定状态未保存')
         }
+        audio.cue('switch')
         arrange(null,esc(selected.name)+(selected.seatLocked?' 已锁定':' 已解锁'))
       }
       function reorder(list) {
@@ -730,6 +734,7 @@ const Classroom = (() => {
         desks.forEach((p,i)=>p.deskRank=previous[i])
         return arrange(null,'换座未保存，请检查本机存储空间')
       }
+      audio.cue('deskMove')
       if(undo) swapHistory.pop()
       else swapHistory.push({order:desks,start})
       arrange(null,message)
@@ -746,7 +751,7 @@ const Classroom = (() => {
       if(people[j].seatLocked) b.classList.add("lockedDesk")
       b.classList.toggle('focusSeat',first===j)
       b.onclick=()=>{
-        if(first===null) return arrange(j)
+        if(first===null) {audio.cue('switch');return arrange(j)}
         swap(first,j)
       }
     })
@@ -761,6 +766,7 @@ const Classroom = (() => {
     function saveLayout(next,message) {
       if(!saveClass({...data,seatPlan:next})) return arrange(null,'搬桌未保存，请检查本机存储空间')
       swapHistory.push({plan:data.seatPlan,start})
+      audio.cue('deskMove')
       data.seatPlan=next
       arrange(null,message)
     }
@@ -834,6 +840,7 @@ const Classroom = (() => {
     const pages=Math.ceil(desks.length/capacity)
     const turn=step=>{
       if(responding) return
+      audio.cue('turn')
       start=(start+capacity*(pages+step))%(capacity*pages)
       redraw()
     }
@@ -934,6 +941,7 @@ const Classroom = (() => {
     toggle.textContent=recess?'上课啦':'去课间'
     toggle.setAttribute('aria-pressed',recess)
     toggle.onclick=()=>{
+      audio.cue('schoolBell')
       recess=!recess
       draw()
     }
@@ -988,6 +996,7 @@ const Classroom = (() => {
     root.querySelectorAll('#recall,#delivery,.turn button').forEach(b=>b.disabled=true)
     panel.innerHTML=`<div class="bookReview">${esc(p.name)} 正在走向讲台…</div>`
     pickup.move(1,220,()=>{
+      audio.cue('turn')
       panel.innerHTML=`<div class="bookReview"><div>给 ${esc(p.name)} 的作业写句评语</div>
         ${comments.map(c=>`<button>${c.label}</button>`).join('')}</div>`
       ClassKeys.card(panel)
@@ -1018,6 +1027,7 @@ const Classroom = (() => {
     button.textContent=deliveryLabels[delivery]+' ⇄'
     button.disabled=responding
     button.onclick=()=>{
+      audio.cue('switch')
       delivery=(delivery+1)%deliveryLabels.length
       draw()
     }
@@ -1072,6 +1082,7 @@ const Classroom = (() => {
     else turnPages(draw)
     root.querySelectorAll('.seat[data-index]').forEach(b=> b.onclick = () => {
       if (challenge || (!free() && !photo()) || responding) return
+      audio.cue('switch')
       const p = people[+b.dataset.index]
       if(lobby) {
         if(student(p)) return pals.open(p)
@@ -1180,13 +1191,14 @@ const Classroom = (() => {
       toggle.hidden=!!(course || challenge)
       toggle.textContent=(recalling()?'默写':'跟打')+' ⇄'
       toggle.onclick = () => {
+        audio.cue('switch')
         if(score) score.recall=!score.recall
         else recall=!recall
         peek=false
         prompt()
       }
     }
-    if ($('#peek')) $('#peek').onclick = () => { attempt.helped=true; peek=true; prompt() }
+    if ($('#peek')) $('#peek').onclick = () => { audio.cue('pen'); attempt.helped=true; peek=true; prompt() }
     if(challenge) $('#clearCall').remove()
     if(mode<=2) ClassKeys.practice(root)
     if ($('#clearCall')) $('#clearCall').onclick = () => {
@@ -1471,6 +1483,7 @@ const Classroom = (() => {
       playground.update()
     }
     if (!options.length) {
+      if(mode<=2) audio.cue('retry')
       if(challenge) challenge.errors++
       if(mode<=2 && q && (attempt.misses=(attempt.misses||0)+1)>=2)
         return prompt('再试一次，下一键是 '+expected[typed.length])

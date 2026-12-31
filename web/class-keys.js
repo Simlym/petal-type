@@ -109,6 +109,7 @@ const ClassKeys=(()=>{
       const next=typed+e.key.toUpperCase()
       const match=choices.find(row=>row.word.startsWith(next))
       if(!match) {
+        audio.cue('retry')
         const hint=choices.find(row=>row.word.startsWith(typed)).word
         return paint('再试一次　'+hint+'　·　下一个字母 '+hint[typed.length])
       }
