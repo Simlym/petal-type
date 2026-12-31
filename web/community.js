@@ -716,6 +716,7 @@ const Community = (() => {
       }
       audio.win()
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
+      Characters.react(root.querySelector('#houseGuest'),'clap')
     })
   }
   return {nameOf,street,letter,plans,groups,thumbnail,modularPlans,decorations,points,wishes,host,taskName,task,house,ladder,address}

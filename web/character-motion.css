@@ -114,3 +114,53 @@
   58%{transform:scale(1.035,.955)}
   73%{transform:scale(1.01,1.035)}
 }
+
+/* Reactions belong to a single actor. Static poses are the end frames. */
+svg[data-reaction] .chest > :is(.schoolArm,.schoolGreeting,.raisedSleeve),
+svg[data-reaction]:not([data-reaction=think]) .chest > .far {display:none}
+svg[data-reaction] .schoolHead {transform-origin:50px 76px}
+.gestureLower {fill:var(--lower)}
+.gestureArm {transform-origin:32px 87px}
+.gestureMark {transform-box:fill-box;transform-origin:center}
+svg:is([data-reaction=cheer],[data-reaction=thanks]) .schoolEyes {opacity:0;animation:none}
+svg:is([data-reaction=cheer],[data-reaction=thanks]) .schoolLids,
+svg[data-reaction=cheer] .schoolSpeech {opacity:1;animation:none}
+svg[data-reaction=think] .schoolHead {rotate:-9deg}
+svg[data-reaction=think] .gestureArm {transform:rotate(-22deg)}
+svg[data-reaction=think] .gestureElbow {transform:rotate(-15deg)}
+svg[data-reaction=think] .restingMouth {display:inline}
+svg[data-reaction=think] .restingMouth + .schoolMouth {display:none}
+svg:is([data-reaction=think],[data-reaction=thanks]) .schoolSpeech {opacity:0;animation:none}
+svg[data-reaction=thanks] .schoolHead {rotate:6deg}
+svg[data-reaction=thanks] .gestureElbow {transform:rotate(14deg)}
+svg[data-reaction=clap] .gestureElbow {transform:rotate(-6deg)}
+svg[data-reaction=cheer] .gestureArm {transform:rotate(10deg)}
+@media(prefers-reduced-motion:no-preference) {
+  svg[data-reaction] .schoolHead {animation:replyNod .72s var(--reply-lag) ease-in-out}
+  svg[data-reaction=clap] .gestureElbow {animation:palmsMeet .34s var(--reply-lag) ease-in-out 4}
+  svg[data-reaction=clap] .gestureMark {animation:clapFlash .34s var(--reply-lag) ease-in-out 4}
+  svg[data-reaction=cheer] .gestureArm {animation:raiseFists .55s ease-in-out 2}
+  svg[data-reaction=cheer] .chest {transform-origin:50px 109px;animation:cheerLift .55s ease-in-out 2}
+  svg[data-reaction=thanks] .chest {transform-origin:50px 109px;animation:thankBow 1.05s ease-in-out}
+  svg[data-reaction=think] .schoolHead {animation:curiousTilt 1.2s ease-in-out}
+  svg[data-reaction]:not([data-reaction=clap]) .gestureMark {animation:replyBloom .82s ease-out}
+  .mirror svg[data-reaction]:not([data-reaction=clap]) .gestureMark {animation:markFloat 1.7s ease-in-out infinite}
+  .mirror svg[data-reaction] :is(.gestureElbow,.gestureArm,.gestureMark,.chest,.schoolHead) {animation-iteration-count:infinite}
+}
+@keyframes palmsMeet {0%,100%{transform:rotate(-6deg)} 45%,60%{transform:rotate(-41deg)}}
+@keyframes clapFlash {0%,100%{scale:1} 25%,80%{scale:0;opacity:0}}
+@keyframes raiseFists {0%,100%{transform:rotate(10deg)} 22%{transform:rotate(-19deg)} 62%{transform:rotate(23deg)}}
+@keyframes cheerLift {25%{transform:scaleY(.96)} 62%{transform:scaleY(1.045)}}
+@keyframes replyNod {35%{translate:0 3px;rotate:-3deg} 70%{translate:0 -1px}}
+@keyframes thankBow {35%,50%{transform:scaleY(.92) translateY(2px)} 80%{transform:scaleY(1.02)}}
+@keyframes curiousTilt {0%{rotate:0deg} 45%{rotate:-13deg} 85%{rotate:-7deg}}
+@keyframes markFloat {50%{translate:0 -2px;scale:1.07}}
+@keyframes replyBloom {0%{scale:0;translate:0 6px} 47%{scale:1.16;translate:0 -2px}}
+/* Classic faces use a skin patch under the original speech layer. */
+svg:is([data-reaction=think],[data-reaction=thanks]) .schoolSpeech:has(> .schoolMouth) {opacity:1}
+svg:is([data-reaction=think],[data-reaction=thanks]) .schoolSpeech > .schoolMouth path {display:none}
+svg:is([data-reaction=think],[data-reaction=thanks]) .schoolSpeech > .schoolMouth path:first-child {
+  display:inline;d:path("M-7 8Q0 12 7 8");fill:none;stroke-width:3
+}
+svg[data-reaction=thanks] .schoolSpeech > .schoolMouth path:first-child {d:path("M-10 6Q0 18 10 6")}
+.room.lesson .pupil svg[data-reaction=clap] {translate:-50% -9%}

@@ -187,7 +187,7 @@ const Characters = (() => {
           ${sample?'':`<g class="near">${leg}</g><g class="far" transform="${mirror}">${leg}</g>`}
           ${footOnly?'':skirt?`<g class="skirt${dress?' gown':''}" fill="${hem}" stroke="${hemDark}">${skirt}</g>`:`<path fill="${hem}" stroke="none" d="M32 107H68V115Q50 118 32 115Z"/>`}
         </g>`:''}
-        ${upper?`<g class="chest">
+        ${upper?`<g class="chest" style="--cloth:${sleeve};--band:${cuff};--seam:${edge};--lower:${puff?'#ffdab5':sleeve}">
           <g class="near schoolArm">${arm()}</g><g class="far" transform="${mirror}">${arm()}</g>
           ${waveSleeve}
           ${sample?'':'<path d="M43 70H57V86L50 91L43 86Z" fill="#ffc59f"/>'}
@@ -236,5 +236,40 @@ const Characters = (() => {
   function thumbnail(avatar,clip=0,design=null) {
     return `<svg viewBox="-6 -4 112 99" stroke="none">${head({avatar,clip,design})}</svg>`
   }
-  return {draw,reading,rearHead,thumbnail,bottomFor,colors:palettes.map(row=>row[1])}
+  // Only build the extra limbs for actors actually reacting. Keep the original
+  // arms (including any held props) intact for the next pose.
+  const reactions={clap:'鼓掌',cheer:'欢呼',think:'思考',thanks:'感谢'}
+  function react(host,mood,delay=0) {
+    const svg=host?.querySelector('svg.figure,svg.portrait')
+    const chest=svg?.querySelector('.chest')
+    if(!chest || svg.dataset.reaction===mood) return
+    chest.querySelector('.gesture')?.remove()
+    delete svg.dataset.reaction
+    svg.style.removeProperty('--reply-lag')
+    if(!Object.hasOwn(reactions,mood)) return
+    svg.dataset.reaction=mood
+    svg.style.setProperty('--reply-lag',delay+'ms')
+    const cheer=mood==='cheer', think=mood==='think', clap=mood==='clap'
+    const hand=cheer || think?
+      '<path d="M-4 2Q-8 -1 -6 -6Q-6 -9 -3 -8Q-2 -11 1 -9Q5 -10 6 -6Q9 -3 5 1L4 3Z"/><path d="M6 -5Q0 -7 1 -3L4 -2" fill="none"/>':
+      '<path d="M-4 2Q-8 -1 -6 -9Q-6 -12 -4 -11Q-3 -15 -1 -13Q1 -15 2 -12Q5 -13 5 -6Q9 -9 7 -4L4 2Z"/><path d="M5 -6L3 -3M-3 -11V-7M0 -12V-8" fill="none" stroke="#d78d6d"/>'
+    // Local coordinates for one arm. The two forearms rotate at the elbows,
+    // keeping the wrists connected even at the widest point of a clap.
+    const limb=cheer?
+      '<path d="M35 84Q28 79 18 77L12 88Q22 98 34 94Z"/><g class="gestureElbow" style="transform-origin:17px 84px"><path class="gestureLower" d="M23 84Q17 95 11 84L5 65L16 63Z"/><g transform="translate(10 65) rotate(-16)">':
+      '<path d="M33 82Q23 79 21 94Q20 105 33 101L39 90Z"/><g class="gestureElbow" style="transform-origin:28px 97px"><path class="gestureLower" d="M24 93Q23 105 33 102L47 92L40 83Z"/><g transform="translate(43 87) rotate(20)">'
+    const arm=limb+'<g fill="#ffdab5" stroke="#944936">'+hand+'</g><path d="M-6 0Q0 2 6 0V4Q0 6 -6 4Z" fill="var(--band)"/></g></g>'
+    const star='<path d="M0 -10Q1 -2 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -2 0 -10Z" fill="#ffdf38" stroke="#be6515" stroke-width="1.2"/>'
+    const heart='<path d="M0 7C-17 -3 -5 -12 0 -6C6 -12 16 -3 0 7Z" fill="#ff6686" stroke="#ae3151"/><path d="M-5 -4L-4 -5" stroke="white" stroke-width="1.8"/>'
+    const accent=think?
+      '<g transform="translate(88 20)" fill="#fffbe7" stroke="#866040"><circle r="10"/><circle cx="-6" cy="13" r="2.6"/><path d="M-3 -3C-3 -8 5 -7 3 -2Q0 0 0 2M0 5V5.1" fill="none" stroke-width="2.4"/></g>':
+      clap?'<path d="M37 78L33 73M63 78L67 73M50 79V75" stroke="#ffac16" stroke-width="2.5"/>':
+      '<g transform="translate(8 26) rotate(-17)">'+(cheer?star:heart)+'</g><g transform="translate(91 13) scale(.8) rotate(15)">'+(cheer?star:heart)+'</g>'
+    chest.insertAdjacentHTML('beforeend',`<g class="gesture" aria-hidden="true" pointer-events="none" stroke="var(--seam)" fill="var(--cloth)">
+      <g class="gestureArm">${arm}</g>
+      ${think?'':'<g transform="translate(100 0) scale(-1 1)"><g class="gestureArm">'+arm+'</g></g>'}
+      <g class="gestureMark">${accent}</g>
+    </g>`)
+  }
+  return {react,reactions,draw,reading,rearHead,thumbnail,bottomFor,colors:palettes.map(row=>row[1])}
 })()

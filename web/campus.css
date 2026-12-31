@@ -86,7 +86,7 @@
 
 @keyframes skipRope{0%,100%{transform:scaleY(-1.15);z-index:0}25%{transform:scaleY(0);z-index:0}50%{transform:scaleY(1);z-index:0}51%{z-index:2}75%{transform:scaleY(0);z-index:2}99%{z-index:2}}
 .dressing{display:flex;align-items:center;justify-content:space-evenly;background:radial-gradient(#fffcefaa 18%,transparent 19%) 0 0/24px 24px,linear-gradient(120deg,#ffdaa9,#ffc9c9);height:75vh}
-.mirror{position:relative;width:94%;height:84%;border-radius:50% 50% 35% 35%;box-shadow:0 5px #bb7954,0 14px 28px #75462040,inset 0 0 0 6px #ffd083;border:10px solid ivory;background:linear-gradient(115deg,#bce9e7 36%,#ebffff 36% 42%,#ccefed 42%)}
+.mirror{min-height:0;position:relative;width:94%;height:84%;border-radius:50% 50% 35% 35%;box-shadow:0 5px #bb7954,0 14px 28px #75462040,inset 0 0 0 6px #ffd083;border:10px solid ivory;background:linear-gradient(115deg,#bce9e7 36%,#ebffff 36% 42%,#ccefed 42%)}
 .mirror .figure{height:82%;bottom:8%;width:90%}
 .mirror strong{position:absolute;bottom:0;left:50%;translate:-50% 25%;background:ivory;white-space:nowrap;padding:.45em 1.2em;border-radius:2em}
 .fittings button[aria-pressed=true],.styles button[aria-pressed=true],#wearDone,#seatDone{background:#227c69;color:white}
@@ -179,9 +179,9 @@
   #classroom .classTabs:not(.campusBar){gap:.25em}
   #classroom .classTabs:not(.campusBar) button[data-mode]{font-size:min(1em,1.93cqw)}
 }
-.tryOn{width:34%;height:94%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-.poses{display:flex;gap:.15em;border-radius:2em;padding:.24em;background:#fffdf2;box-shadow:0 3px #b8704d66}
-.poses button{font-size:min(.88em,1.65cqw);background:transparent;padding:.42em .68em;border-radius:2em;white-space:nowrap}
+.tryOn{width:34%;height:94%;gap:1.4em;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.poses{display:grid;grid-template-columns:repeat(4,1fr);gap:.14em;border-radius:1.3em;padding:.24em;background:#fffdf2;box-shadow:0 3px #b8704d66}
+.poses button{font-size:min(.85em,1.55cqw);background:transparent;padding:.25em .68em;border-radius:2em;white-space:nowrap}
 .poses button[aria-pressed=true]{background:#237e68;color:white}
 .wearOptions:has(>.lookGrid){display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);overflow:clip}
 .lookGrid{display:grid;grid-template: minmax(0,1fr) / repeat(3,minmax(0,1fr));gap:.6em;padding:2px}

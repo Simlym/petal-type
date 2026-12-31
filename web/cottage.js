@@ -698,6 +698,7 @@ const Cottage = (() => {
       template.innerHTML=currentScene()
       const next=template.content.firstElementChild
       // Keep the animated characters mounted across rooms.
+      Characters.react(stage.querySelector('#houseGuest'))
       const keep='#resident,#homePet,#houseGuest'
       const previous=getComputedStyle(stage).background
       for(const child of [...stage.children]) if(!child.matches(keep)) child.remove()

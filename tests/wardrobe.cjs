@@ -86,6 +86,18 @@ async function check(browser){
   }
   const mirror=page.locator('.mirror')
   const animation=sel=>mirror.locator(sel).first().evaluate(el=>getComputedStyle(el).animationName)
+  const unchanged=await people()
+  for(const [pose,parts] of [['cheer',2],['think',1],['thanks',2],['clap',2]]){
+    await select('pose',pose)
+    assert.equal(await mirror.locator('[data-reaction='+pose+'] .gestureArm').count(),parts)
+    assert.ok(await mirror.locator('.schoolArm').isHidden())
+    await mirror.locator('.gestureMark').waitFor({state:'visible'})
+  }
+  assert.equal(await animation('.gestureElbow'),'palmsMeet')
+  await select('pose','idle')
+  assert.equal(await mirror.locator('.gesture').count(),0)
+  assert.ok(await mirror.locator('.schoolArm').isVisible())
+  assert.deepEqual(await people(),unchanged)
   for(const [n,cut,bottom,sole,clip] of [[0,12,10,6,9],[1,13,11,7,10],[2,14,12,8,11]]){
     await select('look',n)
     const worn=(await people())[0]

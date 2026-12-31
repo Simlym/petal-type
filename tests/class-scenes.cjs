@@ -76,6 +76,10 @@ async function check(browser) {
       }
       await page.keyboard.type(answer)
       assert.ok(await page.isVisible('.pupil.answer'))
+      if(phase==='party'){
+        assert.equal(await page.locator('.pupil [data-reaction=clap]').count(),44)
+        assert.equal(await page.getAttribute('.answer .rollReply','data-reaction'),i?'cheer':'thanks')
+      }
       assert.equal(await page.locator('.napping,.gone,.calling,.eventToken').count(),0)
       await page.clock.fastForward(1200)
     }

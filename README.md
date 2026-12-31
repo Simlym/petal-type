@@ -86,6 +86,16 @@
 - 「家长中心 → 管理名单」可自定义学校、班级和社区名称，支持逐个添加，或从 Excel 粘贴姓名、性别、身份和可选拼音；保存前可以校音。
 - 使用本地 pinyin-pro 3.29.5 生成读音，班级档案支持 JSON 备份与恢复。
 
+### 角色动作与表情
+
+在「生活小屋 → 换装小屋」的镜子下方，可以预览站立、挥手、跑步、跳跃、鼓掌、欢呼、思考和感谢。切换服装时保留动作，预览不会修改捏脸。关闭动画或开启系统的减弱动态效果后，仍会显示对应的静态表情和手势。
+
+![同学鼓掌、欢呼、托腮思考和点头致谢](docs/screenshots/reactions.gif)
+
+- 点名时连续两次打错同一位置，正在举手的同学会托腮思考。按对后恢复举手。
+- 在课堂提问中按 P 表扬或鼓励，回答的同学会点头致谢，其他同学会陆续鼓掌。换题后恢复原来的姿势。
+- 同学收到喜欢的卡片会欢呼，收到其他卡片会致谢。一起完成小屋任务后，来访同学会鼓掌。萌宠追逐中追回物品，失主也会向你道谢。
+
 ### 校园生活
 
 | 校园地图 | 校园活动 |
@@ -486,11 +496,14 @@ node tests/campus.cjs
 node tests/map.cjs
 node tests/music-room.cjs
 node tests/campus-pet.cjs
+node tests/campus-chase.cjs
 node tests/homework.cjs
 node tests/grading.cjs
 node tests/classroom.cjs
 node tests/class-keys.cjs
 node tests/teacher.cjs
+node tests/school-roles.cjs
+node tests/classmates.cjs
 node tests/guided.cjs
 node tests/campus-day.cjs
 node tests/school-books.cjs

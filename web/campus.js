@@ -447,7 +447,7 @@ const Campus = (() => {
         <div class="tryOn">
           <div class="mirror" data-motion="${pose}">${portrait(p,true)}${message?`<span role="status" class="styleNote">${message}</span>`:''}<strong>${esc(p.name)}</strong></div>
           <div class="poses" role="group" aria-label="动作预览">
-          ${Object.entries({idle:'站立',wave:'挥手',run:'跑步',jump:'跳跃'}).map(([key,title])=>
+          ${Object.entries({idle:'站立',wave:'挥手',run:'跑步',jump:'跳跃',...Characters.reactions}).map(([key,title])=>
             `<button data-pose="${key}" aria-pressed="${key===pose}">${title}</button>`).join('')}
           </div>
         </div>
@@ -499,9 +499,12 @@ const Campus = (() => {
         Object.assign(p,changes)
         wardrobe(i,tab,original,part,note)
       }
+      const mirror=root.querySelector('.mirror')
+      Characters.react(mirror,pose)
       root.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{
         pose=b.dataset.pose
-        root.querySelector('.mirror').dataset.motion=pose
+        mirror.dataset.motion=pose
+        Characters.react(mirror,pose)
         root.querySelectorAll('[data-pose]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b))
       })
       root.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>apply(looks[b.dataset.look].items))

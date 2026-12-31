@@ -79,7 +79,10 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
       selected.el.querySelector('.portrait').replaceWith(original)
       original=null
     }
-    seats.forEach(s=>s.el.classList.remove('askStand','askPick'))
+    seats.forEach(s=>{
+      s.el.classList.remove('askStand','askPick')
+      if(s.el.querySelector('[data-reaction]')) Characters.react(s.el)
+    })
     targets.replaceChildren()
     reply.textContent=''
     board.classList.remove('expanded')
@@ -350,10 +353,15 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     if(!correct) return explain()
     done()
   }
+  function respond(mood){
+    Characters.react(selected.el,mood)
+    Characters.react(board,mood)
+  }
   function explain(){
     audio.cue('pen')
     wrote=true
     show('write',correct?'板书讲解':answer==='还没想出来'?'没答出 · 正解':'答错了 · 正解',task.a,selected.p)
+    respond('think')
     controls('write',[['Enter','提交',submit]],'<input aria-label="板书" placeholder="输入参考答案" autocomplete="off" spellcheck="false">')
     const input=find('input')
     input.focus()
@@ -391,6 +399,7 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
     if(savedOK) data.life.lastLesson=report
     else for(const [npc,lessons] of old) npc.lessons=lessons
     show(savedOK?'right':'review',savedOK?(correct?'✓ 答对了':'✓ 已订正'):'记录未保存',a,p)
+    respond(correct?'cheer':'thanks')
     reply.textContent=correct?'⭐ '+p.name+' 答对了':'我记住了！'+a
     const curious=!guided && event==='追问' && p.npc.values[4]>=45 && schedule.current().key===start.key
     if(curious) reply.textContent=p.name+'：老师，能再考我一题吗？'
@@ -399,6 +408,10 @@ function teachClass({guided,schedule,room,data,pals,subject,initial,called,esc,s
       ...(curious?[['q','再问一题',()=>{pinned=selected;prepare(fromRow(subject,SchoolQuiz.classroom(subject,shuffle)[0]))}]]:[]),
       ['p',correct?'表扬':'鼓励',()=>{
         praised=selected
+        respond('thanks')
+        seats.forEach((s,i)=>{
+          if(s!==selected) Characters.react(s.el,'clap',(i*73)%270)
+        })
         reply.textContent=p.name+'：谢谢老师！'
         actions.p.disabled=true
         layout()

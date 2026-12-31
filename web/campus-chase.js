@@ -282,7 +282,7 @@ const CampusChase=(()=>{
         child.rest()
         petMotion.rest()
         prize.style.cssText=''
-        runner.dataset.motion=won&&motion?'wave':''
+        if(won) Characters.react(runner,'cheer')
         get('.chaseBar').classList.remove('sprint')
         if(won&&!race){
           get('.chasePet em').remove()
@@ -290,6 +290,7 @@ const CampusChase=(()=>{
           thanks.className='chaseThanks'+(motion?' animated':'')
           thanks.innerHTML=`${person?Characters.draw(person):'🎒'}<span>${item.split(' ')[0]}</span><b></b>`
           thanks.querySelector('b').textContent=(person?.name||'值日生')+'：谢谢你帮我找回来！'
+          Characters.react(thanks,'thanks')
           get('.chaseView').append(thanks)
         }
         get('.chasePause').hidden=true

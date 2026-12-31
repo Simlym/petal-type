@@ -464,7 +464,7 @@ const Classmates=(()=>{
           },()=>card(p,'已保存游戏属性'))
         }
       }
-      function reward(p,text,change,skill,partner,eventRound=false){
+      function reward(p,text,change,{skill,partner,eventRound,reaction='cheer'}={}){
         const before=skill && [skill,0].map(i=>mine(standings(i)))
         commit(()=>{
           if(eventRound && relay && partner){
@@ -488,12 +488,14 @@ const Classmates=(()=>{
             return `${categories[i]}　${points} 分 · ${rank}`
           })
           card(p,text+' · 友好度 '+relation(p).values[0],skill?{skill,changes}:null)
+          Characters.react(find('.palProfile'),reaction)
         })
       }
       function chat(p){
         const topic=hobbies[p.npc.hobby]
         show('和'+name(p)+'聊天',`<div class="palHero">${avatar(p)}<b>我最喜欢${topic}，你呢？</b></div>
           <button id="palYes">下次一起吧</button> <button id="palShare">我喜欢${hobbies[me.npc.hobby]}</button>`,()=>card(p))
+        Characters.react(find('.palHero'),'think')
         on('#palYes',()=>reward(p,'约好一起'+topic,[2,1,1,0,0,1,2]))
         on('#palShare',()=>reward(p,'互相分享了兴趣爱好',[1,0,2,0,0,0,3]))
       }
@@ -501,7 +503,7 @@ const Classmates=(()=>{
         show('送一张手绘卡片',gifts.map((g,i)=>`<button data-gift="${i}">${g}</button>`).join(' '),()=>card(p))
         box.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{
           const favorite=+b.dataset.gift===p.npc.gift
-          reward(p,'送出'+b.textContent+(favorite?'，是最喜欢的图案！':'，收到了谢谢！'),[favorite?4:1,0,1,0,0,0,1])
+          reward(p,'送出'+b.textContent+(favorite?'，是最喜欢的图案！':'，收到了谢谢！'),[favorite?4:1,0,1,0,0,0,1],{reaction:favorite?'cheer':'thanks'})
         })
       }
       function choose(p,mode,partner){
@@ -560,7 +562,7 @@ const Classmates=(()=>{
         }
         function finish(){
           reward(p,activityNames[n]+mode+(race?' · '+points+' 比 '+rival:'完成'),
-            race?[1,0,0,3,1,1,1]:team?[2,4,1,0,1,2,1]:[2,1,3,0,3,0,1],skill,partner,eventRound)
+            race?[1,0,0,3,1,1,1]:team?[2,4,1,0,1,2,1]:[2,1,3,0,3,0,1],{skill,partner,eventRound})
         }
         draw()
       }

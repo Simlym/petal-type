@@ -495,6 +495,10 @@ const SchoolLife = (() => {
       if(mode===6 && last) record('races')
       $('#wallet').textContent='🪙 '+log.coins+' · 校园商城'
       $('.lifeScene').classList.add('lifeDone')
+      if(mode>=7 && mode<=11) {
+        const reaction=last?'cheer':mode===9?'thanks':mode===7?null:'clap'
+        if(reaction) Characters.react($('.lifePerson'),reaction)
+      }
       $('.spelling small').textContent=mode===6?(last?'冲线啦！':'交棒给 '+queue[i+1].name+'！'):feedback||reward||'拼对啦！'
       save()
     }

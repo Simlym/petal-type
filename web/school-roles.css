@@ -115,3 +115,5 @@ dialog.rolePanel:has(#another) {
 }
 .rolePanel #another output span {display:block;color:#ffcfaa;font-size:.68em}
 .rolePanel #another output b {font-size:.8em;color:#bafac8;margin-right:.3em}
+.rolePanel #another:has(.answerTeacher) {grid-template-columns:auto minmax(0,1fr) auto}
+.rolePanel .answerTeacher {width:4.8em;height:4.8em;align-self:center}

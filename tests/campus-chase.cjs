@@ -72,8 +72,11 @@ async function check(browser){
   assert.equal(first.life.chase.wins,1)
   assert.ok(Object.values(first.friendships).some(r=>r.history[0].includes('追回了')))
   assert.match(await text('.chaseThanks'),/谢谢/)
+  assert.ok(await page.isVisible('.chaseThanks [data-reaction=thanks]'))
+  assert.ok(await page.isVisible('.chasePlayer [data-reaction=cheer]'))
   for(let i=0;i<3;i++){
     await page.click('.chaseAgain')
+    assert.equal(await page.locator('.chasePlayer [data-reaction]').count(),0)
     assert.equal(await selectedBank(),'pet')
     await win()
   }

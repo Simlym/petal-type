@@ -1222,6 +1222,12 @@ const Classroom = (() => {
       if(person===p && student(person) && fromFront && (!challenge || responding || ClassEvents.phase(challenge)==='wave')) b.dataset.motion='wave'
       else delete b.dataset.motion
     })
+    if(!challenge && mode<=1) {
+      const previous=root.querySelector('.pupil:has([data-reaction=think])')
+      const thinking=attempt.misses>=2 && root.querySelector('.pupil.focusSeat')
+      if(previous && previous!==thinking) Characters.react(previous)
+      if(thinking) Characters.react(thinking,'think')
+    }
     if(mode===5) {
       const buddy=root.querySelector('.buddy[data-index="'+people.indexOf(p)+'"]')
       if(typed) buddy.classList.add('invited')
@@ -1280,6 +1286,11 @@ const Classroom = (() => {
       const standing=seat.querySelector('.figure')
       standing.setAttribute('viewBox','-5 -3 110 112')
       standing.setAttribute('class','portrait figure rollReply')
+    }
+    if(mode===4 || mode===5) Characters.react(seat,mode===4?'thanks':'cheer')
+    if(challenge && ClassEvents.phase(challenge)==='party') {
+      Characters.react(seat,challenge.index?'cheer':'thanks')
+      root.querySelectorAll('.pupil:not(.answer)').forEach((peer,i)=>Characters.react(peer,'clap',i%4*50))
     }
     if(mode>=4) $('.talk').textContent=mode===4?'早上好，'+p.name+'！':'好呀，我来了！'
     else seat.insertAdjacentHTML('beforeend', `<b>${challenge?({party:challenge.index?'我来啦！':'谢谢祝福！',cat:'找到啦！',nap:'我醒啦！',duty:'我会轻声说话',plane:'接住啦！'}[ClassEvents.phase(challenge)]||'到！'):mode===2 && delivery===2?'交好啦！':mode===2?'谢谢你！':student(p)?'到！':'你好呀！'}</b>`)
@@ -1454,6 +1465,7 @@ const Classroom = (() => {
       return prompt()
     }
     if (e.key==='Backspace') {
+      attempt.misses=0
       attempt.guided=true
       if(score && typed) {
         score.breakCombo()

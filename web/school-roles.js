@@ -368,6 +368,11 @@ const SchoolRoles=(()=>{
             '<span>✕ 答错了　'+esc(input.value.trim())+'</span><b>正确答案</b> '+esc(a)
           find('#another').innerHTML=action('nextAsk','再来一题 ↵')
           find('#another').prepend(output)
+          Characters.react(find('header'),ok?'cheer':'think')
+          if(staff[1]){
+            find('#another').insertAdjacentHTML('afterbegin','<i class="answerTeacher" aria-hidden="true">'+Characters.draw(staff[1])+'</i>')
+            Characters.react(find('.answerTeacher'),ok?'clap':'thanks')
+          }
           on('#nextAsk',()=>recite(true))
           find('#nextAsk').focus()
         }

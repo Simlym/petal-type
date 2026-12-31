@@ -17,6 +17,10 @@ async function check(browser) {
     const word=await txt('.spelling div')
     assert.match(word,/^[a-z]+$/)
     await page.keyboard.type(word)
+    if(await page.locator('.lifeDone.scene8,.lifeDone.scene9').count()) {
+      const emotion=await page.getAttribute('.lifePerson .figure','data-reaction')
+      assert.ok(emotion==='cheer' || emotion===(await page.locator('.scene8').count()?'clap':'thanks'))
+    }
     await page.clock.runFor(920)
     await page.waitForSelector('.lifeDone',{state:'detached'})
   }
