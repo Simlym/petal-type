@@ -99,3 +99,21 @@ body.still .caught:after {display:none}
 @media(max-width:850px) {
   .play-world:has(.fruit,.mole) #mission {font-size:1.5vw}
 }
+.bankRound :is(.fruit,.mole) .play-space {grid-template-rows:14vh 1fr}
+.bankPrompt {
+  z-index:1;display:flex;align-items:center;justify-content:center;gap:1em;
+  width:max-content;max-width:92vw;padding:.55vh 1.4vw .85vh;
+  border:3px solid #95592e;border-radius:2.1vh;background:#fffdf1;
+  box-shadow:0 .52vh #df9b55,0 .76vh #834b28,0 1.2vh 1.3vh #63312155
+}
+.bankPrompt strong {max-width:25vw;overflow-wrap:anywhere;text-align:center;font-size:min(2.9vh,2vw);color:#76411f}
+.bankPrompt #spelling {display:flex;justify-content:center;margin:0;max-width:61vw}
+.bankPrompt #spelling b {font-size:min(3.38vh,2.55vw,42px)}
+.bankPrompt #spelling:has(b:nth-child(16)) b {font-size:min(2.65vh,1.88vw,34px)}
+.bankRound .fruitFrame {--cell:min(calc(86vw / var(--cols)),calc((86dvh - 2 * var(--hud)) / (var(--rows) + .85)))}
+.moleGarden.practiceHoles {
+  margin:0;--reserved:0vh;
+  font-size:min(calc(89vw / var(--widest)),calc((95dvh - 2 * var(--hud) - var(--reserved)) / (1.4 * var(--lines))),30vh)
+}
+.bankRound .practiceHoles {--reserved:14vh}
+.practiceHoles>div:nth-child(n) {translate:none}

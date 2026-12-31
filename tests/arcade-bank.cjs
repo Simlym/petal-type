@@ -69,6 +69,41 @@ async function check(browser) {
   await click('#bankStart')
   assert.ok(await page.locator('#spelling .syllableStart').count())
   await click('#lobby')
+  for(const art of ['fruit','mole']) {
+    await pick(art,'custom')
+    await click('#bankStart')
+    const target=art==='fruit'?'.produce span':'.burrow.up b'
+    await page.keyboard.type('az')
+    assert.equal(await page.textContent(target),'P')
+    if(process.env.ARCADE_SHOTS) {
+      await page.waitForTimeout(700)
+      await page.screenshot({path:path.join(process.env.ARCADE_SHOTS,art+'-bank.png')})
+    }
+    await page.keyboard.press('Escape')
+    await page.keyboard.type('p')
+    assert.equal(await page.locator('#spelling .sent').count(),1)
+    await click('#continue')
+    for(let i=0;i<3;i++) {
+      for(const c of i?'APPLE':'PPLE') {
+        assert.equal(await page.textContent(target),c)
+        assert.equal(await page.textContent('#spelling .needed'),c)
+        await page.keyboard.type(c.toLowerCase())
+      }
+    }
+    await page.waitForSelector('.game-end')
+    const last=await page.evaluate(art=>state.gameRecords[art+'0.en.bank'].last,art)
+    assert.deepEqual([last.correct,last.attempts],[15,16])
+    await click('#lobby')
+    await pick(art,'symbols')
+    await click('#bankStart')
+    for(let i=0;i<5;i++) {
+      const k=await page.textContent(target)
+      assert.match(k,/^[0-9;,./]$/)
+      await page.keyboard.type(k)
+      assert.match(await page.textContent('#goal'),new RegExp('^'+(i+1)+' /'))
+    }
+    await click('#lobby')
+  }
   assert.deepEqual(errors,[])
 }
 chromium.launch({executablePath:process.env.CHROMIUM_PATH}).then(async browser=>{

@@ -33,7 +33,7 @@ window.Arcade = (() => {
       return BankPicker.open(start,game)
     }
     round = {d, game, bank, art:game.art, subject:bank?.subject || GameRecords.type(game.art,d),
-      correct:0, attempts:0, elapsed:0, goal:game.goals[d], progress:0, score:0, streak:0, jumps:0, paused:false}
+      correct:0, attempts:0, elapsed:0, ...ArcadeCatalog.objective(game,d,bank), progress:0, score:0, streak:0, jumps:0, paused:false}
     audioSettings()
     root().innerHTML = `<div class="play-world"><div class="line game-top">
       <button class="pick" id="lobby">‹ 返回</button><h1>${game.name}<small>${levels[d]}</small></h1>
@@ -55,7 +55,7 @@ window.Arcade = (() => {
   }
   function stats() {
     const r = round
-    $('#goal').textContent = r.progress + ' / ' + r.goal + ' ' + r.game.unit
+    $('#goal').textContent = r.progress + ' / ' + r.goal + ' ' + r.unit
     $('#score').textContent = '得分 ' + r.score
     $('#combo').textContent = r.game.jumps ? '跳了 ' + r.jumps + ' 步' : '连击 × ' + r.streak
   }
@@ -71,7 +71,7 @@ window.Arcade = (() => {
     signal(hint)
   }
   function finish() {
-    const {game,d,goal,score,subject} = round
+    const {game,d,goal,score,subject,verb,unit} = round
     const {earned,improved,result:metrics,best}=GameRecords.finish(round,true)
     const roundLabel=round.bank?'自选 · '+GameRecords.labels[subject]:GameRecords.labels[subject]
     const old=round.bank?0:state.records[game.art+d] || 0
@@ -81,7 +81,7 @@ window.Arcade = (() => {
     audio.win()
     consecutive++
     signal(consecutive % 3 ? (!earned ? '这次也完成啦，要不要换个游戏？' : '这枚奖章送给你，猜猜下次会遇见什么？') : '完成三轮啦，伸伸手，看看远处吧。')
-    const result = (game.verb || '完成了')+' '+goal+' '+game.unit
+    const result = (verb || '完成了')+' '+goal+' '+unit
     root().innerHTML = `<div class="play-world victory"><div class="game-end">
       <div class="medal">${star}</div><h2>${result}！</h2>
       <p>${game.name} · ${levels[d]}　<b>${score} 分</b>　${message}</p>

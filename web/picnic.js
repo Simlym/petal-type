@@ -4,7 +4,31 @@ function registerPicnicGames({good,miss,shuffle}) {
   const pools = ['DFJK',rows[1],rows.join('')]
   const fruit = ['apple','orange','grapes','pear','berry']
   const background = 'art/picnic.webp'
-  const drawKeys = d => Learning.prefer(shuffle(pools[d]),Learning.keyScore,2)
+  const drawKeys = r => Learning.prefer(shuffle(r.keys || pools[r.d]),Learning.keyScore,2)
+  const wordGoals=[3,4,5]
+  function prepare(r) {
+    if(!r.bank) return
+    if(r.subject==='letters') {
+      r.keys=r.bank.items.map(q=>q.keys).join('')
+      return
+    }
+    r.queue=GameBank.draw(r.bank,r.goal)
+    r.offset=0
+    $('.play-world').classList.add('bankRound')
+    $('.play-space').insertAdjacentHTML('afterbegin','<div class="bankPrompt"><strong></strong><div id="spelling"></div></div>')
+  }
+  function prompt(r) {
+    const item=r.queue[r.progress]
+    $('.bankPrompt strong').textContent=item.text
+    GameBank.showKeys($('#spelling'),item,r.offset)
+    return item.keys[r.offset]
+  }
+  function advance(r) {
+    if(r.queue && ++r.offset<r.queue[r.progress].keys.length) return false
+    r.progress++
+    r.offset=0
+    return true
+  }
   const randomFruit = r => fruit[Math.floor(Math.random() * (r.d ? 5 : 4))]
 
   // Scan four-way neighbours only. Object identity survives a fall, so a group
@@ -32,7 +56,8 @@ function registerPicnicGames({good,miss,shuffle}) {
       r.cells[1].kind=r.cells[0].kind
       groups=clusters(r)
     }
-    const keys=drawKeys(r.d)
+    if(r.progress>=r.goal) {r.busy=false;return}
+    const keys=r.queue?[prompt(r)]:drawKeys(r)
     r.choices=new Map()
     for (const group of groups.sort((a,b)=>b.length-a.length)) {
       const key=group.length>1 && keys.length ? keys.shift() : ''
@@ -48,7 +73,7 @@ function registerPicnicGames({good,miss,shuffle}) {
       }
     }
     r.tray.removeAttribute('aria-busy')
-    $('#mission').textContent='选一组相连的水果，按它的字母'
+    $('#mission').textContent=r.queue?'拼完整个词，摘下这组水果':r.keys?'按水果上亮着的键':'选一组相连的水果，按它的字母'
     if (r.busy) {
       // The child cannot answer while the fruit is falling.
       r.origin=performance.now()-r.elapsed
@@ -98,6 +123,7 @@ function registerPicnicGames({good,miss,shuffle}) {
       r.height=r.d===2?6:5
       r.cells=[]
       $('.play-space').innerHTML='<div class="fruitFrame"><div class="fruitTray"></div></div>'
+      prepare(r)
       r.tray=$('.fruitTray')
       r.tray.parentElement.style.setProperty('--cols',r.cols)
       r.tray.parentElement.style.setProperty('--rows',r.height)
@@ -106,9 +132,18 @@ function registerPicnicGames({good,miss,shuffle}) {
     },
     key(c,r,record) {
       const group=r.choices.get(c)
-      record(c,group?c:null)
-      if (!group) return miss('找一找，按水果上亮着的字母。')
-      r.progress++
+      const item=r.queue?.[r.progress]
+      const onlyChoice=r.bank && r.choices.size===1?r.choices.keys().next().value:null
+      const target=item?.keys[r.offset] || (group?c:onlyChoice)
+      record(c,target,item,r.offset)
+      if (!group) return miss('找一找，按水果上亮着的键。')
+      if(!advance(r)) {
+        good()
+        const next=prompt(r)
+        r.choices=new Map([[next,group]])
+        for(const cell of group) cell.el.firstChild.textContent=next
+        return
+      }
       r.busy=true
       r.chain=1
       r.tray.setAttribute('aria-busy','true')
@@ -136,19 +171,26 @@ function registerPicnicGames({good,miss,shuffle}) {
     }
   }
   ArcadeCatalog.register({
-    art:'fruit',name:'水果消消乐',background,trim:'#ad3843',play:harvest,unit:'组',verb:'摘到了',
+    art:'fruit',bank:true,wordGoals,name:'水果消消乐',background,trim:'#ad3843',play:harvest,unit:'组',verb:'摘到了',
     line:'落下后新连成 4 颗就会自动消除，最多 3 重连锁！',
     goals:[10,16,22],modes:['定位 4 键 · 摘 10 组','中排字母 · 摘 16 组','26 个字母 · 摘 22 组']
   })
 
   function emerge(r) {
-    if (!r.deck.length) {
-      r.deck=drawKeys(r.d)
-      if (r.deck[0]===r.target) r.deck.push(r.deck.shift())
+    if(r.queue) r.target=prompt(r)
+    else {
+      if (!r.deck.length) {
+        r.deck=drawKeys(r)
+        if (r.deck[0]===r.target) r.deck.push(r.deck.shift())
+      }
+      r.target=r.deck.shift()
+      r.attempt={}
     }
-    r.target=r.deck.shift()
-    r.attempt={}
+    const previous=r.hole
     r.hole=r.holes.get(r.target)
+    if(previous===r.hole && state.animate) {
+      r.hole.firstChild.animate([{translate:'0 22%'},{translate:'0 0'}],{duration:190})
+    }
     r.hole.classList.remove('caught')
     r.hole.classList.add('up')
     r.duration=[0,3600,2200][r.d]+r.extra
@@ -161,22 +203,41 @@ function registerPicnicGames({good,miss,shuffle}) {
       r.extra=0
       r.deck=[]
       r.holes=new Map()
-      const lines=r.d===2?rows:[pools[r.d]]
-      $('.play-space').innerHTML='<div class="moleGarden tier'+r.d+'">'+lines.map(line=>
-        '<div>'+[...line].map(k=>'<div class="burrow"><i></i><b>'+k+'</b></div>').join('')+'</div>'
-      ).join('')+'</div>'
-      for (const el of document.querySelectorAll('.burrow')) r.holes.set(el.textContent,el)
+      const garden=document.createElement('div')
+      $('.play-space').replaceChildren(garden)
+      prepare(r)
+      const lines=r.queue?rows:r.keys?['1234567890',rows[0],rows[1]+';',rows[2]+',./']
+        .map(line=>[...line].filter(k=>r.keys.includes(k)).join('')).filter(Boolean)
+        :r.d===2?rows:[pools[r.d]]
+      garden.className='moleGarden tier'+r.d
+      if(r.bank) {
+        garden.classList.add('practiceHoles')
+        garden.style.setProperty('--lines',lines.length)
+        garden.style.setProperty('--widest',Math.max(4,...lines.map(s=>s.length)))
+      }
+      for(const line of lines) {
+        const row=document.createElement('div')
+        garden.append(row)
+        for(const k of line) {
+          const hole=document.createElement('div')
+          hole.className='burrow'
+          hole.innerHTML='<i></i><b></b>'
+          hole.lastChild.textContent=k
+          row.append(hole)
+          r.holes.set(k,hole)
+        }
+      }
       emerge(r)
     },
     key(c,r,record) {
-      record(c,r.target)
-      if (c!==r.target) return miss('看冒头的地鼠，下方的字母是 '+r.target+'。')
-      r.progress++
+      record(c,r.target,r.queue?.[r.progress],r.offset)
+      if (c!==r.target) return miss('看冒头的地鼠，下方的键是 '+r.target+'。')
+      if(advance(r)) r.attempt={}
       good(10+(r.duration?Math.round(5*r.remaining/r.duration):0))
       r.extra=Math.max(0,r.extra-250)
       r.hole.classList.remove('up')
       r.hole.classList.add('caught')
-      emerge(r)
+      if(r.progress<r.goal) emerge(r)
     },
     tick(r,dt) {
       if (!r.d) return
@@ -187,7 +248,7 @@ function registerPicnicGames({good,miss,shuffle}) {
       }
       r.hole.classList.remove('up')
       // Revisit skipped letters before starting another pass through the keyboard.
-      r.deck.push(r.target)
+      if(!r.queue) r.deck.push(r.target)
       r.extra=Math.min(2000,r.extra+500)
       miss('慢一点也没关系，下一只会多等一会儿。')
       emerge(r)
@@ -195,7 +256,7 @@ function registerPicnicGames({good,miss,shuffle}) {
     }
   }
   ArcadeCatalog.register({
-    art:'mole',name:'键盘打地鼠',background,trim:'#19634e',play:mole,unit:'只地鼠',verb:'找到了',
+    art:'mole',bank:true,wordGoals,name:'键盘打地鼠',background,trim:'#19634e',play:mole,unit:'只地鼠',verb:'找到了',
     line:'按地鼠下方的字母，试试不用低头看键盘！',
     goals:[12,18,26],modes:['D F J K · 地鼠会等你','中排 9 键 · 反应练习','三排 26 个字母']
   })

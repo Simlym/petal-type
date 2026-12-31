@@ -15,7 +15,12 @@ const ArcadeCatalog = (() => {
   function savedGame(key) {
     if (/^\d$/.test(key.slice(-1)) && Number(key.at(-1))<levels.length) return entries.get(key.slice(0,-1))
   }
-  return {register,levels,savedGame,get:id=>entries.get(id),list:()=>[...entries.values()]}
+  function objective(game,d,bank) {
+    if(game.wordGoals && bank && bank.subject!=='letters')
+      return {goal:game.wordGoals[d],unit:'个词',verb:'拼出了'}
+    return {goal:game.goals[d],unit:game.unit,verb:game.verb}
+  }
+  return {register,objective,levels,savedGame,get:id=>entries.get(id),list:()=>[...entries.values()]}
 })()
 
 const ArcadeLobby = (() => {
@@ -51,7 +56,8 @@ const ArcadeLobby = (() => {
       <div class="cabinets">${machines.map((game,i) => {
         const {art,name,modes,hint,cabinet,trim} = game
         const bank=game.bank && practice
-        const tip=bank?GameBank.labels[choice.source]+' · '+game.goals[d]+game.unit:modes?modes[d]:hint(d)
+        const task=bank && ArcadeCatalog.objective(game,d,bank)
+        const tip=bank?GameBank.labels[choice.source]+' · '+task.goal+task.unit:modes?modes[d]:hint(d)
         return `<button data-game="${i}" data-art="${art}" style="--trim:${trim}">
           <img src="${cabinet}" alt="" draggable="false">
           <b>${medals.has(art+d) ? '🏅' : ''}${name}</b>
