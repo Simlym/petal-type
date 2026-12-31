@@ -1,0 +1,71 @@
+svg.enamel {width:var(--size,44px);height:auto;stroke:#713c26;stroke-width:2.3;filter:drop-shadow(0 3px 1px #71341236)}
+#honorButton,.honorResult {background:linear-gradient(#fff9dc,#ffe7a8);border:1.5px solid #dfaa57;color:#76451e;gap:5px;padding:2px 9px;font-size:15px}
+#honorButton {--size:34px;white-space:nowrap;line-height:1.3}
+#honorButton small {display:block;font-size:12px}
+#honorButton:hover,.honorResult:hover {background:#ffde83}
+@media(max-width:1120px) {
+  .tools #honorButton {padding:1px 5px;--size:29px;font-size:14px}
+  #honorButton small {font-size:11px}
+}
+@media(max-width:995px) {
+  header .brand {font-size:0;gap:0}
+  header .brand img {width:38px}
+}
+@media(max-width:760px) {#honorButton span {display:none}}
+button.honorResult {--size:26px;display:flex;margin:5px auto;font-size:14px;line-height:1.25;min-height:0;height:auto;padding:2px 10px;border-radius:18px}
+#honors {width:min(1080px,96vw);height:min(820px,92vh);max-height:94vh;padding:clamp(12px,2vh,24px);background:linear-gradient(#fffcec,#fff0c9);font-size:clamp(14px,1.8vh,18px)}
+#honors[open] {display:flex;flex-direction:column;gap:1.6vh}
+#honors h2 {margin:0;font-size:1.55em}
+.hallTop,.hallHero,.hallTabs,.hallBody,.hallBests,.testOptions,#speedKeys {display:flex;align-items:center;gap:1em}
+.hallTop {padding-inline:.6em}
+.hallTop h2 {margin-right:auto!important}
+#honors button:not([data-honor]) {padding:.52em 1em}
+#honors .testStart {background:linear-gradient(#ffde61,#ffae39);border:2px solid #ae5e22;color:#66300c;box-shadow:0 3px #994c20,inset 0 2px #fffaad}
+#honors .testStart:hover {filter:brightness(1.08)}
+#honors .hallClose {font-size:1.6em;padding:0;width:1.5em;height:1.5em}
+.hallHero {--size:clamp(62px,10vh,96px);text-align:left;color:white;background:radial-gradient(ellipse at 22% 0,#429caa,transparent 68%),linear-gradient(125deg,#156672,#243b68);border-radius:20px;padding:.64em 1.5em;box-shadow:inset 0 0 0 3px #fff6c047}
+.hallHero strong {color:#fff1aa;font-size:1.28em}
+.hallHero>div:first-of-type {flex:1}
+#honors progress {display:block;width:100%;height:12px;margin:.45em 0;appearance:none}
+#honors progress::-webkit-progress-bar {background:#24102544;border-radius:20px;overflow:hidden}
+#honors progress::-webkit-progress-value {background:linear-gradient(#ffef98,#ffb425);border-radius:20px}
+.hallBests {text-align:center;gap:0}
+.hallBests span {padding:0 1.15em;border-left:1px solid #fff5}
+.hallBests b {display:block;font-size:1.45em;color:#fff3b8}
+.hallTabs {gap:.3em}
+.hallTabs button {flex:1;white-space:nowrap}
+.hallTabs button[aria-pressed=true],.testOptions button[aria-pressed=true] {background:#246e67;color:white;box-shadow:inset 0 -3px #174e46}
+.hallBody {flex:1;align-items:stretch;min-height:0}
+.shelves {position:relative;overflow:auto;flex:1;border:3px solid #9b542b;border-radius:18px;background:linear-gradient(110deg,#87442b,#b06b3c);box-shadow:inset 0 3px 12px #673013;scrollbar-color:#ffdd94 #935231;padding-top:5px}
+.shelves h3 {font-size:1em;margin:6px auto;color:#ffecb0;letter-spacing:.2em}
+.shelves>div {display:grid;grid-template-columns:repeat(5,1fr);background:linear-gradient(#ffefc9,#ffe1a5);padding:4px;gap:3px;border-bottom:7px ridge #d28a44}
+#honors .shelves button {flex-direction:column;gap:2px;padding:5px 0;--size:clamp(60px,9.5vh,104px);font-size:.92em}
+.shelves button.locked svg {filter:grayscale(1) sepia(.22);opacity:.58}
+.shelves button[aria-pressed=true] {background:#fffdf1;box-shadow:inset 0 0 0 2px #e49b2e}
+.shelves button:hover {background:#fff5df}
+.honorDetail {width:27%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 25%,#fff,#fffae4 58%,#ffe2ae);border:2px solid #e1ab65;border-radius:18px;gap:.45em;padding:.8em;--size:clamp(80px,17vh,174px);overflow:auto}
+.honorDetail strong {font-size:1.32em}
+.honorDetail b {color:#21705e}
+.honorDetail small {color:#73583c}
+.testPage {--size:min(16vh,158px);margin:auto;width:92%;display:grid;justify-items:center;gap:2vh}
+.testPage p {margin:0}
+.testOptions button,.backHall,.testPause {background:#fffefa;border:1px solid #dfb872}
+#timeLeft {font-size:2em}
+#speedKeys {width:100%;gap:.5vw}
+#speedKeys b {flex:1;font:700 clamp(24px,4vw,46px)/1.55 monospace;border-radius:14px;background:white;box-shadow:0 4px #ceac77}
+#speedKeys b:first-child {background:#ffcf52;box-shadow:0 4px #ae5e22;color:#642d12}
+@media(prefers-reduced-motion:no-preference) {
+ body:not(.still) :is(.awarded,.honorDetail) svg.enamel {animation:medalPop .75s ease-out}
+ @keyframes medalPop {0% {transform:scale(.4) rotate(-26deg)}60% {transform:scale(1.12) rotate(8deg);filter:drop-shadow(0 0 10px gold)}}
+}
+@media(max-height:680px) {
+ .honorDetail {--size:84px;gap:.22em}
+ #honors[open] {gap:8px}
+ .hallHero {padding-block:6px}
+}
+.earnedStrip {display:flex;justify-content:safe center;overflow:auto;width:100%;gap:.3em;--size:34px;padding:5px 0}
+.medalWin {background:radial-gradient(ellipse at 50% 15%,#ffda7270,transparent 55%);gap:1.3vh;grid-template-columns:minmax(0,1fr)}
+.medalWin>svg {filter:drop-shadow(0 4px 8px #e5903f88)}
+@media(prefers-reduced-motion:no-preference) {
+ body:not(.still) .medalWin>svg {animation:medalPop .85s ease-out}
+}

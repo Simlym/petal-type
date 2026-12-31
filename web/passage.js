@@ -23,11 +23,11 @@ window.Passage=(()=>{
     $('#passage h1').textContent=unit.name
     $('#passProgress').max=length
     $('#passBack').onclick=back
-    function paint() {
+    function paint(gained) {
       $('#passCount').textContent=run.correct+' / '+length+' 键'
       $('#passProgress').value=run.correct
       const word=pool[run.index]
-      if (!word) return finish()
+      if (!word) return finish(gained)
       if (run.pos===0) {
         const strip=$('#passText')
         strip.replaceChildren()
@@ -55,13 +55,13 @@ window.Passage=(()=>{
       $('#passAction').textContent=key===' '?'按空格，接着打下一个词':
         '用'+(finger<4?'左手':'右手')+fingers[finger]+'按 '+key
     }
-    function finish() {
+    function finish(gained) {
       const weak=[...new Set(run.missed)]
       $('#passText').textContent='整篇完成！'
       $('#passReading').textContent='准确率 '+Math.floor(length*100/(length+run.errors))+'% · 按错 '+run.errors+' 次'+
         (run.ms>=1000?' · 每分钟 '+Math.round(length*60000/run.ms)+' 键':'')
       $('#passKeys').textContent=weak.length?'再练一练 '+weak.map(k=>k===' '?'空格':k).slice(0,8).join('、'):'每一下都按对了！'
-      $('#passAction').innerHTML='<button id="passAgain">再练一遍</button>'+
+      $('#passAction').innerHTML=Honors.result(gained)+'<button id="passAgain">再练一遍</button>'+
         (weak.length?'<button class="primary" id="passDrill">练错键</button>':'')
       $('#passAgain').onclick=()=>{
         run=saved[unit.id]=fresh()
@@ -105,8 +105,9 @@ window.Passage=(()=>{
         if (run.index===parts.length) audio.win()
         else signal('慢慢来，保持自己的节奏。')
       }
+      const gained=run.index===parts.length?Speed.award('passage',{correct:run.correct,attempts:run.correct+run.errors,elapsed:run.ms}):[]
       save()
-      paint()
+      paint(gained)
     }
   }
   return {open}

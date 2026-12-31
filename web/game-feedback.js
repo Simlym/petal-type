@@ -8,7 +8,7 @@ const GameFeedback=(()=>{
     const missed=round.missedKeys ||= new Map()
     missed.set(target,(missed.get(target)||0)+1)
   }
-  function show(host,missed,{result,best,earned,improved}) {
+  function show(host,missed,{result,best,earned,improved,gained}) {
     const weak=[...(missed || [])].sort((a,b)=>b[1]-a[1]).slice(0,3)
     const stars=!result.won?0:result.accuracy>=98?3:result.accuracy>=90?2:1
     const panel=document.createElement('div')
@@ -30,6 +30,7 @@ const GameFeedback=(()=>{
     else if(result.accuracy===100) message.textContent='打出的 '+result.correct+' 个键全对啦！'
     else message.textContent='打对了 '+result.correct+' 个键，先看准目标再按。'
     note.append(rating,message)
+    if(gained?.length) note.insertAdjacentHTML('beforeend',Honors.result(gained))
     panel.append(guide,note)
     if(weak.length) {
       const button=document.createElement('button')

@@ -115,6 +115,11 @@
   <link rel="stylesheet" href="campus-wide.css">
   <link rel="stylesheet" href="campus-day.css">
   <script defer src="music-room.js"></script>
+  <link rel="stylesheet" href="honors.css">
+  <script defer src="speed.js"></script>
+  <script defer src="medal.js"></script>
+  <script defer src="honors.js"></script>
+  <script defer src="speed-test.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -143,6 +148,7 @@
       <button data-page="vocab"><svg><use href="#book-icon"/></svg>词语练习</button>
     </nav>
     <div class="tools">
+      <button id="honorButton" aria-label="我的荣誉馆"></button>
       <button id="profileButton" class="circle"></button>
       <button id="sound" class="circle"></button>
       <button id="settings" class="circle" aria-label="设置" title="设置"><svg><use href="#gear"/></svg></button>
@@ -195,6 +201,7 @@
 </main>
 <p id="saveError" hidden>进度暂时无法保存，仍可以继续练习。</p>
 <dialog><button id="dismiss" class="circle" title="关闭" aria-label="关闭"><svg><use href="#close"/></svg></button><article></article></dialog>
+<dialog id="honors" aria-label="我的荣誉馆"></dialog>
 <dialog id="playLevels" aria-label="选择难度"></dialog>
 <dialog id="playPause" aria-labelledby="pauseTitle">
   <h2 id="pauseTitle">游戏暂停中</h2>

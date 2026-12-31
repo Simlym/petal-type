@@ -431,6 +431,7 @@ function finish() {
     const improvement=previous!=null && accuracy>previous?' · 比上次最佳高 '+(accuracy-previous)+' 个百分点':''
     result=`<div class="lessonStars" aria-label="${stars} 颗星">${'★'.repeat(stars)}<span>${'☆'.repeat(3-stars)}</span></div>
       <p>准确率 ${accuracy}%${speed} · 最长连对 ${run.longest} 键${improvement}</p>`
+    result+=Honors.result(Speed.award('letters',{correct:run.pos,attempts:run.pos+(run.errors||0),elapsed:run.ms}))
   }
   if (more) state[page] = next
   save()
@@ -697,7 +698,7 @@ function confirmReset(all){
   $('#cancelReset').focus()
   $('#confirmReset').onclick=()=>{
     const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
-      waterings:0,records:{},gameRecords:{},storyStars:[],storyEndless:0,lessonBest:{},passages:{},wordRounds:{},page:'learn'}
+      waterings:0,records:{},gameRecords:{},speed:undefined,storyStars:[],storyEndless:0,lessonBest:{},passages:{},wordRounds:{},page:'learn'}
     try {
       if (all && unreadable) throw Error()
       const previous=Profiles.store.getItem(storageKey)
@@ -714,7 +715,7 @@ function confirmReset(all){
       $('#resetError').textContent='重置失败，请检查班级存档和本机存储空间。'
       return
     }
-    if(all) state=next
+    if(all) { state=next; Speed.init() }
     Daily.refresh()
     showPage(all?'learn':'classroom')
     popup(`<h2>${scope}已重置</h2><p>名单和人物搭配已保留。</p><button class="primary" id="resetDone">开始练习</button>`)
@@ -830,6 +831,7 @@ window.addEventListener('blur', focusChanged)
 window.addEventListener('focus', focusChanged)
 document.addEventListener('visibilitychange', focusChanged)
 Profiles.start(()=>{
+  Speed.init()
   Learning.open(state)
   Daily.init()
   showPage('classroom')

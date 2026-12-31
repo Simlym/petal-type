@@ -66,7 +66,7 @@ window.Vocab = (() => {
   }
 
   function start(words = nextWords()) {
-    Object.assign(run, {words, index:0, pos:0, tricky:[], attempt:{}})
+    Object.assign(run, {speedRound:null,words, index:0, pos:0, tricky:[], attempt:{}})
     save()
     draw()
   }
@@ -162,8 +162,9 @@ window.Vocab = (() => {
     if (!pool.length || run.index >= run.words.length) return
     const word = current()
     const target = word.keys[run.pos]
-    Learning.press({module:'vocab',course:School.identity(),target,actual:char,item:word,pos:run.pos,
+    const elapsed=Learning.press({module:'vocab',course:School.identity(),target,actual:char,item:word,pos:run.pos,
       attempt:run.attempt,hinted:!!run.attempt.hinted,recall:state.wordRecall})
+    Speed.track(run,elapsed,target===char)
     run.attempt.hinted=false
     state.attempts++
     if (target !== char) {
@@ -191,13 +192,13 @@ window.Vocab = (() => {
       } else {
         audio.win()
         consecutive++
-        summary()
+        summary(run.speedRound ? Speed.award(zh?'zh':'en',run.speedRound):[])
       }
     }
     save()
   }
 
-  function summary() {
+  function summary(gained) {
     signal(consecutive && consecutive%3 === 0 ? '完成三轮了，休息一下，看看远处吧。' : '这一组都拼好啦，读一读你刚写的词吧！')
     el('content').innerHTML = `
       <div class="v-finish">
@@ -205,6 +206,7 @@ window.Vocab = (() => {
         <div class="v-results">${run.words.map(i => '<div class="' + (run.tricky.includes(i) ? 'v-review' : '') +
           '"><b></b><span></span></div>').join('')}</div>
         <p>${run.tricky.length ? '橙色的词可以再练一遍。' : '每个字母都按对了！'}</p>
+        ${Honors.result(gained)}
         <div class="choices">
           <button id="v-repeat">再练这组</button>
           ${run.tricky.length ? '<button id="v-review">复习错词</button>' : ''}

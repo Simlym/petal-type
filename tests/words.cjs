@@ -94,6 +94,7 @@ async function check(browser) {
     await click('[data-game="3"]')
     assert.equal(await attr('#rush-book button[aria-pressed="true"]','data-subject'),subject)
     assert.equal(await page.inputValue('#rush-book [name="group"]'),unit)
+    await click('#lobby')
     await click('nav [data-page="vocab"]')
     await click('#v-next')
   }
