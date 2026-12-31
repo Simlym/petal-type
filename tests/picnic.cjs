@@ -22,6 +22,13 @@ async function check(browser) {
   const start=art=>click('[data-art='+art+']')
   // All fruit identical: guaranteed refill cascades, capped at three waves.
   await page.evaluate(()=>{window.originalRandom=Math.random;Math.random=()=>.25})
+  await page.evaluate(()=>{
+    window.sounds=[]
+    const {cue,hit}=audio
+    audio.cue=name=>{sounds.push(name);return cue(name)}
+    audio.hit=(index,name)=>{sounds.push(name);return hit(index,name)}
+  })
+  const sounds=()=>page.evaluate(()=>window.sounds.splice(0))
   await start('fruit')
   const pick=()=>text('.produce span')
   await type(await pick())
@@ -31,17 +38,22 @@ async function check(browser) {
   assert.equal(await text('#score'),'得分 150')
   await click('#continue')
   for(let i=0;i<6;i++) await tick(400)
+  assert.deepEqual(await sounds(),['fruitPop','fruitPop','fruitCheer','fruitPop','fruitCheer'])
   assert.equal(await text('#score'),'得分 900')
   assert.equal(await text('#goal'),'1 / 10 组')
   assert.equal(await page.locator('.produce span').count(),30)
   await type(await pick())
   await click('#lobby')
   await page.evaluate(()=>{Math.random=window.originalRandom;state.animate=false})
+  await sounds()
   await start('mole')
   const target=()=>text('.burrow.up b')
   const first=await target()
   await tick(10000)
   assert.equal(await target(),first)
+  await type(first==='F'?'J':'F')
+  await type(first)
+  assert.deepEqual(await sounds(),['moleUp','moleMiss','moleHit','moleUp'])
   await click('#lobby')
   for (let d=0;d<3;d++) {
     await click('[data-level="'+d+'"]')

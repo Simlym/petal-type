@@ -18,13 +18,15 @@ async function check(browser) {
       if(settings.paused) audio.pause(true)
       for(const name of names) {
         if(name==='win') audio.win()
+        else if(name==='fruitPop'||name==='moleHit') audio.hit(3,name)
         else audio.cue(name)
       }
       const samples=(await ctx.startRendering()).getChannelData(0)
       return samples.reduce((sum,v)=>sum+v*v,0)
     },{names,settings})
   }
-  for(const name of ['classAsk','handUp','classReply','classThink',
+  const picnic=['fruitPop','fruitCheer','moleUp','moleHit','moleMiss']
+  for(const name of [...picnic,'classAsk','handUp','classReply','classThink',
     'step','settle','nap','toss','catch','nibble','water','dance','win',
     'puppy','bunny','rub','landing','paws','leaves','turn','switch','discover','retry','deskMove']) {
     assert.ok(await render([name])>0,name)
@@ -34,7 +36,7 @@ async function check(browser) {
   assert.ok(Math.abs(await render(['pat','pat','pat'])-pat)<pat*1e-5)
   assert.ok(await render(['pat'],{volume:.2})<pat)
   for(const settings of [{paused:true},{volume:0},{enabled:false}]) {
-    assert.equal(await render(['step','pat','win','retry','deskMove'],settings),0)
+    assert.equal(await render([...picnic,'step','pat','win','retry','deskMove'],settings),0)
   }
   console.log('Passed synthesized effects, pat rate limit, volume, pause and mute.')
 }

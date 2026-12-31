@@ -65,6 +65,15 @@ window.PetalAudio = (() => {
   // start and length (seconds), initial and final Hz, level, attack time and optional pulse rate.
   // A negative frequency denotes the cutoff of a filtered rustle.
   const gestures = {
+    fruitPop: [[0,.085,-4100,-620,.105,.003],[0,.095,310,1160,.078,.004],
+      [.038,.09,535,1470,.05,.005],[.079,.065,790,1760,.034,.004]],
+    // A small chorus of rising voices over the second and third cascades.
+    fruitCheer: [[0,.31,-2300,-960,.06,.073],[0,.34,390,810,.033,.061,12],
+      [.025,.32,478,990,.027,.055,15],[.06,.29,568,1130,.021,.048,10]],
+    moleUp: [[.085,.11,175,685,.044,.012],[.085,.085,-940,-1800,.04,.01]],
+    moleHit: [[0,.105,238,66,.11,.002],[0,.055,-3200,-430,.135,.002],
+      [.034,.071,960,1690,.038,.009],[.089,.083,1410,770,.028,.007]],
+    moleMiss: [[0,.14,-510,-3500,.115,.061],[.055,.1,-2500,-440,.07,.025]],
     rub: [[0,.67,-660,-310,.042,.09],[.02,.61,123,107,.026,.08,24],[.04,.43,247,218,.009,.075,24]],
     nap: [[0,.74,-740,-210,.049,.18],[.05,.68,173,109,.012,.16]],
     toss: [[0,.26,-460,-1750,.055,.115],[.04,.19,210,387,.012,.08]],
@@ -175,13 +184,14 @@ window.PetalAudio = (() => {
     return {sources, out, cleanup}
   }
 
-  function gesture(name, now) {
+  function gesture(name, now, rate = 1) {
     if (['pat','puppy','bunny','rub'].includes(name)) {
       if (now < nextPat) return
       nextPat = now + (name === 'rub' ? .65 : 1.1)
     }
     const source = context.createBufferSource()
     source.buffer = gestureBuffer(name)
+    source.playbackRate.value = rate
     const {sources, out, cleanup} = createVoice('sfx', 0)
     source.connect(out)
     sources.push(source)
@@ -462,7 +472,7 @@ window.PetalAudio = (() => {
         clearTimeout(timer)
       } else if (context) unlock()
     },
-    hit(index) {
+    hit(index, effect) {
       if (!context || paused || !sfx || !effectsLevel) return
       const now = context.currentTime
       if (music) {
@@ -472,6 +482,7 @@ window.PetalAudio = (() => {
         gain.setTargetAtTime(0.55, now, 0.025)
         gain.setTargetAtTime(1, now + 0.32, 0.25)
       }
+      if (effect) return gesture(effect, now, 1 + .045 * Math.min(index, 6))
       play('sfx', hits[index % hits.length], now, 1.05, 0.078)
     },
     cue(name) {

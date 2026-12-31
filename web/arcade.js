@@ -79,10 +79,10 @@ window.Arcade = (() => {
     $('#score').textContent = '得分 ' + r.score
     $('#combo').textContent = r.game.jumps ? '跳了 ' + r.jumps + ' 步' : '连击 × ' + r.streak
   }
-  function good(points = 10) {
+  function good(points = 10, effect) {
     round.streak++
     round.score += points + (round.game.bonus ? Math.min(round.streak-1, 5) : 0)
-    audio.hit(round.streak-1)
+    audio.hit(round.streak-1, effect)
     hop()
     signal(round.streak % 8 === 0 ? '小爪子都要跟不上你啦！' : round.game.line)
   }

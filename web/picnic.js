@@ -117,10 +117,11 @@ function registerPicnicGames({good,miss,shuffle}) {
     r.cleared=cells
     for (const cell of cells) cell.el.classList.add('popping')
     const points=cells.length*5*r.chain
-    if (r.chain===1) good(points)
+    if (r.chain===1) good(points,'fruitPop')
     else {
       r.score+=points
-      audio.hit(r.streak+r.chain)
+      audio.hit(r.chain+2,'fruitPop')
+      audio.cue('fruitCheer')
     }
     $('#mission').textContent=(r.chain>1?r.chain+' 重连锁！':'摘到 '+cells.length+' 颗果子')+'　+'+points+' 分'
     r.wait=175
@@ -202,6 +203,7 @@ function registerPicnicGames({good,miss,shuffle}) {
     }
     r.hole.classList.remove('caught')
     r.hole.classList.add('up')
+    audio.cue('moleUp')
     const base=[0,3600,2200][r.d]
     r.duration=r.pace?r.pace.duration(base):base+r.extra
     r.remaining=r.duration
@@ -242,9 +244,12 @@ function registerPicnicGames({good,miss,shuffle}) {
     },
     key(c,r,record) {
       record(c,r.target,r.queue?.[r.progress],r.offset)
-      if (c!==r.target) return miss('看冒头的地鼠，下方的键是 '+r.target+'。')
+      if (c!==r.target) {
+        audio.cue('moleMiss')
+        return miss('看冒头的地鼠，下方的键是 '+r.target+'。')
+      }
       if(advance(r)) r.attempt={}
-      good(10+(r.duration?Math.round(5*r.remaining/r.duration):0))
+      good(10+(r.duration?Math.round(5*r.remaining/r.duration):0),'moleHit')
       r.extra=Math.max(0,r.extra-250)
       r.hole.classList.remove('up')
       r.hole.classList.add('caught')
