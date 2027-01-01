@@ -15,6 +15,7 @@ const Missions=(()=>{
   series(0,'perfect','一键不错 · 100%',26,lengths,'全对新星 十全十美 专心小将 百发百中 完美之星',n=>'一轮按对 '+n+' 键，全程无错','练准确率')
   series(1,'days','累计练习天数',27,[1,3,7,14,30,60,100],'迈出第一步 三日新芽 一周之星 坚持小将 满月勋章 常青树 百日伙伴',n=>'累计练习 '+n+' 天，每天完成一轮即可','去闯关')
   series(1,'plans','今日推荐练习',28,[1,3,7],'今日小满 计划能手 习惯之星',n=>'累计 '+n+' 天完成今日推荐的 10 题','今日推荐')
+  series(1,'articles','文章练习',28,[1,5,20],'初读花园 书页收藏家 阅读小达人',n=>'完整打完 '+n+' 篇文章，每篇至少 20 个非空字符，可重练','练文章')
   series(2,'en','英语单词',29,[1,5,10,25,50,100],'遇见单词 单词小苗 字母伙伴 英语向导 单词探险家 单词收藏家',n=>'在词语练习拼完 '+n+' 个英语单词，可重练','练英语')
   series(3,'zh','中文拼音',30,[1,5,10,25,50,100],'拼音初识 拼音小苗 声韵伙伴 拼音向导 拼音探险家 拼音小博士',n=>'在词语练习拼完 '+n+' 个拼音词，可重练','练拼音')
   series(4,'homes','成长社区 · 建房',31,[1,3,5],'第一座小屋 邻里新街 小小建筑师',n=>'建房挑战解锁 '+n+' 套好友小屋','去建房')
@@ -66,6 +67,12 @@ const Missions=(()=>{
     }
     return check()
   }
+  function article(length) {
+    const counts=state.missions.counts
+    if(length<20) return []
+    counts.articles=Math.min(20,(counts.articles||0)+1)
+    return check()
+  }
   function round(subject,r,words=0) {
     return [...(r?Speed.award(subject,r):[]),...complete(r,{subject,words})]
   }
@@ -114,6 +121,7 @@ const Missions=(()=>{
       showPage('learn')
       return Daily.open()
     }
+    if(m.key==='articles') return showPage('articles')
     if(m.key==='days') return showPage('learn')
     if(m.key==='en'||m.key==='zh') {
       if(School.subject()!==m.key) {state.subject=m.key;state.group=''}
@@ -124,5 +132,5 @@ const Missions=(()=>{
     if(m.key==='campus') document.querySelector('#showTasks')?.click()
     else Classroom.visitHome()
   }
-  return {categories,medals,init,complete,round,campus,current,next,active,owned,start}
+  return {categories,medals,init,complete,article,round,campus,current,next,active,owned,start}
 })()

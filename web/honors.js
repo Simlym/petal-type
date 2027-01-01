@@ -134,6 +134,7 @@ const Honors=(()=>{
     selected=id || levels[Math.max(0,Speed.level(Speed.best())-1)].id
     Learning.pause()
     if(page==='arcade') Arcade.pause()
+    if(page==='articles') Articles.pause()
     if(page==='studio') Studio.stop()
     if(!hall.open) hall.showModal()
     render()

@@ -121,6 +121,8 @@
   <script defer src="medal.js"></script>
   <script defer src="honors.js"></script>
   <script defer src="speed-test.js"></script>
+  <link rel="stylesheet" href="articles.css">
+  <script defer src="articles.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -147,6 +149,7 @@
       <button data-page="classroom"><svg viewBox="0 0 24 24"><path d="M3 21V10l9-6 9 6v11H3M12 4V1h5v3h-5M10 21v-6h4v6M6 12v2m12-2v2"/></svg>快乐校园</button>
       <button data-page="learn"><svg><use href="#keyboard"/></svg>打字闯关</button>
       <button data-page="vocab"><svg><use href="#book-icon"/></svg>词语练习</button>
+      <button data-page="articles"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 12h6M9 16h4"/></svg>文章练习</button>
     </nav>
     <div class="tools">
       <button id="honorButton" aria-label="我的荣誉馆"></button>
@@ -185,6 +188,7 @@
     <div id="board" aria-hidden="true"></div>
   </section>
   <section id="classroom" hidden></section>
+  <section id="articles" class="sheet" aria-label="文章练习" hidden></section>
   <section id="vocab" class="sheet" hidden></section>
   <section id="arcade" class="sheet" hidden></section>
   <section id="musicRoom" aria-label="音乐教室" hidden>

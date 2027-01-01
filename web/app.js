@@ -142,6 +142,7 @@ function waterSequence() {
   return keys
 }
 function showPage(name, index) {
+  if (page === 'articles') Articles.leave()
   stopDemo()
   if (page === 'classroom') Classroom.leave()
   if (page === 'arcade') {
@@ -156,7 +157,7 @@ function showPage(name, index) {
   memory = false
   $('#focusPractice').hidden=page!=='learn'
   const exercise = ['learn','water','song'].includes(page)
-  const nav = ['learn','vocab'].includes(page) ? page : 'classroom'
+  const nav = ['learn','vocab','articles'].includes(page) ? page : 'classroom'
   for (const panel of document.querySelectorAll('main > section')) {
     panel.hidden = panel.id !== (exercise ? 'exercise' : page)
   }
@@ -186,6 +187,7 @@ function showPage(name, index) {
     if (page === 'musicRoom') return musicRoom()
     if (page === 'library') return library()
     if (page === 'classroom') return Classroom.mount(garden ? 'garden' : index === 'district' ? 'district' : true, garden && index?.waterBed)
+    if (page === 'articles') return Articles.mount()
     if (page === 'vocab') return Vocab.mount()
     if (page === 'studio') return Studio.mount()
     if (page === 'arcade') return Arcade.mount()
@@ -548,6 +550,7 @@ function practiceSummary() {
   </details>`
 }
 function settings() {
+  if (page === 'articles') Articles.pause()
   popup(`<div class="settingsPanel">
     <h2>设置</h2>
     <div class="options">
@@ -679,7 +682,7 @@ function resetPanel(){
   $('article').innerHTML=`<h2>重置哪些进度？</h2>
     <div class="resetChoices">
       <button id="resetCampus">仅重置校园<small>清除身份等级、作业奖状、接力活动、合影点亮、任务、校园币、水滴、花盆装饰、挂画、家具、活动记录、教室装饰解锁、故事、错音、校园报告和学习档案中的校园与作业记录。</small></button>
-      <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、乐曲练习、花园、游戏成绩、奖章、累计统计和学习档案。</small></button>
+      <button id="resetAll">重置全部学习进度<small>包括校园，以及打字闯关、词语练习、文章练习、乐曲练习、花园、游戏成绩、奖章、累计统计和学习档案。</small></button>
     </div>
     <p>两种方式都保留班级名单、座位、人物搭配、自创乐曲和设置。</p>
     <button id="cancelReset" class="primary">取消</button>`
@@ -698,7 +701,7 @@ function confirmReset(all){
   $('#cancelReset').focus()
   $('#confirmReset').onclick=()=>{
     const next={...state,learn:0,song:0,runs:{},awards:{},correct:0,attempts:0,weak:{},
-      waterings:0,records:{},gameRecords:{},speed:undefined,missions:undefined,showcase:undefined,storyStars:[],storyEndless:0,lessonBest:{},passages:{},wordRounds:{},page:'learn'}
+      waterings:0,records:{},gameRecords:{},speed:undefined,missions:undefined,articleHistory:[],articleStars:[],showcase:undefined,storyStars:[],storyEndless:0,lessonBest:{},passages:{},wordRounds:{},page:'learn'}
     try {
       if (all && unreadable) throw Error()
       const previous=Profiles.store.getItem(storageKey)
@@ -727,6 +730,7 @@ $('#dismiss').onclick = () => {
   else dialog.close()
 }
 $('#profileButton').onclick = () => {
+  if (page === 'articles') Articles.pause()
   Learning.pause()
   stopDemo()
   if (page === 'studio') Studio.stop()
@@ -753,7 +757,7 @@ document.querySelectorAll('nav button').forEach(btn => {
 // Unlock before the pet's pointer handlers play the first throw.
 document.addEventListener('pointerdown', () => audio.unlock(), true)
 document.addEventListener('click', event => {
-  if (event.target.closest('button') && !document.querySelector('dialog[open]')) document.activeElement.blur()
+  if (event.target.closest('button') && !document.activeElement.closest('#articles') && !document.querySelector('dialog[open]')) document.activeElement.blur()
 })
 // Keep native controls and IME candidate selection in charge of their own keys.
 function navigationKey(e) {
@@ -783,6 +787,7 @@ document.addEventListener('keydown', event => {
   }
   audio.unlock()
   if (dialog.open) return Daily.key(event)
+  if (page === 'articles') return
   if(arrow && navigationKey(event)) {
     if(page==='musicRoom' || page==='library') {
       return cycleButtons(event,document.querySelectorAll(page==='musicRoom'?'#musicRoom button':'.albums [data-song]'))
@@ -822,6 +827,7 @@ document.addEventListener('keydown', event => {
 function focusChanged() {
   if (document.hidden || !document.hasFocus()) {
     stopDemo()
+    if (page === 'articles') Articles.pause()
     if (page === 'studio') Studio.stop()
     if (page === 'arcade') Arcade.pause()
   }
