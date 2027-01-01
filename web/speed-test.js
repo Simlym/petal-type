@@ -123,7 +123,7 @@ const SpeedTest=(()=>{
     save()
     const ok=PracticeStats.accuracy(r)>=95
     hall.innerHTML=`<div class="hallTop"><h2>测速完成</h2><button class="backHall">返回荣誉馆</button></div>
-      <div class="testPage ${gained.length?'medalWin':''}">${gained.length?Honors.badge(Honors.featured(gained)):medalArt(20)}
+      <div class="testPage ${gained.length?'medalWin':''}">${gained.length?Honors.ceremony(Honors.featured(gained)):medalArt(20)}
       <h2>${Speed.subjects[subject]} · ${Math.floor(PracticeStats.rawSpeed(r))} 正确键/分</h2>
       <p>${seconds} 秒　正确 ${r.correct} / ${r.attempts} 键　准确率 ${PracticeStats.percent(r)}</p>
       <b>${ok?'通过认证':'本轮未认证，准确率达到 95% 就可以啦！'}</b>

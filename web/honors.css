@@ -65,9 +65,9 @@ button.honorResult {--size:26px;display:flex;margin:5px auto;font-size:14px;line
 }
 .earnedStrip {display:flex;justify-content:safe center;overflow:auto;width:100%;gap:.3em;--size:34px;padding:5px 0}
 .medalWin {background:radial-gradient(ellipse at 50% 15%,#ffda7270,transparent 55%);gap:1.3vh;grid-template-columns:minmax(0,1fr)}
-.medalWin>svg {filter:drop-shadow(0 4px 8px #e5903f88)}
+.prize>svg {filter:drop-shadow(0 4px 8px #e5903f88)}
 @media(prefers-reduced-motion:no-preference) {
- body:not(.still) .medalWin>svg {animation:medalPop .85s ease-out}
+ body:not(.still) .prize>svg {animation:medalPop .85s ease-out}
 }
 
 /* A pin follows the profile even when the profile picker changes its avatar. */
@@ -94,6 +94,72 @@ button.honorResult {--size:26px;display:flex;margin:5px auto;font-size:14px;line
 @media(max-height:720px) {
  .honorDetail:has(.displayOptions) {--size:72px;gap:.2em;padding:.4em}
  .honorDetail:has(.displayOptions)>small br {display:none}
- .honorDetail:has(.displayOptions)>small {font-size:11px}
+ .honorDetail:has(.displayOptions)>small {font-size:12px}
 }
 @media(max-width:780px) {.displayPreview {font-size:0;gap:4px}}
+
+/* Gilded cabinet with a night-sky frieze and recessed shelves. */
+#honors {
+  border:4px solid #683a25;outline:2px solid #ffdc84;outline-offset:-7px;
+  background:repeating-linear-gradient(89deg,#b5722910 0 1px,transparent 1px 8px),linear-gradient(105deg,#fff3cb,#fff8e6 46%,#ffeabe);
+  box-shadow:0 5px #bc7337,0 9px #65391e,0 22px 60px #35150980,inset 0 0 18px #934c1c99
+}
+.hallTop h2 {color:#70361d;letter-spacing:.06em;text-shadow:0 2px #fffbda}
+.hallHero {
+  background:linear-gradient(to right,#0e344888,#143853cf 34%,transparent 51%,transparent 64%,#102f49bc 74%),url(art/honor-night.svg) center/100% 100%;
+  border:2px solid #9e5d24;box-shadow:inset 0 0 0 2px #ffe4a3,0 2px 3px #783e1d55;text-shadow:0 1px 2px #132b38
+}
+.hallHero>div:first-of-type {max-width:37%}
+.hallHero .hallBests {margin-left:auto}
+.hallTabs {padding:3px;background:#be81462b;border-radius:16px;border:1px solid #d9b47b}
+.hallTabs button[aria-pressed=true] {background:linear-gradient(#328575,#185855);color:#fff6d0}
+.shelves {background:repeating-linear-gradient(3deg,#67321611 0 2px,transparent 3px 7px),linear-gradient(120deg,#753817,#a6592d 52%,#743519)}
+.shelves h3 {text-shadow:0 1px 2px #4c2412;letter-spacing:.17em}
+.shelves h3:before,.shelves h3:after {content:'✦';margin-inline:1em;color:#edba67;font-size:.78em}
+.shelves>div {
+  background:linear-gradient(112deg,transparent 28%,#ffffff48 28% 34%,transparent 34% 35%,#ffffff33 35% 40%,transparent 40%),linear-gradient(#ffedb9,#fff6d9 46%,#ffda94);
+  box-shadow:inset 0 6px 12px #8b411d52,inset 0 -4px #f5ae52;border-bottom:7px ridge #c47332
+}
+.shelves button.lit {background:radial-gradient(ellipse at 50% 37%,#fffceb 20%,transparent 72%)}
+.shelves button.lit[aria-pressed=true] {background:linear-gradient(#fffbd6,#ffd267);box-shadow:inset 0 0 0 2px #af5c20,inset 0 0 0 4px #fff6a5}
+.honorDetail {border:3px double #b6662a;box-shadow:inset 0 0 14px #fbbe67,0 2px 4px #79502030}
+.honorDetail>svg {flex:none}
+@media(max-height:660px) {
+ #honors .hallTabs button {padding:.38em .6em}
+ .honorDetail:has(.displayOptions) {--size:min(11vh,74px)}
+}
+.honorStage {
+  width:100%;height:calc(var(--size) * 1.42);display:flex;align-items:end;justify-content:center;
+  gap:calc(var(--size) * .38);padding-bottom:.55em;position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(180deg,transparent 85%,#1234459c),url(art/honor-night.svg) center/cover;
+  border-radius:20px;box-shadow:0 4px #a36130,inset 0 0 0 3px #ffdf8d
+}
+.honorStage>span {display:block;line-height:0;z-index:1}
+.honorStage svg:is(.petPal,.portrait) {position:static;width:calc(var(--size) * .84);height:auto;overflow:visible;translate:none}
+.honorStage .honorPet {position:absolute;left:calc(50% + var(--size) * 1.6);bottom:6%}
+.honorStage svg.petPal {width:calc(var(--size) * .56);stroke-width:3}
+.prize,.honorResult {position:relative}
+.medalWin .honorResult .medalStars {display:none}
+.prize {display:flex;align-items:center}
+.prize::before {content:'';position:absolute;inset:-24%;z-index:-1;background:repeating-conic-gradient(#ffdf713d 0deg 9deg,transparent 10deg 21deg),radial-gradient(#ffd870,#fffab300 68%);mask-image:radial-gradient(black,transparent 72%)}
+.medalStars {position:absolute;top:50%;left:50%;pointer-events:none}
+.medalStars i {position:absolute;display:block;opacity:0;width:.52em;height:.84em;background:#ffb529;border-radius:1px;rotate:var(--angle)}
+.medalStars i:nth-child(3n) {background:#ff7190}
+.medalStars i:nth-child(3n+1) {background:#57dec5}
+@media(prefers-reduced-motion:no-preference) {
+ body:not(.still) .medalStars i {animation:honorSpark 1.15s var(--delay) ease-out}
+ body:not(.still) .honorPet svg {animation:palDance .32s ease-in-out 4 alternate;transform-origin:50% 90%}
+ body:not(.still) .prize::before {animation:shinePrize 3s ease-out}
+ @keyframes honorSpark {0%{transform:translateY(-.5em);opacity:0}22%{opacity:1}100%{transform:translateY(calc(-1.12 * var(--size))) rotate(260deg);opacity:0}}
+ @keyframes shinePrize {from{rotate:-58deg}to{rotate:0deg}}
+}
+@media(max-height:660px) {.medalWin {--size:14vh;gap:1vh}}
+
+.shelves button[data-worn] {position:relative}
+.shelves button[data-worn]::after {content:'佩戴中';position:absolute;top:2px;right:0;font-size:11px;padding:1px 4px;border-radius:7px;background:#175d57;color:#fff6c4}
+@media(max-width:850px) {
+ .hallHero {padding-inline:.75em;gap:.6em}
+ .hallBests span {padding-inline:.7em}
+ .hallHero>div:first-of-type {max-width:41%}
+ #honors .displayOptions button {padding:.35em .4em}
+}

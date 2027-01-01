@@ -36,7 +36,7 @@ const Honors=(()=>{
     const catalog=collection()
     return Array.from({length:3},(_,i)=>{
       const m=catalog.find(item=>item.id===state.showcase.slots[i])
-      const label=m?m.name:'选择上墙勋章'
+      const label=m?m.name.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;'):'选择上墙勋章'
       return `<button data-honor="${m?.id||''}" title="${label}" aria-label="${label}">${m?badge(m):'＋'}</button>`
     }).join('')
   }
@@ -80,6 +80,8 @@ const Honors=(()=>{
       save()
       update()
       panel.querySelector(selector).focus()
+      hall.querySelector('.shelves [data-worn]')?.removeAttribute('data-worn')
+      if(state.showcase.worn) hall.querySelector('.shelves [data-medal="'+state.showcase.worn+'"]')?.setAttribute('data-worn','')
       hall.querySelector('.displayPreview').innerHTML='小屋荣誉墙 '+slotsHTML()
       audio.cue('step')
     }
@@ -92,11 +94,28 @@ const Honors=(()=>{
   function featured(gained) {
     return gained.filter(m=>levels.includes(m)).at(-1)||gained[0]
   }
+  function confetti() {
+    return '<span class="medalStars" aria-hidden="true">'+Array.from({length:16},(_,i)=>
+      `<i style="--angle:${i*22.5}deg;--delay:${(i%3)*85}ms"></i>`).join('')+'</span>'
+  }
+  function ceremony(m) {
+    const {peer,teacher}=Classroom.gameCast()
+    const pet=Classroom.storyCompanion()
+    function actor(person,reaction) {
+      const host=document.createElement('span')
+      host.innerHTML=Characters.draw(person)
+      Characters.react(host,reaction)
+      return host.outerHTML
+    }
+    return `<div class="honorStage" aria-hidden="true">${actor(peer,'cheer')}
+      <div class="prize">${confetti()}${badge(m)}</div>
+      ${actor(teacher,'clap')}<span class="honorPet">${pet.art}</span></div>`
+  }
   function result(gained=[]) {
     const {lv,title,gap}=progress()
     const medal=featured(gained)
     const text=medal?'新勋章 · '+medal.name+(gained.length>1?' 等 '+gained.length+' 枚':''):title+' · '+gap
-    return `<button type="button" class="honorResult ${medal?'awarded':''}" data-honor="${medal?.id||''}" title="打开荣誉馆">${medal?badge(medal):medalArt(lv?lv-1:20)}${text} ›</button>`
+    return `<button type="button" class="honorResult ${medal?'awarded':''}" data-honor="${medal?.id||''}" title="打开荣誉馆">${medal?confetti():''}${medal?badge(medal):medalArt(lv?lv-1:20)}${text} ›</button>`
   }
   function games() {
     const owned=GameRecords.medals()
@@ -147,6 +166,8 @@ const Honors=(()=>{
       }
       const btn=document.createElement('button')
       btn.className=owned(m)?'lit':'locked'
+      btn.dataset.medal=m.id
+      btn.toggleAttribute('data-worn',state.showcase.worn===m.id)
       btn.setAttribute('aria-pressed','false')
       btn.innerHTML=badge(m)+'<b></b><small></small>'
       btn.querySelector('b').textContent=tab===3?ArcadeCatalog.levels[i%3]:m.name
@@ -160,7 +181,7 @@ const Honors=(()=>{
         const detail=hall.querySelector('.honorDetail')
         detail.innerHTML=badge(m)+`<strong></strong><b>${owned(m)?'已获得 '+date:'待解锁'}</b><div>${m.rule}</div>
           ${tab===0||tab===2?`<progress max="${m.goal}" value="${record}"></progress>最快 ${record} 键/分`:''}
-          ${tab!==3?'<small>单轮至少 30 秒<br>准确率达到 95%</small>':''}`
+          ${tab!==3?'<small>单轮至少 30 秒<br> 准确率达到 95%</small>':''}`
         detail.querySelector('strong').textContent=m.name
         if(owned(m)) controls(detail,m)
         detail.scrollTop=0
@@ -175,5 +196,5 @@ const Honors=(()=>{
     const b=e.target.closest('[data-honor]')
     if(b) open(b.dataset.honor)
   })
-  return {wall,refresh,result,open,render,featured,badge}
+  return {ceremony,wall,refresh,result,open,render,featured,badge}
 })()

@@ -43,6 +43,7 @@ async function check(browser) {
   await page.evaluate(()=>{
     state.records.sky0=78
     Speed.award('zh',{correct:70,attempts:71,elapsed:60000})
+    state.showcase={worn:'lv9',slots:['lv9','lv1']}
     save()
     Profiles.store.setItem('petalType.classroom.v1',JSON.stringify({school:'小学',group:'二班',stars:5,people:[]}))
   })
@@ -50,13 +51,18 @@ async function check(browser) {
   await page.keyboard.press('Escape')
   await enter('我的花园')
   assert.equal(await page.evaluate(()=>Speed.best()),50)
+  assert.equal(await page.locator('#wornMedal svg').count(),0)
   assert.deepEqual(await read(),original)
   await open()
   await enter('小雨')
   assert.equal(await page.evaluate(()=>state.records.sky0),78)
   assert.equal(await page.evaluate(()=>Speed.best()),70)
+  assert.equal(await page.locator('#wornMedal svg').count(),1)
+  assert.deepEqual(await page.evaluate(()=>state.showcase.slots),['lv9','lv1'])
   for (const id of ['settings','resetProgress','resetAll','confirmReset','resetDone']) await page.click('#'+id)
   assert.deepEqual(await page.evaluate(()=>state.records),{})
+  assert.equal(await page.locator('#wornMedal svg').count(),0)
+  assert.deepEqual(await page.evaluate(()=>state.showcase.slots),[])
   assert.equal(await page.evaluate(()=>Speed.best()),0)
   assert.deepEqual(await read(),original)
   await open()

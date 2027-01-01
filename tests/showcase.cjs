@@ -34,7 +34,15 @@ async function check(browser) {
   await click('#placeMedal')
   await select(5)
   await click('#placeMedal')
+  assert.equal(await page.getAttribute('.shelves [data-worn]','data-medal'),'lv8')
   await shot('display')
+  for(const [width,height] of [[800,550],[1280,720],[900,610]]) {
+    await page.setViewportSize({width,height})
+    assert.ok(await page.evaluate(()=>['.hallTop','.hallTabs','.honorDetail','.bar'].every(selector=>{
+      const el=document.querySelector(selector)
+      return el.scrollWidth<=el.clientWidth+1
+    })))
+  }
   await select(9)
   await click('#placeMedal')
   await click('#cancelSwap')
