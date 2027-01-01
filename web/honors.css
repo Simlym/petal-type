@@ -69,3 +69,31 @@ button.honorResult {--size:26px;display:flex;margin:5px auto;font-size:14px;line
 @media(prefers-reduced-motion:no-preference) {
  body:not(.still) .medalWin>svg {animation:medalPop .85s ease-out}
 }
+
+/* A pin follows the profile even when the profile picker changes its avatar. */
+.profileFrame {position:relative;display:flex;flex:none}
+#wornMedal {position:absolute;right:-6px;bottom:-6px;pointer-events:none;--size:24px;line-height:0}
+.displayPreview,.displayOptions,.medalRack {display:flex;align-items:center;justify-content:center;gap:.45em}
+.displayPreview {--size:31px;font-size:.9em;font-weight:800;color:#754425;padding:2px 10px;border:1px solid #c88442;border-radius:18px;background:#fff3cb}
+.displayPreview button,.medalRack button {font-size:1.35em;border-radius:50%;width:var(--size);height:var(--size);color:#865328;background:#fff8db;border:1px dashed #cc924e}
+:is(.displayPreview,.medalRack) button:has(svg) {background:none;border:none}
+:is(.displayPreview,.medalRack) button:hover {background:#ffdd7e}
+.myRoom.view3:has(.medalRack) .honors {top:17%;height:10%;font-size:2.4cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;flex-wrap:wrap;line-height:1}
+.myRoom.view3:has(.medalRack) .honors b {display:none}
+.medalRack {position:absolute;top:26%;left:33%;width:34%;height:14%;--size:8cqw;gap:1cqw;z-index:3;font-size:2cqw}
+.medalRack button {background:#2a30254f;color:#ffe399;border-color:#ffe3a3}
+.medalRack button:hover {color:#70411c}
+.medalRack svg.enamel {width:var(--size);height:auto}
+#honors .displayOptions {--size:31px;flex-wrap:wrap;width:100%;font-size:.94em}
+#honors .displayOptions button {padding:.46em .65em;background:#fce3a5;color:#653b13;border:1px solid #d29d48}
+#honors .displayOptions button[aria-pressed=true] {color:white;background:#206d60}
+#honors .displayOptions button:has(svg) {padding:0;border:none;background:none}
+#honors .displayOptions small {width:100%}
+#honors .displayOptions button:hover {box-shadow:0 0 0 2px #a86a37}
+.honorDetail {justify-content:safe center}
+@media(max-height:720px) {
+ .honorDetail:has(.displayOptions) {--size:72px;gap:.2em;padding:.4em}
+ .honorDetail:has(.displayOptions)>small br {display:none}
+ .honorDetail:has(.displayOptions)>small {font-size:11px}
+}
+@media(max-width:780px) {.displayPreview {font-size:0;gap:4px}}

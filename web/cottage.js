@@ -377,7 +377,7 @@ const Cottage = (() => {
       return `${p?`<button id="resident" style="left:${positions.get(room)?.left ?? residentLeft()}%;bottom:${positions.get(room)?.bottom ?? 8}%" data-motion="idle" title="拖动人物，或点地板移动" aria-label="和${esc(p.name)}打招呼，方向键移动">${Characters.draw(p,true)}</button>`:''}
         ${visitor?`<button id="houseGuest" data-motion="wave">${Characters.draw(visitor,true)}<small></small></button>`:''}
         <button id="homePet" aria-label="摸摸${Outings.companionInfo(log).name}">${Outings.companion(log)}</button>
-        ${room===3 && !owner ? GardenStory.trophies() : ''}
+        ${room===3 && !owner ? GardenStory.trophies()+Honors.wall() : ''}
         ${sceneControls()}`
     }
     function residentLabel() {

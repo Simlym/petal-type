@@ -417,6 +417,10 @@
 | 分类测速 | 字母、英语、拼音和文章各有 30、60、100 键/分三枚标准测速勋章 |
 | 游戏奖章 | 沿用每台游戏机每档难度的通关奖章 |
 
+选中已获得的勋章，点「佩戴」把它别在顶部档案头像旁，点「上墙」在成长小屋展示。最多佩戴一枚、上墙三枚。位置满时可以选择要替换的勋章。点小屋荣誉墙上的勋章可以直接查看、取下或更换，故事星级与奖杯保留。
+
+![成长小屋荣誉墙](docs/screenshots/medal-wall.png)
+
 点「速度挑战」，选择跑道和 30 秒、1 分钟、3 分钟或 5 分钟。首次按键开始计时，Esc 暂停或继续，切换窗口自动暂停。提前退出不颁发速度勋章。文章跑道使用英文，␣ 表示空格。
 
 单轮有效输入时间至少 30 秒且准确率至少 95% 才能认证。速度按正确键数除以有效分钟数向下取整。完成闯关、词语练习、整篇跟打和游戏通关也能解锁等级，分类型保存最快纪录。达标可跨级点亮，之后的低分不会收回勋章。首次升级只用旧档案中有正确数、尝试数、用时和日期的游戏通关纪录补发可确认的勋章。
@@ -518,6 +522,7 @@ node tests/arcade-lifecycle.cjs
 node tests/arcade-template.cjs
 node tests/game-coach.cjs
 node tests/honors.cjs
+node tests/showcase.cjs
 node tests/game-feedback.cjs
 node tests/scene-assets.cjs
 node tests/game-bank.cjs

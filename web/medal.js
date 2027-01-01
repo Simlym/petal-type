@@ -32,7 +32,12 @@ const medalArt=(()=>{
     dot(50,46,18,blue)+path('M25 47Q50 39 75 47Q88 53 69 60Q50 67 31 60Q12 53 25 47','#b7a2ff')+mirror(dot(35,53,3,gold))+dot(50,54,3,milk),
     path('M55 20L27 54H45L39 79L74 41H55L66 20Z',gold),
     path('M23 35L39 45L50 23L61 45L77 35L68 65H32Z',gold)+path('M32 60H68V67H32Z','#ff934c')+path('M50 39L57 49L50 57L43 49Z','#f9568c')+mirror(dot(23,34,4,milk))+dot(50,23,4,milk),
-    star
+    star,
+    // Apple, mole, frog and garden shield.
+    path('M49 35Q29 21 25 42C20 55 37 78 50 69C66 78 82 51 73 39Q65 26 49 35Z',red)+path('M50 35Q51 22 46 19','none')+path('M51 29Q54 15 71 21Q65 32 51 29','#99df57')+'<path d="M32 46Q33 40 38 39" fill="none" stroke="white" stroke-width="4"/>'+eyes,
+    path('M24 61C21 12 79 12 76 61','#985135')+dot(50,54,12,milk)+mirror(dot(39,43,3,ink))+dot(50,49,5,pink)+path('M45 56Q50 62 55 56','none')+path('M19 66Q32 54 46 62Q68 53 81 66Z','#c88946')+mirror(dot(33,60,6,'#ffb48e')),
+    dot(50,49,25,'#8fd24a')+mirror(dot(37,34,10,'#8fd24a')+dot(37,34,7,milk)+dot(38,35,3,ink)+dot(32,49,3,pink))+path('M31 60Q50 48 69 60Q50 82 31 60Z',milk)+path('M41 47Q50 56 59 47','none'),
+    path('M26 30Q40 30 50 20Q60 30 74 30Q78 60 50 76Q22 60 26 30Z',gold)+path('M32 36L50 28L68 36Q68 56 50 68Q32 56 32 36Z','#4baf71')+path('M45 56Q31 37 61 38Q63 60 45 56L40 61L54 45',milk)
   ]
   return (i,mark='')=>{
     const color=['#4ab780','#eb8a37','#338bde','#9970ef','#49369e'][i<5?0:i<10?1:i<12?2:i<15?3:4]

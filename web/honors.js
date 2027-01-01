@@ -16,9 +16,77 @@ const Honors=(()=>{
     b.innerHTML=medalArt(lv?lv-1:20)+'<span>荣誉馆<small>'+title+'</small></span>'
     b.title=title+' · '+gap
     b.onclick=()=>open()
+    const catalog=collection().filter(owned)
+    const lookup=id=>catalog.find(m=>m.id===id)
+    const saved=state.showcase
+    const slots=Array.isArray(saved?.slots)?saved.slots:[]
+    const worn=lookup(saved?.worn)
+    state.showcase={worn:worn?.id,slots:[...new Set(slots.filter(lookup))].slice(0,3)}
+    const pin=document.querySelector('#wornMedal')
+    pin.innerHTML=worn?badge(worn):''
+    pin.title=worn?'已佩戴 · '+worn.name:''
+    const rack=document.querySelector('.medalRack')
+    if(rack) rack.innerHTML=slotsHTML()
+  }
+  function owned(m) {
+    return m.owned??Object.hasOwn(state.speed.earned,m.id)
+  }
+  const collection=()=>[...levels,...Speed.events,...Speed.trials,...games()]
+  function slotsHTML() {
+    const catalog=collection()
+    return Array.from({length:3},(_,i)=>{
+      const m=catalog.find(item=>item.id===state.showcase.slots[i])
+      const label=m?m.name:'选择上墙勋章'
+      return `<button data-honor="${m?.id||''}" title="${label}" aria-label="${label}">${m?badge(m):'＋'}</button>`
+    }).join('')
+  }
+  function wall() {
+    return '<div class="medalRack" aria-label="小屋勋章">'+slotsHTML()+'</div>'
+  }
+  function controls(detail,m) {
+    const panel=document.createElement('div')
+    panel.className='displayOptions'
+    detail.append(panel)
+    function update() {
+      const {worn,slots}=state.showcase
+      const wearing=worn===m.id,placed=slots.includes(m.id)
+      panel.innerHTML=`<button aria-pressed="${wearing}" id="wearMedal">${wearing?'摘下':'佩戴'}</button>
+        <button aria-pressed="${placed}" id="placeMedal">${placed?'取下':'上墙'} · ${slots.length}/3</button>`
+      panel.querySelector('#wearMedal').onclick=()=>{
+        state.showcase.worn=wearing?undefined:m.id
+        changed('#wearMedal')
+      }
+      panel.querySelector('#placeMedal').onclick=()=>{
+        if(!placed && slots.length===3) {
+          panel.innerHTML='<small>选一枚替换</small>'+slotsHTML()+'<button id="cancelSwap">取消</button>'
+          panel.querySelectorAll('[data-honor]').forEach((btn,i)=>{
+            btn.removeAttribute('data-honor')
+            btn.onclick=()=>{
+              slots[i]=m.id
+              changed('#placeMedal')
+            }
+          })
+          panel.querySelector('#cancelSwap').onclick=update
+          panel.querySelector('button').focus()
+          return
+        }
+        if(placed) slots.splice(slots.indexOf(m.id),1)
+        else slots.push(m.id)
+        changed('#placeMedal')
+      }
+    }
+    function changed(selector) {
+      refresh()
+      save()
+      update()
+      panel.querySelector(selector).focus()
+      hall.querySelector('.displayPreview').innerHTML='小屋荣誉墙 '+slotsHTML()
+      audio.cue('step')
+    }
+    update()
   }
   function badge(m) {
-    const mark=m.subject?subjects[m.subject]:Speed.events.includes(m)?'★':''
+    const mark=m.rank || (m.subject?subjects[m.subject]:Speed.events.includes(m)?'★':'')
     return medalArt(m.art,mark)
   }
   function featured(gained) {
@@ -33,7 +101,7 @@ const Honors=(()=>{
   function games() {
     const owned=GameRecords.medals()
     return ArcadeCatalog.list().flatMap((game,i)=>ArcadeCatalog.levels.map((label,d)=>({
-      id:game.art+d,name:game.name+' · '+label,art:20,rule:'完成'+label+'难度',group:game.name,owned:owned.has(game.art+d)
+      id:game.art+d,name:game.name+' · '+label,art:({sky:16,pond:23,road:5,rally:12,orchard:24,fruit:21,mole:22})[game.art]??20,rank:label,rule:'完成'+label+'难度',group:game.name,owned:owned.has(game.art+d)
     })))
   }
   function open(id) {
@@ -50,10 +118,9 @@ const Honors=(()=>{
     const d=state.speed,{lv,title,best,next,gap}=progress()
     const groups=[levels,Speed.events,Speed.trials,games()]
     const list=groups[tab]
-    const owned=m=>m.owned??Object.hasOwn(d.earned,m.id)
     const count=arr=>arr.filter(owned).length+' / '+arr.length
     const active=list.find(m=>m.id===selected)||list.find(m=>!owned(m))||list[0]
-    hall.innerHTML=`<div class="hallTop"><h2>我的荣誉馆</h2><button class="testStart">速度挑战 ›</button><button class="hallClose" aria-label="关闭荣誉馆">×</button></div>
+    hall.innerHTML=`<div class="hallTop"><h2>我的荣誉馆</h2><div class="displayPreview" aria-label="小屋荣誉墙">小屋荣誉墙 ${slotsHTML()}</div><button class="testStart">速度挑战 ›</button><button class="hallClose" aria-label="关闭荣誉馆">×</button></div>
       <div class="hallHero">${medalArt(lv?lv-1:20)}<div><strong>${title}</strong>　最快 ${best} 键/分
       <progress value="${best}" max="${next?.goal||best}"></progress>${gap}</div>
       <div class="hallBests">${Object.entries(subjects).map(([s,name])=>`<span>${name}<b>${d.best[s]??'—'}</b></span>`).join('')}</div></div>
@@ -95,6 +162,8 @@ const Honors=(()=>{
           ${tab===0||tab===2?`<progress max="${m.goal}" value="${record}"></progress>最快 ${record} 键/分`:''}
           ${tab!==3?'<small>单轮至少 30 秒<br>准确率达到 95%</small>':''}`
         detail.querySelector('strong').textContent=m.name
+        if(owned(m)) controls(detail,m)
+        detail.scrollTop=0
       }
       row.append(btn)
       if(active===m) btn.click()
@@ -106,5 +175,5 @@ const Honors=(()=>{
     const b=e.target.closest('[data-honor]')
     if(b) open(b.dataset.honor)
   })
-  return {refresh,result,open,render,featured,badge}
+  return {wall,refresh,result,open,render,featured,badge}
 })()
