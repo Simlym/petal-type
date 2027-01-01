@@ -28,7 +28,7 @@ async function check(browser) {
   }
   const saved=()=>page.evaluate(()=>[state.gameRecords,Learning.daily(),GameRecords.medals().size])
   const before=await saved()
-  await click('.gameFeedback button')
+  await click('.gameFeedback > button')
   await page.waitForSelector('#dailyRun')
   for(let i=0;i<4;i++) {
     const keys=await page.textContent('#dailyKeys')

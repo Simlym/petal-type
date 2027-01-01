@@ -105,7 +105,7 @@ window.Passage=(()=>{
         if (run.index===parts.length) audio.win()
         else signal('慢慢来，保持自己的节奏。')
       }
-      const gained=run.index===parts.length?Speed.award('passage',{correct:run.correct,attempts:run.correct+run.errors,elapsed:run.ms}):[]
+      const gained=run.index===parts.length?Missions.round('passage',{correct:run.correct,attempts:run.correct+run.errors,elapsed:run.ms}):[]
       save()
       paint(gained)
     }

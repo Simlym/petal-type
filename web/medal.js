@@ -37,7 +37,18 @@ const medalArt=(()=>{
     path('M49 35Q29 21 25 42C20 55 37 78 50 69C66 78 82 51 73 39Q65 26 49 35Z',red)+path('M50 35Q51 22 46 19','none')+path('M51 29Q54 15 71 21Q65 32 51 29','#99df57')+'<path d="M32 46Q33 40 38 39" fill="none" stroke="white" stroke-width="4"/>'+eyes,
     path('M24 61C21 12 79 12 76 61','#985135')+dot(50,54,12,milk)+mirror(dot(39,43,3,ink))+dot(50,49,5,pink)+path('M45 56Q50 62 55 56','none')+path('M19 66Q32 54 46 62Q68 53 81 66Z','#c88946')+mirror(dot(33,60,6,'#ffb48e')),
     dot(50,49,25,'#8fd24a')+mirror(dot(37,34,10,'#8fd24a')+dot(37,34,7,milk)+dot(38,35,3,ink)+dot(32,49,3,pink))+path('M31 60Q50 48 69 60Q50 82 31 60Z',milk)+path('M41 47Q50 56 59 47','none'),
-    path('M26 30Q40 30 50 20Q60 30 74 30Q78 60 50 76Q22 60 26 30Z',gold)+path('M32 36L50 28L68 36Q68 56 50 68Q32 56 32 36Z','#4baf71')+path('M45 56Q31 37 61 38Q63 60 45 56L40 61L54 45',milk)
+    path('M26 30Q40 30 50 20Q60 30 74 30Q78 60 50 76Q22 60 26 30Z',gold)+path('M32 36L50 28L68 36Q68 56 50 68Q32 56 32 36Z','#4baf71')+path('M45 56Q31 37 61 38Q63 60 45 56L40 61L54 45',milk),
+    // Target, gem, calendar, checklist, book and speech bubble.
+    dot(50,48,24,milk)+dot(50,48,18,red)+dot(50,48,12,milk)+dot(50,48,6,red)+path('M50 48L73 25L68 24L77 16L78 23L84 24L76 32L74 27',gold),
+    path('M24 40L36 27H64L76 40L50 69Z',blue)+path('M25 40H75M36 28L42 40L50 67L59 40L64 28M42 40L50 27L59 40','none'),
+    path('M28 29H72V66H28Z',milk)+path('M28 29H72V39H28ZM38 24V33M62 24V33',red)+path('M39 51L46 57L61 44','none'),
+    path('M32 26H68V68H32Z',milk)+path('M42 23H58V32H42Z',gold)+path('M39 42L42 45L47 39M51 43H61M39 55L42 58L47 52M51 56H61','none'),
+    mirror(path('M50 33Q36 24 25 30V61Q37 58 50 66Z',milk)+path('M32 41L43 43M32 49L43 51','none')),
+    path('M26 40C26 18 74 18 74 40V51Q74 62 49 60L35 69L38 60Q26 58 26 49Z',milk)+dot(39,43,2,ink)+dot(50,43,2,ink)+dot(61,43,2,ink),
+    path('M30 43H70V68H30Z',milk)+path('M22 45L50 22L78 45Z',red)+path('M44 68V51H56V68Z',gold),
+    dot(40,40,13,gold)+dot(40,40,5,milk)+path('M47 50L53 45L74 62L68 68L64 64L60 68L55 63L59 59Z',gold),
+    path('M50 68C-9 27 38 15 50 36C62 15 109 27 50 68Z',pink),
+    path('M29 29H71L66 46Q62 58 50 58Q38 58 34 46ZM50 58V66M38 66H62',gold)+mirror(path('M30 34H23Q21 50 36 50','none'))+dot(50,42,6,milk)
   ]
   return (i,mark='')=>{
     const color=['#4ab780','#eb8a37','#338bde','#9970ef','#49369e'][i<5?0:i<10?1:i<12?2:i<15?3:4]

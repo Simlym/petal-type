@@ -192,7 +192,7 @@ window.Vocab = (() => {
       } else {
         audio.win()
         consecutive++
-        summary(run.speedRound ? Speed.award(zh?'zh':'en',run.speedRound):[])
+        summary(Missions.round(zh?'zh':'en',run.speedRound,run.words.length))
       }
     }
     save()

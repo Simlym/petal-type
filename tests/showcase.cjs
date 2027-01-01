@@ -47,7 +47,7 @@ async function check(browser) {
   await click('#placeMedal')
   await click('#cancelSwap')
   assert.deepEqual(await read(),{slots:['lv0','lv8','lv5'],worn:'lv8'})
-  await page.locator('.hallTabs button').last().click()
+  await page.locator('.hallTabs button').filter({hasText:'游戏奖章'}).click()
   await click('.shelves .lit')
   await click('#placeMedal')
   await click('.displayOptions button:has(svg)')

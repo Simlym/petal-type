@@ -163,3 +163,18 @@ button.honorResult {--size:26px;display:flex;margin:5px auto;font-size:14px;line
  .hallHero>div:first-of-type {max-width:41%}
  #honors .displayOptions button {padding:.35em .4em}
 }
+
+/* Growth missions share the same cabinet, detail panel and pin controls. */
+#dailyPanel #goalLink {grid-column:1/-1;background:#ffedb7;color:#704223}
+#missionNotice {position:fixed;top:12vh;left:50%;transform:translateX(-50%);z-index:2000;display:flex;align-items:center;gap:10px;padding:.35em 1em;background:#fff3c4;color:#753510;font-weight:bold;border:2px solid #a75825;border-radius:25px;box-shadow:0 4px 16px #4329104d;pointer-events:none}
+.taskGroups {display:flex;align-items:stretch;background:linear-gradient(120deg,#173558,#247567);border:2px solid #8f552b;border-radius:18px;padding:6px;gap:5px}
+#honors .taskGroups button {flex:1;--size:clamp(35px,7vh,64px);padding:.55em .3em;color:#fff7d5;gap:.4em}
+.taskGroups span {text-align:left}
+.taskGroups small {display:block}
+#honors .taskGroups button:is([aria-pressed=true],:hover) {background:linear-gradient(#fffbdc,#ffd27d);color:#783816}
+#honors .startMission {background:#1f7164;color:white;margin-top:.4em;box-shadow:0 3px #114b40}
+#honors .hallTabs button {padding-inline:.4em;gap:.35em}
+@media(max-width:870px) {
+ #honors .taskGroups button {--size:33px;font-size:13px}
+ #honors .hallTabs button {font-size:13px}
+}

@@ -29,9 +29,10 @@ const Honors=(()=>{
     if(rack) rack.innerHTML=slotsHTML()
   }
   function owned(m) {
-    return m.owned??Object.hasOwn(state.speed.earned,m.id)
+    return m.action?Missions.owned(m):m.owned??Object.hasOwn(state.speed.earned,m.id)
   }
-  const collection=()=>[...levels,...Speed.events,...Speed.trials,...games()]
+  const groupsOf=()=>[levels,Speed.events,Speed.trials,games(),Missions.medals]
+  const collection=()=>groupsOf().flat()
   function slotsHTML() {
     const catalog=collection()
     return Array.from({length:3},(_,i)=>{
@@ -113,9 +114,13 @@ const Honors=(()=>{
   }
   function result(gained=[]) {
     const {lv,title,gap}=progress()
-    const medal=featured(gained)
-    const text=medal?'新勋章 · '+medal.name+(gained.length>1?' 等 '+gained.length+' 枚':''):title+' · '+gap
-    return `<button type="button" class="honorResult ${medal?'awarded':''}" data-honor="${medal?.id||''}" title="打开荣誉馆">${medal?confetti():''}${medal?badge(medal):medalArt(lv?lv-1:20)}${text} ›</button>`
+    const medal=gained.find(m=>m.id===state.missions.active)||featured(gained)
+    const goal=Missions.active()
+    const progressText=goal?goal.name+' · '+Missions.current(goal)+' / '+goal.goal:title+' · '+gap
+    const remaining=goal?'　目标 '+Missions.current(goal)+' / '+goal.goal:''
+    const text=medal?'新勋章 · '+medal.name+(gained.length>1?' 等 '+gained.length+' 枚':'')+remaining:progressText
+    const link=medal||goal
+    return `<button type="button" class="honorResult ${medal?'awarded':''}" data-honor="${link?.id||''}" title="打开荣誉馆">${medal?confetti():''}${link?badge(link):medalArt(lv?lv-1:20)}${text} ›</button>`
   }
   function games() {
     const owned=GameRecords.medals()
@@ -124,7 +129,7 @@ const Honors=(()=>{
     })))
   }
   function open(id) {
-    const groups=[levels,Speed.events,Speed.trials,games()]
+    const groups=groupsOf()
     tab=Math.max(0,groups.findIndex(list=>list.some(m=>m.id===id)))
     selected=id || levels[Math.max(0,Speed.level(Speed.best())-1)].id
     Learning.pause()
@@ -135,15 +140,22 @@ const Honors=(()=>{
   }
   function render() {
     const d=state.speed,{lv,title,best,next,gap}=progress()
-    const groups=[levels,Speed.events,Speed.trials,games()]
-    const list=groups[tab]
+    const groups=groupsOf()
+    const mission=tab===4
+    const target=Missions.medals.find(m=>m.id===selected)||Missions.next()
+    const category=i=>Missions.medals.filter(m=>m.category===i)
+    const list=mission?category(target.category):groups[tab]
     const count=arr=>arr.filter(owned).length+' / '+arr.length
-    const active=list.find(m=>m.id===selected)||list.find(m=>!owned(m))||list[0]
+    const active=mission?target:list.find(m=>m.id===selected)||list.find(m=>!owned(m))||list[0]
+    const categories=mission && Missions.categories.map((label,i)=>{
+      const items=category(i)
+      return `<button aria-pressed="${i===target.category}">${medalArt(items[0].art)}<span>${label}<small>${count(items)}</small></span></button>`
+    }).join('')
     hall.innerHTML=`<div class="hallTop"><h2>我的荣誉馆</h2><div class="displayPreview" aria-label="小屋荣誉墙">小屋荣誉墙 ${slotsHTML()}</div><button class="testStart">速度挑战 ›</button><button class="hallClose" aria-label="关闭荣誉馆">×</button></div>
-      <div class="hallHero">${medalArt(lv?lv-1:20)}<div><strong>${title}</strong>　最快 ${best} 键/分
+      ${mission?'<div class="taskGroups">'+categories+'</div>':`<div class="hallHero">${medalArt(lv?lv-1:20)}<div><strong>${title}</strong>　最快 ${best} 键/分
       <progress value="${best}" max="${next?.goal||best}"></progress>${gap}</div>
-      <div class="hallBests">${Object.entries(subjects).map(([s,name])=>`<span>${name}<b>${d.best[s]??'—'}</b></span>`).join('')}</div></div>
-      <div class="hallTabs">${['速度等级','速度专项','分类测速','游戏奖章'].map((label,i)=>`<button aria-pressed="${tab===i}">${label} <small>${count(groups[i])}</small></button>`).join('')}</div>
+      <div class="hallBests">${Object.entries(subjects).map(([s,name])=>`<span>${name}<b>${d.best[s]??'—'}</b></span>`).join('')}</div></div>`}
+      <div class="hallTabs">${['速度等级','速度专项','分类测速','游戏奖章','成长任务'].map((label,i)=>`<button aria-pressed="${tab===i}">${label} <small>${count(groups[i])}</small></button>`).join('')}</div>
       <div class="hallBody"><div class="shelves"></div><div class="honorDetail" aria-live="polite"></div></div>`
     hall.querySelector('.hallClose').onclick=()=>hall.close()
     hall.querySelector('.testStart').onclick=SpeedTest.setup
@@ -153,10 +165,16 @@ const Honors=(()=>{
       render()
       hall.querySelectorAll('.hallTabs button')[i].focus()
     })
+    hall.querySelectorAll('.taskGroups button').forEach((button,i)=>button.onclick=()=>{
+      const items=category(i)
+      selected=(items.find(m=>!owned(m))||items[0]).id
+      render()
+      hall.querySelectorAll('.taskGroups button')[i].focus()
+    })
     const shelves=hall.querySelector('.shelves')
     let group,row
     for(const [i,m] of list.entries()) {
-      const label=[zones[zone(i)],'速度专项',subjects[m.subject],m.group][tab]
+      const label=[zones[zone(i)],'速度专项',subjects[m.subject],m.group,m.group][tab]
       if(group!==label) {
         group=label
         const h=document.createElement('h3')
@@ -171,19 +189,21 @@ const Honors=(()=>{
       btn.setAttribute('aria-pressed','false')
       btn.innerHTML=badge(m)+'<b></b><small></small>'
       btn.querySelector('b').textContent=tab===3?ArcadeCatalog.levels[i%3]:m.name
-      btn.querySelector('small').textContent=tab===0?'Lv.'+(i+1)+' · '+m.goal:owned(m)?'已获得':'待解锁'
+      btn.querySelector('small').textContent=tab===0?'Lv.'+(i+1)+' · '+m.goal:owned(m)?'已获得':mission?Missions.current(m)+' / '+m.goal:'待解锁'
       btn.onclick=()=>{
         shelves.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false')
         btn.setAttribute('aria-pressed','true')
         selected=m.id
         const record=tab===2?d.trial[m.subject]||0:best
-        const date=tab!==3 && owned(m)?new Date(d.earned[m.id]).toLocaleDateString('zh-CN'):''
+        const date=tab!==3 && owned(m)?new Date((mission?state.missions:d).earned[m.id]).toLocaleDateString('zh-CN'):''
         const detail=hall.querySelector('.honorDetail')
         detail.innerHTML=badge(m)+`<strong></strong><b>${owned(m)?'已获得 '+date:'待解锁'}</b><div>${m.rule}</div>
           ${tab===0||tab===2?`<progress max="${m.goal}" value="${record}"></progress>最快 ${record} 键/分`:''}
-          ${tab!==3?'<small>单轮至少 30 秒<br> 准确率达到 95%</small>':''}`
+          ${mission?`<progress max="${m.goal}" value="${Missions.current(m)}"></progress>
+          <small>进度 ${Missions.current(m)} / ${m.goal}</small>${owned(m)?'':'<button class="startMission">'+m.action+' ›</button>'}`:tab!==3?'<small>单轮至少 30 秒<br> 准确率达到 95%</small>':''}`
         detail.querySelector('strong').textContent=m.name
         if(owned(m)) controls(detail,m)
+        else if(mission) detail.querySelector('.startMission').onclick=()=>Missions.start(m)
         detail.scrollTop=0
       }
       row.append(btn)

@@ -329,10 +329,21 @@ const Campus = (() => {
         ${stats.map(t=>`<button data-trip="${t.mode}" class="${t.complete?'achieved':''}">
           ${t.title}　${t.goal?(t.complete?'✓ ': '')+t.count+' / '+t.goal:'添加同学'}
           <span><i style="width:${t.goal?100*t.count/t.goal:0}%"></i></span></button>`).join('')}
-        </section></div>
+        <button id="goalLink"></button></section></div>
         <section class="district" aria-label="${esc(communityName)}"><div class="mapLawn districtLawn" aria-hidden="true"></div><div class="districtHost"></div>
           <button class="landmark venue" id="gameBuilding" style="--x:44%;--y:91%;--area:#a64816"><img draggable="false" decoding="async" alt=""><span>游戏中心</span></button>
         </section></div>`
+      const goalLink=root.querySelector('#goalLink')
+      const refreshGoal=()=>{
+        const m=Missions.next()
+        goalLink.textContent='成长任务 · '+m.name+'　'+Missions.current(m)+' / '+m.goal+' ›'
+      }
+      root.querySelector('#dailyPanel').addEventListener('beforetoggle',refreshGoal)
+      refreshGoal()
+      goalLink.onclick=()=>{
+        root.querySelector('#dailyPanel').hidePopover()
+        Honors.open(Missions.next().id)
+      }
       connectMap(streetPosition,garden,waterBed)
       const status=root.querySelector('.mapStatus')
       schedule.attach(status)

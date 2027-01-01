@@ -71,7 +71,12 @@ async function check(browser) {
   }
   assert(await page.isVisible('#dailyDone'))
   await click('#dailyDone')
-  assert.deepEqual(await read(),before)
+  const {missions,...after}=await read()
+  const {missions:previous,...unchanged}=before
+  assert.deepEqual(after,unchanged)
+  assert.equal(previous.counts.plans,undefined)
+  assert.equal(missions.counts.plans,1)
+  assert.ok(missions.earned['goal-plans1'])
   const finished=await plan()
   assert.equal(finished.clean,p.tasks[0].question?9:8)
   await page.reload()
@@ -80,6 +85,7 @@ async function check(browser) {
   await click('#today')
   assert(await page.isVisible('#dailyDone'))
   assert.deepEqual(await plan(),finished)
+  assert.deepEqual((await read()).missions,missions)
   await click('#dailyDone')
   await page.clock.setFixedTime(new Date(2026,1,6,12))
   await click('#today')

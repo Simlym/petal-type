@@ -72,6 +72,7 @@ async function check(browser) {
     assert.equal(await wins(),before+1)
     assert.equal(await page.locator('#moveIn option[value="1"]').count(),0)
     if(n===39) {
+      assert.match(await page.textContent('.housing [role=status]'),/第一座小屋/)
       await click('.closeLetter')
       assert.deepEqual((await read()).life.openPlots,[plot])
       await page.reload()
@@ -88,11 +89,13 @@ async function check(browser) {
       assert.match(await page.textContent('.housing [role=status]'),/小屋仍可分配/)
       assert.deepEqual((await read()).life.openPlots,[plot])
       assert.ok(!(await read()).people[n].home)
+      assert.equal(await page.evaluate(()=>state.missions.counts.move),undefined)
     }
     await click('#confirmHome')
     assert.ok(await page.isVisible('.myRoom.'+plan))
   }
   await unlock(39,'moon',38)
+  assert.ok(await page.evaluate(()=>state.missions.earned['goal-homes1'] && state.missions.earned['goal-move1']))
   await click('#community')
   assert.equal(await page.locator('.villageMap').evaluate(el=>el.scrollLeft>0),true)
   await click('[data-visit="1"]')
@@ -230,6 +233,7 @@ async function check(browser) {
   assert.equal((await read()).life.coins,55)
   assert.equal((await read()).people[2].home.hearts,1)
   assert.ok(await page.isVisible('#houseGuest [data-reaction=clap]'))
+  assert.ok(await page.evaluate(()=>state.missions.earned['goal-visits1']))
   await click('#invite')
   await click('#swapGuest')
   await click('[data-guest="3"]')

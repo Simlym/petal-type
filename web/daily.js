@@ -190,11 +190,21 @@ window.Daily = (() => {
     start({tasks,index:0,pos:0,clean:0,attempt:{},back,backLabel})
     return true
   }
+  function precision(m) {
+    const keys=lessons[state.learn].keys
+    const tasks=Array.from({length:m.goal/5},(_,i)=>({
+      title:m.rule,keys:Array.from({length:5},(_,j)=>keys[(i*5+j)%keys.length]).join(''),
+      course:'precision',reason:'course'
+    }))
+    popup('')
+    start({tasks,index:0,pos:0,clean:0,attempt:{},mission:m,backLabel:'返回成长任务',
+      back:()=>{dialog.close();Honors.open(m.id)}})
+  }
   function start(p) {
       group=p.back?p:null
       $('article').innerHTML='<div id="dailyRun" class="dailyPanel" tabindex="-1"><h2>今日推荐练习</h2><div class="dailyTrack"></div><p id="dailyReason"></p><strong id="dailyTitle"></strong><div id="dailyKeys"></div><p role="status" id="dailyTip"></p><div class="choices"><button id="dailyStop">稍后继续</button><button id="dailyHint">看一眼</button></div></div>'
       if (group) {
-        $('#dailyRun h2').textContent='针对练习'
+        $('#dailyRun h2').textContent=p.mission?.name||'针对练习'
         $('#dailyStop').textContent=p.backLabel||'返回报告'
       }
       $('#dailyStop').onclick=p.back || (()=>dialog.close())
@@ -239,6 +249,11 @@ window.Daily = (() => {
     if (!p || p.index===p.tasks.length) return open()
     const t=p.tasks[p.index], pos=p.pos, attempt=p.attempt
     const actual=e.key.toUpperCase(), target=t.keys[pos], correct=actual===target
+    if(!group || p.mission) {
+      const stats=p.stats??={correct:0,attempts:0}
+      stats.attempts++
+      if(correct) stats.correct++
+    }
     if (!correct) attempt.error=true
     // Commit the cursor and the learning event together, including on the final key.
     if (correct && ++p.pos===t.keys.length) {
@@ -255,21 +270,36 @@ window.Daily = (() => {
       audio.win()
       if (group) {
         group=null
+        if(p.mission) {
+          const passed=PracticeStats.accuracy(p.stats)>=(p.mission.key==='perfect'?100:95)
+          const gained=Missions.complete(p.stats)
+          save()
+          popup(`<div class="dailyPanel"><h2>${passed?'挑战成功！':'再试一次吧'}</h2>
+            <p>正确 ${p.stats.correct} / ${p.stats.attempts} 键 · 准确率 ${PracticeStats.percent(p.stats)}</p>
+            ${gained.length?Honors.result(gained):''}
+            <div class="choices"><button id="returnReport">返回成长任务</button><button id="retryGoal" class="primary">再练一次</button></div></div>`)
+          $('#returnReport').onclick=p.back
+          $('#retryGoal').onclick=()=>precision(p.mission)
+          return
+        }
         popup('<div class="dailyPanel"><h2>这组练完啦！</h2><p>完成 '+p.index+' 题，'+p.clean+' 题一次打对。</p><button class="primary" id="returnReport">返回家长中心</button></div>')
         if(p.backLabel) $('#returnReport').textContent=p.backLabel
         $('#returnReport').onclick=p.back
         return
       }
-      return done(p)
+      return done(p,true)
     }
     if (correct && p.pos===0) audio.cue('step')
     refresh()
     paint(p,!correct)
   }
-  function done(p) {
+  function done(p,fresh=false) {
+    const gained=fresh?Missions.complete(p.stats,{plan:true}):[]
+    if(fresh) save()
     refresh()
     popup('<div class="dailyPanel"><img src="icon.svg" width="76" alt=""><h2>今天的练习完成啦！</h2><p>完成 '+size+' 题，其中 '+p.clean+' 题一次打对，没有用提示。</p><p>明天再来，花花会为你选新题。</p><button id="dailyDone" class="primary">完成</button></div>')
+    if(gained.length || Missions.active()?.key==='plans') $('#dailyDone').insertAdjacentHTML('beforebegin',Honors.result(gained))
     $('#dailyDone').onclick=()=>dialog.close()
   }
-  return {init,open,refresh,key,clearCampus,practice}
+  return {init,open,refresh,key,clearCampus,practice,precision}
 })()

@@ -164,7 +164,7 @@ window.GameRecords = (() => {
       if (!row.accurate || (compareAccuracy(result,row.accurate) || compareSpeed(result,row.accurate))>0)
         row.accurate=result
     }
-    const gained=won?Speed.award(subject,result):[]
+    const gained=won?Missions.round(subject,result):[]
     save()
     return {earned,improved,result,best:row.best,gained}
   }

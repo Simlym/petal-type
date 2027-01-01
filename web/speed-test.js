@@ -119,7 +119,7 @@ const SpeedTest=(()=>{
     const r=round
     stop()
     Learning.finishClock(r.elapsed-r.last)
-    const gained=Speed.award(subject,r,r.minutes)
+    const gained=[...Speed.award(subject,r,r.minutes),...Missions.complete(r)]
     save()
     const ok=PracticeStats.accuracy(r)>=95
     hall.innerHTML=`<div class="hallTop"><h2>测速完成</h2><button class="backHall">返回荣誉馆</button></div>

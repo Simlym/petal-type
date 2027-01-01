@@ -136,7 +136,7 @@ const Community = (() => {
   const practice=['花园 hua yuan','小屋 xiao wu','阳光 yang guang','朋友 peng you','星星 xing xing',
     '树叶 shu ye','窗户 chuang hu','书桌 shu zhuo','海浪 hai lang','月亮 yue liang','鲜花 xian hua','草地 cao di']
     .map(text=>text.split(' ')).map(([name,...parts])=>({name,py:parts.join(' ')}))
-  function housing(options,view,id,board,won=false) {
+  function housing(options,view,id,board,won=false,medal=null) {
     const {root,students,esc,log,visit,shuffle}=options
     const {waiting,keys,pending,total,unlocked,goal}=board
     const plan=plotPlan(id)
@@ -159,6 +159,7 @@ const Community = (() => {
       show(`<strong>${won?'挑战成功！':'邀请好友入住'} <select id="movePlan" aria-label="住宅主题">${planChoices(plan)}</select></strong>${preview}
         <label>入住好友　<select id="moveIn">${waiting.map(p=>`<option value="${students.indexOf(p)}">${students.indexOf(p)+1} · ${esc(p.name)}</option>`).join('')}</select></label>
         <button id="confirmHome">确认入住并拜访</button><small role="status">也可以稍后回来分配小屋。</small>`)
+      if(medal) get('[role=status]').textContent='新勋章 · '+medal.name+'　可稍后分配小屋'
       get('#movePlan').onchange=e=>{
         const chosen=house({plan:e.target.value})
         get('.housePair').innerHTML=pair(chosen)
@@ -178,6 +179,7 @@ const Community = (() => {
           get('[role=status]').textContent='保存失败，小屋仍可分配，请重试。'
           return
         }
+        Missions.campus(options.data)
         audio.cue('treasure')
         panel.close()
         visit(person)
@@ -220,10 +222,11 @@ const Community = (() => {
           get('#retryKey').onclick=win
           return
         }
+        const gained=Missions.campus(options.data,false)
         audio.win()
         panel.close()
         street(options,view)
-        housing(options,view,id,neighborhood(students,log),true)
+        housing(options,view,id,neighborhood(students,log),true,gained.find(m=>m.key==='homes'))
       }
       get('.closeLetter').focus()
       score()
@@ -714,6 +717,7 @@ const Community = (() => {
         log.drops--
         return render('未能保存，请再试一次')
       }
+      Missions.campus(data)
       audio.win()
       render(title+'完成 · 校园币 +5 · 水滴 +1 · 友情 +1')
       Characters.react(root.querySelector('#houseGuest'),'clap')

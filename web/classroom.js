@@ -142,6 +142,7 @@ const Classroom = (() => {
     life=SchoolLife.open({root,data,campus,begin,esc,shuffle,letters,syllables,leave,saveClass})
     identities=SchoolRoles.create({keys,data,root,schedule,pals,esc,shuffle,saveClass,begin,manage:campus.manage,
       refreshRoom(){fromFront=identities.active==='老师';draw()}})
+    Missions.campus(data,false)
     if(home) campus.map({garden:home==='garden',streetPosition:home==='district'?0:null,waterBed})
     else begin(0)
   }
@@ -513,7 +514,7 @@ const Classroom = (() => {
         ClassGrowth.add(data.life)
         const prize=Campus.record(data,p,n)
         const coins=life.complete(q,last,!!prize,n)
-        saveClass(data)
+        if(saveClass(data) && prize) Missions.campus(data)
         return prize+' '+coins
       }})
       return
@@ -1258,7 +1259,7 @@ const Classroom = (() => {
     const prize=Campus.record(data,p,mode)
     const coins=life.complete(p,!free() && done===queue.length-1,!!prize,mode)
     if(score && done===queue.length-1) score.finish(queue.length)
-    saveClass(data)
+    if(saveClass(data) && prize) Missions.campus(data)
     if(comment) {
       if(done===queue.length-1) audio.win()
       else audio.cue('flip')
@@ -1717,5 +1718,5 @@ const Classroom = (() => {
       return false
     }
   }
-  return {mount,leave,key,resetProgress,gameCast,storyCompanion,grantSeeds,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
+  return {mount,leave,key,visitHome:()=>life.cottage(),resetProgress,gameCast,storyCompanion,grantSeeds,typingCoin,playerRoster,refreshPlayer,segmented,syllables}
 })()
